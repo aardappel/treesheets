@@ -181,7 +181,7 @@
 <tr class="a" valign=top><td class="a"><tt><b>ts.set_password</b>(password<font color="#666666">: string</font>) -> <font color="#666666">int</font></tt></td><td class="a">sets the password to encrypt the current document with, from its next save on (same as the Set Password menu action). an empty password makes it save unencrypted again. returns false if failed.</td>
 
 </tr>
-<tr class="a" valign=top><td class="a"><tt><b>ts.set_autoexport</b>(html<font color="#666666">: int</font>, pdf<font color="#666666">: bool</font>)</tt></td><td class="a">sets the exports made alongside the current document whenever it is saved (same as the Autoexport menu items): html 0 = none, 1 = HTML with images, 2 = HTML without images, and pdf = true for a PDF too (only in builds with PDF export). stored in the document, which needs saving afterwards.</td>
+<tr class="a" valign=top><td class="a"><tt><b>ts.set_autoexport</b>(html<font color="#666666">: int</font>, pdf<font color="#666666">: bool</font>)</tt></td><td class="a">sets the exports made alongside the current document whenever it is saved (same as the Autoexport menu items): html 0 = none, 1 = HTML with images, 2 = HTML without images, and pdf = true for a PDF too (only in builds with PDF export). the HTML is written in the background, so it is there shortly after the save. stored in the document, which needs saving afterwards.</td>
 
 </tr>
 <tr class="a" valign=top><td class="a"><tt><b>ts.get_autoexport</b>() -> <font color="#666666">int</font>, <font color="#666666">int</font></tt></td><td class="a">returns the exports made alongside the current document whenever it is saved, as html and pdf (see set_autoexport)</td>

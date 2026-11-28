@@ -161,6 +161,9 @@ struct Document {
     // Exports made along with each save: A_AUTOEXPORT_HTML_* - A_AUTOEXPORT_HTML_NONE, and PDF.
     int autohtmlexport {0};
     bool autopdfexport {false};
+    // The copy of the document that ExportHTMLInBackground() exports, and the thread doing it.
+    unique_ptr<Document> htmlexport;
+    std::thread htmlexportthread;
     wxDataObjectComposite *dndobjc {new wxDataObjectComposite()};
     wxTextDataObject *dndobjt {new wxTextDataObject()};
     wxBitmapDataObject *dndobji {new wxBitmapDataObject()};
@@ -225,6 +228,8 @@ struct Document {
         dndobjc->Add(dndobji);
         dndobjc->Add(dndobjf);
     }
+
+    ~Document() { FinishHTMLExport(); }
 
     uint Background() const { return root ? root->cellcolor : 0xFFFFFF; }
 
@@ -369,11 +374,11 @@ struct Document {
             }
         }
         if (autohtmlexport != 0) {
-            ExportFile(treesheets::System::ExtName(filename, ".html"),
-                       autohtmlexport == A_AUTOEXPORT_HTML_WITH_IMAGES - A_AUTOEXPORT_HTML_NONE
-                           ? A_EXPHTMLTE
-                           : A_EXPHTMLT,
-                       false);
+            ExportHTMLInBackground(
+                treesheets::System::ExtName(filename, ".html"),
+                autohtmlexport == A_AUTOEXPORT_HTML_WITH_IMAGES - A_AUTOEXPORT_HTML_NONE
+                    ? A_EXPHTMLTE
+                    : A_EXPHTMLT);
         }
         #ifdef ENABLE_WXPDFDOC
             if (autopdfexport) {
@@ -2021,12 +2026,48 @@ struct Document {
                 canvas->Refresh();
             }
         #endif
-        else {
-            wxFFileOutputStream fos(filename, "w+b");
-            if (!fos.IsOk()) {
-                wxMessageBox(_("Error exporting file!"), filename.wx_str(), wxOK, sys->frame);
-                return _("Error writing to file!");
+        else if (auto error = ExportText(filename, action, exportroot); !error.IsEmpty()) {
+            wxMessageBox(error, filename.wx_str(), wxOK, sys->frame);
+            return error;
+        }
+        return _("File exported successfully.");
+    }
+
+    // Exports a copy of the document to HTML in another thread, so that saving doesn't wait for
+    // it and the document can be edited meanwhile. An error shows in the status bar.
+    void ExportHTMLInBackground(const wxString &expfilename, int action) {
+        FinishHTMLExport();
+        htmlexport = make_unique<Document>();
+        htmlexport->root = root->Clone(nullptr);
+        htmlexport->tags = tags;
+        htmlexport->filename = filename;
+        htmlexportthread = std::thread([e = htmlexport.get(), expfilename, action] {
+            auto error = e->ExportText(expfilename, action, e->root.get());
+            e->root.reset();
+            if (!error.IsEmpty()) {
+                sys->frame->CallAfter([=] { sys->frame->SetStatus(error + " " + expfilename); });
             }
+        });
+    }
+
+    // Waits for the export of ExportHTMLInBackground() to be done, if one is running.
+    void FinishHTMLExport() {
+        if (htmlexportthread.joinable()) { htmlexportthread.join(); }
+        if (!htmlexport) return;
+        // Without a canvas, no drop target took these over.
+        delete htmlexport->dndobjc;
+        htmlexport.reset();
+    }
+
+    // Writes exportroot in one of the text formats. It calls nothing of the GUI, so that
+    // ExportHTMLInBackground() can run it in another thread. Returns an error, or nothing.
+    wxString ExportText(const wxString &filename, int action, Cell *exportroot) {
+        // Written next to it first, so that an export that is cut short leaves the last one.
+        auto newfilename = treesheets::System::NewName(filename);
+        auto written = false;
+        {
+            wxFFileOutputStream fos(newfilename, "w+b");
+            if (!fos.IsOk()) { return _("Error writing to file!"); }
             wxTextOutputStream dos(fos);
             // The cells that internal links go to get an anchor, see Cell::ToText().
             if (Text::IsHTMLFormat(action)) {
@@ -2081,9 +2122,20 @@ struct Document {
                 case A_EXPTSV:
                 case A_EXPTEXT: dos.WriteString(content); break;
             }
-            if (action == A_EXPHTMLTE) { ExportAllImages(filename, exportroot); }
+            written = fos.IsOk() && fos.GetFile()->Flush();
         }
-        return _("File exported successfully.");
+        if (!written) {
+            ::wxRemoveFile(newfilename);
+            return _("Error writing to file!");
+        }
+        if (!::wxRenameFile(newfilename, filename, true)) {
+            ::wxRemoveFile(newfilename);
+            return _("Error renaming temporary file.");
+        }
+        if (action == A_EXPHTMLTE && !ExportAllImages(filename, exportroot)) {
+            return _("Error writing image file!");
+        }
+        return {};
     }
 
     // Takes effect with the next save. An empty password removes it.
@@ -2556,6 +2608,8 @@ struct Document {
                     g_deftextsize_default = g_deftextsize =
                         std::clamp(font.GetPointSize(), g_min_deftextsize, g_max_deftextsize);
                     sys->cfg->Write("defaultfontsize", g_deftextsize);
+                    // Background exports read these.
+                    sys->FinishHTMLExports();
                     switch (action) {
                         case wxID_SELECT_FONT:
                             sys->defaultfont = font.GetFaceName();
@@ -4792,7 +4846,7 @@ struct Document {
         ApplyFilter([&] { loopallcells(c) c->text.filteredraw = on && !c->text.IsInSearch(); }, on);
     }
 
-    void ExportAllImages(const wxString &filename, Cell *exportroot) {
+    bool ExportAllImages(const wxString &filename, Cell *exportroot) {
         std::set<Image *> exportimages;
         CollectCells(exportroot);
         for (auto *c : itercells) {
@@ -4801,7 +4855,8 @@ struct Document {
         wxFileName fn(filename);
         auto directory = fn.GetPathWithSep();
         for (auto *image : exportimages) {
-            if (!image->ExportToDirectory(directory)) { break; }
+            if (!image->ExportToDirectory(directory)) { return false; }
         }
+        return true;
     }
 };

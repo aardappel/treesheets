@@ -911,11 +911,20 @@ struct System {
         return imagelist.size() - 1;
     }
 
+    // Waits for the background exports of all documents, see Document::ExportHTMLInBackground().
+    void FinishHTMLExports() {
+        loop(i, frame->notebook->GetPageCount()) {
+            dynamic_cast<TSCanvas *>(frame->notebook->GetPage(i))->doc->FinishHTMLExport();
+        }
+    }
+
     // Cells refer to images with a raw pointer, so everything that can own cells has to be
     // counted here before anything is erased: the open documents, the clones held by their undo
     // and redo lists, and the cell clipboard. lastimage is counted in as well so that inserting
     // the last image still works after the document it came from was closed.
     void PurgeUnusedImages() {
+        // A background export may still read the images of its copy.
+        FinishHTMLExports();
         loopv(i, imagelist) imagelist[i]->trefc = 0;
         loop(i, frame->notebook->GetPageCount()) {
             auto *doc = dynamic_cast<TSCanvas *>(frame->notebook->GetPage(i))->doc.get();

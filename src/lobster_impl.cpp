@@ -504,8 +504,9 @@ BUILTIN(set_password, "password", "S", "B",
 BUILTIN(set_autoexport, "html,pdf", "IB", "",
     "sets the exports made alongside the current document whenever it is saved (same as the "
     "Autoexport menu items): html 0 = none, 1 = HTML with images, 2 = HTML without images, and "
-    "pdf = true for a PDF too (only in builds with PDF export). stored in the document, which "
-    "needs saving afterwards.")
+    "pdf = true for a PDF too (only in builds with PDF export). the HTML is written in the "
+    "background, so it is there shortly after the save. stored in the document, which needs "
+    "saving afterwards.")
 (VM &vm, iint html, iint pdf) {
     if (html < 0 || html > 2) {
         vm.BuiltinError(cat("ts.set_autoexport: html must be 0, 1 or 2, not ", html));
