@@ -858,9 +858,12 @@ struct Text {
     void DrawCheckBox(Document *doc, DC &dc, int x, int y, int w, int rh, const wxColour &fg,
                       const wxColour &bg) const {
         const auto light = fg.GetLuminance() > 0.5;
-        dc.SetPen(*wxTRANSPARENT_PEN);
-        dc.SetBrush(wxBrush(bg));
-        dc.DrawRectangle(x, y, w, rh + 1);
+        // A PDF shows an em space instead of the character, see Shown().
+        if (!doc->while_exporting_pdf) {
+            dc.SetPen(*wxTRANSPARENT_PEN);
+            dc.SetBrush(wxBrush(bg));
+            dc.DrawRectangle(x, y, w, rh + 1);
+        }
         const auto circle = CheckBoxCircle(x, y, w, rh);
         const auto units = doc->while_exporting_pdf || is_same_v<DC, wxSVGFileDC> ? 10 : 1;
         auto scalex = 1.0;
@@ -874,7 +877,13 @@ struct Text {
         auto sy = circle.y * units;
         dc.SetPen(wxPen(fg, max(1, s / 9)));
         dc.SetBrush(CheckBox() == 2 ? wxBrush(fg) : *wxTRANSPARENT_BRUSH);
-        dc.DrawEllipse(sx, sy, s, s);
+        // wxPdfDC draws an ellipse with 8 curves and a rounded rectangle with 4, which look the
+        // same and are faster to write.
+        if (doc->while_exporting_pdf) {
+            dc.DrawRoundedRectangle(sx, sy, s, s, s / 2);
+        } else {
+            dc.DrawEllipse(sx, sy, s, s);
+        }
         if (CheckBox() == 2) {
             wxPoint tick[] = {{sx + s * 3 / 10, sy + s / 2},
                               {sx + s * 9 / 20, sy + s * 13 / 20},

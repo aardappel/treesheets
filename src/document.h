@@ -164,6 +164,10 @@ struct Document {
     // The copy of the document that ExportHTMLInBackground() exports, and the thread doing it.
     unique_ptr<Document> htmlexport;
     std::thread htmlexportthread;
+    #ifdef ENABLE_WXPDFDOC
+        // Writes the PDF of ExportPDFInBackground(). One for all documents, see DrawPDF().
+        static inline std::thread pdfexportthread;
+    #endif
     wxDataObjectComposite *dndobjc {new wxDataObjectComposite()};
     wxTextDataObject *dndobjt {new wxTextDataObject()};
     wxBitmapDataObject *dndobji {new wxBitmapDataObject()};
@@ -229,7 +233,10 @@ struct Document {
         dndobjc->Add(dndobjf);
     }
 
-    ~Document() { FinishHTMLExport(); }
+    ~Document() {
+        FinishHTMLExport();
+        FinishPDFExport();
+    }
 
     uint Background() const { return root ? root->cellcolor : 0xFFFFFF; }
 
@@ -382,7 +389,8 @@ struct Document {
         }
         #ifdef ENABLE_WXPDFDOC
             if (autopdfexport) {
-                ExportFile(treesheets::System::ExtName(filename, ".pdf"), A_EXPPDF, false);
+                ExportPDFInBackground(treesheets::System::ExtName(filename, ".pdf"));
+                canvas->Refresh();
             }
         #endif
         UpdateFileName(page);
@@ -1913,21 +1921,24 @@ struct Document {
 
     #ifdef ENABLE_WXPDFDOC
         // Lays out and draws a copy of the document, so that the layout of the view stays as it is
-        // and doesn't have to be redone afterwards.
-        bool DrawPDF(const wxString &expfilename) {
+        // and doesn't have to be redone afterwards. Returns the PDF, to write with WritePDF(), or
+        // nothing.
+        unique_ptr<wxPdfDocument> DrawPDF() {
+            // A PDF being written in the background uses the fonts that all PDFs share.
+            FinishPDFExport();
             auto shown = std::move(root);
             root = shown->Clone(nullptr);
             currentdrawroot = WalkPath(drawpath);
             auto [hs, lxs, lys] = tuple(hierarchysize, layoutxs, layoutys);
             while_exporting_pdf = true;
-            auto saved = [&] {
+            auto pdf = [&]() -> unique_ptr<wxPdfDocument> {
                 {
                     wxPdfDocument measurePdf;
                     measurePdf.AddPage();
 
                     {
                         wxPdfDC measureDC(&measurePdf, 0, 0);
-                        if (!measureDC.StartDoc(wxEmptyString)) { return false; }
+                        if (!measureDC.StartDoc(wxEmptyString)) { return nullptr; }
                         currentdrawroot->ResetChildren();
                         Layout(measureDC);
                         measureDC.EndDoc();
@@ -1938,13 +1949,13 @@ struct Document {
                     scrollx = scrolly = 0;
                 }
 
-                wxPdfDocument pdf(wxPORTRAIT, maxx, maxy, wxT("pt"));
-                pdf.SetTitle(wxEmptyString);
-                pdf.AddPage();
+                auto pdf = make_unique<wxPdfDocument>(wxPORTRAIT, maxx, maxy, wxT("pt"));
+                pdf->SetTitle(wxEmptyString);
+                pdf->AddPage();
 
                 {
-                    wxPdfDC dc(&pdf, maxx, maxy);
-                    if (!dc.StartDoc(wxEmptyString)) { return false; }
+                    wxPdfDC dc(pdf.get(), maxx, maxy);
+                    if (!dc.StartDoc(wxEmptyString)) { return nullptr; }
                     vector<DrawnLink> links;
                     drawnlinks = &links;
                     DrawView(dc);
@@ -1952,27 +1963,56 @@ struct Document {
                     // The page is in the points that the view was drawn in.
                     for (const auto &[r, c, k] : links) {
                         if (!k->internal) {
-                            pdf.Link(r.x, r.y, r.width, r.height, wxPdfLink(LinkURL(k->target)));
+                            pdf->Link(r.x, r.y, r.width, r.height, wxPdfLink(LinkURL(k->target)));
                             continue;
                         }
                         auto *target = FormulaEvaluator::LinkTarget(c, k->target);
                         if (target == nullptr || !InView(target)) { continue; }
-                        auto link = pdf.AddLink();
-                        pdf.SetLink(link, target->GetY(this));
-                        pdf.Link(r.x, r.y, r.width, r.height, wxPdfLink(link));
+                        auto link = pdf->AddLink();
+                        pdf->SetLink(link, target->GetY(this));
+                        pdf->Link(r.x, r.y, r.width, r.height, wxPdfLink(link));
                     }
                     dc.EndDoc();
                 }
-
-                return pdf.SaveAsFile(expfilename);
+                return pdf;
             }();
             while_exporting_pdf = false;
             root = std::move(shown);
             currentdrawroot = WalkPath(drawpath);
             std::tie(hierarchysize, layoutxs, layoutys) = tuple(hs, lxs, lys);
-            return saved;
+            return pdf;
+        }
+
+        // Written next to it first, so that a write that is cut short leaves the last one. Calls
+        // nothing of the GUI, so that ExportPDFInBackground() can run it in another thread.
+        static bool WritePDF(wxPdfDocument &pdf, const wxString &expfilename) {
+            auto newfilename = treesheets::System::NewName(expfilename);
+            if (pdf.SaveAsFile(newfilename) && ::wxRenameFile(newfilename, expfilename, true)) {
+                return true;
+            }
+            ::wxRemoveFile(newfilename);
+            return false;
+        }
+
+        // Draws the PDF, and writes it in another thread, which takes about a third of the time
+        // of an export, so that saving doesn't wait for that. An error shows in the status bar.
+        void ExportPDFInBackground(const wxString &expfilename) {
+            auto pdf = DrawPDF();
+            pdfexportthread = std::thread([pdf = std::move(pdf), expfilename] {
+                if (pdf && WritePDF(*pdf, expfilename)) { return; }
+                sys->frame->CallAfter([=] {
+                    sys->frame->SetStatus(_("Error exporting to PDF file!") + " " + expfilename);
+                });
+            });
         }
     #endif
+
+    // Waits for the write of ExportPDFInBackground() to be done, if one is running.
+    static void FinishPDFExport() {
+        #ifdef ENABLE_WXPDFDOC
+            if (pdfexportthread.joinable()) { pdfexportthread.join(); }
+        #endif
+    }
 
     template<typename DC> void DrawView(DC &dc) {
             DrawRectangle(dc, Background(), 0, 0, maxx, maxy);
@@ -2022,7 +2062,8 @@ struct Document {
         } 
         #ifdef ENABLE_WXPDFDOC
             else if (action == A_EXPPDF) {
-                if (!DrawPDF(filename)) { return _("Error exporting to PDF file!"); }
+                auto pdf = DrawPDF();
+                if (!pdf || !WritePDF(*pdf, filename)) { return _("Error exporting to PDF file!"); }
                 canvas->Refresh();
             }
         #endif
