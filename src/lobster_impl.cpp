@@ -748,6 +748,72 @@ BUILTIN(grid_median, "", "", "F",
     return aggregate::Median(si->GridNumbers());
 }
 
+static LVector *PathVec(VM &vm, const std::vector<int> &path) {
+    auto v = vm.NewVec(0, ssize(path), TYPE_ELEM_VECTOR_OF_INT);
+    for (auto n : path) v->Push(vm, Value((iint)n));
+    return v;
+}
+
+BUILTIN(get_path, "", "", "I]",
+    "returns where the current cell is: its child index (see goto_child) in the grid of each "
+    "cell from the root down, which is empty for the root. goto_path returns there, also in a "
+    "later script, as long as the cells on the way stay where they are.")
+(VM &vm) {
+    return PathVec(vm, si->GetPath());
+}
+
+BUILTIN(goto_path, "path", "I]", "",
+    "makes the cell at path (see get_path) the current one. it is a runtime error if the path "
+    "isn't in the document.")
+(VM &vm, LVector *path) {
+    std::vector<int> p;
+    for (iint i = 0; i < path->len; i++) {
+        p.push_back((int)std::clamp<iint>(path->AtS(i).ival(), -1, INT_MAX));
+    }
+    if (auto i = si->GoToPath(p); i >= 0) {
+        vm.BuiltinError(cat("ts.goto_path: element ", i, " (", path->AtS(i).ival(),
+                            ") of the path is not a child index of a grid"));
+    }
+}
+
+BUILTIN(find_text, "text,ignorecase", "SB?", "I]]",
+    "returns the paths (see get_path) of the cells in the subtree of the current cell "
+    "(including itself) whose text contains text, in document order, ignoring case if "
+    "ignorecase is true.")
+(VM &vm, LString *text, iint ignorecase) {
+    auto paths = si->FindText(text->strv(), ignorecase != 0);
+    auto v = vm.NewVec(0, ssize(paths), TYPE_ELEM_VECTOR_OF_VECTOR_OF_INT);
+    for (auto &path : paths) v->Push(vm, Value(PathVec(vm, path)));
+    return v;
+}
+
+BUILTIN(export_image, "filename", "S", "B",
+    "saves the current cell as it is drawn in the current view (see goto_view), with what is "
+    "inside it, as a PNG image, or WebP if filename ends in .webp (in builds that support it), "
+    "like File > Export > Image does for the whole view. returns false if the cell isn't drawn "
+    "in the current view (it is inside a folded grid or outside the zoomed in cell), or the "
+    "file couldn't be written.")
+(VM &, LString *filename) {
+    return (iint)si->ExportImage(filename->strv());
+}
+
+BUILTIN_OUTS(get_screen_rect, "", "", "I}:2I}:2",
+    "returns the (x,y) position on the screen and the (xs,ys) size in pixels of where the "
+    "current cell is drawn in the window, as of now: changes the script makes to the view, "
+    "such as select(), show only after it is done. zeroes if the cell isn't drawn in the "
+    "current view (see export_image).")
+(VM &, iint2 *out0, iint2 *out1) {
+    auto b = si->ScreenRect();
+    *out0 = ToVec<iint2>(int2(b.first));
+    *out1 = ToVec<iint2>(int2(b.second));
+}
+
+BUILTIN(is_modified, "", "", "B",
+    "whether the current document has changes that are not saved yet")
+(VM &) {
+    return (iint)si->IsModified();
+}
+
 #undef BUILTIN_GROUP
 #undef BUILTIN_SYM
 

@@ -117,6 +117,21 @@ struct ScriptInterface {
     // The values of the cells in the grid of the current cell whose whole text is a number,
     // in grid order. Other cells, and cells of sub-grids, are skipped.
     virtual std::vector<double> GridNumbers() = 0;
+    // The child index (see GoToChild()) of each cell from the root down to the current cell.
+    virtual std::vector<int> GetPath() = 0;
+    // Makes the cell at path (see GetPath()) current. Returns the index of the first invalid
+    // element of path, or -1 if it is valid; current is unchanged if it isn't.
+    virtual int GoToPath(const std::vector<int> &path) = 0;
+    // The paths of the cells in the subtree of the current cell (including itself) whose text
+    // contains text, in document order.
+    virtual std::vector<std::vector<int>> FindText(std::string_view text, bool ignorecase) = 0;
+    // Saves the current cell as it is drawn in the current view as a PNG (or WebP) image. False
+    // if it isn't drawn there or the file couldn't be written.
+    virtual bool ExportImage(std::string_view filename) = 0;
+    // The position and size of the current cell on the screen, or zeroes if it isn't drawn in
+    // the current view.
+    virtual ibox ScreenRect() = 0;
+    virtual bool IsModified() = 0;
     virtual ~ScriptInterface() = default;
 };
 

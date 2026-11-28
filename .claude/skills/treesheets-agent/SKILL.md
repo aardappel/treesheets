@@ -290,6 +290,21 @@ Other things worth knowing regardless of how you looked up the API:
   `select_range(int2{x, y}, int2{xs, ys})` (cells in the current cell's grid)
   set it. It's brought into view once the eval is done, which is how to put
   the selection on a cell before sending keys to the window.
+- **Locating cells across evals:** `ts.get_path()` returns the current cell's
+  child indices from the root (`[4, 1]`, see `goto_child`), and
+  `ts.goto_path(path)` goes back there in a later `eval` (runtime error if the
+  path isn't in the document). `ts.find_text(text, ignorecase)` returns the
+  paths of all cells in the current cell's subtree whose text contains `text`,
+  so search once and report or revisit the hits instead of walking the tree.
+- **Checking what the user sees without screenshots:**
+  `ts.export_image(path)` saves the current cell as drawn in the current view
+  as a PNG (the whole view for `ts.goto_view()`), false if it isn't drawn
+  there (folded, or outside the zoomed-in cell). For real input tests,
+  `let pos, size = ts.get_screen_rect()` gives where the cell is on the
+  screen, to aim `xdotool mousemove` at; changes to the view the same eval
+  makes (`select()`) show only afterwards, so ask in a later eval.
+- `ts.is_modified()` tells whether the current document has unsaved changes,
+  e.g. before closing a test instance or switching away.
 - **The currently open document is very likely real user data** (TreeSheets
   restores the last session's open files on launch, `-a`/`-i` don't change
   that) — check `ts.get_filename()` first. To experiment with a grid without

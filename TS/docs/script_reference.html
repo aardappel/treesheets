@@ -292,6 +292,24 @@
 <tr class="a" valign=top><td class="a"><tt><b>ts.grid_median</b>() -> <font color="#666666">float</font></tt></td><td class="a">returns the median of the numbers in the grid of the current cell (see grid_count), i.e. the middle one when sorted, or the average of the two middle ones if their count is even. 0 if there are none.</td>
 
 </tr>
+<tr class="a" valign=top><td class="a"><tt><b>ts.get_path</b>() -> <font color="#666666">[int]</font></tt></td><td class="a">returns where the current cell is: its child index (see goto_child) in the grid of each cell from the root down, which is empty for the root. goto_path returns there, also in a later script, as long as the cells on the way stay where they are.</td>
+
+</tr>
+<tr class="a" valign=top><td class="a"><tt><b>ts.goto_path</b>(path<font color="#666666">: [int]</font>)</tt></td><td class="a">makes the cell at path (see get_path) the current one. it is a runtime error if the path isn't in the document.</td>
+
+</tr>
+<tr class="a" valign=top><td class="a"><tt><b>ts.find_text</b>(text<font color="#666666">: string</font>, ignorecase<font color="#666666">: bool</font> = false) -> <font color="#666666">[[int]]</font></tt></td><td class="a">returns the paths (see get_path) of the cells in the subtree of the current cell (including itself) whose text contains text, in document order, ignoring case if ignorecase is true.</td>
+
+</tr>
+<tr class="a" valign=top><td class="a"><tt><b>ts.export_image</b>(filename<font color="#666666">: string</font>) -> <font color="#666666">int</font></tt></td><td class="a">saves the current cell as it is drawn in the current view (see goto_view), with what is inside it, as a PNG image, or WebP if filename ends in .webp (in builds that support it), like File &gt; Export &gt; Image does for the whole view. returns false if the cell isn't drawn in the current view (it is inside a folded grid or outside the zoomed in cell), or the file couldn't be written.</td>
+
+</tr>
+<tr class="a" valign=top><td class="a"><tt><b>ts.get_screen_rect</b>() -> <font color="#666666">int2</font>, <font color="#666666">int2</font></tt></td><td class="a">returns the (x,y) position on the screen and the (xs,ys) size in pixels of where the current cell is drawn in the window, as of now: changes the script makes to the view, such as select(), show only after it is done. zeroes if the cell isn't drawn in the current view (see export_image).</td>
+
+</tr>
+<tr class="a" valign=top><td class="a"><tt><b>ts.is_modified</b>() -> <font color="#666666">int</font></tt></td><td class="a">whether the current document has changes that are not saved yet</td>
+
+</tr>
 </table></td></tr>
 <tr class="a" valign=top><td><h3>builtin</h3></td></tr>
 <tr><td><table class="a" border=1 cellspacing=0 cellpadding=4><tr class="a" valign=top><td class="a"><tt><b>print</b>(x<font color="#666666">: string</font>)</tt></td><td class="a">output any value to the console (with linefeed).</td>

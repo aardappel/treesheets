@@ -1982,20 +1982,28 @@ struct Document {
         root->ImageRefCount();
     }
 
+    // Saves cell c as it is drawn in the current view, all of the view for its root, as a PNG
+    // or WebP image.
+    bool ExportImage(const wxString &filename, Cell *c) {
+        auto bitmap = GetBitmap();
+        canvas->Refresh();
+        auto image =
+            (c == currentdrawroot ? bitmap : bitmap.GetSubBitmap(CellRect(c))).ConvertToImage();
+        auto type = wxBITMAP_TYPE_PNG;
+        #if wxUSE_LIBWEBP
+            if (wxFileName(filename).GetExt().Lower() == "webp") {
+                // Lossless suits the sharp text and flat colors best, and is still small.
+                image.SetOption(wxIMAGE_OPTION_WEBP_FORMAT, wxWebPImageFormat::Lossless);
+                type = wxBITMAP_TYPE_WEBP;
+            }
+        #endif
+        return image.SaveFile(filename, type);
+    }
+
     wxString ExportFile(const wxString &filename, int action, bool currentview) {
         Cell *exportroot = currentview ? currentdrawroot : root.get();
         if (action == A_EXPIMAGE) {
-            auto image = GetBitmap().ConvertToImage();
-            canvas->Refresh();
-            auto type = wxBITMAP_TYPE_PNG;
-            #if wxUSE_LIBWEBP
-                if (wxFileName(filename).GetExt().Lower() == "webp") {
-                    // Lossless suits the sharp text and flat colors best, and is still small.
-                    image.SetOption(wxIMAGE_OPTION_WEBP_FORMAT, wxWebPImageFormat::Lossless);
-                    type = wxBITMAP_TYPE_WEBP;
-                }
-            #endif
-            if (!image.SaveFile(filename, type)) { return _("Error writing to file."); }
+            if (!ExportImage(filename, currentdrawroot)) { return _("Error writing to file."); }
         } else if (action == A_EXPSVG) {
             auto svg =
                 GetSVG(wxRect(0, 0, layoutxs, layoutys), [&](wxSVGFileDC &dc) { DrawView(dc); });

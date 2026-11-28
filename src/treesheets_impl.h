@@ -90,11 +90,7 @@ struct TreeSheetsScriptImpl : public ScriptInterface {
             errormessage = "internal error running script: unknown exception";
         }
 
-        document->RecalcFormulas();
-        if (changed) {
-            document->root->ResetChildren();
-            document->UpdateLayout();
-        }
+        Relayout();
         document->canvas->Refresh();
         if (selecteddoc != nullptr) {
             // Later changes by the script may have removed the selected cells again.
@@ -114,6 +110,15 @@ struct TreeSheetsScriptImpl : public ScriptInterface {
         running = false;
 
         return errormessage;
+    }
+
+    // Lays out what the script changed so far, for what depends on where cells are drawn.
+    void Relayout() {
+        document->RecalcFormulas();
+        if (!changed) return;
+        document->root->ResetChildren();
+        document->UpdateLayout();
+        changed = false;
     }
 
     // password (nullptr for none) is used for an encrypted file instead of asking for it.
@@ -615,6 +620,64 @@ struct TreeSheetsScriptImpl : public ScriptInterface {
     std::vector<double> GridNumbers() override {
         return current->grid ? current->grid->Numbers() : std::vector<double>();
     }
+
+    static std::vector<int> PathOf(Cell *c) {
+        std::vector<int> path;
+        for (; c->parent != nullptr; c = c->parent) {
+            auto s = c->parent->grid->FindCell(c);
+            path.insert(path.begin(), s.x + s.y * s.grid->xs);
+        }
+        return path;
+    }
+
+    std::vector<int> GetPath() override { return PathOf(current); }
+
+    int GoToPath(const std::vector<int> &path) override {
+        auto *c = document->root.get();
+        for (int i = 0; i < static_cast<int>(path.size()); i++) {
+            if (!c->grid || path[i] < 0 || path[i] >= c->grid->xs * c->grid->ys) { return i; }
+            c = c->grid->cells[path[i]].get();
+        }
+        current = c;
+        return -1;
+    }
+
+    std::vector<std::vector<int>> FindText(std::string_view text, bool ignorecase) override {
+        auto s = wxString::FromUTF8(text.data(), text.size());
+        if (ignorecase) { s.MakeLower(); }
+        std::vector<std::vector<int>> paths;
+        current->ForCells(true, [&](Cell *c) {
+            if ((ignorecase ? c->text.t.Lower() : c->text.t).Find(s) >= 0) {
+                paths.push_back(PathOf(c));
+            }
+        });
+        return paths;
+    }
+
+    bool Drawn(Cell *c) { return c == document->currentdrawroot || document->InView(c); }
+
+    bool ExportImage(std::string_view filename) override {
+        Relayout();
+        return Drawn(current) &&
+               document->ExportImage(wxString::FromUTF8(filename.data(), filename.size()),
+                                     current);
+    }
+
+    ibox ScreenRect() override {
+        Relayout();
+        if (!Drawn(current)) return {};
+        document->UpdateViewport();
+        auto r = document->CellRect(current);
+        auto scale = document->currentviewscale;
+        int scrollx, scrolly;
+        document->canvas->GetViewStart(&scrollx, &scrolly);
+        auto p = document->canvas->ClientToScreen(
+            wxPoint(document->centerx + lround(r.x * scale) - scrollx,
+                    document->centery + lround(r.y * scale) - scrolly));
+        return {icoord(p.x, p.y), icoord(lround(r.width * scale), lround(r.height * scale))};
+    }
+
+    bool IsModified() override { return document->modified; }
 };
 
 static int64_t TreeSheetsLoader(string_view_nt absfilename, std::string *dest, int64_t start,
