@@ -1907,62 +1907,64 @@ struct Document {
     }
 
     #ifdef ENABLE_WXPDFDOC
+        // Lays out and draws a copy of the document, so that the layout of the view stays as it is
+        // and doesn't have to be redone afterwards.
         bool DrawPDF(const wxString &expfilename) {
+            auto shown = std::move(root);
+            root = shown->Clone(nullptr);
+            currentdrawroot = WalkPath(drawpath);
+            auto [hs, lxs, lys] = tuple(hierarchysize, layoutxs, layoutys);
             while_exporting_pdf = true;
-            {
-                wxPdfDocument measurePdf;
-                measurePdf.AddPage();
+            auto saved = [&] {
+                {
+                    wxPdfDocument measurePdf;
+                    measurePdf.AddPage();
+
+                    {
+                        wxPdfDC measureDC(&measurePdf, 0, 0);
+                        if (!measureDC.StartDoc(wxEmptyString)) { return false; }
+                        currentdrawroot->ResetChildren();
+                        Layout(measureDC);
+                        measureDC.EndDoc();
+                    }
+
+                    maxx = layoutxs;
+                    maxy = layoutys;
+                    scrollx = scrolly = 0;
+                }
+
+                wxPdfDocument pdf(wxPORTRAIT, maxx, maxy, wxT("pt"));
+                pdf.SetTitle(wxEmptyString);
+                pdf.AddPage();
 
                 {
-                    wxPdfDC measureDC(&measurePdf, 0, 0);
-                    if (!measureDC.StartDoc(wxEmptyString)) {
-                        while_exporting_pdf = false;
-                        return false;
+                    wxPdfDC dc(&pdf, maxx, maxy);
+                    if (!dc.StartDoc(wxEmptyString)) { return false; }
+                    vector<DrawnLink> links;
+                    drawnlinks = &links;
+                    DrawView(dc);
+                    drawnlinks = nullptr;
+                    // The page is in the points that the view was drawn in.
+                    for (const auto &[r, c, k] : links) {
+                        if (!k->internal) {
+                            pdf.Link(r.x, r.y, r.width, r.height, wxPdfLink(LinkURL(k->target)));
+                            continue;
+                        }
+                        auto *target = FormulaEvaluator::LinkTarget(c, k->target);
+                        if (target == nullptr || !InView(target)) { continue; }
+                        auto link = pdf.AddLink();
+                        pdf.SetLink(link, target->GetY(this));
+                        pdf.Link(r.x, r.y, r.width, r.height, wxPdfLink(link));
                     }
-                    currentdrawroot->ResetChildren();
-                    Layout(measureDC);
-                    measureDC.EndDoc();
+                    dc.EndDoc();
                 }
 
-                maxx = layoutxs;
-                maxy = layoutys;
-                scrollx = scrolly = 0;
-            }
-
-            wxPdfDocument pdf(wxPORTRAIT, maxx, maxy, wxT("pt"));
-            pdf.SetTitle(wxEmptyString);
-            pdf.AddPage();
-
-            {
-                wxPdfDC dc(&pdf, maxx, maxy);
-                if (!dc.StartDoc(wxEmptyString)) {
-                    while_exporting_pdf = false;
-                    return false;
-                }
-                vector<DrawnLink> links;
-                drawnlinks = &links;
-                DrawView(dc);
-                drawnlinks = nullptr;
-                // The page is in the points that the view was drawn in.
-                for (const auto &[r, c, k] : links) {
-                    if (!k->internal) {
-                        pdf.Link(r.x, r.y, r.width, r.height, wxPdfLink(LinkURL(k->target)));
-                        continue;
-                    }
-                    auto *target = FormulaEvaluator::LinkTarget(c, k->target);
-                    if (target == nullptr || !InView(target)) { continue; }
-                    auto link = pdf.AddLink();
-                    pdf.SetLink(link, target->GetY(this));
-                    pdf.Link(r.x, r.y, r.width, r.height, wxPdfLink(link));
-                }
-                dc.EndDoc();
-            }
-
-            bool saved = pdf.SaveAsFile(expfilename);
-
+                return pdf.SaveAsFile(expfilename);
+            }();
             while_exporting_pdf = false;
-            currentdrawroot->ResetChildren();
-            UpdateLayout();
+            root = std::move(shown);
+            currentdrawroot = WalkPath(drawpath);
+            std::tie(hierarchysize, layoutxs, layoutys) = tuple(hs, lxs, lys);
             return saved;
         }
     #endif
