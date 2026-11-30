@@ -158,6 +158,12 @@ struct Document {
     bool modified {false};
     bool tmpsavesuccess {true};
     unique_ptr<Encryption> encryption;  // Set if the document is saved with a password.
+    // The write of the last save, which SaveDB() leaves to another thread, and its error.
+    struct {
+        std::thread thread;
+        wxString filename, error;
+        bool tempfile {false};
+    } savewrite;
     // Exports made along with each save: A_AUTOEXPORT_HTML_* - A_AUTOEXPORT_HTML_NONE, and PDF.
     int autohtmlexport {0};
     bool autopdfexport {false};
@@ -234,6 +240,7 @@ struct Document {
     }
 
     ~Document() {
+        if (savewrite.thread.joinable()) { savewrite.thread.join(); }
         FinishHTMLExport();
         FinishPDFExport();
     }
@@ -272,8 +279,13 @@ struct Document {
         UpdateFileName();
     }
 
+    // Writes the document into memory, which is quick, and leaves compressing, encrypting and
+    // writing it to disk, which take most of the time, to another thread, so that saving doesn't
+    // wait for that and the document can be changed meanwhile. With success, it waits for the
+    // write, as the caller needs to know whether it worked.
     wxString SaveDB(bool *success, bool istempfile = false, int page = -1) {
         if (filename.empty()) { return _("Save cancelled."); }
+        FinishSave();
         Cell *ocs = nullptr;
         if (selected.xs != 0 || selected.ys != 0) {
             ocs = selected.grid->C(
@@ -283,31 +295,11 @@ struct Document {
         }
         auto start_saving_time = wxGetLocalTimeMillis();
 
-        auto targetfilename = istempfile ? treesheets::System::TmpName(filename) : filename;
-        auto savefilename = treesheets::System::NewName(targetfilename);
-        // The file could not be written: asks to save somewhere else instead.
-        auto failed = [&]() -> wxString {
-            if (istempfile) { return _("Error writing to file."); }
-            auto answer = wxMessageBox(_("Error writing TreeSheets file! Would you like to "
-                                         "save at a different location?"),
-                                       savefilename, wxYES_NO | wxICON_QUESTION, sys->frame);
-            return answer == wxYES ? Save(true, success) : _("Save cancelled.");
-        };
-        auto written = false;
-
-        {  // limit destructors
+        // What follows the header: head is stored as it is, body compressed.
+        wxMemoryOutputStream head, body;
+        {
             wxBusyCursor wait;
-            wxFFileOutputStream fos(savefilename);
-            if (!fos.IsOk()) { return failed(); }
-
-            fos.Write("TSFF", 4);
-            char vers = TS_VERSION;
-            fos.Write(&vers, 1);
-            fos.PutC(encryption ? Encryption::method : 0);
-            // With a password, the rest is encrypted as a whole once written.
-            wxMemoryOutputStream mos;
-            auto &os = encryption ? static_cast<wxOutputStream &>(mos) : fos;
-            wxDataOutputStream sos(os);
+            wxDataOutputStream sos(head);
             sos.Write8(selected.xs);
             sos.Write8(selected.ys);
             sos.Write8(ocs != nullptr ? drawpath.size() : 0);  // zoom level
@@ -316,56 +308,50 @@ struct Document {
             int realindex = 0;
             loopv(i, sys->imagelist) {
                 if (auto &image = *sys->imagelist[i]; image.trefc) {
-                    os.PutC(image.type);
+                    head.PutC(image.type);
                     sos.WriteDouble(image.display_scale);
                     wxInt64 imagelen(image.data.size());
                     sos.Write64(imagelen);
-                    os.Write(image.data.data(), imagelen);
+                    head.Write(image.data.data(), imagelen);
                     image.savedindex = realindex++;
                 }
             }
-
-            os.Write("D", 1);
-            {
-                wxZlibOutputStream zos(os, 9);
-                if (!zos.IsOk()) { return _("Zlib error while writing file."); }
-                wxDataOutputStream dos(zos);
-                root->Save(dos, ocs);
-                for (auto &[tag, colors] : tags) {
-                    auto &[cellcolor, textcolor] = colors;
-                    dos.WriteString(tag);
-                    dos.Write32(cellcolor);
-                    dos.Write32(textcolor);
+            head.Write("D", 1);
+            wxDataOutputStream dos(body);
+            root->Save(dos, ocs);
+            for (auto &[tag, colors] : tags) {
+                auto &[cellcolor, textcolor] = colors;
+                dos.WriteString(tag);
+                dos.Write32(cellcolor);
+                dos.Write32(textcolor);
+            }
+            dos.WriteString(wxEmptyString);
+        }
+        auto tovector = [](wxMemoryOutputStream &mos) {
+            vector<uint8_t> v(mos.GetLength());
+            mos.CopyTo(v.data(), v.size());
+            return v;
+        };
+        savewrite.filename = filename;
+        savewrite.tempfile = istempfile;
+        savewrite.thread =
+            std::thread([this, filename = filename, istempfile, makebak = sys->makebaks,
+                         wait = success != nullptr,
+                         encryption = encryption ? make_unique<Encryption>(*encryption) : nullptr,
+                         head = tovector(head), body = tovector(body)] {
+                savewrite.error =
+                    WriteSave(filename, istempfile, makebak, encryption.get(), head, body);
+                if (!wait) {
+                    // The document may be closed by then.
+                    sys->frame->CallAfter([doc = this] {
+                        loop(i, sys->frame->notebook->GetPageCount()) {
+                            auto *canvas =
+                                dynamic_cast<TSCanvas *>(sys->frame->notebook->GetPage(i));
+                            if (canvas->doc.get() == doc) { doc->FinishSave(); }
+                        }
+                    });
                 }
-                dos.WriteString(wxEmptyString);
-            }
-            if (encryption) {
-                vector<uint8_t> body(mos.GetLength());
-                mos.CopyTo(body.data(), body.size());
-                if (!encryption->Write(fos, body)) { return _("Error encrypting file."); }
-            }
-            // On a full disk, the writes above fail, or only this one of what they buffered.
-            written = fos.IsOk() && fos.GetFile()->Flush();
-        }
-        // The file as it was is worth more than part of the new one in its place.
-        if (!written) {
-            ::wxRemoveFile(savefilename);
-            return failed();
-        }
-
-        if (!istempfile && ::wxFileExists(filename)) {
-            // On the first save with a password, a backup would keep the contents readable.
-            if (encryption && !Encryption::IsEncrypted(filename)) {
-                ::wxRemoveFile(treesheets::System::BakName(filename));
-            } else if (sys->makebaks) {
-                ::wxRemoveFile(treesheets::System::BakName(filename));
-                ::wxRenameFile(filename, treesheets::System::BakName(filename));
-            }
-        }
-
-        if (!::wxRenameFile(savefilename, targetfilename, true)) {
-            return _("Error renaming temporary file.");
-        }
+            });
 
         lastmodsinceautosave = 0;
         lastsave = wxGetLocalTime();
@@ -375,10 +361,11 @@ struct Document {
             undolistsizeatfullsave = undolist.size();
             modified = false;
             tmpsavesuccess = true;
-            sys->FileUsed(filename, this);
-            if (::wxFileExists(treesheets::System::TmpName(filename))) {
-                ::wxRemoveFile(treesheets::System::TmpName(filename));
-            }
+        }
+        if (success != nullptr) {
+            *success = false;
+            // Or the result of saving somewhere else instead.
+            if (auto error = FinishSave(success); !error.empty() || !*success) { return error; }
         }
         if (autohtmlexport != 0) {
             ExportHTMLInBackground(
@@ -394,9 +381,90 @@ struct Document {
             }
         #endif
         UpdateFileName(page);
-        if (success != nullptr) { *success = true; }
         return wxString::Format(_("Saved %s successfully (in %lld milliseconds)."), filename,
                                 end_saving_time - start_saving_time);
+    }
+
+    // Writes what SaveDB() wrote into memory, next to the file first, so that a write that is
+    // cut short leaves the file as it was. Calls nothing of the GUI. Returns an error, or nothing.
+    static wxString WriteSave(const wxString &filename, bool istempfile, bool makebak,
+                              const Encryption *encryption, const vector<uint8_t> &head,
+                              const vector<uint8_t> &body) {
+        auto targetfilename = istempfile ? treesheets::System::TmpName(filename) : filename;
+        auto savefilename = treesheets::System::NewName(targetfilename);
+        auto written = false;
+        {
+            wxFFileOutputStream fos(savefilename);
+            if (!fos.IsOk()) { return _("Error writing to file."); }
+            fos.Write("TSFF", 4);
+            char vers = TS_VERSION;
+            fos.Write(&vers, 1);
+            fos.PutC(encryption ? Encryption::method : 0);
+            // With a password, the rest is encrypted as a whole once written.
+            wxMemoryOutputStream mos;
+            auto &os = encryption ? static_cast<wxOutputStream &>(mos) : fos;
+            os.Write(head.data(), head.size());
+            {
+                wxZlibOutputStream zos(os, 9);
+                if (!zos.IsOk()) { return _("Zlib error while writing file."); }
+                zos.Write(body.data(), body.size());
+            }
+            if (encryption) {
+                vector<uint8_t> encrypted(mos.GetLength());
+                mos.CopyTo(encrypted.data(), encrypted.size());
+                if (!encryption->Write(fos, encrypted)) { return _("Error encrypting file."); }
+            }
+            // On a full disk, the writes above fail, or only this one of what they buffered.
+            written = fos.IsOk() && fos.GetFile()->Flush();
+        }
+        // The file as it was is worth more than part of the new one in its place.
+        if (!written) {
+            ::wxRemoveFile(savefilename);
+            return _("Error writing to file.");
+        }
+        if (!istempfile && ::wxFileExists(filename)) {
+            // On the first save with a password, a backup would keep the contents readable.
+            if (encryption && !Encryption::IsEncrypted(filename)) {
+                ::wxRemoveFile(treesheets::System::BakName(filename));
+            } else if (makebak) {
+                ::wxRemoveFile(treesheets::System::BakName(filename));
+                ::wxRenameFile(filename, treesheets::System::BakName(filename));
+            }
+        }
+        if (!::wxRenameFile(savefilename, targetfilename, true)) {
+            return _("Error renaming temporary file.");
+        }
+        if (!istempfile && ::wxFileExists(treesheets::System::TmpName(filename))) {
+            ::wxRemoveFile(treesheets::System::TmpName(filename));
+        }
+        return {};
+    }
+
+    // Waits for the write of SaveDB() to be done, if one is running. If it failed, the document
+    // counts as changed again, and saving it somewhere else is offered. Returns that error.
+    wxString FinishSave(bool *success = nullptr) {
+        if (!savewrite.thread.joinable()) { return {}; }
+        savewrite.thread.join();
+        auto [file, error, tempfile] =
+            tuple(savewrite.filename, savewrite.error, savewrite.tempfile);
+        if (error.empty()) {
+            if (!tempfile) { sys->FileUsed(file, this); }
+            if (success != nullptr) { *success = true; }
+            return {};
+        }
+        if (tempfile) {
+            tmpsavesuccess = false;
+            return error;
+        }
+        modified = true;
+        undolistsizeatfullsave = -1;
+        lastmodsinceautosave = wxGetLocalTime();
+        UpdateFileName(sys->frame->notebook->GetPageIndex(canvas));
+        sys->frame->SetStatus(error + " " + file);
+        auto answer = wxMessageBox(_("Error writing TreeSheets file! Would you like to "
+                                     "save at a different location?"),
+                                   file, wxYES_NO | wxICON_QUESTION, sys->frame);
+        return answer == wxYES ? Save(true, success) : _("Save cancelled.");
     }
 
     template<typename DC> void DrawSelect(DC &dc, Selection &s, bool primary = true) {
@@ -1821,6 +1889,7 @@ struct Document {
     }
 
     bool CloseDocument() {
+        FinishSave();
         bool keep = CheckForChanges();
         if (!keep) { RemoveTmpFile(); }
         return keep;
@@ -2223,8 +2292,7 @@ struct Document {
         if (sys->autosave && tmpsavesuccess && !filename.empty() && lastmodsinceautosave != 0 &&
             (lastmodsinceautosave + 60 < wxGetLocalTime() || lastsave + 300 < wxGetLocalTime() ||
              minimized)) {
-            tmpsavesuccess = false;
-            SaveDB(&tmpsavesuccess, true, page);
+            SaveDB(nullptr, true, page);
         }
     }
 

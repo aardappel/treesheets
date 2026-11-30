@@ -2129,6 +2129,7 @@ struct TSFrame : wxFrame {
             // ask to save/discard all files before closing any
             loop(i, notebook->GetPageCount()) {
                 auto *canvas = dynamic_cast<TSCanvas *>(notebook->GetPage(i));
+                canvas->doc->FinishSave();
                 if (canvas->doc->modified) {
                     notebook->SetSelection(i);
                     if (canvas->doc->CheckForChanges()) {
@@ -2176,6 +2177,8 @@ struct TSFrame : wxFrame {
         loop(i, notebook->GetPageCount()) {
             Document *doc = dynamic_cast<TSCanvas *>(notebook->GetPage(i))->doc.get();
             if (modfile == doc->filename) {
+                // A save of its own, which takes the time of the file as the last one.
+                doc->FinishSave();
                 auto modtime = wxFileName(modfile).GetModificationTime();
                 // Compare with last modified to trigger multiple times.
                 if (!modtime.IsValid() || !doc->lastmodificationtime.IsValid() ||
