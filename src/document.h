@@ -3900,6 +3900,12 @@ struct Document {
                                                     : wxString(),
                                   wxDefaultPosition, wxSize(dlg.FromDIP(400), -1));
                 target.SetHint(_("Empty to remove the link"));
+                // A pasted or typed URL is meant as one, not as the text of a cell.
+                target.Bind(wxEVT_TEXT, [&](wxCommandEvent &) {
+                    if (Text::IsURL(target.GetValue().Trim(true).Trim(false))) {
+                        kind.SetSelection(0);
+                    }
+                });
                 sizer->Add(&target, 0, wxEXPAND | wxALL, 10);
                 sizer->Add(dlg.CreateButtonSizer(wxOK | wxCANCEL), 0, wxALIGN_CENTER | wxBOTTOM,
                            10);
