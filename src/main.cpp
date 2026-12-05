@@ -224,6 +224,7 @@ enum {
     A_EXPCSV,
     A_EXPTSV,
     A_PASTESTYLE,
+    A_PASTENOSTYLE,
     A_PASTETEXT,
     A_PASTETSV,
     A_PREVFILE,

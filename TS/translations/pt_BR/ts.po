@@ -1415,6 +1415,9 @@ msgstr "Senha com a qual criptografar este documento ao salvar (deixe em branco 
 msgid "Password unchanged."
 msgstr "Senha inalterada."
 
+msgid "Paste &without Styles"
+msgstr "Colar &sem estilos"
+
 msgid "Paste (CTRL+v)"
 msgstr "Colar (CTRL+v)"
 
@@ -1441,6 +1444,13 @@ msgstr "Colar o caminho do arquivo"
 
 msgid "Paste or type Lobster code and run it"
 msgstr "Colar ou digitar código Lobster e executá-lo"
+
+msgid ""
+"Paste the copied cells with the styles of the cells around them, as new "
+"cells get"
+msgstr ""
+"Colar as células copiadas com os estilos das células ao redor, como as novas "
+"células recebem"
 
 msgid "Paste the text of the clipboard as a grid, with tabs separating the columns and lines separating the rows"
 msgstr "Colar o texto da área de transferência como uma grade, com tabulações separando as colunas e quebras de linha separando as linhas"

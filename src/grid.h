@@ -898,7 +898,7 @@ struct Grid {
     // likewise, whichever inserts fewer (on a tie, along the longer side of the grid). Otherwise
     // the parent only grows past its edges.
     void MergeWithParent(const shared_ptr<Grid> &p, Selection &sel, Document *doc,
-                         int pastemode = PASTE_FIT) {
+                         int pastemode = PASTE_FIT, bool plain = false) {
         // The loop below overwrites the parent's slot for the cell owning this grid, which
         // destroys that cell, so detach from it before it can become a dangling pointer.
         ASSERT(p->C(sel.x, sel.y).get() == cell);
@@ -956,6 +956,7 @@ struct Grid {
         foreachcell(c) {
             int tx = x + sel.x;
             int ty = y + sel.y;
+            if (plain && c) { c->InheritStyle(p->C(tx, ty).get(), p.get()); }
             p->C(tx, ty) = std::move(c);
             if (p->C(tx, ty)) {
                 p->C(tx, ty)->parent = p->cell;

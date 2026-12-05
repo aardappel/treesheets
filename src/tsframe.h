@@ -542,6 +542,9 @@ struct TSFrame : wxFrame {
             auto *pastemenu = new wxMenu();
             MyAppend(pastemenu, A_PASTESTYLE, _("Paste Style Only") + "\tCTRL+SHIFT+V",
                      _("only sets the colors and style of the copied cell, and keeps the text"));
+            MyAppend(pastemenu, A_PASTENOSTYLE, _("Paste &without Styles"),
+                     _("Paste the copied cells with the styles of the cells around them, as new "
+                       "cells get"));
             MyAppend(pastemenu, A_PASTETEXT, _("Paste as &Text"),
                      _("Paste the text of the clipboard without the styles of the copied cells"));
             MyAppend(pastemenu, A_PASTETSV, _("Paste as Tab-Separated &Grid") + "\tCTRL+ALT+V",

@@ -1527,6 +1527,9 @@ msgstr ""
 msgid "Password unchanged."
 msgstr "パスワードは変更されていません。"
 
+msgid "Paste &without Styles"
+msgstr "スタイルなしで貼り付け(&W)"
+
 msgid "Paste (CTRL+v)"
 msgstr "貼り付け (Ctrl+V)"
 
@@ -1553,6 +1556,11 @@ msgstr "ファイルパスを貼り付け"
 
 msgid "Paste or type Lobster code and run it"
 msgstr "Lobster コードを貼り付けまたは入力して実行"
+
+msgid ""
+"Paste the copied cells with the styles of the cells around them, as new "
+"cells get"
+msgstr "コピーしたセルを、新しいセルと同様に周囲のセルのスタイルで貼り付け"
 
 msgid ""
 "Paste the text of the clipboard as a grid, with tabs separating the columns "

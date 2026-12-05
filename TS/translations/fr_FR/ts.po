@@ -1571,6 +1571,9 @@ msgstr ""
 msgid "Password unchanged."
 msgstr "Mot de passe inchangé."
 
+msgid "Paste &without Styles"
+msgstr "Coller &sans les styles"
+
 msgid "Paste (CTRL+v)"
 msgstr "Coller (CTRL+v)"
 
@@ -1597,6 +1600,13 @@ msgstr "Coller le chemin d'accès au fichier"
 
 msgid "Paste or type Lobster code and run it"
 msgstr "Coller ou saisir du code Lobster et l'exécuter"
+
+msgid ""
+"Paste the copied cells with the styles of the cells around them, as new "
+"cells get"
+msgstr ""
+"Coller les cellules copiées avec les styles des cellules environnantes, "
+"comme les nouvelles cellules"
 
 msgid ""
 "Paste the text of the clipboard as a grid, with tabs separating the columns "

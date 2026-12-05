@@ -1485,6 +1485,9 @@ msgstr "儲存時用來加密此文件的密碼（留空則不加密儲存）：
 msgid "Password unchanged."
 msgstr "密碼未變更。"
 
+msgid "Paste &without Styles"
+msgstr "無樣式貼上(&W)"
+
 msgid "Paste (CTRL+v)"
 msgstr "貼上（Ctrl + V）"
 
@@ -1511,6 +1514,11 @@ msgstr "貼上檔案路徑"
 
 msgid "Paste or type Lobster code and run it"
 msgstr "貼上或輸入 Lobster 程式碼並執行"
+
+msgid ""
+"Paste the copied cells with the styles of the cells around them, as new "
+"cells get"
+msgstr "貼上複製的儲存格，並像新儲存格一樣採用周圍儲存格的樣式"
 
 msgid ""
 "Paste the text of the clipboard as a grid, with tabs separating the columns "

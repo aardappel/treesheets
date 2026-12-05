@@ -1683,6 +1683,9 @@ msgstr "Пароль для шифрования документа при со�
 msgid "Password unchanged."
 msgstr "Пароль не изменён."
 
+msgid "Paste &without Styles"
+msgstr "Вставить &без стилей"
+
 # комментарий к эл-ту Главного Окна
 msgid "Paste (CTRL+v)"
 msgstr "Вставить (CTRL+v)"
@@ -1715,6 +1718,9 @@ msgstr "Вставить путь к файлу"
 # комментарий к п. Меню
 msgid "Paste or type Lobster code and run it"
 msgstr "Вставить или ввести код Lobster и запустить его"
+
+msgid "Paste the copied cells with the styles of the cells around them, as new cells get"
+msgstr "Вставить скопированные ячейки со стилями окружающих ячеек, как у новых ячеек"
 
 # комментарий к п. Меню
 msgid "Paste the text of the clipboard as a grid, with tabs separating the columns and lines separating the rows"

@@ -1556,6 +1556,9 @@ msgstr ""
 msgid "Password unchanged."
 msgstr "Password invariata."
 
+msgid "Paste &without Styles"
+msgstr "Incolla &senza stili"
+
 msgid "Paste (CTRL+v)"
 msgstr "Incolla (CTRL+v)"
 
@@ -1582,6 +1585,13 @@ msgstr "Incolla il percorso del file"
 
 msgid "Paste or type Lobster code and run it"
 msgstr "Incolla o digita codice Lobster ed eseguilo"
+
+msgid ""
+"Paste the copied cells with the styles of the cells around them, as new "
+"cells get"
+msgstr ""
+"Incolla le celle copiate con gli stili delle celle circostanti, come le "
+"nuove celle"
 
 msgid ""
 "Paste the text of the clipboard as a grid, with tabs separating the columns "

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-01 15:54+0100\n"
+"POT-Creation-Date: 2026-12-05 12:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -816,9 +816,6 @@ msgstr ""
 msgid "Error encrypting file."
 msgstr ""
 
-msgid "Error exporting file!"
-msgstr ""
-
 msgid "Error exporting to PDF file!"
 msgstr ""
 
@@ -1481,6 +1478,9 @@ msgstr ""
 msgid "Password unchanged."
 msgstr ""
 
+msgid "Paste &without Styles"
+msgstr ""
+
 msgid "Paste (CTRL+v)"
 msgstr ""
 
@@ -1506,6 +1506,11 @@ msgid "Paste file path"
 msgstr ""
 
 msgid "Paste or type Lobster code and run it"
+msgstr ""
+
+msgid ""
+"Paste the copied cells with the styles of the cells around them, as new "
+"cells get"
 msgstr ""
 
 msgid ""

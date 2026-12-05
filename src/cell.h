@@ -243,6 +243,15 @@ struct Cell {
         text.stylebits = o->text.stylebits;
     }
 
+    // Takes the style a new cell gets in place of o in the grid og, and gives the cells in its
+    // own grid the style of new cells in it.
+    void InheritStyle(const Cell *o, Grid *og) {
+        CloneStyleFrom(o);
+        if (!grid) { return; }
+        grid->CloneStyleFrom(og);
+        for (auto &c : grid->cells) { c->InheritStyle(this, og); }
+    }
+
     // The alignment the text is drawn with: never TEXTALIGN_AUTO.
     int TextAlign() const {
         if (textalign != TEXTALIGN_AUTO) { return textalign; }
@@ -590,15 +599,16 @@ struct Cell {
     }
 
     // colwidth is the column width original was copied from, which the column of this cell
-    // grows to if it is narrower.
+    // grows to if it is narrower. With plain, the pasted cells take the style of the cells they
+    // replace, as new cells would, rather than their own.
     void Paste(Document *document, const Cell *original, Selection &selection,
-               int pastemode = PASTE_FIT, int colwidth = 0) {
+               int pastemode = PASTE_FIT, int colwidth = 0, bool plain = false) {
         parent->AddUndo(document);
         ResetLayout();
         auto textedit = selection.TextEdit();
         if (!HasText() || !textedit) { note = original->note; }
         if (original->HasText()) {
-            if (!HasText() || !textedit) {
+            if (!plain && (!HasText() || !textedit)) {
                 cellcolor = original->cellcolor;
                 textcolor = original->textcolor;
                 text.stylebits = original->text.stylebits;
@@ -631,7 +641,9 @@ struct Cell {
             original = nullptr;
             grid = gridclone;
             if (!HasText()) {
-                grid->MergeWithParent(parent->grid, selection, document, pastemode);  // deletes grid/this.
+                grid->MergeWithParent(parent->grid, selection, document, pastemode, plain);  // deletes grid/this.
+            } else if (plain) {
+                InheritStyle(this, parent->grid.get());
             }
         }
     }

@@ -1485,6 +1485,9 @@ msgstr "保存时用于加密此文档的密码（留空则不加密保存）：
 msgid "Password unchanged."
 msgstr "密码未更改。"
 
+msgid "Paste &without Styles"
+msgstr "无样式粘贴(&W)"
+
 msgid "Paste (CTRL+v)"
 msgstr "粘贴 (CTRL+v)"
 
@@ -1511,6 +1514,11 @@ msgstr "粘贴文件路径"
 
 msgid "Paste or type Lobster code and run it"
 msgstr "粘贴或输入 Lobster 代码并运行"
+
+msgid ""
+"Paste the copied cells with the styles of the cells around them, as new "
+"cells get"
+msgstr "粘贴复制的单元格，并像新单元格一样采用周围单元格的样式"
 
 msgid ""
 "Paste the text of the clipboard as a grid, with tabs separating the columns "

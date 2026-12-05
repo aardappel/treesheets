@@ -1521,6 +1521,9 @@ msgstr ""
 msgid "Password unchanged."
 msgstr "Mật khẩu không thay đổi."
 
+msgid "Paste &without Styles"
+msgstr "Dán không kèm định dạng (&W)"
+
 msgid "Paste (CTRL+v)"
 msgstr "Dán (CTRL+v)"
 
@@ -1547,6 +1550,12 @@ msgstr "Dán đường dẫn tệp"
 
 msgid "Paste or type Lobster code and run it"
 msgstr "Dán hoặc nhập mã Lobster rồi chạy"
+
+msgid ""
+"Paste the copied cells with the styles of the cells around them, as new "
+"cells get"
+msgstr ""
+"Dán các ô đã sao chép với định dạng của các ô xung quanh, giống như ô mới"
 
 msgid ""
 "Paste the text of the clipboard as a grid, with tabs separating the columns "

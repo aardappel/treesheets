@@ -3336,8 +3336,11 @@ struct Document {
             }
 
             case wxID_PASTE:
+            case A_PASTENOSTYLE:
             case A_PASTETEXT:
             case A_PASTETSV: {
+                auto astext = action == A_PASTETEXT || action == A_PASTETSV;
+                auto plain = action == A_PASTENOSTYLE;
                 if (!selected.Thin() && selected.GetCell() == nullptr) {
                     if (PasteFill(action)) {
                         UpdateLayout();
@@ -3352,8 +3355,8 @@ struct Document {
                 if (wxTheClipboard->Open()) {
                     if (wxTextDataObject tdo;
                         wxTheClipboard->GetData(tdo) && tdo.GetText().Len() > 0) {
-                        PasteOrDrop(tdo, pastemode, action != wxID_PASTE, action == A_PASTETSV);
-                    } else if (action != wxID_PASTE) {
+                        PasteOrDrop(tdo, pastemode, astext, action == A_PASTETSV, plain);
+                    } else if (astext) {
                         // Only text can be pasted as text.
                     } else if (wxFileDataObject fdo;
                                wxTheClipboard->GetData(fdo) && fdo.GetFilenames().GetCount() > 0) {
@@ -3370,9 +3373,9 @@ struct Document {
                     UpdateLayout();
                     ScrollIfSelectionOutOfView();
                     canvas->Refresh();
-                } else if (sys->cellclipboard && action == wxID_PASTE) {
+                } else if (sys->cellclipboard && !astext) {
                     cell->Paste(this, sys->cellclipboard.get(), selected, pastemode,
-                                sys->cellclipboardcolwidth);
+                                sys->cellclipboardcolwidth, plain);
                     UpdateLayout();
                     ScrollIfSelectionOutOfView();
                     canvas->Refresh();
@@ -4194,7 +4197,7 @@ struct Document {
             wxTheClipboard->Close();
         }
         auto &g = selected.grid;
-        if (action == wxID_PASTE && sys->cellclipboard &&
+        if ((action == wxID_PASTE || action == A_PASTENOSTYLE) && sys->cellclipboard &&
             (!opened || (!text.IsEmpty() && text == sys->clipboardcopy))) {
             const Cell *cc = sys->cellclipboard.get();
             Grid *block = cc->grid && !cc->HasText() ? cc->grid.get() : nullptr;
@@ -4204,7 +4207,10 @@ struct Document {
             g->cell->AddUndo(this);
             loop(y, selected.ys) loop(x, selected.xs) {
                 const Cell *src = block ? block->C(x % bx, y % by).get() : cc;
-                g->C(selected.x + x, selected.y + y) = src->Clone(g->cell);
+                auto &c = g->C(selected.x + x, selected.y + y);
+                auto clone = src->Clone(g->cell);
+                if (action == A_PASTENOSTYLE) { clone->InheritStyle(c.get(), g.get()); }
+                c = std::move(clone);
             }
             loop(x, selected.xs) {
                 auto &width = g->colwidths[selected.x + x];
@@ -4272,14 +4278,15 @@ struct Document {
     }
 
     void PasteOrDrop(const wxTextDataObject &textdataobject, int pastemode = PASTE_FIT,
-                     bool astext = false, bool astsv = false) {
+                     bool astext = false, bool astsv = false, bool plain = false) {
         if (textdataobject.GetText() != wxEmptyString) {
             Cell *cell = selected.ThinExpand(this);
             auto text = textdataobject.GetText();
-            // The cells copied last, with their styles, unless only their text is wanted.
+            // The cells copied last, with their styles unless plain, unless only their text is
+            // wanted.
             if (!astext && sys->clipboardcopy == text && sys->cellclipboard) {
                 cell->Paste(this, sys->cellclipboard.get(), selected, pastemode,
-                            sys->cellclipboardcolwidth);
+                            sys->cellclipboardcolwidth, plain);
             } else {
                 const wxArrayString &lines = wxStringTokenize(text, LINE_DELIMITERS);
                 astsv = astsv || ((lines.size() > 1 || !selected.TextEdit()) &&

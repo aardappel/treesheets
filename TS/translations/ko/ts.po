@@ -1508,6 +1508,9 @@ msgstr ""
 msgid "Password unchanged."
 msgstr "비밀번호가 변경되지 않았습니다."
 
+msgid "Paste &without Styles"
+msgstr "스타일 없이 붙여넣기(&W)"
+
 msgid "Paste (CTRL+v)"
 msgstr "붙여넣기 (Ctrl+V)"
 
@@ -1534,6 +1537,11 @@ msgstr "파일 경로 붙여넣기"
 
 msgid "Paste or type Lobster code and run it"
 msgstr "Lobster 코드를 붙여넣거나 입력하여 실행"
+
+msgid ""
+"Paste the copied cells with the styles of the cells around them, as new "
+"cells get"
+msgstr "복사한 셀을 새 셀처럼 주변 셀의 스타일로 붙여넣기"
 
 msgid ""
 "Paste the text of the clipboard as a grid, with tabs separating the columns "
