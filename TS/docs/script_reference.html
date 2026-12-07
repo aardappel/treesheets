@@ -76,10 +76,13 @@
 <tr class="a" valign=top><td class="a"><tt><b>ts.create_grid</b>(cols<font color="#666666">: int</font>, rows<font color="#666666">: int</font>)</tt></td><td class="a">creates a grid in the current cell if there is not one yet. cols and rows must be at least 1, and cols * rows at most 65536, or this is a runtime error.</td>
 
 </tr>
-<tr class="a" valign=top><td class="a"><tt><b>ts.insert_column</b>(c<font color="#666666">: int</font>)</tt></td><td class="a">inserts a column before column c in an existing grid</td>
+<tr class="a" valign=top><td class="a"><tt><b>ts.insert_column</b>(c<font color="#666666">: int</font>, likenext<font color="#666666">: bool</font> = false)</tt></td><td class="a">inserts a column before column c in an existing grid. its cells take the style of the column before it, or with likenext of the one after it.</td>
 
 </tr>
-<tr class="a" valign=top><td class="a"><tt><b>ts.insert_row</b>(r<font color="#666666">: int</font>)</tt></td><td class="a">inserts a row before row r in an existing grid</td>
+<tr class="a" valign=top><td class="a"><tt><b>ts.insert_row</b>(r<font color="#666666">: int</font>, likenext<font color="#666666">: bool</font> = false)</tt></td><td class="a">inserts a row before row r in an existing grid. its cells take the style of the row before it, or with likenext of the one after it.</td>
+
+</tr>
+<tr class="a" valign=top><td class="a"><tt><b>ts.set_row_text</b>(r<font color="#666666">: int</font>, texts<font color="#666666">: [string]</font>)</tt></td><td class="a">sets the texts of the cells of row r of the grid of the current cell from column 0 on, like set_text does for one cell. it is a runtime error if the current cell has no sub-grid, r is outside of it, or there are more texts than columns.</td>
 
 </tr>
 <tr class="a" valign=top><td class="a"><tt><b>ts.delete</b>(position<font color="#666666">: int2</font>, size<font color="#666666">: int2</font>)</tt></td><td class="a">clears the cells denoted by position/size. also removes columns/rows if they become completely empty, or the entire grid.</td>
@@ -265,7 +268,7 @@
 <tr class="a" valign=top><td class="a"><tt><b>ts.paste_into_current</b>() -> <font color="#666666">int</font></tt></td><td class="a">pastes the contents of the scripting clipboard (see copy_current()) into the current cell, the same way a manual paste would. returns false if nothing has been copied yet, or the current cell has no parent (is the root).</td>
 
 </tr>
-<tr class="a" valign=top><td class="a"><tt><b>ts.get_subtree_text</b>(format<font color="#666666">: int</font>) -> <font color="#666666">string</font></tt></td><td class="a">exports the subtree of the current cell to text in one call: 0 = plain indented text, 1 = csv, 2 = xml. much cheaper than manually walking the subtree with goto_child/get_text in a loop.</td>
+<tr class="a" valign=top><td class="a"><tt><b>ts.get_subtree_text</b>(format<font color="#666666">: int</font>) -> <font color="#666666">string</font></tt></td><td class="a">exports the subtree of the current cell to text in one call: 0 = plain indented text, 1 = csv, 2 = xml, 3 = json (a cell is its text, or one with a grid an object with text and grid, the rows as arrays of cells). much cheaper than manually walking the subtree with goto_child/get_text in a loop.</td>
 
 </tr>
 <tr class="a" valign=top><td class="a"><tt><b>ts.set_cell_type</b>(type<font color="#666666">: int</font>)</tt></td><td class="a">sets the evaluation type of the current cell (see get_cell_type), same as the Program menu items. like there, a cell only becomes an operation (1) if its text is one, otherwise it becomes data. a formula (6) takes its text as formula. any other type than 0..6 is a runtime error.</td>

@@ -228,14 +228,35 @@ BUILTIN(create_grid, "cols,rows", "II", "",
     si->CreateGrid((int)x, (int)y);
 }
 
-BUILTIN(insert_column, "c", "I", "", "inserts a column before column c in an existing grid")
-(VM &, iint x) {
-    si->InsertColumn((int)x);
+BUILTIN(insert_column, "c,likenext", "IB?", "",
+    "inserts a column before column c in an existing grid. its cells take the style of the "
+    "column before it, or with likenext of the one after it.")
+(VM &, iint x, iint likenext) {
+    si->InsertColumn((int)x, likenext != 0);
 }
 
-BUILTIN(insert_row, "r", "I", "", "inserts a row before row r in an existing grid")
-(VM &, iint x) {
-    si->InsertRow((int)x);
+BUILTIN(insert_row, "r,likenext", "IB?", "",
+    "inserts a row before row r in an existing grid. its cells take the style of the row "
+    "before it, or with likenext of the one after it.")
+(VM &, iint x, iint likenext) {
+    si->InsertRow((int)x, likenext != 0);
+}
+
+BUILTIN(set_row_text, "r,texts", "IS]", "",
+    "sets the texts of the cells of row r of the grid of the current cell from column 0 on, "
+    "like set_text does for one cell. it is a runtime error if the current cell has no "
+    "sub-grid, r is outside of it, or there are more texts than columns.")
+(VM &vm, iint y, LVector *texts) {
+    auto [cols, rows] = si->NumColumnsRows();
+    if (y < 0 || y >= rows || texts->len > cols) {
+        vm.BuiltinError(cols == 0 ? cat("ts.set_row_text: the current cell has no sub-grid")
+                                  : cat("ts.set_row_text: row ", y, " with ", texts->len,
+                                        " texts is invalid, the grid has ", cols, " columns and ",
+                                        rows, " rows"));
+    }
+    std::vector<std::string_view> t;
+    for (iint i = 0; i < texts->len; i++) t.push_back(texts->AtS(i).sval()->strv());
+    si->SetRowText((int)y, t);
 }
 
 BUILTIN(delete, "position,size", "I}:2I}:2", "",
@@ -677,8 +698,9 @@ BUILTIN(paste_into_current, "", "", "B",
 
 BUILTIN(get_subtree_text, "format", "I", "S",
     "exports the subtree of the current cell to text in one call: 0 = plain indented text, "
-    "1 = csv, 2 = xml. much cheaper than manually walking the subtree with goto_child/get_text "
-    "in a loop.")
+    "1 = csv, 2 = xml, 3 = json (a cell is its text, or one with a grid an object with text "
+    "and grid, the rows as arrays of cells). much cheaper than manually walking the subtree "
+    "with goto_child/get_text in a loop.")
 (VM &vm, iint format) {
     return vm.NewString(si->GetSubtreeText((int)format));
 }

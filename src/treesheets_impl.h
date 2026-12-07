@@ -319,17 +319,27 @@ struct TreeSheetsScriptImpl : public ScriptInterface {
         }
     }
 
-    void InsertColumn(int x) override {
+    void InsertColumn(int x, bool likenext) override {
         if (current->grid && x >= 0 && x <= current->grid->xs) {
             AddUndoIfNecessary();
-            current->grid->InsertCells(x, -1, 1, 0);
+            current->grid->InsertCells(x, -1, 1, 0, nullptr, likenext);
         }
     }
 
-    void InsertRow(int y) override {
+    void InsertRow(int y, bool likenext) override {
         if (current->grid && y >= 0 && y <= current->grid->ys) {
             AddUndoIfNecessary();
-            current->grid->InsertCells(-1, y, 0, 1);
+            current->grid->InsertCells(-1, y, 0, 1, nullptr, likenext);
+        }
+    }
+
+    void SetRowText(int y, const std::vector<std::string_view> &texts) override {
+        AddUndoIfNecessary();
+        for (int x = 0; x < ssize(texts); x++) {
+            auto c = current->grid->C(x, y).get();
+            c->text.SetText(wxString::FromUTF8(texts[x].data(), texts[x].size()));
+            if (c->celltype == CT_FORMULA) { c->celltype = CT_DATA; }
+            c->SyncFormula();
         }
     }
 
@@ -590,6 +600,7 @@ struct TreeSheetsScriptImpl : public ScriptInterface {
     std::string GetSubtreeText(int format) override { return CellText(current, format); }
 
     std::string CellText(Cell *c, int format) {
+        if (format == 3) return CellJSON(c);
         if (!c->grid) return c->text.t.utf8_string();
         int exp_format;
         switch (format) {
@@ -600,6 +611,30 @@ struct TreeSheetsScriptImpl : public ScriptInterface {
         // ToText() always exports its whole grid regardless of the selection passed in, hence
         // the empty Selection() here.
         return c->grid->ToText(0, Selection(), exp_format, document, false, c).utf8_string();
+    }
+
+    // A cell is its text as a string, or with a grid {"text": ..., "grid": [[row], ...]}.
+    std::string CellJSON(Cell *c) {
+        std::string r = "\"";
+        for (unsigned char ch : c->text.t.utf8_string()) {
+            if (ch < 0x20) {
+                r += wxString::Format("\\u%04x", ch).utf8_string();
+            } else {
+                if (ch == '"' || ch == '\\') { r += '\\'; }
+                r += static_cast<char>(ch);
+            }
+        }
+        r += "\"";
+        if (!c->grid) return r;
+        r = "{\"text\": " + r + ", \"grid\": [";
+        for (int y = 0; y < c->grid->ys; y++) {
+            r += y ? ", [" : "[";
+            for (int x = 0; x < c->grid->xs; x++) {
+                r += (x ? ", " : "") + CellJSON(c->grid->C(x, y).get());
+            }
+            r += "]";
+        }
+        return r + "]}";
     }
 
     void SetCellType(int type) override {

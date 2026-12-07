@@ -703,7 +703,10 @@ struct Grid {
         return true;
     }
 
-    void InsertCells(int dx, int dy, int nxs, int nys, unique_ptr<Cell> nc = nullptr) {
+    // New cells take the style of the cells before them, or with likenext (or at the start) of
+    // the ones after them.
+    void InsertCells(int dx, int dy, int nxs, int nys, unique_ptr<Cell> nc = nullptr,
+                     bool likenext = false) {
         vector<unique_ptr<Cell>> ocells = std::move(cells);
         int oxs = xs;
         int oys = ys;
@@ -722,8 +725,12 @@ struct Grid {
                 if (nc) {
                     c = std::move(nc);
                 } else {
-                    int sx = nxs != 0 ? dx == 0 ? nxs : max(0, min(dx - 1, xs - 1)) : x;
-                    int sy = nys != 0 ? dy == 0 ? nys : max(0, min(dy - 1, ys - 1)) : y;
+                    int sx = nxs == 0                                 ? x
+                             : dx == 0 || (likenext && dx + nxs < xs) ? dx + nxs
+                                                                      : max(0, min(dx - 1, xs - 1));
+                    int sy = nys == 0                                 ? y
+                             : dy == 0 || (likenext && dy + nys < ys) ? dy + nys
+                                                                      : max(0, min(dy - 1, ys - 1));
                     Cell *colcell = C(sx, sy).get();
                     c = make_unique<Cell>(cell, colcell);
                     if (colcell != nullptr) { c->text.relsize = colcell->text.relsize; }

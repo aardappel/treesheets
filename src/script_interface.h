@@ -40,8 +40,12 @@ struct ScriptInterface {
     virtual void SetText(std::string_view t) = 0;
     virtual void SetNote(std::string_view t) = 0;
     virtual void CreateGrid(int x, int n) = 0;
-    virtual void InsertColumn(int x) = 0;
-    virtual void InsertRow(int y) = 0;
+    // The new cells take the style of the column/row before them, or with likenext of the one
+    // after them.
+    virtual void InsertColumn(int x, bool likenext) = 0;
+    virtual void InsertRow(int y, bool likenext) = 0;
+    // Sets the texts of row y of the grid of the current cell, from column 0 on, like SetText().
+    virtual void SetRowText(int y, const std::vector<std::string_view> &texts) = 0;
     virtual void Delete(int x, int y, int xs, int ys) = 0;
     virtual void SetBackgroundColor(uint32_t col, bool recursive) = 0;
     virtual void SetTextColor(uint32_t col, bool recursive) = 0;
@@ -106,7 +110,7 @@ struct ScriptInterface {
     // is nothing copied yet, or the current cell has no parent (is the root).
     virtual bool PasteIntoCurrent() = 0;
     // Exports the subtree of the current cell to text in one call. format: 0 = plain indented
-    // text, 1 = csv, 2 = xml.
+    // text, 1 = csv, 2 = xml, 3 = json.
     virtual std::string GetSubtreeText(int format) = 0;
     // Same as the Program > Data/Operation/View/Variable menu items: an operation only if the
     // text is one, otherwise data.

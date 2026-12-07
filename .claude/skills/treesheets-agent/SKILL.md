@@ -296,6 +296,34 @@ Other things worth knowing regardless of how you looked up the API:
   path isn't in the document). `ts.find_text(text, ignorecase)` returns the
   paths of all cells in the current cell's subtree whose text contains `text`,
   so search once and report or revisit the hits instead of walking the tree.
+  To go to one cell whose whole text is known (e.g. a date heading),
+  `ts.find_exact(text)` makes the first exact match current and is much
+  faster: about 1 ms against about 90 ms for `find_text` in a 2 MB document.
+  Many `find_text` calls in one `eval` can exceed the client's `--timeout`.
+- **Reading and writing in bulk, instead of cell by cell:**
+  - `ts.get_subtree_text(format)` returns the current cell's whole subtree in
+    one call: 0 = indented text, 1 = CSV (sub-grids are left out), 2 = XML
+    (with styles), 3 = JSON (a cell is its text, or
+    `{"text": ..., "grid": [[row 0 cells], ...]}` if it has a grid, nested
+    to any depth). Prefer 3 when you parse the result.
+  - `ts.set_row_text(r, ["a", "b"])` sets the texts of row `r` of the current
+    grid from column 0 on (fewer texts than columns leave the rest unchanged).
+  - `ts.insert_row(r)` gives the new row the style of the row before it (row 0
+    takes the style of the one after it). That is wrong when row `r - 1` is a
+    header: pass `ts.insert_row(r, true)` to take the style of the row after
+    it instead (same for `insert_column`). Then fill the row with
+    `set_row_text`.
+  - `ts.sort_selection(descending)` sorts the rows of a `select_range` by
+    their text, and `ts.copy_current()` / `ts.paste_into_current()` copy a
+    cell with its subtree, e.g. to reuse a template row.
+  - `ts.undo()` / `ts.redo()` undo/redo the last edit. All changes of one
+    `eval` are one undo step, so a `ts.undo()` in the next `eval` rolls back
+    the whole previous script (unless the user edited in between). That is
+    only in memory: keep a file copy before large changes to a saved
+    document anyway.
+  `likenext`, `set_row_text` and format 3 are newer than the rest: in an
+  older build, the call fails with a compile error or, for format 3,
+  returns plain text.
 - **Checking what the user sees without screenshots:**
   `ts.export_image(path)` saves the current cell as drawn in the current view
   as a PNG (the whole view for `ts.goto_view()`), false if it isn't drawn
