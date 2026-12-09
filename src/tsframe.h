@@ -2306,7 +2306,8 @@ struct TSFrame : wxFrame {
                 auto *canvas = dynamic_cast<TSCanvas *>(notebook->GetPage(i));
                 if (!canvas->doc->filename.IsEmpty() &&
                     wxFileName(canvas->doc->filename).SameAs(filename)) {
-                    notebook->SetSelection(i);
+                    // Selecting the current tab again focuses it, which raises the window.
+                    if (i != notebook->GetSelection()) { notebook->SetSelection(i); }
                     return canvas;
                 }
             }
