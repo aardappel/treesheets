@@ -3,8 +3,8 @@
 
 FetchContent_Declare(
     wxpdfdoc
-    URL https://github.com/utelle/wxpdfdoc/archive/refs/tags/v1.4.0.tar.gz
-    URL_HASH SHA256=f651471dfe24b49947434e5930ee550ba40c496c194a64050892ee1799357c97
+    URL https://github.com/utelle/wxpdfdoc/archive/refs/tags/v1.5.0.tar.gz
+    URL_HASH SHA256=ca91f2225d6a444aa37dbf46b40ddb6da58ed9eca5d822fda5f195fdcbde7dca
 )
 FetchContent_MakeAvailable(wxpdfdoc)
 

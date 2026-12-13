@@ -89,7 +89,7 @@ As a result:
 
 ## Building
 
-CMake ≥ 3.25 and a C++20 compiler are required. wxWidgets 3.3.4, Lobster, wxPdfDocument, Monocypher
+CMake ≥ 3.25 and a C++20 compiler are required. wxWidgets 3.4.0, Lobster, wxPdfDocument, Monocypher
 and libunibreak are pinned (URL + SHA256) in `CMakeLists.txt` and `cmake/*.cmake` and are fetched
 with `FetchContent`. Keep the `URL` lines in exactly that shape, because the Flathub manifest
 scrapes these files to keep its dependency versions in sync. A new dependency also needs its

@@ -1624,12 +1624,6 @@ struct Document {
         int clientx = 0;
         int clienty = 0;
         canvas->GetClientSize(&clientx, &clienty);
-        #ifdef __WXGTK__
-            // Needed for the scrollbar workaround at the end
-            int gtkscrollx = 0;
-            int gtkscrolly = 0;
-            canvas->GetViewStart(&gtkscrollx, &gtkscrolly);
-        #endif
 
         double xscale = clientx / static_cast<double>(layoutxs);
         double yscale = clienty / static_cast<double>(layoutys);
@@ -1638,17 +1632,6 @@ struct Document {
                             : 1.0;
 
         canvas->SetVirtualSize(layoutxs * currentviewscale, layoutys * currentviewscale);
-        #ifdef __WXGTK__
-            // When scrollbar was active before and with the set virtual size
-            // is not needed anymore, a stale scrollbar artifact is left on wxGTK,
-            // allowing weird scrolling. Manually reset the scrollbar to workaround
-            // this bug.
-        canvas->SetScrollbars(
-            layoutxs < clientx ? 0 : 1, layoutys < clienty ? 0 : 1,
-            layoutxs < clientx ? 0 : layoutxs, layoutys < clienty ? 0 : layoutys,
-            layoutxs < clientx ? 0 : gtkscrollx - max(0, gtkscrollx + clientx - layoutxs),
-            layoutys < clienty ? 0 : gtkscrolly - max(0, gtkscrolly + clienty - layoutys));
-        #endif
     }
 
     // The part of the document Draw() shows, scrollx/scrolly to maxx/maxy, and the offset it
@@ -1692,9 +1675,7 @@ struct Document {
         UpdateViewport();
         // The centering offset can change without a full repaint. What is already on screen
         // was then drawn at the old offset, and repainting just part of it (the hover shadow,
-        // a partial expose) would leave that part shifted against the rest. E.g. wxGTK 3.3
-        // changes the client size by the width of an overlay scrollbar without a size event
-        // (see TSCanvas::DoGetClientSize).
+        // a partial expose) would leave that part shifted against the rest.
         if ((centerx != oldcenterx || centery != oldcentery) &&
             !canvas->GetUpdateRegion().GetBox().Contains(canvas->GetClientRect())) {
             canvas->Refresh();

@@ -111,12 +111,12 @@ include(FetchContent)
 
 # Use an installed wxWidgets if there is one, unless it's to be bundled
 if(NOT TREESHEETS_BUNDLE_WXWIDGETS)
-    set(wxwidgets_find_package_args FIND_PACKAGE_ARGS 3.3.4 NAMES wxWidgets)
+    set(wxwidgets_find_package_args FIND_PACKAGE_ARGS 3.4.0 NAMES wxWidgets)
 endif()
 FetchContent_Declare(
     wxwidgets
-    URL https://github.com/wxWidgets/wxWidgets/releases/download/v3.3.4/wxWidgets-3.3.4.tar.bz2
-    URL_HASH SHA256=815c16cafa4fcbfcf25c5c0a3418309c62257b8a3b6f91d85a1367a134f98c98
+    URL https://github.com/wxWidgets/wxWidgets/releases/download/v3.4.0/wxWidgets-3.4.0.tar.bz2
+    URL_HASH SHA256=e23668b201f7be4379db70006e307414657a1739300c3720f5915947533031f9
     ${wxwidgets_find_package_args}
 )
 FetchContent_MakeAvailable(wxwidgets)

@@ -1970,7 +1970,7 @@ struct TSFrame : wxFrame {
 
     void OnTabChange(wxAuiNotebookEvent &nbe) {
         nbe.Skip();
-        // wx 3.3.4 also sends this when the last page was deleted.
+        // wx also sends this when the last page was deleted.
         if (nbe.GetSelection() == wxNOT_FOUND) { return; }
         ActivateTab(dynamic_cast<TSCanvas *>(notebook->GetPage(nbe.GetSelection())));
     }
