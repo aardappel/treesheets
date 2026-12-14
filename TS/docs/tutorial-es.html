@@ -1,0 +1,102 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html lang="es">
+<head>
+<title>Tutorial de TreeSheets</title>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<style type="text/css">
+body {
+    background-color: #666666;
+    font-family: Verdana, Arial, Helvetica, sans-serif;
+    font-size: small;
+}
+div#rounded {
+    background: #FFF;
+    max-width: 540px;
+    margin: auto;
+    padding: 20px;
+    border-radius: 10px;
+}
+h1, h2 {
+    text-align: center;
+    font-weight: normal;
+}
+h1 {font-size: xx-large;}
+h2 {font-size: large;}
+kbd {font-family: "Courier New", Courier, monospace; font-size: medium; font-weight: bold;}
+img {max-width: 100%; height: auto; vertical-align: middle;}
+</style>
+</head>
+
+<body>
+<div id="rounded">
+<p align="center"><img src="images/treesheets_logo.png" width="507" height="156" alt="TreeSheets"></p>
+<h1>Tutorial y funciones</h1>
+
+<p>Hay tres formas de aprender a usar TreeSheets:</p>
+
+<h2>1. Tutorial interactivo</h2>
+<p>La primera vez que inicie TreeSheets se abrirá un documento donde podrá probar cada función mientras lee las instrucciones. Para volver a abrirlo, pulse <kbd>F1</kbd> o elija <b>Ayuda &gt; Tutorial interactivo</b>.</p>
+
+<h2>2. Tutorial en vídeo</h2>
+<p>Vea la <a href="https://www.youtube.com/watch?v=UB-saQZfrsw">demostración de TreeSheets</a> de William Ranvaud.</p>
+
+<h2>3. Guía de uso</h2>
+<p><strong>Nota:</strong> Algunas capturas corresponden a versiones anteriores de TreeSheets.</p>
+<p>Cree una cuadrícula con <b>Archivo &gt; Nuevo</b> o <kbd>Ctrl+N</kbd>. Puede añadir o eliminar filas y columnas más adelante.</p>
+<p><img src="images/documentation/new.png" width="59" height="68" alt="Cuadrícula vacía"></p>
+<p>Haga clic dentro de una celda para seleccionarla y empiece a escribir:</p>
+<p><img src="images/documentation/edit.png" width="81" height="70" alt="Edición del texto de una celda"></p>
+<p>El borde de la celda se vuelve más fino para indicar que está en el modo de edición de texto.</p>
+<p>Haga clic en una línea de la cuadrícula:</p>
+<p><img src="images/documentation/gridline.png" width="88" height="74" alt="Línea de la cuadrícula seleccionada"></p>
+<p>Empiece a escribir para insertar una fila o columna. El texto aparecerá en la parte más gruesa de la línea seleccionada:</p>
+<p><img src="images/documentation/insert.png" width="87" height="94" alt="Inserción de una celda entre otras dos"></p>
+<p>Para eliminar una fila o columna, seleccione otra vez una línea:</p>
+<p><img src="images/documentation/gridline2.png" width="86" height="95" alt="Línea seleccionada para eliminar una fila"></p>
+<p>Pulse <kbd>Retroceso</kbd> para eliminar la fila superior o la columna de la izquierda. Pulse <kbd>Supr</kbd> para eliminar la fila inferior o la columna de la derecha:</p>
+<p><img src="images/documentation/deleted.png" width="71" height="96" alt="Cuadrícula después de eliminar la fila"></p>
+<p>Puede deshacer los cambios uno por uno con <b>Editar &gt; Deshacer</b> o <kbd>Ctrl+Z</kbd>.</p>
+<p>Guarde la hoja con <b>Archivo &gt; Guardar</b> (<kbd>Ctrl+S</kbd>) o <b>Archivo &gt; Guardar como...</b>. Abra un archivo <kbd>.cts</kbd> con <b>Archivo &gt; Abrir...</b> (<kbd>Ctrl+O</kbd>). Al iniciar TreeSheets se vuelven a abrir los últimos documentos. Para usar los datos en otros programas, elija <b>Archivo &gt; Exportar vista como</b> y seleccione XML, HTML, texto u otro formato.</p>
+
+<h2>Cuadrículas dentro de otras cuadrículas</h2>
+<p>Seleccione una sola celda y elija <b>Editar &gt; Insertar nueva cuadrícula</b> o pulse <kbd>Insert</kbd>:</p>
+<p><img src="images/documentation/pregrid.png" width="70" height="92" alt="Celda seleccionada"> &rarr; <img src="images/documentation/postgrid.png" width="72" height="120" alt="Celda con una subcuadrícula"></p>
+<p>La celda contiene ahora una subcuadrícula de 1×1. Escriba en ella y añada más celdas para ver cómo se ajusta la celda que las contiene:</p>
+<p><img src="images/documentation/grid.png" width="129" height="134" alt="Subcuadrícula con varias celdas"></p>
+<p>Para seleccionar varias celdas, arrastre el puntero con el botón izquierdo pulsado. Si atraviesa el límite de una subcuadrícula, esta se seleccionará por completo:</p>
+<p><img src="images/documentation/gridsel1.png" width="124" height="129" alt="Selección dentro de una cuadrícula"> o <img src="images/documentation/gridsel2.png" width="127" height="134" alt="Selección que abarca una subcuadrícula"></p>
+<p>Algunas operaciones solo se aplican a una celda, pero otras funcionan con toda la selección. Pulse <kbd>Supr</kbd> para eliminar las celdas seleccionadas o mantenga pulsada la tecla <kbd>Ctrl</kbd> y use las flechas para moverlas dentro de la cuadrícula:</p>
+<p><img src="images/documentation/gridsel1.png" width="124" height="129" alt="Selección inicial"> &rarr; <img src="images/documentation/gridsel3.png" width="125" height="131" alt="Selección desplazada"></p>
+
+<h2>Tamaño del texto y zoom</h2>
+<p>TreeSheets ajusta las celdas a su contenido después de cada cambio. Para cambiar el espacio que ocupan, seleccione una o varias celdas y gire la rueda del ratón mientras mantiene pulsada la tecla <kbd>Mayús</kbd>:</p>
+<p><img src="images/documentation/textsize.png" width="109" height="126" alt="Celdas con distintos tamaños de texto"></p>
+<p>Así cambia el <em>tamaño relativo</em> del texto. De forma predeterminada, el texto se reduce con cada nivel de anidación. Puede destacar los títulos y reducir los detalles hasta que cada carácter ocupe un solo píxel. Así verá la estructura de una hoja grande sin tener que desplazarse por toda ella.</p>
+<p>Para volver a leer y editar los detalles, seleccione una celda a cualquier nivel, mantenga pulsada la tecla <kbd>Ctrl</kbd> y gire la rueda hacia delante:</p>
+<p><img src="images/documentation/zoomed.png" width="110" height="71" alt="Vista ampliada de la selección"></p>
+<p>Cada paso de la rueda acerca la vista un nivel. El texto de la cuadrícula superior visible recupera su tamaño de referencia. Para alejarse, use <kbd>Ctrl</kbd> y gire la rueda hacia atrás. No hace falta seleccionar ninguna celda para alejarse.</p>
+<p>En lugar de girar la rueda puede usar <kbd>Re Pág</kbd> y <kbd>Av Pág</kbd> con las mismas teclas modificadoras.</p>
+<p>Si los datos no caben en pantalla, aparecerán barras de desplazamiento. Pruebe a reducir el texto de algunas celdas para ver toda la estructura de la hoja a la vez.</p>
+
+<h2>Ancho de columna</h2>
+<p>El texto de una celda se ajusta al ancho de su columna. Para evitar que una línea larga ensanche la hoja, mantenga pulsada la tecla <kbd>Alt</kbd> y gire la rueda del ratón:</p>
+<p>Ancho inicial: <img src="images/documentation/long1.png" width="423" height="129" alt="Columna ancha"></p>
+<p>Menor: <img src="images/documentation/long2.png" width="275" height="130" alt="Texto ajustado a una columna más estrecha"></p>
+<p>Mínimo en este ejemplo: <img src="images/documentation/long3.png" width="174" height="165" alt="Texto repartido en varias líneas"></p>
+
+<h2>Cortar, copiar y pegar</h2>
+<p>En <b>Editar</b> encontrará <b>Cortar</b> (<kbd>Ctrl+X</kbd>), <b>Copiar</b> (<kbd>Ctrl+C</kbd>) y <b>Pegar</b> (<kbd>Ctrl+V</kbd>). Si pega una celda o una línea de texto sobre varias celdas seleccionadas, se rellenarán todas. Si las dimensiones de la selección son múltiplos de las del bloque copiado, el bloque se repetirá hasta cubrirla.</p>
+<p>Al copiar a otra aplicación, TreeSheets convierte la selección en líneas de texto con sangría para indicar los niveles de la jerarquía. Al pegar texto con sangría en TreeSheets, se reconstruye la estructura.</p>
+
+<h2>Otras funciones</h2>
+<ul>
+  <li>Use las flechas para mover la selección y <kbd>Intro</kbd> para editar el texto de una celda.</li>
+  <li>Importe un archivo XML desde <b>Archivo &gt; Importar desde</b>.</li>
+  <li>Elija la fuente del documento en <b>Opciones &gt; Fuente...</b>.</li>
+  <li>Añada una imagen desde <b>Editar &gt; Imágenes &gt; Añadir...</b>. La imagen se guarda dentro del documento y puede copiarla a otras celdas. Aparece delante del texto y encima de la subcuadrícula. Para cambiar la disposición, coloque la imagen y el texto en celdas distintas.</li>
+  <li>Consulte las <a href="screenshots.html">capturas de pantalla</a> para ver ejemplos de diseños y estilos.</li>
+</ul>
+</div>
+</body>
+</html>

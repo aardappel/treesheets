@@ -1,0 +1,2425 @@
+# Spanish translation of TreeSheets.
+# This file is distributed under the same license as TreeSheets.
+msgid ""
+msgstr ""
+"Project-Id-Version: TreeSheets 2.25.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 12:21+0100\n"
+"PO-Revision-Date: 2026-12-14 01:06+0000\n"
+"Last-Translator: TreeSheets contributors\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, c-format
+msgid "%d cell(s)"
+msgstr "Celdas: %d"
+
+#, c-format
+msgid "%d character(s)"
+msgstr "Caracteres: %d"
+
+#, c-format
+msgid ""
+"%s\n"
+"has been modified on disk by another program / computer:\n"
+"Would you like to discard your changes and re-load from disk?"
+msgstr ""
+"%s\n"
+"Otro programa o equipo ha modificado este archivo.\n"
+"¿Desea descartar sus cambios y volver a cargarlo desde el disco?"
+
+#, c-format
+msgid "%s shows TreeSheets or minimizes it, wherever the focus is"
+msgstr "%s muestra o minimiza TreeSheets desde cualquier aplicación"
+
+msgid "&About..."
+msgstr "&Acerca de..."
+
+msgid "&Add Cell Text as Tag"
+msgstr "&Añadir el texto de la celda como etiqueta"
+
+msgid "&Add Files as Templates..."
+msgstr "Añadir archi&vos como plantillas..."
+
+msgid "&Add to Menu..."
+msgstr "&Añadir al menú..."
+
+msgid "&Add..."
+msgstr "&Añadir..."
+
+msgid "&Browsing"
+msgstr "Na&vegación"
+
+msgid "&Clear Views"
+msgstr "&Borrar vistas"
+
+msgid "&Close"
+msgstr "&Cerrar"
+
+msgid "&Colors..."
+msgstr "&Colores..."
+
+msgid "&Comma delimited text (CSV, flat)..."
+msgstr "Texto separado por &comas (CSV, sin subcuadrículas)..."
+
+msgid "&Copy"
+msgstr "&Copiar"
+
+msgid "&Copy as Bitmap"
+msgstr "Copiar como &mapa de bits"
+
+msgid "&Copy to clipboard"
+msgstr "&Copiar al portapapeles"
+
+msgid "&Data"
+msgstr "&Datos"
+
+msgid "&Decrease font size (CTRL+ALT+SHIFT+mousewheel)"
+msgstr "&Disminuir tamaño de fuente (Ctrl+Alt+Mayús+rueda)"
+
+msgid "&Decrease text size (SHIFT+mousewheel)"
+msgstr "&Disminuir tamaño de texto (Mayús+rueda)"
+
+msgid "&Defaults"
+msgstr "Valores &predeterminados"
+
+msgid "&Delete After"
+msgstr "Eli&minar hacia delante"
+
+msgid "&Edit"
+msgstr "&Editar"
+
+msgid "&Exit"
+msgstr "&Salir"
+
+msgid "&File"
+msgstr "&Archivo"
+
+msgid "&Flatten"
+msgstr "&Aplanar"
+
+msgid "&Formula"
+msgstr "&Fórmula"
+
+msgid "&Grid Reorganization"
+msgstr "Reorgani&zar cuadrícula"
+
+msgid "&HTML (Tables+Styling)..."
+msgstr "&HTML (tablas y estilos)..."
+
+msgid "&HTML (Tables+Styling+Images)..."
+msgstr "HTML (tablas, estilos e i&mágenes)..."
+
+msgid "&Help"
+msgstr "Ay&uda"
+
+msgid "&Hierarchify"
+msgstr "&Jerarquizar"
+
+msgid "&Horizontal View"
+msgstr "Vista &horizontal"
+
+msgid "&Image..."
+msgstr "&Imagen..."
+
+msgid "&Images"
+msgstr "&Imágenes"
+
+msgid "&Increase font size (CTRL+ALT+SHIFT+mousewheel)"
+msgstr "A&umentar tamaño de fuente (Ctrl+Alt+Mayús+rueda)"
+
+msgid "&Increase text size (SHIFT+mousewheel)"
+msgstr "&Aumentar tamaño de texto (Mayús+rueda)"
+
+msgid "&Insert New Grid"
+msgstr "Insertar n&ueva cuadrícula"
+
+msgid "&Layout && Render Style"
+msgstr "Diseño &y estilo"
+
+msgid "&Link..."
+msgstr "&Enlace..."
+
+msgid "&Mark as"
+msgstr "&Marcar como"
+
+msgid "&New"
+msgstr "&Nuevo"
+
+msgid "&Next Match"
+msgstr "Coincidencia &siguiente"
+
+msgid "&Next tab"
+msgstr "Pestaña &siguiente"
+
+msgid "&Open File as Template..."
+msgstr "&Abrir archivo como plantilla..."
+
+msgid "&Open..."
+msgstr "&Abrir..."
+
+msgid "&Operation"
+msgstr "&Operación"
+
+msgid "&Options"
+msgstr "&Opciones"
+
+msgid "&PDF..."
+msgstr "&PDF..."
+
+msgid "&Paste"
+msgstr "&Pegar"
+
+msgid "&Previous Match"
+msgstr "Coincidencia &anterior"
+
+msgid "&Print..."
+msgstr "&Imprimir..."
+
+msgid "&Program"
+msgstr "&Programa"
+
+msgid "&Recent files"
+msgstr "Archivos &recientes"
+
+msgid "&Redo"
+msgstr "&Rehacer"
+
+msgid "&Remove Cell Text from Tags"
+msgstr "&Quitar el texto de la celda de las etiquetas"
+
+msgid "&Remove Template..."
+msgstr "&Quitar plantilla..."
+
+msgid "&Replace"
+msgstr "&Reemplazar"
+
+msgid "&Reset Scale (display only)"
+msgstr "&Restablecer escala de visualización"
+
+msgid "&Reset font size"
+msgstr "&Restablecer tamaño de fuente"
+
+msgid "&Reset text sizes"
+msgstr "&Restablecer tamaños de texto"
+
+msgid "&Reset text styles"
+msgstr "&Restablecer estilos de texto"
+
+msgid "&Roundness of grid borders"
+msgstr "&Redondeo de los bordes de la cuadrícula"
+
+msgid "&Run"
+msgstr "&Ejecutar"
+
+msgid "&Run File..."
+msgstr "&Ejecutar archivo..."
+
+msgid "&Save"
+msgstr "&Guardar"
+
+msgid "&Save as..."
+msgstr "&Guardar como..."
+
+msgid "&Scaled Presentation View"
+msgstr "Vista de presentación a &escala"
+
+msgid "&Script reference"
+msgstr "Referencia de &scripts"
+
+msgid "&Search"
+msgstr "&Buscar"
+
+msgid "&Selection"
+msgstr "&Selección"
+
+msgid "&Set Cell Text to tag (use CTRL+RMB)"
+msgstr "A&signar una etiqueta a la celda (Ctrl+clic derecho)"
+
+msgid "&Set custom color from cell background"
+msgstr "&Usar el fondo de la celda como color personalizado"
+
+msgid "&Shrink text of all sub-grids"
+msgstr "Reducir el &texto de todas las subcuadrículas"
+
+msgid "&Transpose"
+msgstr "&Transponer"
+
+msgid "&Undo"
+msgstr "&Deshacer"
+
+msgid "&Vector graphics..."
+msgstr "&Gráficos vectoriales..."
+
+msgid "&Vertical View"
+msgstr "Vista &vertical"
+
+msgid "&View"
+msgstr "&Ver"
+
+msgid "&Wrap in new parent"
+msgstr "A&grupar en una nueva celda padre"
+
+msgid "&XML..."
+msgstr "&XML..."
+
+msgid "*.*"
+msgstr "*.*"
+
+msgid "...and jump to the end of the text"
+msgstr "...y saltar al final del texto"
+
+msgid "...and progress to the first cell in the new row"
+msgstr "...y pasar a la primera celda de la nueva fila"
+
+msgid "...and progress to the next cell on the right"
+msgstr "...y pasar a la siguiente celda a la derecha"
+
+msgid "1:1 scale restored."
+msgstr "Escala 1:1 restaurada."
+
+msgid "<unnamed>"
+msgstr "<sin nombre>"
+
+msgid "A temporary autosave file exists, would you like to load it instead?"
+msgstr ""
+"Hay una copia temporal guardada automáticamente. ¿Desea abrirla en lugar del "
+"archivo original?"
+
+msgid "A&gent Socket"
+msgstr "Socket del a&gente"
+
+msgid "Add &Current Document as Template"
+msgstr "Añadir &documento actual como plantilla"
+
+msgid "Add Image"
+msgstr "Añadir imagen"
+
+msgid "Add Lobster scripts to the menu"
+msgstr "Añadir scripts de Lobster al menú"
+
+msgid "Add TreeSheets files to this menu as templates"
+msgstr "Añadir archivos de TreeSheets a este menú como plantillas"
+
+msgid "Add an image to the selected cell"
+msgstr "Añadir una imagen a la celda seleccionada"
+
+msgid "Add the file of the current document to this menu as a template"
+msgstr "Añadir el archivo del documento actual a este menú como plantilla"
+
+msgid "Adds a NxN grid to the selected cell"
+msgstr "Añade una cuadrícula de N×N a la celda seleccionada"
+
+msgid "Adds a grid to the selected cell"
+msgstr "Añade una cuadrícula a la celda seleccionada"
+
+msgid "Agent socket closed"
+msgstr "Socket del agente cerrado"
+
+#, c-format
+msgid "Agent socket: %s"
+msgstr "Socket del agente: %s"
+
+msgid "Align &automatically"
+msgstr "Alinear &automáticamente"
+
+msgid "Align &bottom"
+msgstr "Alinear a&bajo"
+
+msgid "Align &center"
+msgstr "&Centrar horizontalmente"
+
+msgid "Align &left"
+msgstr "Alinear a la &izquierda"
+
+msgid "Align &middle"
+msgstr "Centrar &verticalmente"
+
+msgid "Align &right"
+msgstr "Alinear a la &derecha"
+
+msgid "Align &top"
+msgstr "Alinear a&rriba"
+
+msgid "Align automatically (CTRL+SHIFT+d)"
+msgstr "Alinear automáticamente (Ctrl+Mayús+D)"
+
+msgid "Align bottom (CTRL+SHIFT+n)"
+msgstr "Alinear abajo (Ctrl+Mayús+N)"
+
+msgid "Align left (CTRL+SHIFT+l)"
+msgstr "Alinear a la izquierda (Ctrl+Mayús+L)"
+
+msgid "Align middle (CTRL+SHIFT+h)"
+msgstr "Centrar verticalmente (Ctrl+Mayús+H)"
+
+msgid "Align right (CTRL+SHIFT+r)"
+msgstr "Alinear a la derecha (Ctrl+Mayús+R)"
+
+msgid ""
+"Align right-to-left text (such as Arabic or Hebrew) right, and all other "
+"text left"
+msgstr ""
+"Alinear a la derecha los textos que se leen de derecha a izquierda (como el "
+"árabe o el hebreo) y a la izquierda los demás"
+
+msgid "Align the content of the cell at the bottom"
+msgstr "Alinear el contenido de la celda con el borde inferior"
+
+msgid "Align the content of the cell at the top"
+msgstr "Alinear el contenido de la celda con el borde superior"
+
+msgid ""
+"Align the content of the cell at the top, or in the middle in line style if "
+"it has no grid"
+msgstr ""
+"Alinear el contenido arriba o, en el estilo de líneas, centrarlo "
+"verticalmente si la celda no contiene una cuadrícula"
+
+msgid "Align the content of the cell in the middle"
+msgstr "Centrar verticalmente el contenido de la celda"
+
+msgid "Align the text of the cell left"
+msgstr "Alinear el texto de la celda a la izquierda"
+
+msgid "Align the text of the cell right"
+msgstr "Alinear el texto de la celda a la derecha"
+
+msgid "Align top (CTRL+SHIFT+y)"
+msgstr "Alinear arriba (Ctrl+Mayús+Y)"
+
+msgid "Align vertically aut&omatically"
+msgstr "Alinear verticalmente de f&orma automática"
+
+msgid "Align vertically automatically"
+msgstr "Alinear verticalmente de forma automática"
+
+msgid "Also colorize the inner grid border"
+msgstr "Colorear también el borde interior de la cuadrícula"
+
+msgid "Apply last border color"
+msgstr "Aplicar último color de borde"
+
+msgid "Apply last cell color"
+msgstr "Aplicar último color de celda"
+
+msgid "Apply last text color"
+msgstr "Aplicar último color de texto"
+
+msgid "At least one file could not be opened."
+msgstr "No se pudo abrir al menos uno de los archivos."
+
+msgid "Autoexport to HTML"
+msgstr "Exportación automática a HTML"
+
+msgid "Autoexport to PDF"
+msgstr "Exportación automática a PDF"
+
+msgid "Autoreload documents"
+msgstr "Recargar documentos automáticamente"
+
+msgid "Autosave"
+msgstr "Autoguardado"
+
+msgid "Autosave load"
+msgstr "Recuperar copia automática"
+
+msgid "Available languages"
+msgstr "Idiomas disponibles"
+
+msgid "Background color..."
+msgstr "Color de fondo..."
+
+msgid "Backup files"
+msgstr "Copias de seguridad"
+
+msgid "Bitmap copied to clipboard"
+msgstr "Mapa de bits copiado al portapapeles"
+
+msgid "Bold (CTRL+b)"
+msgstr "Negrita (Ctrl+B)"
+
+msgid "Border "
+msgstr "Borde "
+
+msgid "Border &0"
+msgstr "Borde &0"
+
+msgid "Border &1"
+msgstr "Borde &1"
+
+msgid "Border &2"
+msgstr "Borde &2"
+
+msgid "Border &3"
+msgstr "Borde &3"
+
+msgid "Border &4"
+msgstr "Borde &4"
+
+msgid "Border &5"
+msgstr "Borde &5"
+
+msgid "Border color operations"
+msgstr "Color del borde"
+
+msgid "Bubble Style Rendering"
+msgstr "Estilo de burbujas"
+
+msgid "Can only move this cell from a Nx1 or 1xN grid."
+msgstr "Solo se puede mover esta celda desde una cuadrícula de N×1 o 1×N."
+
+msgid "Can only move this cell into a Nx1 or 1xN grid."
+msgstr "Solo se puede mover esta celda a una cuadrícula de N×1 o 1×N."
+
+msgid "Can only swap a cell that has text."
+msgstr "Solo se pueden intercambiar celdas que contengan texto."
+
+msgid "Can paste or drop only exactly one file."
+msgstr "Solo se puede pegar o soltar un archivo a la vez."
+
+msgid ""
+"Can't sort: make a 1xN selection to indicate what column to sort on, and "
+"what rows to affect"
+msgstr ""
+"No se puede ordenar. Seleccione las filas que desea ordenar en una sola "
+"columna para indicar el criterio de ordenación."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Cancel text edits"
+msgstr "Cancelar cambios en el texto"
+
+msgid "Cannot decompress file."
+msgstr "No se puede descomprimir el archivo."
+
+msgid "Cannot move this cell up in the hierarchy."
+msgstr "No se puede subir esta celda de nivel en la jerarquía."
+
+msgid "Cannot open file."
+msgstr "No se puede abrir el archivo."
+
+msgid "Case-sensitive search"
+msgstr "Distinguir mayúsculas y minúsculas"
+
+msgid "Cell "
+msgstr "Celda "
+
+msgid "Cell color operations"
+msgstr "Color de celda"
+
+msgid "Cell operations"
+msgstr "Operaciones con celdas"
+
+msgid "Center (CTRL+SHIFT+e)"
+msgstr "Centrar horizontalmente (Ctrl+Mayús+E)"
+
+msgid "Center the text of the cell"
+msgstr "Centrar el texto de la celda"
+
+msgid "Change interface language"
+msgstr "Cambiar idioma de la interfaz"
+
+msgid "Change language..."
+msgstr "Cambiar idioma..."
+
+msgid ""
+"Change the image(s) scale to match DPI of the current display. Applies to "
+"all uses of this image."
+msgstr ""
+"Ajustar la escala de las imágenes a la resolución de la pantalla actual. "
+"Afecta a todas las copias de cada imagen."
+
+msgid ""
+"Change the image(s) size if it is too big or too small, by changing the size "
+"shown on screen. Applies to all uses of this image."
+msgstr ""
+"Cambiar el tamaño con el que se muestran las imágenes en pantalla. Afecta a "
+"todas las copias de cada imagen."
+
+msgid ""
+"Change the image(s) size if it is too big, by reducing the amount of pixels"
+msgstr "Reducir el tamaño de las imágenes disminuyendo el número de píxeles"
+
+msgid "Change the key binding of a menu item"
+msgstr "Cambiar el atajo de teclado de una opción de menú"
+
+msgid "Changes have been made, are you sure you wish to continue?"
+msgstr "Se han realizado cambios. ¿Desea continuar?"
+
+msgid "Check for &Updates..."
+msgstr "Buscar act&ualizaciones..."
+
+msgid "Check for Updates"
+msgstr "Buscar actualizaciones"
+
+msgid "Check whether there is a newer release of TreeSheets"
+msgstr "Comprobar si hay una versión más reciente de TreeSheets"
+
+msgid "Checking for updates..."
+msgstr "Buscando actualizaciones..."
+
+msgid "Choose CSV file to write"
+msgstr "Guardar archivo CSV"
+
+msgid "Choose HTML file to write"
+msgstr "Guardar archivo HTML"
+
+msgid "Choose Lobster file to write"
+msgstr "Guardar archivo de Lobster"
+
+msgid "Choose PDF file to write"
+msgstr "Guardar archivo PDF"
+
+msgid "Choose PNG file to write"
+msgstr "Guardar archivo PNG"
+
+msgid "Choose SVG file to write"
+msgstr "Guardar archivo SVG"
+
+msgid "Choose TSV file to write"
+msgstr "Guardar archivo TSV"
+
+msgid "Choose Text file to write"
+msgstr "Guardar archivo de texto"
+
+msgid "Choose TreeSheets file to save:"
+msgstr "Guardar archivo de TreeSheets:"
+
+msgid "Choose XML file to write"
+msgstr "Guardar archivo XML"
+
+msgid "Choose file:"
+msgstr "Seleccionar archivo:"
+
+msgid "Choose image file to save:"
+msgstr "Guardar imagen:"
+
+msgid "Choose one of the example documents that come with TreeSheets to open"
+msgstr "Abrir uno de los documentos de ejemplo incluidos en TreeSheets"
+
+msgid "Clear replace"
+msgstr "Borrar texto de reemplazo"
+
+msgid "Clear search"
+msgstr "Borrar búsqueda"
+
+msgid "Close current document"
+msgstr "Cerrar documento actual"
+
+msgid "Collapse Ce&lls"
+msgstr "Unir ce&ldas"
+
+msgid "Colorize inner grid border"
+msgstr "Colorear el borde interior de la cuadrícula"
+
+msgid "Colors"
+msgstr "Colores"
+
+msgid "Column width decreased."
+msgstr "Se redujo el ancho de la columna."
+
+msgid "Column width increased."
+msgstr "Se aumentó el ancho de la columna."
+
+msgid "Columns:"
+msgstr "Columnas:"
+
+msgid "Comma delimited text (CSV)..."
+msgstr "Texto separado por comas (CSV)..."
+
+msgid ""
+"Convert an NxN grid with repeating elements per column into an 1xN grid with "
+"hierarchy, useful to convert data from spreadsheets"
+msgstr ""
+"Convierte una cuadrícula de N×N con valores repetidos en cada columna en una "
+"jerarquía de 1×N. Útil para importar datos de hojas de cálculo"
+
+msgid "Cop&y Special"
+msgstr "Copia &especial"
+
+msgid "Copy (CTRL+c)"
+msgstr "Copiar (Ctrl+C)"
+
+msgid "Copy As Continuous Text"
+msgstr "Copiar como texto continuo"
+
+msgid "Copy as &SVG"
+msgstr "Copiar como &SVG"
+
+msgid "Copy selection"
+msgstr "Copiar selección"
+
+msgid ""
+"Copy the image of the selected cell to the clipboard, at its original size"
+msgstr ""
+"Copiar al portapapeles la imagen de la celda seleccionada en su tamaño "
+"original"
+
+msgid "Copy the selection as SVG vector graphics"
+msgstr "Copiar la selección como gráfico vectorial SVG"
+
+msgid "Copy with &Images"
+msgstr "Copiar con &imágenes"
+
+msgid "Copy without tiny cells and sub-grids"
+msgstr "Copiar sin celdas diminutas ni subcuadrículas"
+
+msgid "Corrupt PNG header."
+msgstr "Cabecera PNG dañada."
+
+msgid "Corrupt block header."
+msgstr "Cabecera de bloque dañada."
+
+#, c-format
+msgid "Could not check for updates: %s"
+msgstr "No se pudieron buscar actualizaciones: %s"
+
+msgid "Could not check for updates: no release found."
+msgstr "No se pudieron buscar actualizaciones: no se encontró ninguna versión."
+
+#, c-format
+msgid "Could not register the shortcut %s."
+msgstr "No se pudo registrar el atajo de teclado %s."
+
+msgid "Create a new document"
+msgstr "Crear un nuevo documento"
+
+msgid "Create a new document from a copy of a TreeSheets file"
+msgstr "Crear un documento a partir de una copia de un archivo de TreeSheets"
+
+msgid "Create backup file before document is saved to file"
+msgstr "Crear una copia de seguridad antes de guardar el documento"
+
+msgid "Creates a new level of hierarchy around the current selection"
+msgstr "Crea un nuevo nivel de jerarquía alrededor de la selección actual"
+
+msgid "Cu&t"
+msgstr "Cor&tar"
+
+msgid "Cursor"
+msgstr "Cursor"
+
+msgid "Cursor Left"
+msgstr "Mover el cursor a la izquierda"
+
+msgid "Cursor Right"
+msgstr "Mover el cursor a la derecha"
+
+msgid "Custom"
+msgstr "Personalizado"
+
+msgid "Custom dropdown color"
+msgstr "Color personalizado de la paleta"
+
+msgid "Cut selection"
+msgstr "Cortar selección"
+
+msgid "Date and time range"
+msgstr "Intervalo de fechas y horas"
+
+msgid "Decrease column width (ALT+mousewheel)"
+msgstr "Disminuir ancho de columna (Alt+rueda)"
+
+msgid "Decrease column width (no sub grids, CTRL+ALT+mousewheel)"
+msgstr "Disminuir ancho de columna (sin subcuadrículas, Ctrl+Alt+rueda)"
+
+msgid "Decrease text size (no sub grids, CTRL+SHIFT+mousewheel)"
+msgstr "Disminuir tamaño de texto (sin subcuadrículas, Ctrl+Mayús+rueda)"
+
+msgid "Default column width"
+msgstr "Ancho de columna predeterminado"
+
+msgid "Default column width..."
+msgstr "Ancho de columna predeterminado..."
+
+msgid "Default format when image is pasted from clipboard or dropped"
+msgstr ""
+"Formato predeterminado al pegar una imagen del portapapeles o soltarla en el "
+"documento"
+
+msgid "Default image format"
+msgstr "Formato de imagen predeterminado"
+
+msgid "Delete Before"
+msgstr "Eliminar hacia atrás"
+
+msgid "Delete Grid"
+msgstr "Eliminar cuadrícula"
+
+msgid "Delete Word After"
+msgstr "Eliminar palabra siguiente"
+
+msgid "Delete Word Before"
+msgstr "Eliminar palabra anterior"
+
+msgid ""
+"Deletes the column of cells after the selected grid line, or the row below"
+msgstr ""
+"Elimina la columna a la derecha de la línea seleccionada o la fila inferior"
+
+msgid ""
+"Deletes the column of cells before the selected grid line, or the row above"
+msgstr ""
+"Elimina la columna a la izquierda de la línea seleccionada o la fila superior"
+
+msgid "Deletes the entire word after the cursor"
+msgstr "Elimina la palabra completa después del cursor"
+
+msgid "Deletes the entire word before the cursor"
+msgstr "Elimina la palabra completa antes del cursor"
+
+msgid "Deletes the grids of the selected cells, keeping their text"
+msgstr ""
+"Elimina las cuadrículas de las celdas seleccionadas y conserva el texto de "
+"esas celdas"
+
+msgid "Discard Changes"
+msgstr "Descartar cambios"
+
+msgid "Edit &Note"
+msgstr "Editar n&ota"
+
+msgid "Edit Note (CTRL+e)"
+msgstr "Editar nota (Ctrl+E)"
+
+msgid "Edit operations"
+msgstr "Edición"
+
+msgid "Edit the note of the selected cell"
+msgstr "Edita la nota de la celda seleccionada"
+
+#, c-format
+msgid "Edited %s %s"
+msgstr "Editado %s %s"
+
+msgid "Embed as &JPEG"
+msgstr "Incrustar como &JPEG"
+
+msgid "Embed as &PNG"
+msgstr "Incrustar como &PNG"
+
+msgid ""
+"Embed the image(s) in the selected cells in JPEG format (reduces data size)"
+msgstr ""
+"Incrustar las imágenes de las celdas seleccionadas en formato JPEG para "
+"reducir el tamaño del archivo"
+
+msgid "Embed the image(s) in the selected cells in PNG format (default)"
+msgstr ""
+"Incrustar las imágenes de las celdas seleccionadas en formato PNG "
+"(predeterminado)"
+
+msgid "Empty to remove the link"
+msgstr "Deje el campo vacío para quitar el enlace"
+
+msgid "Encrypt the current document with a password when saving it"
+msgstr "Cifrar el documento actual con una contraseña al guardarlo"
+
+msgid "Encrypted document"
+msgstr "Documento cifrado"
+
+msgid "End date and time"
+msgstr "Fecha y hora de fin"
+
+msgid "End of line of text"
+msgstr "Fin de la línea de texto"
+
+msgid "End of text"
+msgstr "Fin del texto"
+
+msgid "English"
+msgstr "Inglés"
+
+msgid "Enter/exit text edit mode"
+msgstr "Entrar o salir del modo de edición de texto"
+
+msgid "Error encrypting file."
+msgstr "Error al cifrar el archivo."
+
+msgid "Error exporting to PDF file!"
+msgstr "Error al exportar a PDF."
+
+msgid "Error exporting to SVG file!"
+msgstr "Error al exportar a SVG."
+
+msgid "Error renaming temporary file."
+msgstr "Error al cambiar el nombre del archivo temporal."
+
+msgid ""
+"Error writing TreeSheets file! Would you like to save at a different "
+"location?"
+msgstr ""
+"No se pudo guardar el archivo de TreeSheets. ¿Desea guardarlo en otra "
+"ubicación?"
+
+msgid "Error writing image file!"
+msgstr "Error al guardar la imagen."
+
+msgid "Error writing image file! (try saving under new filename)."
+msgstr "No se pudo guardar la imagen. Intente guardarla con otro nombre."
+
+msgid "Error writing to file!"
+msgstr "Error al escribir en el archivo."
+
+msgid "Error writing to file."
+msgstr "Error al escribir en el archivo."
+
+#, c-format
+msgid "Evaluation error: \"%s\" is missing an argument"
+msgstr "Error de evaluación: falta un argumento para «%s»"
+
+#, c-format
+msgid "Evaluation error: nothing for \"%s\" to work on"
+msgstr "Error de evaluación: no hay datos para «%s»"
+
+#, c-format
+msgid "Evaluation error: the variable \"%s\" has no value"
+msgstr "Error de evaluación: la variable «%s» no tiene valor"
+
+#, c-format
+msgid "Evaluation error: unknown operation \"%s\""
+msgstr "Error de evaluación: operación desconocida «%s»"
+
+msgid "Evaluation finished."
+msgstr "Evaluación finalizada."
+
+msgid "Export &view as"
+msgstr "Exportar &vista como"
+
+msgid "Export cancelled."
+msgstr "Exportación cancelada."
+
+msgid "Export the curent view as HTML using nested tables and exported images"
+msgstr ""
+"Exportar la vista actual a HTML con tablas anidadas e imágenes en archivos "
+"separados"
+
+msgid "Export the current view as HTML as nested bullet points."
+msgstr "Exportar la vista actual a HTML con listas de viñetas anidadas."
+
+msgid ""
+"Export the current view as HTML as nested headers, suitable for importing "
+"into Word's outline mode"
+msgstr ""
+"Exportar la vista actual a HTML con títulos jerárquicos para importarla en "
+"la vista de esquema de Word"
+
+msgid ""
+"Export the current view as HTML using nested tables, that will look somewhat "
+"like the TreeSheet"
+msgstr ""
+"Exportar la vista actual a HTML con tablas anidadas para conservar un "
+"aspecto similar al de la hoja"
+
+msgid ""
+"Export the current view as XML (which can also be reimported without losing "
+"structure)"
+msgstr ""
+"Exportar la vista actual a XML para poder volver a importarla sin perder su "
+"estructura"
+
+msgid ""
+"Export the current view as an image. Useful for faithful renderings of the "
+"TreeSheet, and programs that don't accept any of the above options"
+msgstr ""
+"Exportar la vista actual como imagen para conservar el aspecto de la hoja o "
+"usarla en programas que no admiten los demás formatos"
+
+msgid ""
+"Export the current view as tree structured text, using spaces for each "
+"indentation level. Suitable for importing into mindmanagers and general text "
+"programs"
+msgstr ""
+"Exportar la vista actual como texto con espacios de sangría para cada nivel "
+"del árbol. Útil para importar datos en programas de mapas mentales y "
+"editores de texto"
+
+msgid "Export the current view to a PDF file."
+msgstr "Exportar la vista actual a un archivo PDF."
+
+msgid "Export the current view to a SVG vector file."
+msgstr "Exportar la vista actual a un archivo vectorial SVG."
+
+msgid ""
+"Export the grid of the current view as CSV, skipping sub-grids. Good for "
+"spreadsheets and databases (use the Flatten operation first to include sub-"
+"grids)"
+msgstr ""
+"Exportar la cuadrícula visible a CSV sin subcuadrículas. Útil para hojas de "
+"cálculo y bases de datos. Para incluir las subcuadrículas, use primero "
+"Aplanar"
+
+msgid ""
+"Export the grid of the current view as tab separated text, skipping sub-"
+"grids. Good for spreadsheets (use the Flatten operation first to include sub-"
+"grids)"
+msgstr ""
+"Exportar la cuadrícula visible como texto separado por tabulaciones, sin "
+"subcuadrículas. Útil para hojas de cálculo. Para incluir las subcuadrículas, "
+"use primero Aplanar"
+
+msgid ""
+"Export to a HTML file alongside the original TreeSheets file when document "
+"is saved"
+msgstr ""
+"Al guardar el documento, exportar un archivo HTML junto al archivo original "
+"de TreeSheets"
+
+msgid ""
+"Export to a HTML file with exported images alongside the original TreeSheets "
+"file when document is saved"
+msgstr ""
+"Al guardar el documento, exportar un archivo HTML y sus imágenes junto al "
+"archivo original de TreeSheets"
+
+msgid "Export with images"
+msgstr "Exportar con imágenes"
+
+msgid "Export without images"
+msgstr "Exportar sin imágenes"
+
+msgid "Extend Selection Columns Down"
+msgstr "Extender selección de columnas hacia abajo"
+
+msgid "Extend Selection Columns Up"
+msgstr "Extender selección de columnas hacia arriba"
+
+msgid "Extend Selection Down"
+msgstr "Extender selección hacia abajo"
+
+msgid "Extend Selection Full Columns"
+msgstr "Extender selección a columnas completas"
+
+msgid "Extend Selection Full Rows"
+msgstr "Extender selección a filas completas"
+
+msgid "Extend Selection Left"
+msgstr "Extender selección a la izquierda"
+
+msgid "Extend Selection Right"
+msgstr "Extender selección a la derecha"
+
+msgid "Extend Selection Rows Left"
+msgstr "Extender selección de filas a la izquierda"
+
+msgid "Extend Selection Rows Right"
+msgstr "Extender selección de filas a la derecha"
+
+msgid "Extend Selection Up"
+msgstr "Extender selección hacia arriba"
+
+msgid "Extend Selection Word Left"
+msgstr "Extender selección una palabra a la izquierda"
+
+msgid "Extend Selection Word Right"
+msgstr "Extender selección una palabra a la derecha"
+
+msgid "Extend Selection to End"
+msgstr "Extender selección hasta el final"
+
+msgid "Extend Selection to Start"
+msgstr "Extender selección hasta el inicio"
+
+msgid "Failed to get translation."
+msgstr "Error al obtener la traducción."
+
+msgid "Faster line rendering"
+msgstr "Trazado rápido de líneas"
+
+msgid "File Tabs on the bottom"
+msgstr "Pestañas de archivos en la parte inferior"
+
+msgid "File corrupted!"
+msgstr "Archivo dañado."
+
+msgid "File exported successfully."
+msgstr "Archivo exportado con éxito."
+
+msgid ""
+"File has been re-loaded because of modifications of another program / "
+"computer"
+msgstr ""
+"Se volvió a cargar el archivo porque otro programa o equipo lo modificó."
+
+msgid "File load error."
+msgstr "Error al cargar el archivo."
+
+msgid "File modification conflict!"
+msgstr "Conflicto al modificar el archivo"
+
+msgid "File of newer version."
+msgstr "El archivo se creó con una versión más reciente."
+
+msgid "File operations"
+msgstr "Operaciones con archivos"
+
+msgid "Filter"
+msgstr "Filtro"
+
+msgid "Filter by tags"
+msgstr "Filtrar por etiquetas"
+
+msgid "Find and replace in document"
+msgstr "Buscar y reemplazar en el documento"
+
+msgid "Find in document"
+msgstr "Buscar en el documento"
+
+msgid "Find operations"
+msgstr "Búsqueda"
+
+msgid "Fold All (CTRL+SHIFT+double-click)"
+msgstr "Plegar todo (Ctrl+Mayús+doble clic)"
+
+msgid "Folds the grid of the selected cell(s) recursively"
+msgstr ""
+"Pliega las cuadrículas de las celdas seleccionadas y todas sus subcuadrículas"
+
+msgid ""
+"Follows the link at the cursor or in the selected cell, or else opens its "
+"text in the browser"
+msgstr ""
+"Sigue el enlace situado bajo el cursor o en la celda seleccionada. Si no hay "
+"enlace, abre el texto de la celda en el navegador"
+
+msgid "Font..."
+msgstr "Fuente..."
+
+msgid "Formula "
+msgstr "Fórmula "
+
+msgid "Formula bar"
+msgstr "Barra de fórmulas"
+
+msgid "Found an image type that is not defined in this program."
+msgstr "El documento contiene un tipo de imagen no compatible."
+
+msgid "Go To &Matching Cell (Text)"
+msgstr "Ir a la celda &coincidente (texto)"
+
+msgid "Go To Matching Cell (Image)"
+msgstr "Ir a la celda coincidente (imagen)"
+
+msgid "Go To Matching Cell (Image, Reverse)"
+msgstr "Ir a la celda coincidente anterior (imagen)"
+
+msgid "Go To Matching Cell (Text, Reverse)"
+msgstr "Ir a la celda coincidente anterior (texto)"
+
+msgid "Go to Next Search Result"
+msgstr "Ir al siguiente resultado de búsqueda"
+
+msgid "Go to next filter match"
+msgstr "Ir a la siguiente coincidencia del filtro"
+
+msgid "Go to next search match"
+msgstr "Ir a la siguiente coincidencia de la búsqueda"
+
+msgid "Go to previous search match"
+msgstr "Ir a la coincidencia anterior de la búsqueda"
+
+msgid "Go to the document in the next tab"
+msgstr "Ir al documento en la siguiente pestaña"
+
+msgid "Go to the document in the previous tab"
+msgstr "Ir al documento en la pestaña anterior"
+
+msgid "Grid Style Rendering"
+msgstr "Estilo de cuadrícula"
+
+msgid "HTML (&Bullet points)..."
+msgstr "HTML (listas con &viñetas)..."
+
+msgid "HTML (&Outline)..."
+msgstr "HTML (&esquema)..."
+
+msgid "Hierarchy &Swap"
+msgstr "&Intercambiar niveles de la jerarquía"
+
+msgid ""
+"Hold CTRL while pressing right mouse button to quickly set a tag for the "
+"current cell using a popup menu"
+msgstr ""
+"Mantenga pulsada la tecla Ctrl y haga clic con el botón derecho para asignar "
+"una etiqueta a la celda actual desde el menú contextual"
+
+msgid ""
+"Hold Shift when choosing it to change the selected cells, not the ones inside"
+msgstr ""
+"Mantenga pulsada la tecla Mayús al elegir el estilo para aplicarlo solo a "
+"las celdas seleccionadas y no a las celdas anidadas"
+
+msgid "Horizontal Layout with Bubble Style Rendering"
+msgstr "Diseño horizontal con burbujas"
+
+msgid "Horizontal Layout with Grid Style Rendering"
+msgstr "Diseño horizontal con cuadrícula"
+
+msgid "Horizontal Layout with Line Style Rendering"
+msgstr "Diseño horizontal con líneas"
+
+msgid "Hover shadow"
+msgstr "Sombra al pasar el puntero"
+
+msgid "Hover zoom"
+msgstr "Zoom al pasar el puntero"
+
+msgid "How many pixels wide should a page be? (0 for auto fit)"
+msgstr ""
+"¿Cuántos píxeles de ancho debe tener una página? (0 para ajuste automático)"
+
+msgid "Image "
+msgstr "Imagen "
+
+msgid "Image Resize"
+msgstr "Redimensionar imagen"
+
+msgid "Image operations"
+msgstr "Operaciones con imágenes"
+
+msgid "Image(s) have been saved to disk."
+msgstr "Se guardaron las imágenes en el disco."
+
+msgid "Images in selected cells have been converted to JPEG format."
+msgstr ""
+"Las imágenes en las celdas seleccionadas se han convertido a formato JPEG."
+
+msgid "Images in selected cells have been converted to PNG format."
+msgstr ""
+"Las imágenes en las celdas seleccionadas se han convertido a formato PNG."
+
+msgid "Import from"
+msgstr "Importar desde"
+
+msgid "Increase column width (ALT+mousewheel)"
+msgstr "Aumentar ancho de columna (Alt+rueda)"
+
+msgid "Increase column width (no sub grids, CTRL+ALT+mousewheel)"
+msgstr "Aumentar ancho de columna (sin subcuadrículas, Ctrl+Alt+rueda)"
+
+msgid "Increase text size (no sub grids, CTRL+SHIFT+mousewheel)"
+msgstr "Aumentar tamaño de texto (sin subcuadrículas, Ctrl+Mayús+rueda)"
+
+msgid "Indented &Text..."
+msgstr "&Texto con sangría..."
+
+msgid "Indented text..."
+msgstr "Texto con sangría..."
+
+msgid "Insert New &NxN Grid"
+msgstr "Insertar cuadrícula de &N×N"
+
+msgid "Insert last image"
+msgstr "Insertar última imagen"
+
+msgid "Insert the last image that has been inserted before in TreeSheets."
+msgstr "Inserta la última imagen usada en TreeSheets."
+
+msgid "Interactive &tutorial"
+msgstr "&Tutorial interactivo"
+
+msgid "Internal error: unimplemented operation!"
+msgstr "Error interno: ¡operación no implementada!"
+
+msgid "Invert in dark mode"
+msgstr "Invertir en modo oscuro"
+
+msgid "Invert the document in dark mode"
+msgstr "Invertir el documento en modo oscuro"
+
+msgid ""
+"It seems that you are about to paste or drop a TreeSheets file. What would "
+"you like to do?"
+msgstr ""
+"Está a punto de pegar o soltar un archivo de TreeSheets. ¿Qué desea hacer?"
+
+msgid "Italic (CTRL+i)"
+msgstr "Cursiva (Ctrl+I)"
+
+msgid "JPEG"
+msgstr "JPEG"
+
+msgid "JPEG file is corrupted!"
+msgstr "El archivo JPEG está dañado."
+
+msgid "Keep previous filter matches"
+msgstr "Conservar las coincidencias del filtro anterior"
+
+msgid "Key binding"
+msgstr "Atajo de teclado"
+
+msgid "Key bindings..."
+msgstr "Atajos de teclado..."
+
+msgid "Keybinding cancelled."
+msgstr "Se canceló la asignación del atajo de teclado."
+
+msgid ""
+"Leave out tiny and filtered cells and all sub-grids when copying cells as "
+"text or HTML"
+msgstr ""
+"Omitir las celdas diminutas, las filtradas y todas las subcuadrículas al "
+"copiar celdas como texto o HTML"
+
+msgid ""
+"Let AI agents run Lobster scripts on the open document through a local socket"
+msgstr ""
+"Permitir que los agentes de IA ejecuten scripts de Lobster en el documento "
+"abierto mediante un socket local"
+
+msgid "Line Style Rendering"
+msgstr "Estilo de líneas"
+
+msgid "Link"
+msgstr "Enlace"
+
+msgid "Link (CTRL+K)"
+msgstr "Enlace (Ctrl+K)"
+
+msgid "Link to"
+msgstr "Enlazar con"
+
+msgid "Links"
+msgstr "Enlaces"
+
+msgid ""
+"Links the selected text to a web page, a file or the nearest cell with that "
+"text (CTRL+click follows it)"
+msgstr ""
+"Enlaza el texto seleccionado con una página web, un archivo o la celda más "
+"cercana con ese texto. Use Ctrl+clic para seguir el enlace"
+
+msgid "Load an interactive program operation reference in TreeSheets"
+msgstr "Abrir la referencia interactiva de operaciones de TreeSheets"
+
+msgid "Load an interactive tutorial in TreeSheets"
+msgstr "Abrir un tutorial interactivo en TreeSheets"
+
+#, c-format
+msgid "Loaded %s (%d cells, %d characters) in %lld milliseconds."
+msgstr "Se cargó %s (%d celdas, %d caracteres) en %lld milisegundos."
+
+msgid "Lobster Files (*.lobster)|*.lobster|All Files (*.*)|*.*"
+msgstr "Archivos Lobster (*.lobster)|*.lobster|Todos los archivos (*.*)|*.*"
+
+msgid ""
+"Make a 1xN selection to indicate which column to sort on, and which rows to "
+"affect"
+msgstr ""
+"Seleccione las filas que desea ordenar en una sola columna para indicar el "
+"criterio de ordenación"
+
+msgid "Make a hierarchy layout more vertical (default) or more horizontal"
+msgstr ""
+"Orientar la jerarquía en sentido vertical (predeterminado) u horizontal"
+
+msgid "Maximum number of launches reached."
+msgstr "Se alcanzó el límite de archivos o enlaces que se pueden abrir a la vez."
+
+msgid "Minimize on close"
+msgstr "Minimizar al cerrar"
+
+msgid "Minimize to tray"
+msgstr "Minimizar en la bandeja del sistema"
+
+msgid "More than one cell must be selected."
+msgstr "Se debe seleccionar más de una celda."
+
+msgid "Move Cells Down"
+msgstr "Mover celdas hacia abajo"
+
+msgid "Move Cells Left"
+msgstr "Mover celdas a la izquierda"
+
+msgid "Move Cells Right"
+msgstr "Mover celdas a la derecha"
+
+msgid "Move Cells Up"
+msgstr "Mover celdas hacia arriba"
+
+msgid "Move Selection Down"
+msgstr "Mover selección hacia abajo"
+
+msgid "Move Selection Down (DOWN)"
+msgstr "Mover selección hacia abajo (ABAJO)"
+
+msgid "Move Selection Left"
+msgstr "Mover selección a la izquierda"
+
+msgid "Move Selection Left (LEFT)"
+msgstr "Mover selección a la izquierda (IZQUIERDA)"
+
+msgid "Move Selection Right"
+msgstr "Mover selección a la derecha"
+
+msgid "Move Selection Right (RIGHT)"
+msgstr "Mover selección a la derecha (DERECHA)"
+
+msgid "Move Selection Up"
+msgstr "Mover selección hacia arriba"
+
+msgid "Move Selection Up (UP)"
+msgstr "Mover selección hacia arriba (ARRIBA)"
+
+msgid "Move to next cell"
+msgstr "Ir a la celda siguiente"
+
+msgid "Move to next cell (TAB)"
+msgstr "Ir a la celda siguiente (Tab)"
+
+msgid "Move to previous cell"
+msgstr "Ir a la celda anterior"
+
+msgid "Move to previous cell (SHIFT+TAB)"
+msgstr "Ir a la celda anterior (Mayús+Tab)"
+
+msgid "NOTE: key binding will take effect next run of TreeSheets."
+msgstr "El atajo de teclado se aplicará al reiniciar TreeSheets."
+
+msgid "Navigate in between cells with cursor keys"
+msgstr "Navegar entre celdas con las teclas de dirección"
+
+msgid "Nearest cell with this text"
+msgstr "Celda más cercana con este texto"
+
+msgid "New (CTRL+n)"
+msgstr "Nuevo (Ctrl+N)"
+
+msgid "New Grid (INS)"
+msgstr "Nueva cuadrícula (Ins)"
+
+msgid "New Sheet"
+msgstr "Nueva hoja"
+
+msgid "New file cancelled."
+msgstr "Se canceló la creación del archivo."
+
+msgid "New from &Template"
+msgstr "Nuevo a partir de p&lantilla"
+
+msgid "New subgrid"
+msgstr "Nueva subcuadrícula"
+
+msgid "No autoexport"
+msgstr "Sin exportación automática"
+
+msgid "No image found to convert"
+msgstr "No se encontraron imágenes para convertir"
+
+msgid "No image in this cell."
+msgstr "No hay imagen en esta celda."
+
+msgid "No matches for filter."
+msgstr "No hay coincidencias para el filtro."
+
+msgid "No matches for search."
+msgstr "No hay coincidencias para la búsqueda."
+
+msgid "No matching cell found!"
+msgstr "¡No se encontró ninguna celda coincidente!"
+
+msgid "No search string."
+msgstr "Sin cadena de búsqueda."
+
+msgid "No search."
+msgstr "Sin búsqueda."
+
+msgid "No style to paste."
+msgstr "No hay estilo para pegar."
+
+msgid "No subgrid created."
+msgstr "No se creó ninguna subcuadrícula."
+
+msgid "No text in this cell."
+msgstr "No hay texto en esta celda."
+
+msgid "No text selected."
+msgstr "No hay texto seleccionado."
+
+msgid "No text to search for."
+msgstr "No hay texto para buscar."
+
+msgid "Not a TreeSheets file."
+msgstr "No es un archivo de TreeSheets."
+
+msgid "Note"
+msgstr "Nota"
+
+msgid "Note operations"
+msgstr "Notas"
+
+msgid "Nothing more to redo."
+msgstr "Nada más que rehacer."
+
+msgid "Nothing more to undo."
+msgstr "Nada más que deshacer."
+
+msgid ""
+"Now viewing TreeSheet to fit to the screen exactly, press F12 to return to "
+"normal."
+msgstr ""
+"La hoja se ha ajustado a la pantalla. Pulse F12 para volver a la vista "
+"normal."
+
+msgid "Open &file"
+msgstr "Abrir &archivo"
+
+msgid "Open (CTRL+o)"
+msgstr "Abrir (Ctrl+O)"
+
+msgid "Open TreeSheets file"
+msgstr "Abrir archivo de TreeSheets"
+
+msgid "Open an existing document"
+msgstr "Abrir un documento existente"
+
+msgid "Open border colors"
+msgstr "Abrir la paleta de colores de borde"
+
+msgid "Open cell colors"
+msgstr "Abrir la paleta de colores de celda"
+
+msgid "Open e&xample..."
+msgstr "Abrir e&jemplo..."
+
+msgid "Open file cancelled."
+msgstr "Apertura de archivo cancelada."
+
+msgid "Open from &Menu..."
+msgstr "Abrir desde el &menú..."
+
+msgid "Open from Menu"
+msgstr "Abrir desde el menú"
+
+msgid "Open image dropdown"
+msgstr "Abrir la lista de imágenes"
+
+msgid "Open link in &browser"
+msgstr "Abrir enlace en el &navegador"
+
+msgid "Open text colors"
+msgstr "Abrir la paleta de colores de texto"
+
+msgid "Open the Lobster script reference in browser"
+msgstr "Abrir la referencia de scripts de Lobster en el navegador"
+
+msgid "Open the tutorial web page in browser"
+msgstr "Abrir la página web del tutorial en el navegador"
+
+msgid ""
+"Opens up the text from the selected cell in default application for the file "
+"type"
+msgstr ""
+"Abre el texto de la celda seleccionada en la aplicación predeterminada para "
+"el tipo de archivo"
+
+msgid "Operation reference"
+msgstr "Referencia de operaciones"
+
+msgid "Operations"
+msgstr "Operaciones"
+
+msgid "PNG"
+msgstr "PNG"
+
+msgid ""
+"PNG decode failed on some images in this document\n"
+"They have been replaced by red squares."
+msgstr ""
+"No se pudieron decodificar algunas imágenes PNG de este documento.\n"
+"Se han sustituido por cuadrados rojos."
+
+msgid "PNG decoder failure"
+msgstr "Fallo del decodificador PNG"
+
+msgid "PNG file (*.png)|*.png|JPEG file (*.jpg)|*.jpg|All Files (*.*)|*.*"
+msgstr ""
+"Archivo PNG (*.png)|*.png|Archivo JPEG (*.jpg)|*.jpg|Todos los archivos "
+"(*.*)|*.*"
+
+msgid "Page Setup..."
+msgstr "Configuración de página..."
+
+#, c-format
+msgid "Password for %s:"
+msgstr "Contraseña de %s:"
+
+msgid ""
+"Password to encrypt this document with when saving (leave empty to save it "
+"unencrypted):"
+msgstr ""
+"Contraseña para cifrar el documento al guardarlo (deje el campo vacío para "
+"guardarlo sin cifrar):"
+
+msgid "Password unchanged."
+msgstr "La contraseña no ha cambiado."
+
+msgid "Paste &without Styles"
+msgstr "Pegar &sin estilos"
+
+msgid "Paste (CTRL+v)"
+msgstr "Pegar (Ctrl+V)"
+
+msgid "Paste Speci&al"
+msgstr "Pegado especi&al"
+
+msgid "Paste Style Only"
+msgstr "Pegar solo el estilo"
+
+msgid "Paste Style Only (CTRL+SHIFT+v)"
+msgstr "Pegar solo el estilo (Ctrl+Mayús+V)"
+
+msgid "Paste as &Text"
+msgstr "Pegar como &texto"
+
+msgid "Paste as Tab-Separated &Grid"
+msgstr "Pegar como &cuadrícula separada por tabulaciones"
+
+msgid "Paste clipboard contents"
+msgstr "Pegar contenido del portapapeles"
+
+msgid "Paste file path"
+msgstr "Pegar ruta de archivo"
+
+msgid "Paste or type Lobster code and run it"
+msgstr "Pegar o escribir código de Lobster y ejecutarlo"
+
+msgid ""
+"Paste the copied cells with the styles of the cells around them, as new "
+"cells get"
+msgstr ""
+"Pegar las celdas copiadas con el estilo de las celdas vecinas, como si "
+"fueran nuevas"
+
+msgid ""
+"Paste the text of the clipboard as a grid, with tabs separating the columns "
+"and lines separating the rows"
+msgstr ""
+"Pegar el texto del portapapeles como cuadrícula. Las tabulaciones separan "
+"las columnas y los saltos de línea separan las filas"
+
+msgid "Paste the text of the clipboard without the styles of the copied cells"
+msgstr "Pegar el texto del portapapeles sin los estilos de las celdas copiadas"
+
+msgid "Please enable (Options -> Show Toolbar) to use replace."
+msgstr "Active Opciones > Barra de herramientas para reemplazar texto."
+
+msgid "Please enable (Options -> Show Toolbar) to use search."
+msgstr "Active Opciones > Barra de herramientas para buscar texto."
+
+msgid "Please enter the default column width:"
+msgstr "Indique el ancho de columna predeterminado:"
+
+msgid "Please enter the new image width:"
+msgstr "Indique el nuevo ancho de la imagen:"
+
+msgid "Please enter the new key binding string"
+msgstr "Introduzca el nuevo atajo de teclado"
+
+msgid "Please enter the percentage you want the image scaled by:"
+msgstr "Indique el porcentaje de escala de la imagen:"
+
+msgid "Please pick a menu item to change the key binding for"
+msgstr "Elija la opción de menú cuyo atajo de teclado desea cambiar"
+
+msgid "Please save the document first."
+msgstr "Guarde primero el documento."
+
+msgid "Please select Lobster script file(s):"
+msgstr "Seleccione los scripts de Lobster:"
+
+msgid "Please select TreeSheets file(s) to load:"
+msgstr "Seleccione los archivos de TreeSheets que desea abrir:"
+
+msgid "Please select an image file:"
+msgstr "Seleccione un archivo de imagen:"
+
+msgid "Please select example file(s) to load:"
+msgstr "Seleccione los archivos de ejemplo que desea abrir:"
+
+msgid "Please select file(s) to import:"
+msgstr "Seleccione los archivos que desea importar:"
+
+msgid "Please select the Lobster script to open:"
+msgstr "Seleccione el script de Lobster que desea abrir:"
+
+msgid "Please select the Lobster script to run:"
+msgstr "Seleccione el script de Lobster que desea ejecutar:"
+
+msgid "Please select the TreeSheets file(s) to add as templates:"
+msgstr ""
+"Seleccione los archivos de TreeSheets que desea añadir como plantillas:"
+
+msgid "Please select the TreeSheets file(s) to create documents from:"
+msgstr ""
+"Seleccione los archivos de TreeSheets a partir de los cuales desea crear "
+"documentos:"
+
+msgid "Please select the datetime range."
+msgstr "Seleccione el intervalo de fechas y horas."
+
+msgid "Please select the language for the interface (requires restart)."
+msgstr ""
+"Seleccione el idioma de la interfaz. El cambio se aplicará al reiniciar "
+"TreeSheets."
+
+msgid "Please select the script to open:"
+msgstr "Seleccione el script que desea abrir:"
+
+msgid "Please select the script you want to remove from the list:"
+msgstr "Seleccione el script que desea quitar de la lista:"
+
+msgid "Please select the template you want to remove from the list:"
+msgstr "Seleccione la plantilla que desea quitar de la lista:"
+
+msgid "Press F11 to exit fullscreen mode."
+msgstr "Pulse F11 para salir del modo de pantalla completa."
+
+msgid "Previous tab"
+msgstr "Pestaña anterior"
+
+msgid "Print Preview"
+msgstr "Vista previa de impresión"
+
+msgid "Print preview..."
+msgstr "Vista previa de impresión..."
+
+msgid "Quit this program"
+msgstr "Salir de este programa"
+
+msgid "Radius &0"
+msgstr "Radio &0"
+
+msgid "Radius &1"
+msgstr "Radio &1"
+
+msgid "Radius &2"
+msgstr "Radio &2"
+
+msgid "Radius &3"
+msgstr "Radio &3"
+
+msgid "Radius &4"
+msgstr "Radio &4"
+
+msgid "Radius &5"
+msgstr "Radio &5"
+
+msgid "Radius &6"
+msgstr "Radio &6"
+
+msgid "Re&move from Menu..."
+msgstr "&Quitar del menú..."
+
+msgid ""
+"Reload when another computer has changed a file (if you have made changes, "
+"asks)"
+msgstr ""
+"Recargar los archivos que otro equipo haya modificado. Si hay cambios "
+"locales, preguntar antes de recargar"
+
+msgid "Remo&ve"
+msgstr "&Eliminar"
+
+msgid "Remove a template from this menu"
+msgstr "Quitar una plantilla de este menú"
+
+msgid "Remove image(s) from the selected cells"
+msgstr "Eliminar las imágenes de las celdas seleccionadas"
+
+msgid "Remove script from list in the menu"
+msgstr "Quitar el script de la lista del menú"
+
+msgid "Remove script from list..."
+msgstr "Quitar script de la lista..."
+
+msgid "Remove template from list..."
+msgstr "Quitar plantilla de la lista..."
+
+msgid "Render document centered"
+msgstr "Centrar el documento"
+
+msgid "Repeat the password:"
+msgstr "Repita la contraseña:"
+
+msgid "Replace "
+msgstr "Reemplazar "
+
+msgid "Replace &All"
+msgstr "Reemplazar &todo"
+
+msgid "Replace All"
+msgstr "Reemplazar todo"
+
+msgid "Replace in Current &Selection"
+msgstr "Reemplazar en la se&lección actual"
+
+msgid "Replace in Current Selection && &Jump Next"
+msgstr "Reemplazar en la selección actual e ir a la si&guiente coincidencia"
+
+msgid "Replace in selection"
+msgstr "Reemplazar en la selección"
+
+msgid "Replace operations"
+msgstr "Reemplazo"
+
+msgid "Reset &colors"
+msgstr "Restablecer c&olores"
+
+msgid "Reset column widths"
+msgstr "Restablecer anchos de columna"
+
+msgid "Reset the column widths in the selection to the default column width"
+msgstr "Restablecer el ancho predeterminado de las columnas seleccionadas"
+
+msgid "Reset the toolbar appearance"
+msgstr "Restablece la apariencia de la barra de herramientas"
+
+msgid "Reset toolbar"
+msgstr "Restablecer barra de herramientas"
+
+msgid "Restrict search and replace to view"
+msgstr "Limitar la búsqueda y el reemplazo a la vista actual"
+
+msgid "Rows:"
+msgstr "Filas:"
+
+msgid "Run"
+msgstr "Ejecutar"
+
+msgid "Run &Code..."
+msgstr "Ejecutar &código..."
+
+msgid "Run Lobster code"
+msgstr "Ejecutar código de Lobster"
+
+msgid "Run a Lobster script without adding it to the menu"
+msgstr "Ejecutar un script de Lobster sin añadirlo al menú"
+
+msgid "S&cript"
+msgstr "S&cripts"
+
+msgid "SVG copied to clipboard"
+msgstr "SVG copiado al portapapeles"
+
+msgid "Save &As..."
+msgstr "Guardar c&omo..."
+
+msgid "Save (CTRL+s)"
+msgstr "Guardar (Ctrl+S)"
+
+msgid "Save All"
+msgstr "Guardar todo"
+
+msgid "Save and &Add to Menu"
+msgstr "Guardar y aña&dir al menú"
+
+msgid "Save and Close"
+msgstr "Guardar y cerrar"
+
+msgid "Save as..."
+msgstr "Guardar como..."
+
+msgid "Save cancelled."
+msgstr "Guardado cancelado."
+
+msgid ""
+"Save changed documents when the window is minimized or TreeSheets is closed"
+msgstr ""
+"Guardar los documentos modificados al minimizar la ventana o salir de "
+"TreeSheets"
+
+msgid "Save current document"
+msgstr "Guardar documento actual"
+
+msgid "Save current document with a different filename"
+msgstr "Guardar el documento actual con otro nombre"
+
+msgid ""
+"Save image(s) from selected cell(s) to disk. Multiple images will be saved "
+"with a counter appended to each file name."
+msgstr ""
+"Guardar las imágenes de las celdas seleccionadas en el disco. Si hay varias, "
+"se añadirá un número a cada nombre de archivo."
+
+msgid "Save on minimize and exit"
+msgstr "Guardar al minimizar y al salir"
+
+msgid "Save open documents periodically to temporary files"
+msgstr "Guardar documentos abiertos periódicamente en archivos temporales"
+
+#, c-format
+msgid "Saved %s successfully (in %lld milliseconds)."
+msgstr "Se guardó %s en %lld milisegundos."
+
+msgid "Scale (&display only)"
+msgstr "Escala de &visualización"
+
+msgid "Scale (re-sa&mple pixels, by %)"
+msgstr "Escalar por porcentaje (re&muestrear píxeles)"
+
+msgid "Scale (re-sample pixels, by &width)"
+msgstr "Escalar por a&ncho (remuestrear píxeles)"
+
+msgid "Scroll Down (mousewheel)"
+msgstr "Desplazar hacia abajo (rueda del ratón)"
+
+msgid "Scroll Left"
+msgstr "Desplazar a la izquierda"
+
+msgid "Scroll Right"
+msgstr "Desplazar a la derecha"
+
+msgid "Scroll Sheet"
+msgstr "Desplazar hoja"
+
+msgid "Scroll Up (mousewheel)"
+msgstr "Desplazar hacia arriba (rueda del ratón)"
+
+msgid "Search "
+msgstr "Buscar "
+
+msgid ""
+"Search and replace in the visible content of the current view (no folded "
+"grids, no tiny cells)"
+msgstr ""
+"Buscar y reemplazar solo en el contenido visible de la vista actual, sin "
+"incluir cuadrículas plegadas ni celdas diminutas"
+
+msgid "Search results"
+msgstr "Resultados de búsqueda"
+
+msgid "Select &Parent"
+msgstr "Seleccionar celda &padre"
+
+msgid "Select &all in current grid/cell"
+msgstr "Seleccionar &todo en la cuadrícula o celda actual"
+
+msgid "Select First &Child"
+msgstr "Seleccionar primera celda &hija"
+
+msgid "Selected grid is not a table: cells must not already have sub-grids."
+msgstr ""
+"La cuadrícula seleccionada no es una tabla: sus celdas ya contienen "
+"subcuadrículas."
+
+msgid "Semi-Colon delimited text (CSV)..."
+msgstr "Texto separado por punto y coma (CSV)..."
+
+msgid "Set Grid Border Width"
+msgstr "Grosor del borde de la cuadrícula"
+
+msgid "Set Pass&word..."
+msgstr "Establecer con&traseña..."
+
+msgid "Set Password"
+msgstr "Establecer contraseña"
+
+msgid "Set Print Scale"
+msgstr "Establecer escala de impresión"
+
+msgid "Set Print Scale..."
+msgstr "Establecer escala de impresión..."
+
+msgid ""
+"Set a custom color for the color dropdowns from the selected cell background"
+msgstr ""
+"Usar el color de fondo de la celda seleccionada como color personalizado de "
+"las paletas"
+
+msgid "Set the color for the document background"
+msgstr "Establecer el color para el fondo del documento"
+
+msgid ""
+"Set the colors of the cursor, hover shadow, search results, operations and "
+"the custom color of the color dropdowns"
+msgstr ""
+"Configurar los colores del cursor, la sombra al pasar el puntero, los "
+"resultados de búsqueda, las operaciones y el color personalizado de las "
+"paletas"
+
+msgid "Set the default column width for a new grid"
+msgstr "Definir el ancho de columna predeterminado para las cuadrículas nuevas"
+
+msgid "Set the font the document text is displayed with"
+msgstr "Establecer la fuente con la que se muestra el texto del documento"
+
+msgid "Set the font the typewriter text is displayed with."
+msgstr "Elegir la fuente del texto monoespaciado"
+
+msgid "Shade the cell the mouse pointer hovers over"
+msgstr "Sombrear la celda sobre la que se encuentra el puntero"
+
+#, no-c-format
+msgid "Show 1% less than the last filter"
+msgstr "Mostrar un 1 % menos que en el último filtro"
+
+#, no-c-format
+msgid "Show 1% more than the last filter"
+msgstr "Mostrar un 1 % más que en el último filtro"
+
+#, no-c-format
+msgid "Show 10% of last edits"
+msgstr "Mostrar el 10 % de los cambios más recientes"
+
+#, no-c-format
+msgid "Show 20% of last edits"
+msgstr "Mostrar el 20 % de los cambios más recientes"
+
+#, no-c-format
+msgid "Show 5% of last edits"
+msgstr "Mostrar el 5 % de los cambios más recientes"
+
+#, no-c-format
+msgid "Show 50% of last edits"
+msgstr "Mostrar el 50 % de los cambios más recientes"
+
+msgid "Show About dialog"
+msgstr "Mostrar el diálogo Acerca de"
+
+msgid "Show and hide from any application"
+msgstr "Mostrar y ocultar desde cualquier aplicación"
+
+msgid "Show cells with any of these tags:"
+msgstr "Mostrar las celdas que tengan alguna de estas etiquetas:"
+
+msgid "Show cells with notes"
+msgstr "Mostrar celdas con notas"
+
+msgid "Show cells with tags..."
+msgstr "Mostrar celdas con etiquetas..."
+
+msgid "Show cells with the same cell color"
+msgstr "Mostrar celdas del mismo color"
+
+msgid "Show cells with the same style"
+msgstr "Mostrar celdas con el mismo estilo"
+
+msgid "Show cells with the same text"
+msgstr "Mostrar celdas con el mismo texto"
+
+msgid "Show entire row on match"
+msgstr "Mostrar la fila completa si hay una coincidencia"
+
+msgid "Show last edits in specific date range"
+msgstr "Mostrar los últimos cambios en un intervalo de fechas"
+
+msgid "Show only cells in current search"
+msgstr "Mostrar solo las celdas que coincidan con la búsqueda"
+
+msgid "Show sub-grids on match"
+msgstr "Mostrar las subcuadrículas de las celdas coincidentes"
+
+msgid "Show the cells whose text is one of the checked tags"
+msgstr ""
+"Mostrar las celdas cuyo texto coincida con alguna de las etiquetas marcadas"
+
+msgid ""
+"Show the matches of a new filter in addition to those of the active filter"
+msgstr ""
+"Mostrar las coincidencias del nuevo filtro además de las del filtro activo"
+
+msgid "Shrink text in nested grids"
+msgstr "Reducir el texto de las cuadrículas anidadas"
+
+msgid "Single click maximize from tray"
+msgstr "Maximizar desde la bandeja con un solo clic"
+
+#, c-format
+msgid "Size %s"
+msgstr "Tamaño: %s"
+
+msgid "Some icons are based on vscode-icons by Microsoft (CC BY 4.0):"
+msgstr "Algunos iconos se basan en vscode-icons de Microsoft (CC BY 4.0):"
+
+msgid "Sort &Ascending"
+msgstr "Ordenar de forma as&cendente"
+
+msgid "Sort &Descending"
+msgstr "Ordenar de forma &descendente"
+
+msgid "Split cell at the cursor"
+msgstr "Dividir celda en la posición del cursor"
+
+msgid "Splits the text into two cells side by side in a subgrid"
+msgstr "Divide el texto en dos celdas contiguas dentro de una subcuadrícula"
+
+msgid "Start date and time"
+msgstr "Fecha y hora de inicio"
+
+msgid "Start minimized"
+msgstr "Iniciar minimizado"
+
+msgid "Start of line of text"
+msgstr "Inicio de la línea de texto"
+
+msgid "Start of text"
+msgstr "Inicio del texto"
+
+msgid "Start the application minimized"
+msgstr "Iniciar la aplicación minimizada"
+
+msgid ""
+"Starts the cell text with a checkbox, ticks it, or removes it (a click on it "
+"ticks or unticks it)"
+msgstr ""
+"Añade una casilla al inicio del texto, la marca o la elimina. Haga clic en "
+"la casilla para marcarla o desmarcarla"
+
+msgid "Statusbar"
+msgstr "Barra de estado"
+
+msgid "Strikethrough (CTRL+t)"
+msgstr "Tachado (Ctrl+T)"
+
+msgid "Swap all cells with this text at this level (or above) with the parent"
+msgstr ""
+"Intercambia las celdas con este texto en este nivel o en niveles superiores "
+"con sus respectivas celdas padre"
+
+msgid "Swap mousewheel scrolling and zooming"
+msgstr ""
+"Intercambiar las funciones de desplazamiento y zoom de la rueda del ratón"
+
+msgid "System Default"
+msgstr "Predeterminado del sistema"
+
+msgid "Tab &delimited text (TSV, flat)..."
+msgstr "Texto separa&do por tabulaciones (TSV, sin subcuadrículas)..."
+
+msgid "Tab delimited text..."
+msgstr "Texto separado por tabulaciones..."
+
+msgid "Tag"
+msgstr "Etiqueta"
+
+msgid ""
+"Takes a hierarchy (nested 1xN or Nx1 grids) and converts it into a flat NxN "
+"grid, useful for export to spreadsheets"
+msgstr ""
+"Convierte una jerarquía de cuadrículas de 1×N o N×1 en una cuadrícula plana "
+"de N×N. Útil para exportar a hojas de cálculo"
+
+msgid "Text "
+msgstr "Texto "
+
+msgid "Text &Editing"
+msgstr "Edición de te&xto"
+
+msgid "Text &alignment"
+msgstr "&Alineación del texto"
+
+msgid "Text Sizing"
+msgstr "Tamaño del texto"
+
+msgid "Text Style"
+msgstr "Estilo de texto"
+
+msgid "Text alignment operations"
+msgstr "Alineación del texto"
+
+msgid "Text color operations"
+msgstr "Color del texto"
+
+msgid "Text has been replaced."
+msgstr "El texto ha sido reemplazado."
+
+msgid "Text size decreased."
+msgstr "Se redujo el tamaño del texto."
+
+msgid "Text size increased."
+msgstr "Se aumentó el tamaño del texto."
+
+msgid "Text style operations"
+msgstr "Estilo del texto"
+
+msgid "The Free Form Hierarchical Information Organizer"
+msgstr "Organizador de información con jerarquías de estructura libre"
+
+msgid "The browser could not open at least one link."
+msgstr "El navegador no pudo abrir al menos un enlace."
+
+msgid "The document will be encrypted when saved."
+msgstr "El documento se cifrará al guardarlo."
+
+msgid "The document will be saved unencrypted."
+msgstr "El documento se guardará sin cifrar."
+
+msgid "The link could not be opened."
+msgstr "No se pudo abrir el enlace."
+
+msgid "The passwords differ."
+msgstr "Las contraseñas no coinciden."
+
+msgid "There are no images in the selection."
+msgstr "No hay imágenes en la selección."
+
+msgid "There are no tags in this document."
+msgstr "No hay etiquetas en este documento."
+
+msgid "There is no content to collapse."
+msgstr "No hay contenido que unir."
+
+msgid "This operation doesn't work on thin selections."
+msgstr "Esta operación no se puede aplicar a una línea de la cuadrícula."
+
+msgid "This operation requires a cell that contains a grid."
+msgstr "Esta operación requiere una celda que contenga una cuadrícula."
+
+msgid "This operation requires a selection."
+msgstr "Esta operación requiere una selección."
+
+msgid "This operation works on a single selected cell only."
+msgstr "Seleccione una sola celda para realizar esta operación."
+
+msgid "Toggle &Fullscreen View"
+msgstr "Alternar &pantalla completa"
+
+msgid "Toggle Fold (CTRL+double-click)"
+msgstr "Plegar o desplegar (Ctrl+doble clic)"
+
+msgid "Toggle Vertical Layout"
+msgstr "Alternar diseño vertical"
+
+msgid "Toggle cell &BOLD"
+msgstr "&Negrita"
+
+msgid "Toggle cell &ITALIC"
+msgstr "&Cursiva"
+
+msgid "Toggle cell &strikethrough"
+msgstr "&Tachado"
+
+msgid "Toggle cell &typewriter"
+msgstr "&Monoespaciado"
+
+msgid "Toggle cell &underlined"
+msgstr "&Subrayado"
+
+msgid "Toggle todo chec&kbox"
+msgstr "Alternar casilla de tar&ea"
+
+msgid "Toggle whether documents are rendered centered or left aligned"
+msgstr "Mostrar los documentos centrados o alineados a la izquierda"
+
+msgid "Toggle whether file tabs are shown on top or on bottom of the documents"
+msgstr "Mostrar las pestañas encima o debajo de los documentos"
+
+msgid "Toggle whether lines are drawn solid (faster rendering) or dashed"
+msgstr "Dibujar líneas continuas (más rápido) o discontinuas"
+
+msgid "Toggle whether only one click is required to maximize from system tray"
+msgstr "Maximizar la ventana con un solo clic en la bandeja del sistema"
+
+msgid "Toggle whether statusbar is shown below the documents"
+msgstr "Mostrar u ocultar la barra de estado bajo los documentos"
+
+msgid "Toggle whether text gets smaller the deeper a grid is nested"
+msgstr ""
+"Reducir el tamaño del texto con cada nivel de anidación de la cuadrícula"
+
+msgid ""
+"Toggle whether the cursor keys are used for navigation in addition to text "
+"editing"
+msgstr ""
+"Usar las teclas de dirección tanto para navegar entre celdas como para "
+"editar texto"
+
+msgid "Toggle whether the window is minimized instead of closed"
+msgstr "Minimizar la ventana en lugar de cerrarla"
+
+msgid "Toggle whether toolbar is shown between menu bar and documents"
+msgstr ""
+"Mostrar u ocultar la barra de herramientas entre la barra de menús y los "
+"documentos"
+
+msgid "Toggles showing the grid of the selected cell(s)"
+msgstr "Muestra u oculta las cuadrículas de las celdas seleccionadas"
+
+msgid "Toogle whether window is minimized to system tray"
+msgstr "Minimizar la ventana en la bandeja del sistema"
+
+msgid "Toolbar"
+msgstr "Barra de herramientas"
+
+#, c-format
+msgid ""
+"TreeSheets %s is available, you have %s.\n"
+"Do you want to open its download page?"
+msgstr ""
+"TreeSheets %s está disponible. Tiene instalada la versión %s.\n"
+"¿Desea abrir la página de descarga?"
+
+#, c-format
+msgid "TreeSheets %s is the latest version."
+msgstr "TreeSheets %s es la versión más reciente."
+
+msgid "TreeSheets Files (*.cts)|*.cts|All Files (*.*)|*.*"
+msgstr "Archivos de TreeSheets (*.cts)|*.cts|Todos los archivos (*.*)|*.*"
+
+msgid "Turn filter &off"
+msgstr "Desactivar filtr&o"
+
+msgid "Tutorial &web page"
+msgstr "Página &web del tutorial"
+
+msgid "Tutorial web page could not be found."
+msgstr "No se encontró la página web del tutorial."
+
+msgid "Typewriter (CTRL+ALT+t)"
+msgstr "Monoespaciado (Ctrl+Alt+T)"
+
+msgid "Typewriter font..."
+msgstr "Fuente monoespaciada..."
+
+msgid "Underline (CTRL+u)"
+msgstr "Subrayado (Ctrl+U)"
+
+msgid "Undo (CTRL+z)"
+msgstr "Deshacer (Ctrl+Z)"
+
+msgid "Unfold All (CTRL+SHIFT+double-click)"
+msgstr "Desplegar todo (Ctrl+Mayús+doble clic)"
+
+msgid "Unfolds the grid of the selected cell(s) recursively"
+msgstr ""
+"Despliega las cuadrículas de las celdas seleccionadas y todas sus "
+"subcuadrículas"
+
+msgid "Uses"
+msgstr "Bibliotecas utilizadas"
+
+msgid "Variable &Assign"
+msgstr "&Asignar variable"
+
+msgid "Variable &Read"
+msgstr "&Leer variable"
+
+msgid "Variable assignments"
+msgstr "Asignaciones de variables"
+
+msgid "Variable reads"
+msgstr "Lecturas de variables"
+
+msgid "Vertical Layout with Bubble Style Rendering"
+msgstr "Diseño vertical con burbujas"
+
+msgid "Vertical Layout with Grid Style Rendering"
+msgstr "Diseño vertical con cuadrícula"
+
+msgid "Vertical Layout with Line Style Rendering"
+msgstr "Diseño vertical con líneas"
+
+msgid "Views"
+msgstr "Vistas"
+
+msgid "Web page or file"
+msgstr "Página web o archivo"
+
+msgid "What size grid would you like to start with?"
+msgstr "¿Qué tamaño inicial desea para la cuadrícula?"
+
+msgid "What subgrid size would you like to start with?"
+msgstr "¿Qué tamaño inicial desea para la subcuadrícula?"
+
+msgid ""
+"When a cell in a row matches the current filter, show the whole row normally "
+"instead of only the matching cell"
+msgstr ""
+"Si una celda coincide con el filtro actual, mostrar la fila completa en "
+"lugar de mostrar solo esa celda"
+
+msgid ""
+"When a cell matches the current filter, show everything in the grid inside "
+"it normally instead of filtering it too"
+msgstr ""
+"Si una celda coincide con el filtro actual, mostrar todo el contenido de su "
+"cuadrícula sin filtrarlo"
+
+msgid "Width"
+msgstr "Ancho"
+
+#, c-format
+msgid "Width %s"
+msgstr "Ancho: %s"
+
+msgid "Word Left"
+msgstr "Una palabra a la izquierda"
+
+msgid "Word Right"
+msgstr "Una palabra a la derecha"
+
+msgid "Wrong password (or the file is corrupted)."
+msgstr "Contraseña incorrecta o archivo dañado."
+
+#, c-format
+msgid "Wrong password (or the file is corrupted). Password for %s:"
+msgstr "Contraseña incorrecta o archivo dañado. Contraseña de %s:"
+
+msgid "XML (attributes too, for OPML etc)..."
+msgstr "XML (con atributos, para OPML, etc.)..."
+
+msgid "XML..."
+msgstr "XML..."
+
+msgid "You need to select one cell if you want to search for its text."
+msgstr "Seleccione una celda para buscar su texto."
+
+msgid "Zlib error while writing file."
+msgstr "Error de zlib al escribir el archivo."
+
+msgid "Zoom &In (CTRL+mousewheel)"
+msgstr "&Acercar (Ctrl+rueda)"
+
+msgid "Zoom &Out (CTRL+mousewheel)"
+msgstr "A&lejar (Ctrl+rueda)"
+
+msgid "Zoom In (CTRL+mousewheel)"
+msgstr "Acercar (Ctrl+rueda)"
+
+msgid "Zoom Out (CTRL+mousewheel)"
+msgstr "Alejar (Ctrl+rueda)"
+
+msgid "Zoom on cells cursor hovers on"
+msgstr "Ampliar las celdas al pasar el puntero sobre ellas"
+
+msgid "Zoom operations"
+msgstr "Zoom"
+
+msgid "Zoomed in."
+msgstr "Se amplió la vista."
+
+msgid "Zoomed out."
+msgstr "Se redujo la vista."
+
+msgid "changes the orientation of a grid"
+msgstr "Cambia la orientación de la cuadrícula"
+
+msgid "couldn't import file!"
+msgstr "No se pudo importar el archivo."
+
+msgid "nothing to resize"
+msgstr "No hay nada que redimensionar"
+
+msgid "only sets the colors and style of the copied cell, and keeps the text"
+msgstr ""
+"Aplica solo los colores y el estilo de la celda copiada y conserva el texto"
+
+msgid "only works in cell text mode"
+msgstr "Solo funciona al editar el texto de una celda"
+
+msgid "redo any undo steps, if you haven't made changes since"
+msgstr ""
+"Rehacer los cambios deshechos si no se han realizado otros desde entonces"
+
+msgid "revert the changes, one step at a time"
+msgstr "Deshacer los cambios uno por uno"
+
+msgid "scale:"
+msgstr "Escala:"
