@@ -194,8 +194,9 @@ binary, so rebuild after `update-mo`.
   the Windows steps: PowerShell splits an unquoted `-DTREESHEETS_VERSION=2.0.0` at the first dot.
 - The Linux job also makes an AppImage from the build of the `.deb`: it installs into an `AppDir`,
   links `docs`, `examples` and `scripts` next to the executable (TreeSheets looks there before the
-  absolute install paths), and bundles the libraries with `linuxdeploy` and its GTK plugin. It is
-  built on the oldest supported Ubuntu LTS (`ubuntu-22.04`, glibc 2.35, GCC 11), because the AppImage
+  absolute install paths), and bundles the libraries with `linuxdeploy` and its GTK plugin. It
+  embeds `gh-releases-zsync` update information, and its `.zsync` file is released next to it, so
+  AppImageUpdate and AppImage managers find new releases. It is built on the oldest supported Ubuntu LTS (`ubuntu-22.04`, glibc 2.35, GCC 11), because the AppImage
   catalog (appimage.github.io) rejects AppImages that need a newer glibc. Move it on only when that
   release reaches its end of support. To test it without FUSE, run it with
   `APPIMAGE_EXTRACT_AND_RUN=1` and `-i -p`.
