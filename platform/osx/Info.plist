@@ -9,14 +9,16 @@
 	<dict>
 		<key>CFBundleTypeRole</key>
 		<string>Editor</string>
-		<key>CFBundleTypeExtensions</key>
-		<array>
-			<string>cts</string>
-		</array>
 		<key>CFBundleTypeIconFile</key>
 		<string>App</string>
 		<key>CFBundleTypeName</key>
-		<string>${MACOSX_BUNDLE_BUNDLE_NAME}</string>
+		<string>TreeSheets document</string>
+		<key>LSHandlerRank</key>
+		<string>Owner</string>
+		<key>LSItemContentTypes</key>
+		<array>
+			<string>com.strlen.treesheets.cts</string>
+		</array>
 	</dict>
 	</array>
 	<key>CFBundleExecutable</key>
@@ -59,5 +61,32 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+	<dict>
+		<key>UTTypeConformsTo</key>
+		<array>
+			<string>public.data</string>
+			<string>public.content</string>
+		</array>
+		<key>UTTypeDescription</key>
+		<string>TreeSheets document</string>
+		<key>UTTypeIconFile</key>
+		<string>App</string>
+		<key>UTTypeIdentifier</key>
+		<string>com.strlen.treesheets.cts</string>
+		<key>UTTypeTagSpecification</key>
+		<dict>
+			<key>public.filename-extension</key>
+			<array>
+				<string>cts</string>
+			</array>
+			<key>public.mime-type</key>
+			<array>
+				<string>application/x-treesheets</string>
+			</array>
+		</dict>
+	</dict>
+	</array>
 </dict>
 </plist>
