@@ -24,8 +24,8 @@ constants and the `A_*` action enum, then `#include`s every other header in depe
 inside `namespace treesheets` (the Lobster implementation in `treesheets_impl.h` comes first):
 
 ```
-image.h text.h cell.h grid.h selection.h encryption.h document.h evaluator.h system.h
-wxtools.h tscanvas.h tsframe.h agent_server.h tsapp.h
+drawing.h image.h text.h cell.h grid.h selection.h sheet.h encryption.h evaluator.h
+document.h system.h wxtools.h tscanvas.h tsframe.h agent_server.h tsapp.h
 ```
 
 As a result:
@@ -38,19 +38,26 @@ As a result:
   Such clashes build on Linux but break the Windows build.
 - Some headers are included inside a struct scope. Don't add namespace-level `inline`
   variables there. Use `static inline` members or function-local statics.
+- The cells (`drawing.h` to `evaluator.h`) do without wx's GUI, so that another frontend can
+  use them: they take a `Sheet`, not a `Document`, use `Rect`/`Point`, and draw through the
+  `DC` template parameter (`Painter` in `wxtools.h`). The target `TreeSheetsModel` compiles
+  them with `wxUSE_GUI=0` (`cmake --build <builddir> --target TreeSheetsModel`), as Linux CI
+  does. GUI-only includes go in the `#if wxUSE_GUI` part of `stdafx.h`.
 
 ### Core types
 
 | File | Type | Role |
 | ---- | ---- | ---- |
+| `drawing.h` | `Point`, `Rect` | Geometry and colors of the cells, without wx's GUI types |
 | `cell.h` | `Cell` | A node: `Text`, optional `Grid *grid`, colors, style, note, `parent` |
 | `grid.h` | `Grid` | 2D array of `Cell`s, layout, rendering, most structural operations |
 | `text.h` | `Text` | Cell text, editing, cursor handling, drawing (with `textruns.h` / `bidi.h` for RTL text), line wrapping (libunibreak) |
 | `selection.h` | `Selection` | A rectangular selection in a grid, or a text cursor range in one cell |
+| `sheet.h` | `Sheet`, `Shared` | What the cells need of their document (cells, selection, tags, undo) and of `sys` (the settings they are drawn with, images) |
 | `encryption.h` | `Encryption` | Password protected files (Monocypher: Argon2id key, XChaCha20-Poly1305) |
-| `document.h` | `Document` | One open file: load/save, undo/redo, rendering entry points, and `Action(int)`, the big dispatcher for every `A_*`/`wxID_*` command |
+| `document.h` | `Document` | One open file, a `Sheet` as shown and edited: load/save, undo/redo, rendering entry points, and `Action(int)`, the big dispatcher for every `A_*`/`wxID_*` command |
 | `evaluator.h` | `Evaluator` | Cell operations/formulas (see `TS/examples/operation-reference.cts`) |
-| `system.h` | `System` (`sys`) | Global state: settings (`sys->cfg`, wxConfig), file loading, fonts, images |
+| `system.h` | `System` (`sys`) | Global state, beyond `Shared`: settings (`sys->cfg`, wxConfig), file loading, fonts, images |
 | `tsframe.h` | `TSFrame` | Main window: menus, toolbar, tabs, key and menu event routing |
 | `tscanvas.h` | `TSCanvas` | Per-tab drawing surface (paint, mouse, keyboard) |
 | `wxtools.h` | | wx helpers, `DrawText`, `TextLayoutCache` (direct Pango on wxGTK3), embedded file lookup |

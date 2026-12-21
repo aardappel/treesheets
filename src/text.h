@@ -72,7 +72,7 @@ struct Text {
 
     // The text size of the icon of a folded grid, shown before the text instead of its image, or
     // 0 if the grid isn't folded (see Painter::Picture()).
-    int FoldIconSize(Document *doc) const {
+    int FoldIconSize(Sheet *doc) const {
         return cell->grid && cell->grid->folded
                    ? max(1, doc->TextSize(cell->Depth() - doc->drawpath.size(), relsize))
                    : 0;
@@ -86,7 +86,7 @@ struct Text {
     // The line or part of a line s starting at start, as measured and drawn. wxPdfDC has no font
     // fallback, so a font lacking the checkbox character gives it the narrow width of its missing
     // glyph, too narrow for the circle drawn over it. An em space leaves the room it has on screen.
-    wxString Shown(Document *doc, int start, wxString s) const {
+    wxString Shown(Sheet *doc, int start, wxString s) const {
         if (doc->while_exporting_pdf && start == 0 && !s.empty() && CheckBox() != 0) {
             s[0] = L'\u2003';
         }
@@ -94,7 +94,7 @@ struct Text {
     }
 
     // Where the icon of a folded grid is shown, relative to the cell, or empty.
-    template<typename DC> Rect FoldIconRect(Document *doc, DC &dc) const {
+    template<typename DC> Rect FoldIconRect(Sheet *doc, DC &dc) const {
         if (cell->tiny || !cell->grid || !cell->grid->folded) { return {}; }
         auto ixs = 0;
         auto iys = 0;
@@ -231,8 +231,7 @@ struct Text {
         return format == A_EXPXML || IsHTMLFormat(format) ? htmlify(str) : str;
     }
 
-    wxString ToText(int indent, const Selection &s, int format,
-                    const Document *doc = nullptr) const {
+    wxString ToText(int indent, const Selection &s, int format, const Sheet *doc = nullptr) const {
         auto range = s.cursor != s.cursorend;
         auto len = static_cast<int>(t.Len());
         auto from = range ? max(s.cursor, 0) : 0;
@@ -485,7 +484,7 @@ struct Text {
     };
 
     // Leaves the base font selected.
-    template<typename DC> LineMetrics GetLineMetrics(Document *doc, DC &dc, int depth) const {
+    template<typename DC> LineMetrics GetLineMetrics(Sheet *doc, DC &dc, int depth) const {
         dc.PickFont(depth, relsize, stylebits);
         LineMetrics lm;
         lm.height = dc.CharHeight();
@@ -508,8 +507,7 @@ struct Text {
 
     // Width of the text range [start, start + len), which must not span lines. Without runs
     // this expects the base font to be selected already; with runs it leaves it selected.
-    template<typename DC>
-    int RangeWidth(Document *doc, DC &dc, int depth, int start, int len) const {
+    template<typename DC> int RangeWidth(Sheet *doc, DC &dc, int depth, int start, int len) const {
         auto total = 0;
         if (!Rich()) { return dc.TextWidth(Shown(doc, start, t.Mid(start, len))); }
         DrawnSegments(start, len, [&](int s, int l, int sb, bool, uint) {
@@ -521,8 +519,8 @@ struct Text {
     }
 
     template<typename DC>
-    void TextSize(DC &dc, int &sx, int &sy, int tiny, int &leftoffset, int maxcolwidth,
-                  Document *doc, int depth) const {
+    void TextSize(DC &dc, int &sx, int &sy, int tiny, int &leftoffset, int maxcolwidth, Sheet *doc,
+                  int depth) const {
         sx = sy = 0;
         auto i = 0;
         auto rich = tiny == 0 && Rich();
@@ -638,7 +636,7 @@ struct Text {
     // are split off into pieces of one character each, which are mirrored ("(" becomes ")")
     // by BidiPieceText instead of by the platform.
     template<typename DC>
-    int BidiLine(Document *doc, DC &dc, int depth, const Bidi &b, int start, int len,
+    int BidiLine(Sheet *doc, DC &dc, int depth, const Bidi &b, int start, int len,
                  std::vector<BidiPiece> &pieces) const {
         pieces.clear();
         auto neutral = [&](int i) {
@@ -688,7 +686,7 @@ struct Text {
     // has in the piece, joined to the letter after it. A tatweel (U+0640, a joining stroke
     // that fonts with these scripts have) makes it join, and its own width is taken off again.
     template<typename DC>
-    int BidiPieceX(Document *doc, DC &dc, int depth, const BidiPiece &p, int pos) const {
+    int BidiPieceX(Sheet *doc, DC &dc, int depth, const BidiPiece &p, int pos) const {
         auto w = 0;
         if (pos >= p.end()) {
             w = p.w;
@@ -712,7 +710,7 @@ struct Text {
     // after the character before it, so that it follows the text being typed whichever its
     // direction, or at a line start before the first character. Leaves the base font selected.
     template<typename DC>
-    int BidiCursorX(Document *doc, DC &dc, int depth, const std::vector<BidiPiece> &pieces,
+    int BidiCursorX(Sheet *doc, DC &dc, int depth, const std::vector<BidiPiece> &pieces,
                     int linestart, int pos, bool leading = false) const {
         auto x = 0;
         auto lineend = pieces.empty() ? linestart : pieces[0].start;
@@ -846,7 +844,7 @@ struct Text {
     // shape when zoomed in, and a unit is a whole point there, so it is drawn in tenths of those
     // (wxSVGFileDC writes the scale with two decimals).
     template<typename DC>
-    void DrawCheckBox(Document *doc, DC &dc, int x, int y, int w, int rh, uint fg, uint bg) const {
+    void DrawCheckBox(Sheet *doc, DC &dc, int x, int y, int w, int rh, uint fg, uint bg) const {
         // Its luminance, as wxColour::GetLuminance().
         const auto light =
             (0.299 * (fg & 0xFF) + 0.587 * ((fg >> 8) & 0xFF) + 0.114 * ((fg >> 16) & 0xFF)) /
@@ -893,7 +891,7 @@ struct Text {
     }
 
     template<typename DC>
-    int Render(Document *doc, int bx, int by, int depth, DC &dc, int &leftoffset,
+    int Render(Sheet *doc, int bx, int by, int depth, DC &dc, int &leftoffset,
                int maxcolwidth) const {
         auto ixs = 0;
         auto iys = 0;
@@ -1034,7 +1032,7 @@ struct Text {
     }
 
     template<typename DC>
-    void FindCursor(Document *doc, int bx, int by, DC &dc, Selection &s, int maxcolwidth) const {
+    void FindCursor(Sheet *doc, int bx, int by, DC &dc, Selection &s, int maxcolwidth) const {
         bx -= g_margin_extra;
         by -= g_margin_extra;
 
@@ -1098,8 +1096,8 @@ struct Text {
     // the position FindCursor() found there, which in bidirectional text can be next to it only
     // visually.
     template<typename DC>
-    const TextLink<wxString> *LinkAt(Document *doc, DC &dc, int x, int y, int cursor,
-                                     int maxcolwidth, Rect &part) const {
+    const TextLink<wxString> *LinkAt(Sheet *doc, DC &dc, int x, int y, int cursor, int maxcolwidth,
+                                     Rect &part) const {
         if (links.empty()) { return nullptr; }
         auto rtl = HasRightToLeft();
         for (const auto &k : links.v) {
@@ -1119,7 +1117,7 @@ struct Text {
     // [from, to) takes up: one for each line it is on, or in bidirectional text one for each
     // place on the line, from left to right.
     template<typename DC, typename F>
-    void ForEachRangeRect(Document *doc, DC &dc, int from, int to, int maxcolwidth, F f) const {
+    void ForEachRangeRect(Sheet *doc, DC &dc, int from, int to, int maxcolwidth, F f) const {
         auto ixs = 0;
         auto iys = 0;
         if (!cell->tiny) { dc.PictureSize(image, FoldIconSize(doc), ixs, iys); }
@@ -1174,7 +1172,7 @@ struct Text {
     }
 
     template<typename DC>
-    void DrawCursor(Document *doc, DC &dc, Selection &s, bool full, uint color,
+    void DrawCursor(Sheet *doc, DC &dc, Selection &s, bool full, uint color,
                     int maxcolwidth) const {
         auto ixs = 0;
         auto iys = 0;
@@ -1324,7 +1322,7 @@ struct Text {
     }
 
     // `src`: the Text that `ins` was taken from, if its runs and links should come along.
-    auto Insert(Document *doc, const wxString &ins, Selection &s, bool keeprelsize,
+    auto Insert(Sheet *doc, const wxString &ins, Selection &s, bool keeprelsize,
                 const Text *src = nullptr) {
         auto prevl = t.Len();
         if (!s.TextEdit()) { Clear(s); }
@@ -1335,7 +1333,7 @@ struct Text {
         s.cursor = s.cursorend = s.cursor + static_cast<int>(ins.Len());
     }
 
-    void Key(Document *doc, int k, Selection &s) {
+    void Key(Sheet *doc, int k, Selection &s) {
         wxString ins;
         ins += k;
         Insert(doc, ins, s, false);

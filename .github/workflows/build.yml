@@ -118,6 +118,8 @@ jobs:
         -DTREESHEETS_VERSION=${{ needs.version.outputs.version }}
     - name: build and package TreeSheets
       run: cmake --build _build --target package -j4
+    - name: check that the cells compile without the GUI
+      run: cmake --build _build --target TreeSheetsModel -j4
     - name: Remove epoch from .deb filename
       run: |
         shopt -s extglob

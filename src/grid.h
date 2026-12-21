@@ -143,7 +143,7 @@ struct Grid {
     }
 
     template<typename DC>
-    bool Layout(Document *doc, DC &dc, int depth, int &sx, int &sy, int startx, int starty,
+    bool Layout(Sheet *doc, DC &dc, int depth, int &sx, int &sy, int startx, int starty,
                 bool forcetiny) {
         vector<int> xa(xs, 0);
         vector<int> ya(ys, 0);
@@ -263,8 +263,7 @@ struct Grid {
     }
 
     template<typename DC>
-    void Render(Document *doc, int bx, int by, DC &dc, int depth, int sx, int sy, int xoff,
-                int yoff) {
+    void Render(Sheet *doc, int bx, int by, DC &dc, int depth, int sx, int sy, int xoff, int yoff) {
         auto [x0, x1, y0, y1] =
             OverlappingCells(dc.left - bx, dc.right - bx, dc.top - by, dc.bottom - by);
         for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) {
@@ -376,7 +375,7 @@ struct Grid {
         }
     }
 
-    template<typename DC> void FindXY(Document *doc, int px, int py, DC &dc, Hit &hit) {
+    template<typename DC> void FindXY(Sheet *doc, int px, int py, DC &dc, Hit &hit) {
         // Each cell reacts to a point up to g_line_width + g_selmargin outside of it (see below).
         int m = g_line_width + g_selmargin;
         auto [x0, x1, y0, y1] = OverlappingCells(px - m, px + m + 1, py - m, py + m + 1);
@@ -496,14 +495,14 @@ struct Grid {
     }
 
     template<typename DC>
-    void DrawCursor(Document *doc, DC &dc, Selection &sel, bool full, uint color) {
+    void DrawCursor(Sheet *doc, DC &dc, Selection &sel, bool full, uint color) {
         if (auto *c = sel.GetCell(); c != nullptr && !c->tiny && (c->HasText() || !c->grid)) {
             c->text.DrawCursor(doc, dc, sel, full, color, colwidths[sel.x]);
         }
     }
 
     // The piece of border along one cell that thin selection sel stands for.
-    Rect InsertRect(Document *doc, const Selection &sel) {
+    Rect InsertRect(Sheet *doc, const Selection &sel) {
         if (sel.xs == 0) {
             auto *c = C(sel.x - static_cast<int>(sel.x == xs), sel.y).get();
             int x = c->GetX(doc) +
@@ -518,7 +517,7 @@ struct Grid {
     }
 
     // The line through the whole grid there.
-    Rect InsertLine(Document *doc, const Selection &sel) {
+    Rect InsertLine(Sheet *doc, const Selection &sel) {
         auto r = InsertRect(doc, sel);
         return sel.xs == 0 ? Rect(r.x + 1, cell->GetY(doc), g_line_width, cell->sy)
                            : Rect(cell->GetX(doc), r.y + 1, cell->sx, g_line_width);
@@ -536,13 +535,13 @@ struct Grid {
         }
     }
 
-    template<typename DC> void DrawInsert(Document *doc, DC &dc, Selection &sel, uint colour) {
+    template<typename DC> void DrawInsert(Sheet *doc, DC &dc, Selection &sel, uint colour) {
         DrawInsertLine(dc, InsertLine(doc, sel));
         auto r = InsertRect(doc, sel);
         dc.FillRect(LightColor(colour), r.x, r.y, r.width, r.height);
     }
 
-    Rect GetRect(Document *doc, const Selection &sel, bool minimal = false) {
+    Rect GetRect(Sheet *doc, const Selection &sel, bool minimal = false) {
         if (sel.Thin()) {
             if (sel.xs != 0) {
                 if (sel.y < ys) {
@@ -579,8 +578,7 @@ struct Grid {
     }
 
     // Without primary, as for cells added with ctrl+click: no knob, nor IME position.
-    template<typename DC>
-    void DrawSelect(Document *doc, DC &dc, Selection &sel, bool primary = true) {
+    template<typename DC> void DrawSelect(Sheet *doc, DC &dc, Selection &sel, bool primary = true) {
         if (sel.Thin()) {
             DrawInsert(doc, dc, sel, 0);
         } else {
@@ -622,7 +620,7 @@ struct Grid {
         SetOrient();
     }
 
-    void MultiCellDelete(Document *doc, Selection &sel) {
+    void MultiCellDelete(Sheet *doc, Selection &sel) {
         // The delete below may detach this grid from its cell, which would otherwise destroy it
         // while we are still running on it.
         shared_ptr<Grid> keepalive = cell->grid;
@@ -631,7 +629,7 @@ struct Grid {
     }
 
     // Returns false if the grid deleted itself, in which case it may not be used any further.
-    bool MultiCellDeleteSub(Document *doc, Selection &sel) {
+    bool MultiCellDeleteSub(Sheet *doc, Selection &sel) {
         foreachcellinsel(c, sel) c->Clear();
         bool delhoriz = true;
         bool delvert = true;
@@ -670,7 +668,7 @@ struct Grid {
 
     // Returns whether the grid detached itself from its cell, which destroys it unless the
     // caller holds a reference of its own.
-    bool DelSelf(Document *doc, Selection &s) {
+    bool DelSelf(Sheet *doc, Selection &s) {
         // Detaching the grid from its cell at the end of this function is what destroys this
         // object, so it has to be kept alive until then.
         shared_ptr<Grid> keepalive = cell->grid;
@@ -779,12 +777,12 @@ struct Grid {
         }
     }
 
-    wxString ToText(int indent, const Selection &sel, int format, Document *doc, bool inheritstyle,
+    wxString ToText(int indent, const Selection &sel, int format, Sheet *doc, bool inheritstyle,
                     Cell *root) {
         return ConvertToText(SelectAll(), indent + 2, format, doc, inheritstyle, root);
     };
 
-    wxString ConvertToText(const Selection &sel, int indent, int format, Document *doc,
+    wxString ConvertToText(const Selection &sel, int indent, int format, Sheet *doc,
                            bool inheritstyle, Cell *root, bool flat = false) {
         wxString r;
         const int root_grid_spacing = 2;  // Can't be adjusted in editor, so use a default.
@@ -889,7 +887,7 @@ struct Grid {
     // first row with content, and all rows after it, are pushed past the grid, or the columns
     // likewise, whichever inserts fewer (on a tie, along the longer side of the grid). Otherwise
     // the parent only grows past its edges.
-    void MergeWithParent(const shared_ptr<Grid> &p, Selection &sel, Document *doc,
+    void MergeWithParent(const shared_ptr<Grid> &p, Selection &sel, Sheet *doc,
                          int pastemode = PASTE_FIT, bool plain = false) {
         // The loop below overwrites the parent's slot for the cell owning this grid, which
         // destroys that cell, so detach from it before it can become a dangling pointer.
@@ -971,7 +969,7 @@ struct Grid {
         return true;
     }
 
-    void SetStyle(Document *doc, const Selection &sel, int sb, bool recursive) {
+    void SetStyle(Sheet *doc, const Selection &sel, int sb, bool recursive) {
         cell->AddUndo(doc, sel, recursive);
         // Only a selected range of text gets the style; otherwise it applies to the whole cell,
         // or all selected cells (and with recursive all cells inside them): on, unless all of
@@ -1018,7 +1016,7 @@ struct Grid {
         if (recursive) { foreachcellinsel(c, sel) c->ResetChildren(); }
     }
 
-    void SetTextAlign(Document *doc, const Selection &sel, int align, bool recursive) {
+    void SetTextAlign(Sheet *doc, const Selection &sel, int align, bool recursive) {
         cell->AddUndo(doc, sel, recursive);
         ResetAligned(sel, recursive);
         foreachcellinsel(c, sel) c->ForCells(recursive, [&](Cell *d) { d->textalign = align; });
@@ -1031,13 +1029,13 @@ struct Grid {
         return true;
     }
 
-    void SetVertAlign(Document *doc, const Selection &sel, int align, bool recursive) {
+    void SetVertAlign(Sheet *doc, const Selection &sel, int align, bool recursive) {
         cell->AddUndo(doc, sel, recursive);
         ResetAligned(sel, recursive);
         foreachcellinsel(c, sel) c->ForCells(recursive, [&](Cell *d) { d->vertalign = align; });
     }
 
-    void ColorChange(Document *doc, int which, uint color, const Selection &sel, bool recursive) {
+    void ColorChange(Sheet *doc, int which, uint color, const Selection &sel, bool recursive) {
         cell->AddUndo(doc, sel, recursive);
         auto range = which == A_TEXTCOLOR && sel.TextEdit() && sel.cursor != sel.cursorend;
         foreachcellinsel(c, sel) {
@@ -1058,7 +1056,7 @@ struct Grid {
         }
     }
 
-    void ReplaceStr(Document *doc, const wxString &s, const wxString &ls, const Selection &sel) {
+    void ReplaceStr(Sheet *doc, const wxString &s, const wxString &ls, const Selection &sel) {
         cell->AddUndo(doc, sel, false);
         foreachcellinsel(c, sel) {
             c->text.ReplaceStr(s, ls);
@@ -1429,7 +1427,7 @@ struct Grid {
         return true;
     }
 
-    void Hierarchify(Document *doc) {
+    void Hierarchify(Sheet *doc) {
         loop(y, ys) {
             unique_ptr<Cell> rest;
             if (xs > 1) {

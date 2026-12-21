@@ -42,8 +42,10 @@ static const std::array<uint, 42> celltextcolors = {
     0x808000, 0xFFFF00, 0xFFFF80, 0xFFFFC0, 0xE0E0C0,
 };
 
-static const std::map<char, wxBitmapType> imagetypes = {{'I', wxBITMAP_TYPE_PNG},
-                                                        {'J', wxBITMAP_TYPE_JPEG}};
+#if wxUSE_GUI
+    static const std::map<char, wxBitmapType> imagetypes = {{'I', wxBITMAP_TYPE_PNG},
+                                                            {'J', wxBITMAP_TYPE_JPEG}};
+#endif
 
 static auto g_deftextsize_default = 12;
 static auto g_deftextsize = g_deftextsize_default;
@@ -362,11 +364,13 @@ struct EmbeddedFile {
     size_t size;
 };
 
-#include "embedded_images.h"
-#include "embedded_examples.h"
-#include "embedded_translations.h"
-#ifdef TREESHEETS_EMBED_WXTRANSLATIONS
-    #include "embedded_wxtranslations.h"
+#if wxUSE_GUI
+    #include "embedded_images.h"
+    #include "embedded_examples.h"
+    #include "embedded_translations.h"
+    #ifdef TREESHEETS_EMBED_WXTRANSLATIONS
+        #include "embedded_wxtranslations.h"
+    #endif
 #endif
 
 #ifdef ENABLE_LOBSTER
@@ -388,15 +392,21 @@ struct treesheets {
     struct Grid;
     struct Selection;
     struct Hit;
+    struct Sheet;
     struct Document;
     struct Evaluator;
 
+    struct Shared;
     struct System;
     struct TSCanvas;
     struct TSFrame;
     struct TSApp;
 
-    static inline unique_ptr<System> sys = nullptr;
+    #if wxUSE_GUI
+        static inline unique_ptr<System> sys = nullptr;
+    #else
+        static inline unique_ptr<Shared> sys = nullptr;
+    #endif
 
     #ifdef ENABLE_LOBSTER
         #include "treesheets_impl.h"
@@ -408,23 +418,30 @@ struct treesheets {
     #include "cell.h"
     #include "grid.h"
     #include "selection.h"
+    #include "sheet.h"
     #include "encryption.h"
-    #include "document.h"
     #include "evaluator.h"
 
-    #include "system.h"
+    // Without the GUI, only the cells are compiled, to check that they do without it.
+    #if wxUSE_GUI
+        #include "document.h"
 
-    #include "wxtools.h"
-    #include "tscanvas.h"
-    #include "tsframe.h"
-    #ifdef TS_AGENT_SERVER
-        #include "agent_server.h"
+        #include "system.h"
+
+        #include "wxtools.h"
+        #include "tscanvas.h"
+        #include "tsframe.h"
+        #ifdef TS_AGENT_SERVER
+            #include "agent_server.h"
+        #endif
+        #include "tsapp.h"
     #endif
-    #include "tsapp.h"
 };
 
 #ifdef ENABLE_LOBSTER
     treesheets::TreeSheetsScriptImpl treesheets::tssi;
 #endif
 
-wxIMPLEMENT_APP(treesheets::TSApp);
+#if wxUSE_GUI
+    wxIMPLEMENT_APP(treesheets::TSApp);
+#endif

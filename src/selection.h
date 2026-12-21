@@ -121,7 +121,7 @@ struct Selection {
         return TEXT_CHAR;
     }
 
-    void Dir(Document *doc, bool ctrl, bool shift, int dx, int dy, int &v, int &vs, int &ovs,
+    void Dir(Sheet *doc, bool ctrl, bool shift, int dx, int dy, int &v, int &vs, int &ovs,
              bool notboundaryperp, bool notboundarypar, bool exitedit) {
         if (ctrl && !textedit) {
             grid->cell->AddUndo(doc, Selection(), false);
@@ -317,7 +317,7 @@ struct Selection {
         };
     }
 
-    void Cursor(Document *doc, int action, bool ctrl, bool shift, bool exitedit = false) {
+    void Cursor(Sheet *doc, int action, bool ctrl, bool shift, bool exitedit = false) {
         switch (action) {
             case A_UP: Dir(doc, ctrl, shift, 0, -1, y, ys, xs, y != 0, y != 0, exitedit); break;
             case A_DOWN:
@@ -355,7 +355,7 @@ struct Selection {
         EnterEdit(0, MaxCursor());
     }
 
-    void Wrap(Document *doc) {
+    void Wrap(Sheet *doc) {
         grid->cell->AddUndo(doc, *this, false);
         Cell *np = grid->CloneSel(*this).release();
         np->grid->CloneStyleFrom(grid.get());
@@ -377,7 +377,7 @@ struct Selection {
         EnterEdit(MaxCursor(), MaxCursor());
     }
 
-    Cell *ThinExpand(Document *doc, bool jumptofirst = false) {
+    Cell *ThinExpand(Sheet *doc, bool jumptofirst = false) {
         if (Thin()) {
             if (xs != 0) {
                 grid->cell->AddUndo(doc, Selection(), false);

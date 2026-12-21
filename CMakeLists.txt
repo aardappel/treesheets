@@ -262,6 +262,12 @@ endif()
 include(cmake/Monocypher.cmake)
 include(cmake/Unibreak.cmake)
 
+# The cells alone, compiled without the GUI (wxUSE_GUI=0) to check that they do without it, which
+# a frontend other than wxWidgets' needs (see src/main.cpp). Only built when asked for.
+add_library(TreeSheetsModel OBJECT EXCLUDE_FROM_ALL src/main.cpp)
+target_compile_definitions(TreeSheetsModel PRIVATE wxUSE_GUI=0)
+target_link_libraries(TreeSheetsModel PRIVATE wx::base monocypher unibreak)
+
 ### Optional features
 
 if(ENABLE_LOBSTER)

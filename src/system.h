@@ -1,15 +1,6 @@
-struct System {
+struct System : Shared {
     TSFrame *frame {nullptr};
-    wxString defaultfont {
-        #ifdef WIN32
-            "Lucida Sans Unicode"
-        #else
-            "Verdana"
-        #endif
-    };
-    wxString defaultfixedfont {"Courier New"};
     wxString defaultlang {wxEmptyString};
-    wxString searchstring;
     unique_ptr<wxConfigBase> cfg;
     wxArrayString scripts;
     wxArrayString templates;  // TreeSheets files that File > New from Template copies
@@ -18,14 +9,6 @@ struct System {
     wxString clipboardcopy;
     unique_ptr<Cell> cellclipboard;
     int cellclipboardcolwidth {0};  // Column width of a single copied cell.
-    vector<unique_ptr<Image>> imagelist;
-    double dipscale {1.0};  // FromDIP(1.0) of the frame, see Text::ToText()
-    vector<int> loadimageids;
-    uchar versionlastloaded {0};
-    wxLongLong fakelasteditonload;
-    uint rubberbandcolor {0};
-    int roundness {3};
-    int defaultmaxcolwidth {80};
     bool makebaks {true};
     bool totray {false};
     bool autosave {true};
@@ -37,10 +20,8 @@ struct System {
         wxString globalkeyname {"CTRL+ALT+SHIFT+SPACE"};
     #endif
     bool zoomscroll {false};
-    bool thinselc {true};
     bool hoverzoom {false};
     bool hovershadow {false};
-    bool formulasseen {false};  // whether any cell has been a formula, see Cell::SyncFormula()
     bool minclose {false};
     bool singletray {false};
     bool bottomtabs {true};
@@ -52,20 +33,14 @@ struct System {
     int autohtmlexport {0};
     bool autopdfexport {false};
     int defaultimageformat {0};
-    bool casesensitivesearch {true};
-    bool darkennonmatchingcells {false};
-    bool fastrender {true};
-    bool shrinktext {true};
     bool showtoolbar {true};
     bool showstatusbar {true};
     bool followdarkmode {false};
-    bool innerbordercolor {false};
     bool restrictview {false};
     bool flatcopy {false};
     bool filtershowrows {false};
     bool filtershowsubgrids {false};
     bool filterunion {false};
-    uint colormask {0};
     int notesizex {300};
     int notesizey {255};
     std::set<wxString> watchedpaths;
@@ -80,14 +55,7 @@ struct System {
     int lastbordcolor {0xA0A0A0};
     Image *lastimage {nullptr};
     int customcolor {0};
-    int cursorcolor {0};
     int hovershadowcolor {0};
-    int searchcolor {0};
-    int linkcolor {0};
-    int operationcolor {0};
-    int varassigncolor {0};
-    int varreadcolor {0};
-    int viewcolor {0};
 
     struct ColorSetting {
         const char *key;

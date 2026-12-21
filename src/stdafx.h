@@ -6,18 +6,17 @@
 #endif
 
 #include <ctype.h>
-#include <wx/aboutdlg.h>
-#include <wx/clipbrd.h>
+#include <wx/base64.h>
 #include <wx/confbase.h>
 #include <wx/config.h>
 #include <wx/datstrm.h>
-#include <wx/dcbuffer.h>
-#include <wx/dcgraph.h>
 #include <wx/dir.h>
-#include <wx/dnd.h>
 #include <wx/fileconf.h>
-#include <wx/numdlg.h>
+#include <wx/filename.h>
+#include <wx/mstream.h>
+#include <wx/stdpaths.h>
 #include <wx/tokenzr.h>
+#include <wx/translation.h>
 #include <wx/txtstrm.h>
 #include <wx/wfstream.h>
 #include <wx/wx.h>
@@ -44,39 +43,43 @@
     #include <wx/fontutil.h>
 #endif
 
-#include <wx/aui/aui.h>
-#include <wx/aui/serializer.h>
-#include <wx/base64.h>
-#include <wx/bmpbndl.h>
-#include <wx/clrpicker.h>
-#include <wx/colordlg.h>
-#include <wx/datectrl.h>
-#include <wx/dcsvg.h>
-#include <wx/display.h>
-#include <wx/docview.h>
-#include <wx/filename.h>
-#include <wx/fontdlg.h>
-#include <wx/fswatcher.h>
-#include <wx/ipc.h>
-#include <wx/mstream.h>
-#include <wx/notebook.h>
-#include <wx/odcombo.h>
-#include <wx/print.h>
-#include <wx/printdlg.h>
-#include <wx/sizer.h>
-#include <wx/snglinst.h>
-#include <wx/spinctrl.h>
-#include <wx/socket.h>
-#include <wx/srchctrl.h>
-#include <wx/stdpaths.h>
-#include <wx/sysopt.h>
-#include <wx/taskbar.h>
-#include <wx/textcompleter.h>
-#include <wx/timectrl.h>
-#include <wx/translation.h>
-#include <wx/uilocale.h>
-#include <wx/webrequest.h>
-#include <wx/xml/xml.h>
+// Without the GUI (wxUSE_GUI=0), only the cells are compiled, to check that they do without it.
+#if wxUSE_GUI
+    #include <wx/aboutdlg.h>
+    #include <wx/aui/aui.h>
+    #include <wx/aui/serializer.h>
+    #include <wx/bmpbndl.h>
+    #include <wx/clipbrd.h>
+    #include <wx/clrpicker.h>
+    #include <wx/colordlg.h>
+    #include <wx/datectrl.h>
+    #include <wx/dcbuffer.h>
+    #include <wx/dcgraph.h>
+    #include <wx/dcsvg.h>
+    #include <wx/display.h>
+    #include <wx/dnd.h>
+    #include <wx/docview.h>
+    #include <wx/fontdlg.h>
+    #include <wx/fswatcher.h>
+    #include <wx/ipc.h>
+    #include <wx/notebook.h>
+    #include <wx/numdlg.h>
+    #include <wx/odcombo.h>
+    #include <wx/print.h>
+    #include <wx/printdlg.h>
+    #include <wx/sizer.h>
+    #include <wx/snglinst.h>
+    #include <wx/socket.h>
+    #include <wx/spinctrl.h>
+    #include <wx/srchctrl.h>
+    #include <wx/sysopt.h>
+    #include <wx/taskbar.h>
+    #include <wx/textcompleter.h>
+    #include <wx/timectrl.h>
+    #include <wx/uilocale.h>
+    #include <wx/webrequest.h>
+    #include <wx/xml/xml.h>
+#endif
 
 #include "monocypher.h"
 #include "linebreak.h"

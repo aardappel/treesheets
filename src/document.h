@@ -1,50 +1,3 @@
-struct UndoItem {
-    vector<Selection> path;
-    vector<Selection> selpath;
-    Selection sel;
-    unique_ptr<Cell> clone;
-    bool textedit {false};  // A gridless snapshot; undo swaps only the Text state.
-    // A partial snapshot (see Document::AddUndo()) leaves out the cells of its grid that are null,
-    // and the grids of the cells there that have none: for each, reuse is the position of the
-    // cell in the grid of the cell it replaces when undone that they are taken from, or -1.
-    bool partial {false};
-    vector<int> reuse;
-    // Until Document::FinishUndo(), the left out cells are those of the document in pending
-    // instead, where the cells left out (null for the others) are, and the grids are shared.
-    vector<Cell *> pending;
-    unordered_map<Cell *, int> pendingpos;  // made by Document::RescueForUndo()
-    size_t estimated_size {0};
-    uintptr_t cloned_from {};  // May be dead.
-    int generation {0};
-
-    ~UndoItem() { Document::ForgetPendingUndo(this); }
-};
-
-// Caches the result of locating the thin (non-range) text cursor within its cell's
-// wrapped lines -- see Text::DrawCursor. That lookup is redrawn on every repaint while
-// a cell is being edited, not just on edits, and its expensive part (scanning wrapped
-// lines and measuring them with GetTextExtent) is a pure function of the text, cursor
-// index, font, column width and alignment. The cell's actual screen position and row height are
-// deliberately *not* cached here (they can shift for reasons unrelated to this cell)
-// and are recomputed fresh on every use instead.
-struct CursorPosCache {
-    Cell *cell {nullptr};
-    Image *image {nullptr};
-    wxString text;
-    std::vector<TextRun> runs;
-    std::vector<TextLink<wxString>> links;
-    int cursor {-1};
-    int stylebits {-1};
-    int relsize {INT_MIN};
-    int maxcolwidth {-1};
-    int align {-1};
-    int alignwidth {-1};  // Cell::TextAlignWidth(), which aligned text depends on
-    bool leading {false};  // drawn before the character at the cursor, see Selection
-    bool found {false};
-    int localdx {0};  // horizontal offset from the cell's own origin
-    int line {0};      // which wrapped line the cursor is on
-};
-
 // Every field Cell::Reset() zeroes out. Document::Key()'s fast path (see
 // FastRelayoutAfterEdit) needs to undo that reset precisely for the cells it decides
 // not to relayout, or their cached geometry is left zeroed/stale -- see
@@ -53,7 +6,7 @@ struct CellGeom {
     int sx, sy, ox, oy, minx, miny, ycenteroff;
 };
 
-struct Document {
+struct Document : Sheet {
     TSCanvas *canvas {nullptr};
     // Set while Wheel(..., deferlayout = true) changed sizes/widths but left the cached cell
     // geometry untouched (so paints and hover stay consistent); UpdateLayout() resets it.
@@ -70,7 +23,6 @@ struct Document {
     // The cells whose size the burst changed, to lay out again, or all cells (no grid).
     Selection pendingsel;
     bool pendinghierarchical {false};
-    unique_ptr<Cell> root {nullptr};
     Selection prev;
     Selection hover;
     // The fold icon under the pointer, in document coordinates, or empty.
@@ -83,21 +35,11 @@ struct Document {
     bool knobdrag {false};   // The mouse button went down on that knob and is still held.
     // The pointer for the knob or a link, or wxCURSOR_NONE. See SetHoverCursor().
     wxStockCursor hovercursor {wxCURSOR_NONE};
-    // While exporting to HTML, the anchors of the cells that internal links go to.
-    std::map<const Cell *, int> htmlanchors;
-    // While exporting to PDF, the parts of links that were drawn.
-    struct DrawnLink {
-        wxRect rect;
-        const Cell *cell;
-        const TextLink<wxString> *link;
-    };
-    vector<DrawnLink> *drawnlinks {nullptr};
     // With the hover shadow option: the shaded area of the hovered cell or border, in
     // document coordinates, or empty. A rect rather than `hover`, as that may point into a grid
     // that has been deleted since.
     wxRect hovershade;
     wxRect hoverline;  // Likewise, the dashed line through the grid of a hovered border.
-    Selection selected;
     Selection begindrag;
     // The multi-cell selection that a ctrl(+shift)+click inside it changed, which the double-click
     // it may start folds as a whole.
@@ -111,7 +53,6 @@ struct Document {
     vector<Selection> multisel;
     Selection multiselanchor;
     Selection ctrlclickfrom;  // the selection before the ctrl+click
-    int undogroup {0};  // see ForEachSelection()
     int scrollx {0};
     int scrolly {0};
     int maxx {0};
@@ -129,7 +70,6 @@ struct Document {
     int layoutys {0};
     int layouts {0};  // how often Layout() laid out cells, see RefreshSelect()
     bool layoutstale {false};  // laid out once its tab is shown, see TSFrame::TabsReset()
-    int hierarchysize {0};
     int fgutter {6};
     int lasttextsize {0};
     int laststylebits {0};
@@ -145,17 +85,9 @@ struct Document {
     double fontcachescale {0};
     int fontcachebasesize {0};
     bool usescreenfonts {false};
-    Cell *currentdrawroot {nullptr};  // for use during Render() calls
-    CursorPosCache cursorposcache;
-    vector<unique_ptr<UndoItem>> undolist;
-    vector<unique_ptr<UndoItem>> redolist;
-    vector<Selection> drawpath;
-    int pathscalebias {0};
     wxString filename {""};
     long lastmodsinceautosave {0};
-    long undolistsizeatfullsave {0};
     long lastsave {wxGetLocalTime()};
-    bool modified {false};
     bool tmpsavesuccess {true};
     unique_ptr<Encryption> encryption;  // Set if the document is saved with a password.
     // The write of the last save, which SaveDB() leaves to another thread, and its error.
@@ -201,7 +133,6 @@ struct Document {
     };
 
     bool while_printing {false};
-    bool while_exporting_pdf {false};
     wxPrintData printData;
     wxPageSetupDialogData pageSetupData;
     uint printscale {0};
@@ -217,7 +148,6 @@ struct Document {
     Cell *editcell {nullptr};
     const Cell *textedited {nullptr};
     wxDateTime lastmodificationtime;
-    map<wxString, pair<uint, uint>> tags;
     set<wxString> filtertags;
     vector<Cell *> itercells;
 
@@ -245,8 +175,6 @@ struct Document {
         FinishHTMLExport();
         FinishPDFExport();
     }
-
-    uint Background() const { return root ? root->cellcolor : 0xFFFFFF; }
 
     void InitCellSelect(Cell *initialselected, int xsize, int ysize) {
         if (initialselected == nullptr || initialselected->parent == nullptr) {
@@ -1316,22 +1244,6 @@ struct Document {
         return opened ? wxString() : _("The link could not be opened.");
     }
 
-    // Where an external link to `target` goes in an export: a URL as is, and a file as a file
-    // URL, or else relative to the export, which is usually next to the document.
-    static wxString LinkURL(const wxString &target) {
-        if (Text::HasURLScheme(target)) { return target; }
-        wxFileName fn(target);
-        return fn.IsAbsolute() ? wxFileName::FileNameToURL(fn) : fn.GetFullPath(wxPATH_UNIX);
-    }
-
-    // Where link k in cell c goes in HTML: its URL, the anchor of its target, or nowhere if that
-    // isn't exported.
-    wxString LinkHref(const Cell *c, const TextLink<wxString> &k) const {
-        if (!k.internal) { return LinkURL(k.target); }
-        auto it = htmlanchors.find(FormulaEvaluator::LinkTarget(c, k.target));
-        return it != htmlanchors.end() ? wxString::Format("#cell%d", it->second) : wxString();
-    }
-
     // Whether cell c is drawn in the current view, if it fits in the window.
     bool InView(const Cell *c) const {
         for (auto *p = c->parent; p != nullptr; p = p->parent) {
@@ -1785,12 +1697,6 @@ struct Document {
         while_printing = false;
         currentdrawroot->ResetChildren();
         UpdateLayout();
-    }
-
-    int TextSize(int depth, int relsize) const {
-        if (!sys->shrinktext) { depth = 0; }
-        return std::clamp(g_deftextsize - depth - relsize + pathscalebias, g_mintextsize(),
-                          g_maxtextsize());
     }
 
     static bool FontIsMini(int textsize) { return textsize == g_mintextsize(); }
@@ -4412,192 +4318,16 @@ struct Document {
         }
     }
 
-    static void CreatePath(Cell *c, vector<Selection> &path) {
-        path.clear();
-        while (c->parent != nullptr) {
-            const Selection &s = c->parent->grid->FindCell(c);
-            ASSERT(s.grid != nullptr);
-            path.push_back(s);
-            c = c->parent;
-        }
-    }
-
-    Cell *WalkPath(vector<Selection> &path) const {
-        Cell *c = root.get();
-        loopvrev(i, path) {
-            Selection &s = path[i];
-            Grid *g = c->grid.get();
-            if (g == nullptr) { return c; }
-            ASSERT(g && s.x < g->xs && s.y < g->ys);
-            c = g->C(s.x, s.y).get();
-        }
-        return c;
-    }
-
-    bool LastUndoSameCellTextEdit(Cell *c) {
-        // hacky way to detect word boundaries to stop coalescing, but works, and
-        // not a big deal if selected is not actually related to this cell
-        return !undolist.empty() && undolist.back()->textedit &&
-               undolist.back()->cloned_from == (uintptr_t)c && c->parent != nullptr &&
-               undolist.size() != undolistsizeatfullsave &&
-               undolist.back()->sel.EqLoc(c->parent->grid->FindCell(c)) &&
-               (!c->text.t.EndsWith(" ") || c->text.t.Len() != selected.cursor);
-    }
-
-    // With a scope, a selection in the grid of c, the snapshot is partial, for an action that
-    // changes nothing but c, its grid (the order of its cells included) and the cells of scope,
-    // and with recursive what is inside them: the other cells may be moved or deleted, and the
-    // grids of the cells of scope dropped, but not changed. What isn't copied is shared with the
-    // document, and taken back from it when this is undone.
-    void AddUndo(Cell *c, bool newgeneration = true, bool textedit = false,
-                 const Selection *scope = nullptr, bool recursive = false) {
-        FinishUndo();
+    void Changing(Cell *c, bool textedit) override {
         EndFoldPeek();
         formulasdirty = true;
         pendingundoitem = nullptr;  // it may be freed, see AddResizeUndo()
         if (textedit) { textedited = c; }
-        redolist.clear();
         lastmodsinceautosave = wxGetLocalTime();
         if (!modified) {
             modified = true;
             UpdateFileName();
         }
-        if (textedit && LastUndoSameCellTextEdit(c)) { return; }
-        auto ui = make_unique<UndoItem>();
-        ui->textedit = textedit;
-        if (textedit) {
-            // Keep a cell snapshot so image lifetime accounting also sees its text image.
-            // Text edits never modify the nested grid, which can be much larger than the text.
-            ui->clone = make_unique<Cell>(nullptr, nullptr, c->celltype);
-            ui->clone->text = c->text;
-            ui->clone->text.cell = ui->clone.get();
-            ui->clone->formula = c->formula;  // also restored, typing over a formula clears it
-            ui->estimated_size = ui->clone->EstimatedMemoryUse();
-        } else if (scope != nullptr && c->grid) {
-            auto *g = c->grid.get();
-            ui->partial = true;
-            ui->clone = c->Clone(nullptr, true);
-            ui->clone->grid = make_shared<Grid>(g->xs, g->ys, ui->clone.get());
-            g->CloneFields(ui->clone->grid.get());
-            ui->pending.resize(g->cells.size());
-            ui->estimated_size = sizeof(Cell) + c->text.EstimatedMemoryUse() + sizeof(Grid);
-            foreachcellingrid(gc, g) {
-                if (x >= scope->x && x < scope->x + scope->xs && y >= scope->y &&
-                    y < scope->y + scope->ys) {
-                    auto &k = ui->clone->grid->C(x, y);
-                    k = gc->Clone(ui->clone.get(), !recursive);
-                    ui->estimated_size += recursive ? k->EstimatedMemoryUse()
-                                                    : sizeof(Cell) + k->text.EstimatedMemoryUse();
-                } else {
-                    ui->pending[x + y * g->xs] = gc.get();
-                    gc->reusedbyundo = true;
-                }
-            }
-            pendingundo.push_back(ui.get());
-        } else {
-            ui->clone = c->Clone(nullptr);
-            ui->estimated_size = ui->clone->EstimatedMemoryUse();
-        }
-        ui->sel = selected;
-        ui->cloned_from = (uintptr_t)c;
-        if (undogroup == 2) { newgeneration = false; }
-        if (undogroup == 1) { undogroup = 2; }
-        if (!undolist.empty()) {
-            ui->generation = undolist.back()->generation + (newgeneration ? 1 : 0);
-        }
-        CreatePath(c, ui->path);
-        if (selected.grid != nullptr) { CreatePath(selected.grid->cell, ui->selpath); }
-        undolist.push_back(std::move(ui));
-        size_t total_usage = 0;
-        size_t old_list_size = undolist.size();
-        // Cull undolist. Always at least keeps last item.
-        for (auto i = static_cast<int>(undolist.size()) - 1; i >= 0; i--) {
-            // Cull old items if using more than 100MB or 1000 items, whichever comes first.
-            // TODO: make configurable?
-            if (total_usage < 100 * 1024 * 1024 && undolist.size() - i < 1000) {
-                total_usage += undolist[i]->estimated_size;
-            } else {
-                undolist.erase(undolist.begin(), undolist.begin() + i + 1);
-                break;
-            }
-        }
-        size_t items_culled = old_list_size - undolist.size();
-        undolistsizeatfullsave -= items_culled;  // Allowed to go < 0
-    }
-
-    // The partial snapshots whose left out cells are still those of their document, see
-    // FinishUndo().
-    static inline vector<UndoItem *> pendingundo;
-
-    // The cells that a partial snapshot leaves out may be deleted by the action it is for: then
-    // they are copied before they are gone, as they weren't changed.
-    static void RescueForUndo(Cell *c) {
-        for (auto *ui : pendingundo) {
-            if (ui->pendingpos.empty()) {
-                loopv(i, ui->pending) if (ui->pending[i]) { ui->pendingpos[ui->pending[i]] = i; }
-            }
-            if (auto it = ui->pendingpos.find(c); it != ui->pendingpos.end()) {
-                ui->clone->grid->cells[it->second] = c->Clone(ui->clone.get());
-                ui->pending[it->second] = nullptr;
-                return;
-            }
-        }
-    }
-
-    static void ForgetPendingUndo(UndoItem *ui) {
-        if (std::erase(pendingundo, ui) == 0) { return; }
-        for (auto *c : ui->pending) {
-            if (c != nullptr) { c->reusedbyundo = false; }
-        }
-        ui->pending.clear();
-        ui->pendingpos.clear();
-    }
-
-    // Once the action of a partial snapshot is done, before anything else can change the
-    // document, what it shares with the document is looked up by position in the grid of the
-    // cell it is for. What isn't in that grid anymore is copied, unless the action deleted it.
-    void FinishUndo() {
-        if (pendingundo.empty()) { return; }
-        for (auto &ui : undolist) {
-            if (std::ranges::find(pendingundo, ui.get()) == pendingundo.end()) { continue; }
-            auto *g = WalkPath(ui->path)->grid.get();
-            unordered_map<void *, int> pos;
-            if (g != nullptr) {
-                loopv(j, g->cells) {
-                    pos[g->cells[j].get()] = j;
-                    if (g->cells[j]->grid) { pos[g->cells[j]->grid.get()] = j; }
-                }
-            }
-            auto *k = ui->clone.get();
-            ui->reuse.assign(k->grid->cells.size(), -1);
-            loopv(i, ui->reuse) {
-                auto &kc = k->grid->cells[i];
-                if (auto *c = ui->pending[i]) {
-                    if (auto it = pos.find(c); it != pos.end()) {
-                        ui->reuse[i] = it->second;
-                    } else {
-                        kc = c->Clone(k);
-                    }
-                } else if (kc->grid) {
-                    if (auto it = pos.find(kc->grid.get()); it != pos.end()) {
-                        ui->reuse[i] = it->second;
-                        kc->grid = nullptr;
-                    } else if (kc->grid.use_count() > 1) {
-                        kc = kc->Clone(k);
-                    } else {
-                        Adopt(kc.get());
-                    }
-                }
-            }
-            ForgetPendingUndo(ui.get());
-            ui->estimated_size = k->EstimatedMemoryUse() + ui->reuse.size() * sizeof(int);
-        }
-    }
-
-    // Makes c the cell of the grid it got from another cell.
-    static void Adopt(Cell *c) {
-        c->grid->cell = c;
-        for (auto &gc : c->grid->cells) gc->parent = c;
     }
 
     // Moves what the partial snapshot of ui leaves out from the cell c it is about to replace into

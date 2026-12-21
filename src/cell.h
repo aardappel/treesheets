@@ -47,7 +47,7 @@ struct Cell {
     wxUint8 textalign {TEXTALIGN_AUTO};
     wxUint8 vertalign {VERTALIGN_AUTO};
     // Whether a partial undo snapshot that is still pending reuses this cell, see
-    // Document::FinishUndo().
+    // Sheet::FinishUndo().
     bool reusedbyundo {false};
     wxString note;
     shared_ptr<const wxString> formula;  // for CT_FORMULA, see SyncFormula()
@@ -65,7 +65,7 @@ struct Cell {
     }
 
     ~Cell() {
-        if (reusedbyundo) { Document::RescueForUndo(this); }
+        if (reusedbyundo) { Sheet::RescueForUndo(this); }
     }
 
     void Clear() {
@@ -83,7 +83,7 @@ struct Cell {
     bool HasHeader() const { return HasText() || text.image != nullptr; }
     bool HasContent() const { return HasHeader() || grid; }
     bool TinyOrFiltered() const { return tiny || text.filtered; }
-    bool GridShown(Document *doc) const {
+    bool GridShown(Sheet *doc) const {
         return grid && (!grid->folded || this == doc->currentdrawroot);
     }
     int MinRelsize()  // the smallest relsize is actually the biggest text
@@ -104,7 +104,7 @@ struct Cell {
     }
 
     template<typename DC>
-    void Layout(Document *doc, DC &dc, int depth, int maxcolwidth, bool forcetiny) {
+    void Layout(Sheet *doc, DC &dc, int depth, int maxcolwidth, bool forcetiny) {
         bool wastiny = tiny;
         tiny =
             text.filtered && !grid || forcetiny || dc.PickFont(depth, text.relsize, text.stylebits);
@@ -157,8 +157,8 @@ struct Cell {
     }
 
     template<typename DCType>
-    void Render(Document *doc, int bx, int by, DCType &dc, int depth, int ml, int mr, int mt,
-                int mb, int maxcolwidth, int cell_margin) {
+    void Render(Sheet *doc, int bx, int by, DCType &dc, int depth, int ml, int mr, int mt, int mb,
+                int maxcolwidth, int cell_margin) {
         // Choose color from celltype (program operations)
         switch (celltype) {
             case CT_VARD: actualcellcolor = sys->varassigncolor; break;
@@ -218,7 +218,7 @@ struct Cell {
         }
     }
 
-    bool ShowsNote(Document *doc) const {
+    bool ShowsNote(Sheet *doc) const {
         return !note.IsEmpty() && !tiny && this != doc->currentdrawroot;
     }
 
@@ -277,7 +277,7 @@ struct Cell {
     //
     // Vertically, the text and the grid move together in the height of the row. A bubble has
     // the cell's own height, so there nothing moves.
-    void AlignContent(Document *doc) {
+    void AlignContent(Sheet *doc) {
         auto vroom = drawstyle == DS_BLOBSHIER ? 0 : max(sy - miny, 0);
         auto valign = vertalign == VERTALIGN_AUTO
                           ? (drawstyle == DS_BLOBLINE && !grid ? VERTALIGN_MIDDLE : VERTALIGN_TOP)
@@ -321,10 +321,10 @@ struct Cell {
     }
 
     bool IsInside(int x, int y) const { return x >= 0 && y >= 0 && x < sx && y < sy; }
-    int GetX(Document *doc) const {
+    int GetX(Sheet *doc) const {
         return ox + (parent != nullptr ? parent->GetX(doc) : doc->hierarchysize);
     }
-    int GetY(Document *doc) const {
+    int GetY(Sheet *doc) const {
         return oy + (parent != nullptr ? parent->GetY(doc) : doc->hierarchysize);
     }
     int Depth() const { return parent != nullptr ? parent->Depth() + 1 : 0; }
@@ -337,7 +337,7 @@ struct Cell {
         return c->parent == this || (c->parent != nullptr && IsParentOf(c->parent));
     }
 
-    wxString ToText(int indent, const Selection &sel, int format, Document *doc, bool inheritstyle,
+    wxString ToText(int indent, const Selection &sel, int format, Sheet *doc, bool inheritstyle,
                     Cell *root, bool flat = false) {
         wxString str = flat && TinyOrFiltered()        ? wxString()
                        : format == A_EXPXML && formula ? Text::htmlify(*formula)
@@ -472,7 +472,7 @@ struct Cell {
     }
 
     template<typename DC>
-    void LazyLayout(Document *doc, DC &dc, int depth, int maxcolwidth, bool forcetiny) {
+    void LazyLayout(Sheet *doc, DC &dc, int depth, int maxcolwidth, bool forcetiny) {
         if (sx == 0) {
             Layout(doc, dc, depth, maxcolwidth, forcetiny);
             minx = sx;
@@ -496,14 +496,14 @@ struct Cell {
         }
     }
 
-    void AddUndo(Document *doc, bool textedit = false) {
+    void AddUndo(Sheet *doc, bool textedit = false) {
         ResetLayout();
         doc->AddUndo(this, true, textedit);
     }
 
     // For an action that changes only this cell, its grid and the cells of scope in it (none for
-    // one that only moves or deletes cells), see Document::AddUndo().
-    void AddUndo(Document *doc, const Selection &scope, bool recursive) {
+    // one that only moves or deletes cells), see Sheet::AddUndo().
+    void AddUndo(Sheet *doc, const Selection &scope, bool recursive) {
         ResetLayout();
         doc->AddUndo(this, true, false, &scope, recursive);
     }
@@ -600,7 +600,7 @@ struct Cell {
     // colwidth is the column width original was copied from, which the column of this cell
     // grows to if it is narrower. With plain, the pasted cells take the style of the cells they
     // replace, as new cells would, rather than their own.
-    void Paste(Document *document, const Cell *original, Selection &selection,
+    void Paste(Sheet *document, const Cell *original, Selection &selection,
                int pastemode = PASTE_FIT, int colwidth = 0, bool plain = false) {
         parent->AddUndo(document);
         ResetLayout();
@@ -736,7 +736,7 @@ struct Cell {
         }
     }
 
-    void ColorChange(Document *doc, int which, uint color, bool recursive) {
+    void ColorChange(Sheet *doc, int which, uint color, bool recursive) {
         switch (which) {
             case A_CELLCOLOR:
                 if (IsTag(doc)) {
@@ -771,7 +771,7 @@ struct Cell {
         }
     }
 
-    bool IsTag(Document *doc) { return doc->tags.contains(text.t); }
+    bool IsTag(Sheet *doc) { return doc->tags.contains(text.t); }
     void MaxDepthLeaves(int curdepth, int &maxdepth, int &leaves) {
         maxdepth = std::max(curdepth, maxdepth);
         if (grid) {
