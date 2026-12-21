@@ -157,10 +157,22 @@ struct Sheet {
     virtual void UpdateLayout() {}
     virtual void Refresh() {}
     virtual void ScrollIfSelectionOutOfView() {}
-    virtual bool Zoom(int dir, bool fromroot = false, bool hoverpointer = true) { return false; }
+    virtual bool Zoom(int dir, bool fromroot = false, bool hoverpointer = true) {
+        if (!ZoomSetDrawPath(dir, fromroot)) { return false; }
+        DrawPathChanged();
+        return true;
+    }
     virtual void UpdateFileName(int page = -1) const {}
     virtual void SetSelect(const Selection &sel = Selection()) { selected = sel; }
     virtual void Undone(Cell *c, bool textedit) {}
+    virtual void SelectionChanged() {}
+    virtual void Cursor(int action, bool ctrl, bool shift, bool exitedit = false) {
+        selected.Cursor(this, action, ctrl, shift, exitedit);
+        UpdateLayout();
+        ScrollIfSelectionOutOfView();
+        Refresh();
+        SelectionChanged();
+    }
 
     #define loopcellsin(par, c) \
         CollectCells(par);      \
@@ -696,6 +708,110 @@ struct Sheet {
         auto *cell = selected.GetCell();
 
         switch (action) {
+            case A_UP:
+            case A_DOWN:
+            case A_LEFT:
+            case A_RIGHT:
+                // Left on the top thin line or Up on the leftmost one, at its start, goes to the
+                // parent, as there's nowhere else to go.
+                if (selected.Thin() && selected.x == 0 && selected.y == 0 &&
+                    selected.grid->cell->parent != nullptr &&
+                    (action == A_LEFT ? selected.ys == 0 : action == A_UP && selected.xs == 0)) {
+                    return Action(A_CANCELEDIT);
+                }
+                Cursor(action, false, false);
+                return wxEmptyString;
+
+            case A_MUP:
+            case A_MDOWN:
+            case A_MLEFT:
+            case A_MRIGHT:
+                Cursor(action - A_MUP + A_UP, true, false);
+                return wxEmptyString;
+
+            case A_SUP:
+            case A_SDOWN:
+            case A_SLEFT:
+            case A_SRIGHT:
+                Cursor(action - A_SUP + A_UP, false, true);
+                return wxEmptyString;
+
+            case A_SCLEFT:
+            case A_SCRIGHT:
+            case A_SCUP:
+            case A_SCDOWN:
+                if (!selected.TextEdit()) {
+                    bool horiz = (action == A_SCLEFT || action == A_SCRIGHT);
+                    bool ismin = (action == A_SCLEFT || action == A_SCUP);
+
+                    int &pos = horiz ? selected.x : selected.y;
+                    int &ext = horiz ? selected.xs : selected.ys;
+                    int gridmax = horiz ? selected.grid->xs : selected.grid->ys;
+
+                    if (ismin) {
+                        // Keep the far end of the selection where it is, and leave a thin
+                        // selection at the first row/column alone: it has nothing to extend
+                        // over, and would end up pointing at no cells at all.
+                        if (auto newext = pos + ext; newext > 0) {
+                            ext = newext;
+                            pos = 0;
+                        }
+                    } else {
+                        ext = gridmax - pos;
+                    }
+
+                    SelectionChanged();
+                    Refresh();
+                } else if (action == A_SCLEFT || action == A_SCRIGHT) {
+                    Cursor(action - A_SCUP + A_UP, true, true);
+                }
+                return wxEmptyString;
+
+            case A_CANCELEDIT:
+                if (selected.TextEdit()) { break; }
+                if (selected.grid->cell->parent != nullptr) {
+                    SetSelect(selected.grid->cell->parent->grid->FindCell(selected.grid->cell));
+                } else {
+                    selected.SelAll();
+                }
+                ScrollOrZoom();
+                return wxEmptyString;
+
+            case A_ENTERGRID:
+                if ((cell = selected.ThinExpand(this)) == nullptr) { return OneCell(); }
+                return EnterGrid(cell);
+
+            case A_ENTERCELL:
+            case A_ENTERCELL_JUMPTOEND:
+            case A_ENTERCELL_JUMPTOSTART:
+            case A_PROGRESSCELL: {
+                if ((cell = selected.ThinExpand(this, action == A_ENTERCELL_JUMPTOSTART)) ==
+                    nullptr) {
+                    return OneCell();
+                }
+                if (selected.TextEdit()) {
+                    Cursor(action == A_PROGRESSCELL ? A_RIGHT : A_DOWN, false, false, true);
+                } else {
+                    selected.EnterEdit(
+                        action == A_ENTERCELL_JUMPTOEND ? static_cast<int>(cell->text.t.Len()) : 0,
+                        static_cast<int>(cell->text.t.Len()));
+                    UpdateLayout();
+                    ScrollIfSelectionOutOfView();
+                    Refresh();
+                }
+                return wxEmptyString;
+            }
+
+            case A_HOME:
+            case A_END:
+            case A_CHOME:
+            case A_CEND:
+                if (selected.TextEdit()) { break; }
+                selected.HomeEnd(action == A_HOME || action == A_CHOME);
+                ScrollIfSelectionOutOfView();
+                Refresh();
+                return wxEmptyString;
+
             case A_BACKSPACE:
                 if (selected.Thin()) {
                     if (selected.xs != 0) {
@@ -1048,6 +1164,27 @@ struct Sheet {
         if (!selected.TextEdit()) { return _("only works in cell text mode"); }
 
         switch (action) {
+            case A_SHOME:
+            case A_SEND:
+            case A_CHOME:
+            case A_CEND:
+            case A_HOME:
+            case A_END: {
+                switch (action) {
+                    case A_SHOME:  // FIXME: this functionality is really SCHOME, SHOME should be
+                                   // within line
+                        selected.cursor = 0;
+                        break;
+                    case A_SEND: selected.cursorend = static_cast<int>(cell->text.t.Len()); break;
+                    case A_CHOME: selected.cursor = selected.cursorend = 0; break;
+                    case A_CEND: selected.cursor = selected.cursorend = selected.MaxCursor(); break;
+                    case A_HOME: cell->text.HomeEnd(selected, true); break;
+                    case A_END: cell->text.HomeEnd(selected, false); break;
+                }
+                ScrollIfSelectionOutOfView();
+                Refresh();
+                return wxEmptyString;
+            }
             case A_SPLITCELL: {
                 cell->AddUndo(this);
                 auto part = [&](int from, int to) {
@@ -1103,6 +1240,79 @@ struct Sheet {
                 return wxEmptyString;
             default: return _("Internal error: unimplemented operation!");
         }
+    }
+
+    // Selects the first cell of the grid of cell, which gets one of columns x rows if it has none.
+    wxString EnterGrid(Cell *cell, int columns = 1, int rows = 1) {
+        if (cell->grid) {
+            SetSelect(Selection(cell->grid, 0, 0, 1, 1));
+            ScrollOrZoom(true);
+            return wxEmptyString;
+        }
+        cell->AddUndo(this);
+        cell->AddGrid(columns, rows);
+        SetSelect(Selection(cell->grid, 0, 0, 1, 1));
+        UpdateLayout();
+        ScrollIfSelectionOutOfView();
+        Refresh();
+        return wxEmptyString;
+    }
+
+    bool ZoomSetDrawPath(int dir, bool fromroot = true) {
+        int oldlen = drawpath.size();
+        int targetlen = max(0, (fromroot ? 0 : oldlen) + dir);
+        if (targetlen == 0 && drawpath.empty()) { return false; }
+        if (dir > 0) {
+            if (selected.grid == nullptr) { return false; }
+            auto *c = selected.GetCell();
+            CreatePath(c != nullptr && c->grid ? c : selected.grid->cell, drawpath);
+        } else if (dir < 0) {
+            auto *drawroot = WalkPath(drawpath);
+            if (drawroot->grid && drawroot->grid->folded) {
+                SetSelect(drawroot->parent->grid->FindCell(drawroot));
+            }
+        }
+        int tail = static_cast<int>(drawpath.size()) - targetlen;
+        if (tail > 0) { drawpath.erase(drawpath.begin(), drawpath.begin() + tail); }
+        return drawpath.size() != oldlen;
+    }
+
+    void DrawPathChanged() {
+        auto *drawroot = WalkPath(drawpath);
+        if (selected.GetCell() == drawroot && drawroot->grid) {
+            // We can't have the drawroot selected, so we must move the selection to the children.
+            SetSelect(Selection(drawroot->grid, 0, 0, drawroot->grid->xs, drawroot->grid->ys));
+        }
+        drawroot->ResetLayout();
+        drawroot->ResetChildren();
+        UpdateLayout();
+        ScrollIfSelectionOutOfView();
+        Refresh();
+    }
+
+    void InitCellSelect(Cell *initialselected, int xsize, int ysize) {
+        if (initialselected == nullptr || initialselected->parent == nullptr) {
+            SetSelect(Selection(root->grid, 0, 0, 1, 1));
+            return;
+        }
+        SetSelect(initialselected->parent->grid->FindCell(initialselected));
+        if (selected.grid == nullptr) { return; }
+        selected.xs = std::clamp(xsize, 1, selected.grid->xs - selected.x);
+        selected.ys = std::clamp(ysize, 1, selected.grid->ys - selected.y);
+        SelectionChanged();
+    }
+    // The root of a new document, with a grid of xs by ys cells.
+    static unique_ptr<Cell> NewRoot(int xs, int ys) {
+        auto c = make_unique<Cell>(nullptr, nullptr, CT_DATA, make_shared<Grid>(xs, ys));
+        c->cellcolor = 0xCCDCE2;
+        c->grid->InitCells();
+        return c;
+    }
+
+    static vector<uint8_t> Bytes(wxMemoryOutputStream &mos) {
+        vector<uint8_t> v(mos.GetLength());
+        mos.CopyTo(v.data(), v.size());
+        return v;
     }
 
     static wxString NoSel() { return _("This operation requires a selection."); }

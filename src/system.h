@@ -218,12 +218,8 @@ struct System : Shared {
     void LoadOpRef() { LoadDB(frame->app->GetDocPath("examples/operation-reference.cts")); }
 
     unique_ptr<Cell> &InitDB(int sizex, int sizey = 0) const {
-        unique_ptr<Cell> c = make_unique<Cell>(
-            nullptr, nullptr, CT_DATA, make_shared<Grid>(sizex, sizey != 0 ? sizey : sizex));
-        c->cellcolor = 0xCCDCE2;
-        c->grid->InitCells();
         auto *doc = NewTabDoc();
-        doc->InitWith(std::move(c), "", nullptr, 1, 1);
+        doc->InitWith(Sheet::NewRoot(sizex, sizey != 0 ? sizey : sizex), "", nullptr, 1, 1);
         doc->UpdateLayout();
         doc->ScrollIfSelectionOutOfView();
         doc->canvas->Refresh();

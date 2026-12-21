@@ -158,17 +158,6 @@ struct Document : Sheet {
         FinishPDFExport();
     }
 
-    void InitCellSelect(Cell *initialselected, int xsize, int ysize) {
-        if (initialselected == nullptr || initialselected->parent == nullptr) {
-            SetSelect(Selection(root->grid, 0, 0, 1, 1));
-            return;
-        }
-        SetSelect(initialselected->parent->grid->FindCell(initialselected));
-        if (selected.grid == nullptr) { return; }
-        selected.xs = std::clamp(xsize, 1, selected.grid->xs - selected.x);
-        selected.ys = std::clamp(ysize, 1, selected.grid->ys - selected.y);
-        sys->frame->UpdateStatus(selected, true);
-    }
 
     void InitWith(unique_ptr<Cell> root, const wxString &filename, Cell *initialselected, int xsize, int ysize) {
         this->root = std::move(root);
@@ -203,18 +192,13 @@ struct Document : Sheet {
             wxBusyCursor wait;
             Write(head, body);
         }
-        auto tovector = [](wxMemoryOutputStream &mos) {
-            vector<uint8_t> v(mos.GetLength());
-            mos.CopyTo(v.data(), v.size());
-            return v;
-        };
         savewrite.filename = filename;
         savewrite.tempfile = istempfile;
         savewrite.thread =
             std::thread([this, filename = filename, istempfile, makebak = sys->makebaks,
                          wait = success != nullptr,
                          encryption = encryption ? make_unique<Encryption>(*encryption) : nullptr,
-                         head = tovector(head), body = tovector(body)] {
+                         head = Bytes(head), body = Bytes(body)] {
                 savewrite.error =
                     WriteSave(filename, istempfile, makebak, encryption.get(), head, body);
                 if (!wait) {
@@ -653,7 +637,7 @@ struct Document : Sheet {
         if (auto r = SelectRect(selected); !r.IsEmpty()) { RefreshDocRect(r); }
     }
 
-    void Cursor(int action, bool ctrl, bool shift, bool exitedit = false) {
+    void Cursor(int action, bool ctrl, bool shift, bool exitedit = false) override {
         auto move = ctrl && !selected.TextEdit();  // moves the selected cells
         auto before = BeforeSelect();
         selected.Cursor(this, action, ctrl, shift, exitedit);
@@ -1027,38 +1011,11 @@ struct Document : Sheet {
         }
     }
 
-    bool ZoomSetDrawPath(int dir, bool fromroot = true) {
-        int oldlen = drawpath.size();
-        int targetlen = max(0, (fromroot ? 0 : oldlen) + dir);
-        if (targetlen == 0 && drawpath.empty()) { return false; }
-        if (dir > 0) {
-            if (selected.grid == nullptr) { return false; }
-            auto *c = selected.GetCell();
-            CreatePath(c != nullptr && c->grid ? c : selected.grid->cell, drawpath);
-        } else if (dir < 0) {
-            auto *drawroot = WalkPath(drawpath);
-            if (drawroot->grid && drawroot->grid->folded) {
-                SetSelect(drawroot->parent->grid->FindCell(drawroot));
-            }
-        }
-        int tail = static_cast<int>(drawpath.size()) - targetlen;
-        if (tail > 0) { drawpath.erase(drawpath.begin(), drawpath.begin() + tail); }
-        return drawpath.size() != oldlen;
-    }
 
     bool Zoom(int dir, bool fromroot = false, bool hoverpointer = true) override {
         if (!ZoomSetDrawPath(dir, fromroot)) { return false; }
         ResetAnchor();
-        auto *drawroot = WalkPath(drawpath);
-        if (selected.GetCell() == drawroot && drawroot->grid) {
-            // We can't have the drawroot selected, so we must move the selection to the children.
-            SetSelect(Selection(drawroot->grid, 0, 0, drawroot->grid->xs, drawroot->grid->ys));
-        }
-        drawroot->ResetLayout();
-        drawroot->ResetChildren();
-        UpdateLayout();
-        ScrollIfSelectionOutOfView();
-        canvas->Refresh();
+        DrawPathChanged();
         // The new layout is centered differently, so don't wait for the paint to know where.
         UpdateViewport();
         if (hoverpointer) { HoverUnderPointer(); }
@@ -2803,104 +2760,22 @@ struct Document : Sheet {
                 sys->frame->UpdateStatus(selected, true);
                 return wxEmptyString;
 
-            case A_UP:
-            case A_DOWN:
-            case A_LEFT:
-            case A_RIGHT:
-                // Left on the top thin line or Up on the leftmost one, at its start, goes to the
-                // parent, as there's nowhere else to go.
-                if (selected.Thin() && selected.x == 0 && selected.y == 0 &&
-                    selected.grid->cell->parent != nullptr &&
-                    (action == A_LEFT ? selected.ys == 0 : action == A_UP && selected.xs == 0)) {
-                    return Action(A_CANCELEDIT);
-                }
-                Cursor(action, false, false);
-                return wxEmptyString;
-
-            case A_MUP:
-            case A_MDOWN:
-            case A_MLEFT:
-            case A_MRIGHT:
-                Cursor(action - A_MUP + A_UP, true, false);
-                return wxEmptyString;
-
-            case A_SUP:
-            case A_SDOWN:
-            case A_SLEFT:
-            case A_SRIGHT:
-                Cursor(action - A_SUP + A_UP, false, true);
-                return wxEmptyString;
-
-            case A_SCLEFT:
-            case A_SCRIGHT:
-            case A_SCUP:
-            case A_SCDOWN:
-                if (!selected.TextEdit()) {
-                    bool horiz = (action == A_SCLEFT || action == A_SCRIGHT);
-                    bool ismin = (action == A_SCLEFT || action == A_SCUP);
-
-                    int &pos = horiz ? selected.x : selected.y;
-                    int &ext = horiz ? selected.xs : selected.ys;
-                    int gridmax = horiz ? selected.grid->xs : selected.grid->ys;
-
-                    if (ismin) {
-                        // Keep the far end of the selection where it is, and leave a thin
-                        // selection at the first row/column alone: it has nothing to extend
-                        // over, and would end up pointing at no cells at all.
-                        if (auto newext = pos + ext; newext > 0) {
-                            ext = newext;
-                            pos = 0;
-                        }
-                    } else {
-                        ext = gridmax - pos;
-                    }
-
-                    sys->frame->UpdateStatus(selected, true);
-                    canvas->Refresh();
-                } else if (action == A_SCLEFT || action == A_SCRIGHT) {
-                    Cursor(action - A_SCUP + A_UP, true, true);
-                }
-                return wxEmptyString;
-
             case A_CANCELEDIT:
-                if (selected.TextEdit()) { break; }
-                if (selected.grid->cell->parent != nullptr) {
-                    SetSelect(selected.grid->cell->parent->grid->FindCell(selected.grid->cell));
-                } else if (selected.IsAll() && sys->frame->IsFullScreen()) {
-                    // Nothing left to escape from: a way out for those who forget F11.
+                // Nothing left to escape from: a way out for those who forget F11.
+                if (!selected.TextEdit() && selected.grid->cell->parent == nullptr &&
+                    selected.IsAll() && sys->frame->IsFullScreen()) {
                     sys->frame->ShowFullScreen(false);
                     return wxEmptyString;
-                } else {
-                    selected.SelAll();
                 }
-                ScrollOrZoom();
-                return wxEmptyString;
+                break;
 
-            case A_ENTERGRID:
             case A_ENTERGRIDN: {
                 if ((cell = selected.ThinExpand(this)) == nullptr) { return OneCell(); }
-                if (cell->grid) {
-                    SetSelect(Selection(cell->grid, 0, 0, 1, 1));
-                    ScrollOrZoom(true);
-                    return wxEmptyString;
-                }
-                auto columns = 1;
-                auto rows = 1;
-                if (action == A_ENTERGRIDN) {
-                    GridSizeDialog dialog(sys->frame, _("New subgrid"),
-                                          _("What subgrid size would you like to start with?"), 10,
-                                          25);
-                    if (dialog.ShowModal() != wxID_OK) { return _("No subgrid created."); }
-                    columns = dialog.columns->GetValue();
-                    rows = dialog.rows->GetValue();
-                }
-                cell->AddUndo(this);
-                cell->AddGrid(columns, rows);
-                SetSelect(Selection(cell->grid, 0, 0, 1, 1));
-                UpdateLayout();
-                ScrollIfSelectionOutOfView();
-                canvas->Refresh();
-                return wxEmptyString;
+                if (cell->grid) { return EnterGrid(cell); }
+                GridSizeDialog dialog(sys->frame, _("New subgrid"),
+                                      _("What subgrid size would you like to start with?"), 10, 25);
+                if (dialog.ShowModal() != wxID_OK) { return _("No subgrid created."); }
+                return EnterGrid(cell, dialog.columns->GetValue(), dialog.rows->GetValue());
             }
 
             case wxID_PASTE:
@@ -2995,27 +2870,6 @@ struct Document : Sheet {
                 canvas->Refresh();
                 return wxEmptyString;
 
-            case A_ENTERCELL:
-            case A_ENTERCELL_JUMPTOEND:
-            case A_ENTERCELL_JUMPTOSTART:
-            case A_PROGRESSCELL: {
-                if ((cell = selected.ThinExpand(this, action == A_ENTERCELL_JUMPTOSTART)) ==
-                    nullptr) {
-                    return OneCell();
-                }
-                if (selected.TextEdit()) {
-                    Cursor(action == A_PROGRESSCELL ? A_RIGHT : A_DOWN, false, false, true);
-                } else {
-                    selected.EnterEdit(
-                        action == A_ENTERCELL_JUMPTOEND ? static_cast<int>(cell->text.t.Len()) : 0,
-                        static_cast<int>(cell->text.t.Len()));
-                    UpdateLayout();
-                    ScrollIfSelectionOutOfView();
-                    canvas->Refresh();
-                }
-                return wxEmptyString;
-            }
-
             case A_IMAGE: {
                 // A thin selection gets its new cell only once an image is actually chosen.
                 cell = selected.GetCell();
@@ -3107,16 +2961,6 @@ struct Document : Sheet {
             case A_LASTBORDCOLOR:
                 selected.grid->ColorChange(this, A_BORDCOLOR, sys->lastbordcolor, selected, false);
                 UpdateLayout();
-                canvas->Refresh();
-                return wxEmptyString;
-
-            case A_HOME:
-            case A_END:
-            case A_CHOME:
-            case A_CEND:
-                if (selected.TextEdit()) { break; }
-                selected.HomeEnd(action == A_HOME || action == A_CHOME);
-                ScrollIfSelectionOutOfView();
                 canvas->Refresh();
                 return wxEmptyString;
 
@@ -3373,33 +3217,7 @@ struct Document : Sheet {
                 return wxEmptyString;
             }
         }
-
-        if (!selected.TextEdit()) { return Sheet::Action(action, recursive); }
-
-        switch (action) {
-            case A_SHOME:
-            case A_SEND:
-            case A_CHOME:
-            case A_CEND:
-            case A_HOME:
-            case A_END: {
-                switch (action) {
-                    case A_SHOME:  // FIXME: this functionality is really SCHOME, SHOME should be
-                                   // within line
-                        selected.cursor = 0;
-                        break;
-                    case A_SEND: selected.cursorend = static_cast<int>(cell->text.t.Len()); break;
-                    case A_CHOME: selected.cursor = selected.cursorend = 0; break;
-                    case A_CEND: selected.cursor = selected.cursorend = selected.MaxCursor(); break;
-                    case A_HOME: cell->text.HomeEnd(selected, true); break;
-                    case A_END: cell->text.HomeEnd(selected, false); break;
-                }
-                ScrollIfSelectionOutOfView();
-                canvas->Refresh();
-                return wxEmptyString;
-            }
-            default: return Sheet::Action(action, recursive);
-        }
+        return Sheet::Action(action, recursive);
     }
 
     wxString SearchNext(bool focusmatch, bool jump, bool reverse) {
@@ -3675,6 +3493,7 @@ struct Document : Sheet {
     #endif
 
     void Refresh() override { canvas->Refresh(); }
+    void SelectionChanged() override { sys->frame->UpdateStatus(selected, true); }
 
     void Undone(Cell *c, bool textedit) override {
         if (textedit) { textedited = c; }  // as if typed, also when its editing ends
