@@ -60,6 +60,21 @@ class _SheetPageState extends State<SheetPage> {
     // The status shows once the page is built.
     if (status.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _redraw(status));
     _fit();
+    if (Platform.isIOS) {
+      _documents.setMethodCallHandler((_) => _takeOpened());
+      _takeOpened();
+    }
+  }
+
+  // Opens what other apps opened in this one on iOS, see AppDelegate.swift.
+  Future<void> _takeOpened() async {
+    final taken = await _documents.invokeMapMethod<String, List>('take');
+    for (final failure in taken?['failures'] ?? []) {
+      _redraw(failure as String);
+    }
+    for (final filename in taken?['opened'] ?? []) {
+      await _openFile(filename as String);
+    }
   }
 
   // Shows s, as it was shown before, or else fitted. A new document that is still empty makes
@@ -309,7 +324,13 @@ class _SheetPageState extends State<SheetPage> {
     } on PlatformException catch (e) {
       return _redraw(e.message ?? e.code);
     }
-    if (filename == null || filename.isEmpty) return;
+    if (filename != null && filename.isNotEmpty) await _openFile(filename);
+  }
+
+  // Shows the document of filename, opened unless it is already.
+  Future<void> _openFile(String filename) async {
+    final open = sheets.where((s) => s.filename == filename).firstOrNull;
+    if (open != null) return _show(open);
     var (opened, status) = Sheet.open(filename);
     while (opened == null && status.contains('password') && mounted) {
       final password = await _ask('Password', 'Password of $filename');
