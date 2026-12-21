@@ -156,6 +156,11 @@ else()
     add_library(TreeSheetsCore OBJECT EXCLUDE_FROM_ALL src/main.cpp)
 endif()
 target_compile_definitions(TreeSheetsCore PRIVATE wxUSE_GUI=0)
+# The tutorials and operation references, of which the apps open the tutorials (see
+# ts_tutorial() in src/capi.h, and src/wxtools.h)
+include(cmake/EmbedFiles.cmake)
+treesheets_embed_files(TreeSheetsCore examples "${CMAKE_CURRENT_SOURCE_DIR}/TS"
+    examples/tutorial*.cts examples/operation-reference*.cts)
 target_link_libraries(TreeSheetsCore PRIVATE wx::base monocypher unibreak)
 if(IOS)
     # Apps on iOS hold their libraries as frameworks.
@@ -189,10 +194,9 @@ target_precompile_headers(TreeSheets PRIVATE src/stdafx.h)
 
 # Compile the images, translations, tutorials and operation references into the executable (see
 # src/wxtools.h)
-include(cmake/EmbedFiles.cmake)
-treesheets_embed_files(images "${CMAKE_CURRENT_SOURCE_DIR}/TS/images" *.png *.svg)
-treesheets_embed_files(translations "${CMAKE_CURRENT_SOURCE_DIR}/TS/translations" *.mo)
-treesheets_embed_files(examples "${CMAKE_CURRENT_SOURCE_DIR}/TS"
+treesheets_embed_files(TreeSheets images "${CMAKE_CURRENT_SOURCE_DIR}/TS/images" *.png *.svg)
+treesheets_embed_files(TreeSheets translations "${CMAKE_CURRENT_SOURCE_DIR}/TS/translations" *.mo)
+treesheets_embed_files(TreeSheets examples "${CMAKE_CURRENT_SOURCE_DIR}/TS"
     examples/tutorial*.cts examples/operation-reference*.cts)
 # Also embed the translations of wxWidgets itself (stock buttons and dialogs, the macOS application
 # menu) for these languages, named like ours so that both get the same language. An installed
@@ -214,7 +218,7 @@ if(wxwidgets_SOURCE_DIR)
             configure_file("${catalog}" "${wxtranslations_dir}/${language}/wxstd.mo" COPYONLY)
         endif()
     endforeach()
-    treesheets_embed_files(wxtranslations "${wxtranslations_dir}" *.mo)
+    treesheets_embed_files(TreeSheets wxtranslations "${wxtranslations_dir}" *.mo)
     target_compile_definitions(TreeSheets PRIVATE TREESHEETS_EMBED_WXTRANSLATIONS)
 endif()
 

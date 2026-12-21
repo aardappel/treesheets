@@ -54,7 +54,7 @@ target_link_libraries(TreeSheets PRIVATE lobster-impl)
 target_compile_definitions(TreeSheets PRIVATE "ENABLE_LOBSTER=1")
 
 # The standard modules that scripts import (see TreeSheetsLoader in src/treesheets_impl.h)
-treesheets_embed_files(lobster "${lobster_SOURCE_DIR}"
+treesheets_embed_files(TreeSheets lobster "${lobster_SOURCE_DIR}"
     modules/std.lobster modules/stdtype.lobster modules/vec.lobster modules/color.lobster)
 
 ## Installation

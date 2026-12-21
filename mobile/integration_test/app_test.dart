@@ -31,5 +31,21 @@ void main() {
     await step('type');
     await tester.tap(find.byIcon(Icons.undo));
     await step('undo');
+    if (!Platform.isAndroid && !Platform.isIOS) return; // the rest is for touch
+    await tester.tap(find.byIcon(Icons.close)); // stops editing, the cell stays selected
+    // Drags the knob of the selection down onto the cell of step (3), which selects both.
+    final knob = await tester.startGesture(const Offset(385, 454));
+    for (var y = 460.0; y <= 520; y += 10) {
+      await knob.moveTo(Offset(385, y));
+      await tester.pump();
+    }
+    await knob.up();
+    await step('knob');
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await step('drawer');
+    await tester.tap(find.text('Tutorial'));
+    await step('tutorial');
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await step('documents');
   });
 }

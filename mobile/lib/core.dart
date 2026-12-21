@@ -91,6 +91,10 @@ final _open = _lib
       Pointer Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Pointer<Utf8>>),
       Pointer Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Pointer<Utf8>>)
     >('ts_open');
+final _tutorial = _lib
+    .lookupFunction<Pointer Function(Pointer<Utf8>), Pointer Function(Pointer<Utf8>)>(
+      'ts_tutorial',
+    );
 final _save = _lib
     .lookupFunction<
       Pointer<Utf8> Function(Pointer, Pointer<Utf8>),
@@ -115,6 +119,15 @@ final _image = _lib
 final _drag = _lib
     .lookupFunction<Int32 Function(Pointer, Int32, Int32), int Function(Pointer, int, int)>(
       'ts_drag',
+    );
+final _grab = _lib
+    .lookupFunction<
+      Int32 Function(Pointer, Int32, Int32, Int32),
+      int Function(Pointer, int, int, int)
+    >('ts_grab');
+final _dragknob = _lib
+    .lookupFunction<Int32 Function(Pointer, Int32, Int32), int Function(Pointer, int, int)>(
+      'ts_dragknob',
     );
 final _tap = _lib
     .lookupFunction<
@@ -144,8 +157,12 @@ var _started = false;
 class Sheet {
   final Pointer _doc;
   String filename;
+  // What it is called when it has no file.
+  final String untitled;
 
-  Sheet._(this._doc, this.filename);
+  Sheet._(this._doc, this.filename, [this.untitled = 'Untitled']);
+
+  String get name => filename.isEmpty ? untitled : filename.split(Platform.pathSeparator).last;
 
   static void _start() {
     if (_started) return;
@@ -157,6 +174,12 @@ class Sheet {
     _start();
     return Sheet._(_new(xs, ys), '');
   }
+
+  // The tutorial in language (such as de_DE), or else in English.
+  static Sheet tutorial(String language) => using((arena) {
+    _start();
+    return Sheet._(_tutorial(language.toNativeUtf8(allocator: arena)), '', 'Tutorial');
+  });
 
   // The document of the file, or else the reason it couldn't be opened.
   static (Sheet?, String) open(String filename, [String? password]) => using((arena) {
@@ -186,6 +209,11 @@ class Sheet {
   // Extends the selection to where the pointer is dragged to, after a tap where it began. True if
   // it changed.
   bool drag(Offset p) => _drag(_doc, p.dx.round(), p.dy.round()) != 0;
+  // Takes hold of the knob of the selection, if it is within radius of p, and drags it to p, which
+  // extends the selection from its first cell. True if it changed.
+  bool grab(Offset p, double radius) =>
+      _grab(_doc, p.dx.round(), p.dy.round(), radius.round()) != 0;
+  bool dragKnob(Offset p) => _dragknob(_doc, p.dx.round(), p.dy.round()) != 0;
   void zoom(int dir) => _zoom(_doc, dir);
   bool get modified => _modified(_doc) != 0;
 

@@ -131,7 +131,8 @@ built to check it, and the one on iOS is tested in the simulator (`flutter drive
 - **Images, translations, the tutorial/operation reference `.cts` files and Lobster's standard
   modules** are compiled into the executable (`cmake/EmbedFiles.cmake` generates
   `embedded_{images,translations,examples,lobster}.h`); the `.cts` files are used when they are not
-  on disk. Adding a PNG/SVG under `TS/images` or a
+  on disk. `libTreeSheetsCore` has the `.cts` files as well, for the tutorial of the Flutter app
+  (`ts_tutorial()`). Adding a PNG/SVG under `TS/images` or a
   `ts.mo` under `TS/translations` needs a CMake re-configure, but no code for the file lookup.
 
 ## Building

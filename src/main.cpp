@@ -364,9 +364,9 @@ struct EmbeddedFile {
     size_t size;
 };
 
+#include "embedded_examples.h"
 #if wxUSE_GUI
     #include "embedded_images.h"
-    #include "embedded_examples.h"
     #include "embedded_translations.h"
     #ifdef TREESHEETS_EMBED_WXTRANSLATIONS
         #include "embedded_wxtranslations.h"

@@ -1,6 +1,7 @@
 # Compiles data files into the executable, so they need not be installed alongside it.
 #
-# treesheets_embed_files(<name> <dir> <globs>...) generates the header embedded_<name>.h with the
+# treesheets_embed_files(<target> <name> <dir> <globs>...) generates the header embedded_<name>.h,
+# for <target>, with the
 # array embedded_<name> of EmbeddedFile (see src/main.cpp), holding the files matching the globs
 # below <dir>, each named by its path relative to <dir>.
 
@@ -41,7 +42,16 @@ ${entries}};
     return()
 endif()
 
-function(treesheets_embed_files name dir)
+function(treesheets_embed_files target name dir)
+    set(generated_dir "${CMAKE_CURRENT_BINARY_DIR}/generated")
+    target_include_directories(${target} PRIVATE "${generated_dir}")
+    # Other targets may share the header (with the same files), which embedded_<name> generates.
+    if(TARGET embedded_${name})
+        add_dependencies(${target} embedded_${name})
+        return()
+    endif()
+    set(header "${generated_dir}/embedded_${name}.h")
+
     set(globs "")
     foreach(glob IN LISTS ARGN)
         list(APPEND globs "${dir}/${glob}")
@@ -49,8 +59,6 @@ function(treesheets_embed_files name dir)
     file(GLOB_RECURSE files CONFIGURE_DEPENDS ${globs})
     list(SORT files)
 
-    set(generated_dir "${CMAKE_CURRENT_BINARY_DIR}/generated")
-    set(header "${generated_dir}/embedded_${name}.h")
     # Record the list of files, so that removing one regenerates the header as well
     set(list_file "${generated_dir}/embedded_${name}.txt")
     list(JOIN files "\n" list_content)
@@ -65,6 +73,6 @@ function(treesheets_embed_files name dir)
         COMMENT "Embedding ${name}"
         VERBATIM
     )
-    target_sources(TreeSheets PRIVATE "${header}")
-    target_include_directories(TreeSheets PRIVATE "${generated_dir}")
+    add_custom_target(embedded_${name} DEPENDS "${header}")
+    add_dependencies(${target} embedded_${name})
 endfunction()

@@ -224,6 +224,26 @@ struct Core : Sheet {
         return hit;
     }
 
+    // Takes hold of the knob of the selection, if it is within radius of x, y of the layout, to
+    // drag it with DragKnob(): this extends the selection from its first cell to the cell at the
+    // inner corner of the knob, wherever the knob was grabbed.
+    Point knobgrab;
+    bool GrabKnob(int x, int y, int radius) {
+        if (selected.grid == nullptr || selected.Thin()) { return false; }
+        auto g = selected.grid->GetRect(this, selected);
+        auto inner = selected.grid->cell_margin + g_selmargin + 1;  // not on its border, see FindXY
+        knobgrab = {g.x + g.width - inner - x, g.y + g.height - inner - y};
+        if (abs(knobgrab.x) > radius + inner || abs(knobgrab.y) > radius + inner) { return false; }
+        begindrag = Selection(selected.grid, selected.x, selected.y, 1, 1);
+        return true;
+    }
+
+    bool DragKnob(int x, int y) {
+        auto hover = HitAt(x + knobgrab.x, y + knobgrab.y).sel;
+        hover.ExitEdit();
+        return DragTo(hover);
+    }
+
     // A tap at x, y of the layout: once selects, or edits the text of the selected cell there,
     // twice edits the word there, or selects all of a grid between cells.
     wxString Tap(int x, int y, bool twice) {

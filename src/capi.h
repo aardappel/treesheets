@@ -31,22 +31,40 @@ TS_API Core *ts_new(int xs, int ys) {
 }
 
 // The document of the TreeSheets file filename, or nullptr, with the reason in *status.
-TS_API Core *ts_open(const char *filename, const char *password, const char **status) {
+static Core *Open(wxInputStream &is, const char *password, const char **status) {
     auto doc = make_unique<Core>();
-    wxFFileInputStream fis(wxString::FromUTF8(filename));
-    if (!fis.IsOk()) {
-        *status = Utf8(_("Cannot open file.")).c_str();
-        return nullptr;
-    }
     auto pw = wxString::FromUTF8(password ? password : "");
     Core::Loaded loaded;
     auto err =
-        doc->Read(fis, password ? &pw : nullptr, [](bool, wxString &) { return false; }, loaded);
+        doc->Read(is, password ? &pw : nullptr, [](bool, wxString &) { return false; }, loaded);
     *status = Utf8(err).c_str();
     if (!err.IsEmpty()) { return nullptr; }
     doc->InitCellSelect(loaded.selected, loaded.xs, loaded.ys);
     doc->UpdateLayout();
     return doc.release();
+}
+
+TS_API Core *ts_open(const char *filename, const char *password, const char **status) {
+    wxFFileInputStream fis(wxString::FromUTF8(filename));
+    if (!fis.IsOk()) {
+        *status = Utf8(_("Cannot open file.")).c_str();
+        return nullptr;
+    }
+    return Open(fis, password, status);
+}
+
+// The tutorial in language (such as pt_BR, or else pt), or else in English.
+TS_API Core *ts_tutorial(const char *language) {
+    auto lang = wxString::FromUTF8(language);
+    for (auto suffix : {"-" + lang, "-" + lang.BeforeFirst('_'), wxString()}) {
+        for (const auto &file : embedded_examples) {
+            if ("examples/tutorial" + suffix + ".cts" != file.name) { continue; }
+            wxMemoryInputStream mis(file.data, file.size);
+            const char *status;
+            return Open(mis, nullptr, &status);
+        }
+    }
+    return nullptr;
 }
 
 TS_API const char *ts_save(Core *doc, const char *filename) {
@@ -81,6 +99,10 @@ TS_API const char *ts_tap(Core *doc, int x, int y, int twice) {
 
 // Extends the selection to x, y, where the pointer is dragged to after a tap where it began.
 TS_API int ts_drag(Core *doc, int x, int y) { return doc->DragTo(doc->HitAt(x, y).sel); }
+
+// Takes hold of the knob of the selection within radius of x, y, and drags it to x, y: see Core.
+TS_API int ts_grab(Core *doc, int x, int y, int radius) { return doc->GrabKnob(x, y, radius); }
+TS_API int ts_dragknob(Core *doc, int x, int y) { return doc->DragKnob(x, y); }
 
 TS_API const char *ts_type(Core *doc, const char *text) {
     return Utf8(doc->Type(wxString::FromUTF8(text))).c_str();

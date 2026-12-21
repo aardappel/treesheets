@@ -242,8 +242,9 @@ flutter run                           # build, install and start it
 ```
 
 To run it on an iPhone, open `ios/Runner.xcworkspace` in Xcode once, and choose your team (an Apple ID will do)
-under Signing & Capabilities of the target Runner. Like on Android, the app opens and saves documents in its own
-folder, which the Files app shows under On My iPhone > TreeSheets.
+under Signing & Capabilities of the target Runner. The app opens documents with the document picker of iOS, also from
+iCloud Drive or Dropbox, and saves them back there; Save as chooses where a document goes, and the Files app shows
+the folder of the app under On My iPhone > TreeSheets.
 
 The test in `integration_test` opens a document and edits it, with a screenshot after each step in
 `build/screenshots`, in the simulator for example:

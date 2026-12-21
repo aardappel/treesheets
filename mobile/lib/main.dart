@@ -40,7 +40,11 @@ class SheetPage extends StatefulWidget {
 const _sentinel = '\u200B\u200B';
 
 class _SheetPageState extends State<SheetPage> {
-  late Sheet sheet;
+  // The open documents, of which the one at current shows.
+  final sheets = <Sheet>[];
+  var current = 0;
+  Sheet get sheet => sheets[current];
+  final views = <Sheet, Matrix4>{}; // how the documents that don't show were shown
   Int32List ops = Int32List(0);
   final input = TextEditingController(text: _sentinel);
   final inputfocus = FocusNode();
@@ -51,11 +55,83 @@ class _SheetPageState extends State<SheetPage> {
   void initState() {
     super.initState();
     final (opened, status) = widget.filename != null ? Sheet.open(widget.filename!) : (null, '');
-    sheet = opened ?? Sheet.create(3, 3);
+    sheets.add(opened ?? Sheet.create(3, 3));
     ops = sheet.render(Offset.zero & sheet.size);
     // The status shows once the page is built.
     if (status.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _redraw(status));
+    _fit();
   }
+
+  // Shows s, as it was shown before, or else fitted. A new document that is still empty makes
+  // room for it.
+  void _show(Sheet s, [String status = '']) {
+    if (s != sheet) {
+      views[sheet] = view.value.clone();
+      if (sheet.filename.isEmpty && sheet.untitled == 'Untitled' && !sheet.modified) {
+        _forget(sheet);
+      }
+      if (!sheets.contains(s)) sheets.add(s);
+      current = sheets.indexOf(s);
+    }
+    _redraw(status);
+    final m = views[s];
+    m != null ? view.value = m : _fit();
+  }
+
+  void _forget(Sheet s) {
+    views.remove(s);
+    s.close();
+    sheets.remove(s);
+    current = min(current, sheets.length - 1);
+  }
+
+  Future<void> _close(Sheet s) async {
+    if (s.modified) {
+      final close = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('Close ${s.name}?'),
+          content: const Text('Its changes are not saved.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Close')),
+          ],
+        ),
+      );
+      if (close != true) return;
+    }
+    final shown = s == sheet;
+    // What shows after: the same, or else another document, or else a new one.
+    final next = shown ? sheets.where((o) => o != s).firstOrNull : sheet;
+    _forget(s);
+    if (next == null) sheets.add(Sheet.create(3, 3));
+    current = next == null ? 0 : sheets.indexOf(next);
+    if (!shown) return _redraw();
+    _redraw();
+    final m = views[sheet];
+    m != null ? view.value = m : _fit();
+  }
+
+  // The translation of the document that keeps it in view (on the axis of the sizes given):
+  // centered if it fits, else at most to its edges.
+  static double _keep(double t, double viewsize, double size) =>
+      size <= viewsize ? (viewsize - size) / 2 : t.clamp(viewsize - size, 0.0);
+
+  // Shows the whole document if it fits, enlarged up to three times, or else its top left at
+  // its own size.
+  void _fit() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final size = sheet.size;
+    if (viewport.isEmpty || size.isEmpty) return;
+    final scale = (min(viewport.width / size.width, viewport.height / size.height) * 0.9).clamp(
+      1.0,
+      3.0,
+    );
+    view.value = Matrix4.translationValues(
+      _keep(0, viewport.width, size.width * scale),
+      _keep(0, viewport.height, size.height * scale),
+      0,
+    ).multiplied(Matrix4.diagonal3Values(scale, scale, 1));
+  });
 
   void _redraw([String status = '']) {
     setState(() => ops = sheet.render(Offset.zero & sheet.size));
@@ -159,8 +235,8 @@ class _SheetPageState extends State<SheetPage> {
       final s = m.getMaxScaleOnAxis(), t = m.getTranslation();
       final size = sheet.size * s;
       m.setTranslationRaw(
-        t.x.clamp(min(0.0, viewport.width - size.width), 0.0),
-        t.y.clamp(min(0.0, viewport.height - size.height), 0.0),
+        _keep(t.x, viewport.width, size.width),
+        _keep(t.y, viewport.height, size.height),
         0,
       );
       view.value = m;
@@ -189,13 +265,17 @@ class _SheetPageState extends State<SheetPage> {
     },
   );
 
-  // The file to open: on the desktop, from the file dialog of the system, on phones and tablets,
-  // of the documents in the folder of the app, which can save to them, unlike to what their file
-  // dialogs give.
+  // Opens and saves documents where the document picker finds them on iOS, see AppDelegate.swift.
+  static const _documents = MethodChannel('treesheets/documents');
+
+  // The file to open: on the desktop, from the file dialog of the system, on iOS, a copy of what
+  // its document picker gives, on Android, of the documents in the folder of the app, which can
+  // save to them, unlike to what its file dialogs give.
   Future<String?> _fileToOpen() async {
     if (_desktop) {
       return (await openFile(acceptedTypeGroups: [_cts], initialDirectory: _directory()))?.path;
     }
+    if (Platform.isIOS) return _documents.invokeMethod<String>('open');
     final folder = await _folder();
     final files = Directory(folder).existsSync()
         ? Directory(folder).listSync().whereType<File>().where((f) => f.path.endsWith('.cts'))
@@ -223,7 +303,12 @@ class _SheetPageState extends State<SheetPage> {
   }
 
   Future<void> _open() async {
-    final filename = await _fileToOpen();
+    String? filename;
+    try {
+      filename = await _fileToOpen();
+    } on PlatformException catch (e) {
+      return _redraw(e.message ?? e.code);
+    }
     if (filename == null || filename.isEmpty) return;
     var (opened, status) = Sheet.open(filename);
     while (opened == null && status.contains('password') && mounted) {
@@ -231,14 +316,11 @@ class _SheetPageState extends State<SheetPage> {
       if (password == null) break;
       (opened, status) = Sheet.open(filename, password);
     }
-    if (opened != null) {
-      sheet.close();
-      sheet = opened;
-    }
-    _redraw(status);
+    opened != null ? _show(opened, status) : _redraw(status);
   }
 
   Future<void> _save({bool saveas = false}) async {
+    if (Platform.isIOS && (sheet.filename.isEmpty || saveas)) return _exportIOS();
     if (sheet.filename.isEmpty || saveas) {
       String? filename;
       if (_desktop) {
@@ -254,15 +336,34 @@ class _SheetPageState extends State<SheetPage> {
       if (filename == null) return;
       sheet.filename = filename.endsWith('.cts') ? filename : '$filename.cts';
     }
-    final status = sheet.save();
-    _redraw(status.isEmpty ? 'Saved ${sheet.filename}' : status);
+    var status = sheet.save();
+    if (Platform.isIOS && status.isEmpty) {
+      status = await _documents.invokeMethod<String>('save', sheet.filename) ?? '';
+    }
+    _redraw(status.isEmpty ? 'Saved ${sheet.name}' : status);
   }
 
-  void _new() {
-    sheet.close();
-    sheet = Sheet.create(3, 3);
-    _redraw();
+  // Saves a copy under the name asked for, and exports it to where the document picker of iOS
+  // chooses, where it is saved from then on.
+  Future<void> _exportIOS() async {
+    final name = await _ask(
+      'Save as',
+      'Name of the document',
+      sheet.filename.isEmpty ? '' : sheet.name,
+    );
+    if (name == null || name.isEmpty) return;
+    final previous = sheet.filename;
+    final folder = await Directory.systemTemp.createTemp();
+    sheet.filename = '${folder.path}/${name.endsWith('.cts') ? name : '$name.cts'}';
+    final status = sheet.save();
+    final saved = status.isEmpty
+        ? await _documents.invokeMethod<String>('saveas', sheet.filename)
+        : null;
+    if (saved == null) sheet.filename = previous;
+    _redraw(saved != null ? 'Saved $saved' : status);
   }
+
+  void _new() => _show(Sheet.create(3, 3));
 
   Widget _button(IconData icon, String tip, VoidCallback onPressed) =>
       IconButton(icon: Icon(icon), tooltip: tip, onPressed: onPressed);
@@ -272,10 +373,12 @@ class _SheetPageState extends State<SheetPage> {
     final size = sheet.size;
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          sheet.filename.isEmpty
-              ? 'TreeSheets'
-              : '${sheet.filename.split('/').last}${sheet.modified ? ' *' : ''}',
+        // Opens the list of the open documents, as the button of the drawer does.
+        title: Builder(
+          builder: (context) => GestureDetector(
+            onTap: () => Scaffold.of(context).openDrawer(),
+            child: Text('${sheet.name}${sheet.modified ? ' *' : ''}'),
+          ),
         ),
         actions: [
           _button(Icons.note_add_outlined, 'New', _new),
@@ -307,6 +410,48 @@ class _SheetPageState extends State<SheetPage> {
           ),
         ],
       ),
+      drawer: Drawer(
+        child: SafeArea(
+          child: ListView(
+            children: [
+              ListTile(title: Text('Documents', style: Theme.of(context).textTheme.titleLarge)),
+              for (final (i, s) in sheets.indexed)
+                ListTile(
+                  selected: i == current,
+                  leading: const Icon(Icons.description_outlined),
+                  title: Text('${s.name}${s.modified ? ' *' : ''}'),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: 'Close',
+                    onPressed: () => _close(s),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _show(s);
+                  },
+                ),
+              const Divider(),
+              for (final (icon, label, onTap) in [
+                (Icons.note_add_outlined, 'New', _new),
+                (Icons.folder_open, 'Open…', _open),
+                (
+                  Icons.school_outlined,
+                  'Tutorial',
+                  () => _show(Sheet.tutorial(Platform.localeName)),
+                ),
+              ])
+                ListTile(
+                  leading: Icon(icon),
+                  title: Text(label),
+                  onTap: () {
+                    Navigator.pop(context);
+                    onTap();
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
       body: Column(
         children: [
           Expanded(
@@ -318,7 +463,8 @@ class _SheetPageState extends State<SheetPage> {
                   constrained: false,
                   minScale: 0.25,
                   maxScale: 4,
-                  boundaryMargin: const EdgeInsets.all(200),
+                  // Room for the document centered, see _keep().
+                  boundaryMargin: EdgeInsets.all(max(200, viewport.longestSide / 2)),
                   // On the desktop, dragging selects, see _wheel() for scrolling and zooming.
                   panEnabled: !_desktop,
                   scaleEnabled: !_desktop,
@@ -341,9 +487,24 @@ class _SheetPageState extends State<SheetPage> {
                           ? null
                           : (d) => _redraw(sheet.tap(d.localPosition, twice: true)),
                       onDoubleTap: _desktop ? null : () {},
-                      child: CustomPaint(
-                        size: size,
-                        painter: SheetPainter(ops, () => setState(() {})),
+                      child: RawGestureDetector(
+                        gestures: {
+                          if (!_desktop)
+                            _KnobDrag: GestureRecognizerFactoryWithHandlers<_KnobDrag>(
+                              () => _KnobDrag(
+                                // About a fingertip around the knob, at the current zoom.
+                                (p) => sheet.grab(p, 24 / view.value.getMaxScaleOnAxis()),
+                                (p) {
+                                  if (sheet.dragKnob(p)) _redraw();
+                                },
+                              ),
+                              (_) {},
+                            ),
+                        },
+                        child: CustomPaint(
+                          size: size,
+                          painter: SheetPainter(ops, () => setState(() {})),
+                        ),
                       ),
                     ),
                   ),
@@ -405,6 +566,33 @@ class _SheetPageState extends State<SheetPage> {
 }
 
 // Draws the ops of Sheet.render().
+// On phones and tablets, takes a drag that begins on the knob of the selection at once, before
+// InteractiveViewer would pan with it, and drags the knob.
+class _KnobDrag extends OneSequenceGestureRecognizer {
+  final bool Function(Offset) grab;
+  final void Function(Offset) drag;
+  _KnobDrag(this.grab, this.drag);
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    if (!grab(event.localPosition)) return;
+    super.addAllowedPointer(event);
+    resolve(GestureDisposition.accepted);
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    if (event is PointerMoveEvent) drag(event.localPosition);
+    if (event is PointerUpEvent || event is PointerCancelEvent) stopTrackingPointer(event.pointer);
+  }
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {}
+
+  @override
+  String get debugDescription => 'knob drag';
+}
+
 class SheetPainter extends CustomPainter {
   final Int32List ops;
   final VoidCallback imageloaded;
