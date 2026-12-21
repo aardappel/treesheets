@@ -266,8 +266,11 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   // On phones and tablets, pinching zooms the picture, and when it ends, the view into the grid
   // that has grown beyond the view, or out of one that has shrunk to a part of it. _aim is what it
-  // would do: how many levels, and where that is.
+  // would do: how many levels, and where that is. Pinching back a little takes that back, to just
+  // zoom the picture, and going on again brings it back.
   double? _pinch; // the scale it began with
+  var _onward = true, _turn = 1.0; // as it began, and how far the fingers were at the last turn
+  var _aimed = false; // during this pinch
   var _fingers = 0; // down on the view
   final _aim = ValueNotifier<(int, Rect)?>(null);
   var _focus = Offset.zero;
@@ -280,10 +283,16 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   // The smallest scale to zoom to, which leaves room to go below _outside.
   double get _smallest => max(0.01, min(0.25, _outside / 2));
 
+  static const _back = 1.08; // how much to pinch back, more than fingers do when lifted
+  static const _more = 1.3; // how much to pinch if it began beyond _inside() or _outside
+
   void _pinchStart(ScaleStartDetails d) {
     _stop();
     if (d.pointerCount < 2) return;
     setState(() => _pinch = view.value.getMaxScaleOnAxis());
+    _onward = true;
+    _turn = 1;
+    _aimed = false;
   }
 
   void _pinchUpdate(ScaleUpdateDetails d) {
@@ -292,14 +301,23 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     final scale = view.value.getMaxScaleOnAxis();
     _focus = view.toScene(d.localFocalPoint);
     (int, Rect)? aim;
-    if (scale < _outside && began >= _outside && sheet.path.isNotEmpty) {
+    // How far the fingers went, also where the scale is at its limit.
+    final far = max(d.scale, 1 / d.scale), more = far >= _more;
+    if (d.scale < 1 && scale < _outside && (more || began >= _outside) && sheet.path.isNotEmpty) {
       aim = (-1, Offset.zero & sheet.size);
     }
-    for (var level = 1; scale > began; level++) {
+    for (var level = 1; d.scale > 1; level++) {
       final r = sheet.gridAt(_focus, level);
       if (r == null || scale < _inside(r.size)) break;
-      if (began < _inside(r.size)) aim = (level, r);
+      if (more || began < _inside(r.size)) aim = (level, r);
     }
+    _turn = _onward ? max(_turn, far) : min(_turn, far);
+    if (_onward ? far * _back < _turn : far > _turn * _back) {
+      _onward = !_onward;
+      _turn = far;
+    }
+    if (!_onward) aim = null;
+    if (aim != null) _aimed = true;
     if (aim != _aim.value) {
       if (aim != null && aim.$1 != _aim.value?.$1) HapticFeedback.mediumImpact();
       _aim.value = aim;
@@ -315,10 +333,11 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       _viewer++;
     });
     if (aim != null) return aim.$1 > 0 ? _enter(_focus, aim.$1) : _leave(-aim.$1);
-    // Not smaller than the view, nor beyond its edges.
+    // Not beyond the edges of the view, nor smaller than it, unless zooming out was taken back: then
+    // just large enough for the next pinch to zoom out.
     final scale = view.value.getMaxScaleOnAxis(), t = view.value.getTranslation();
-    final size = sheet.size, whole = min(_fill(size) * 0.9, 1.0);
-    if (scale < whole) return _moveTo(_viewOf(Offset.zero & size, whole));
+    final size = sheet.size, least = _aimed ? _outside * 1.01 : min(_fill(size) * 0.9, 1.0);
+    if (scale < least) return _moveTo(_viewOf(Offset.zero & size, least));
     _moveTo(
       view.value.clone()..setTranslationRaw(
         _keep(t.x, viewport.width, size.width * scale),

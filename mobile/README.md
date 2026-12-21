@@ -26,8 +26,9 @@ edits them like this:
 | Zoom | Pinch | Ctrl (Cmd on macOS) and the mouse wheel, or pinch on the trackpad |
 
 Spreading two fingers until a grid outgrows the screen zooms into it, as Zoom In does in the wx app, and pinching until
-the view is much smaller than the screen zooms out of it. The buttons below do this as well. The path above the document
-shows where you are, and goes back.
+the view is much smaller than the screen zooms out of it. A blue frame shows this before you lift the fingers: moving them
+back a little takes it back, to just look closer or from further away. The buttons below do this as well. The path above
+the document shows where you are, and goes back.
 
 The title (or ☰) lists the open documents, to switch between them, and opens the tutorial, in the language of the device.
 
