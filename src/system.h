@@ -19,6 +19,7 @@ struct System {
     unique_ptr<Cell> cellclipboard;
     int cellclipboardcolwidth {0};  // Column width of a single copied cell.
     vector<unique_ptr<Image>> imagelist;
+    double dipscale {1.0};  // FromDIP(1.0) of the frame, see Text::ToText()
     vector<int> loadimageids;
     uchar versionlastloaded {0};
     wxLongLong fakelasteditonload;
@@ -918,6 +919,38 @@ struct System {
         if (cellclipboard) { cellclipboard->ImageRefCount(); }
         if (lastimage != nullptr) { lastimage->trefc++; }
         std::erase_if(imagelist, [](const unique_ptr<Image> &image) { return image->trefc == 0; });
+    }
+
+    // The bitmaps of the images shown since the last ClearUnusedBitmaps(), made when first shown.
+    // Keyed by what makes an image (see AddImageToList()), so that one that is gone can't leave
+    // its bitmap to another.
+    struct ImageBitmap {
+        wxBitmap bm;
+        int pixelwidth {0};
+        bool displayed {false};
+    };
+    std::map<tuple<uint64_t, char, double>, ImageBitmap> imagebitmaps;
+
+    wxBitmap &Display(Image &image) {
+        auto &ib = imagebitmaps[{image.hash, image.type, image.display_scale}];
+        if (!ib.bm.IsOk()) {
+            auto bm = ConvertBufferToWxBitmap(image.data, imagetypes.at(image.type).first);
+            ib.pixelwidth = bm.GetWidth();
+#ifndef __WXMSW__
+            ib.bm = bm;
+            ib.bm.SetScaleFactor(image.display_scale);
+#else
+            ScaleBitmap(bm, frame->FromDIP(1.0) / image.display_scale, ib.bm);
+#endif
+        }
+        image.pixel_width = ib.pixelwidth;
+        ib.displayed = true;
+        return ib.bm;
+    }
+
+    void ClearUnusedBitmaps() {
+        std::erase_if(imagebitmaps, [](const auto &kv) { return !kv.second.displayed; });
+        for (auto &[key, ib] : imagebitmaps) { ib.displayed = false; }
     }
 
     static void ImageSize(wxBitmap *bm, int &xs, int &ys) {

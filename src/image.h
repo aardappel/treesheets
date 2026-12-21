@@ -1,8 +1,6 @@
 struct Image {
     vector<uint8_t> data;
     char type;
-    wxBitmap bm_display {wxNullBitmap};
-    bool displayed {false};
     int trefc {0};
     int savedindex {-1};
     uint64_t hash {0};
@@ -12,42 +10,10 @@ struct Image {
     // look better on most screens.
     // This is all relative to GetContentScalingFactor.
     double display_scale;
-    int pixel_width {0};
+    int pixel_width {0};  // once shown, see System::Display()
 
     Image(uint64_t _hash, double _sc, vector<uint8_t> &&_data, char _type)
         : hash(_hash), display_scale(_sc), data(std::move(_data)), type(_type) {}
-
-    vector<uint8_t> RescaledData(double scale) const {
-        auto &it = imagetypes.at(type).first;
-        auto im = ConvertBufferToWxImage(data, it);
-        im.Rescale(std::max(1, static_cast<int>(im.GetWidth() * scale)),
-                   std::max(1, static_cast<int>(im.GetHeight() * scale)));
-        return ConvertWxImageToBuffer(im, it);
-    }
-
-    vector<uint8_t> ConvertedData(char newtype) const {
-        return ConvertWxImageToBuffer(ConvertBufferToWxImage(data, imagetypes.at(type).first),
-                                      imagetypes.at(newtype).first);
-    }
-
-    void ClearBitmap() { bm_display = wxNullBitmap; }
-
-    wxBitmap &Display() {
-        if (!bm_display.IsOk()) {
-            auto &it = imagetypes.at(type).first;
-            #ifndef __WXMSW__
-                bm_display = ConvertBufferToWxBitmap(data, it);
-                pixel_width = bm_display.GetWidth();
-                bm_display.SetScaleFactor(display_scale);
-            #else
-                auto bm = ConvertBufferToWxBitmap(data, it);
-                pixel_width = bm.GetWidth();
-                ScaleBitmap(bm, sys->frame->FromDIP(1.0) / display_scale, bm_display);
-            #endif
-        }
-        displayed = true;
-        return bm_display;
-    }
 
     bool ExportToDirectory(const wxString &directory) {
         wxString targetname = directory + wxString::Format("%llu", hash) + GetFileExtension();

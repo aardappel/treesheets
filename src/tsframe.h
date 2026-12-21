@@ -109,6 +109,7 @@ struct TSFrame : wxFrame {
                   wxDEFAULT_FRAME_STYLE),
           app(_app) {
         sys->frame = this;
+        sys->dipscale = FromDIP(1.0);
 
         class MyLog : public wxLog {
             void DoLogText(const wxString &message) override {
@@ -2226,10 +2227,11 @@ struct TSFrame : wxFrame {
         // block all other events until we finished preparing
         wxEventBlocker blocker(this);
         wxBusyCursor wait;
-        for (const auto &image : sys->imagelist) image->ClearBitmap();
+        sys->imagebitmaps.clear();
         foldicons.clear();
         // Re-layout after child windows have received their new DPI as well.
         CallAfter([this]() {
+            sys->dipscale = FromDIP(1.0);
             RefitToolbars();
             TabsReset();
         });

@@ -298,8 +298,19 @@ template<typename D> struct Painter {
         DrawRoundedOutlines(dc, wxColour(c), x, y, w, h, r, n);
     }
 
-    void Bitmap(wxBitmap *bm, int x, int y, const Image *image = nullptr) {
-        treesheets::System::ImageDraw(bm, dc, x, y, image);
+    // What a cell shows before its text: the icon of its folded grid at text size foldsize, unless
+    // 0, or else its image, if any.
+    wxBitmap *Picture(Image *image, int foldsize) const {
+        return foldsize != 0      ? sys->frame->GetFoldIcon(foldsize)
+               : image != nullptr ? &sys->Display(*image)
+                                  : nullptr;
+    }
+    void PictureSize(Image *image, int foldsize, int &xs, int &ys) const {
+        treesheets::System::ImageSize(Picture(image, foldsize), xs, ys);
+    }
+    void DrawPicture(Image *image, int foldsize, int x, int y) {
+        treesheets::System::ImageDraw(Picture(image, foldsize), dc, x, y,
+                                      foldsize != 0 ? nullptr : image);
     }
     // The bend at x, y where the line from a cell goes up (or down) and turns right to a child.
     void Bend(int x, int y, bool up) {

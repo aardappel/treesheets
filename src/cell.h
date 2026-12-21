@@ -114,7 +114,7 @@ struct Cell {
         }
         int ixs = 0;
         int iys = 0;
-        if (!tiny) { treesheets::System::ImageSize(text.DisplayImage(doc), ixs, iys); }
+        if (!tiny) { dc.PictureSize(text.image, text.FoldIconSize(doc), ixs, iys); }
         int leftoffset = 0;
         if (!HasText()) {
             if (ixs == 0 || iys == 0) {

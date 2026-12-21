@@ -1515,14 +1515,7 @@ struct Document {
         currentdrawroot->Render(this, hierarchysize, hierarchysize, painter, 0, 0, 0, 0, 0,
                                 currentdrawroot->ColWidth(), 0);
         // Drawing part of the view doesn't tell which images the rest of it shows.
-        if (!partial) { ClearUnusedBitmaps(); }
-    }
-
-    void ClearUnusedBitmaps() {
-        for (const auto &image : sys->imagelist) {
-            if (!image->displayed) image->ClearBitmap();
-            image->displayed = false;
-        }
+        if (!partial) { sys->ClearUnusedBitmaps(); }
     }
 
     void SelectClick(bool right = false, bool recursive = false) {
@@ -3690,7 +3683,12 @@ struct Document {
                     auto scale = action == A_IMAGESCW
                                      ? static_cast<double>(v) / image.pixel_width
                                      : v / 100.0;
-                    return NewImage(image.display_scale, image.RescaledData(scale), image.type);
+                    auto &it = imagetypes.at(image.type).first;
+                    auto im = ConvertBufferToWxImage(image.data, it);
+                    im.Rescale(std::max(1, static_cast<int>(im.GetWidth() * scale)),
+                               std::max(1, static_cast<int>(im.GetHeight() * scale)));
+                    return NewImage(image.display_scale, ConvertWxImageToBuffer(im, it),
+                                    image.type);
                 });
                 UpdateLayout();
                 canvas->Refresh();
@@ -3754,7 +3752,12 @@ struct Document {
                 ReplaceSelectedImages([&](const Image &image) -> Image * {
                     if (image.type == newtype) { return nullptr; }
                     converted = true;
-                    return NewImage(image.display_scale, image.ConvertedData(newtype), newtype);
+                    return NewImage(
+                        image.display_scale,
+                        ConvertWxImageToBuffer(
+                            ConvertBufferToWxImage(image.data, imagetypes.at(image.type).first),
+                            imagetypes.at(newtype).first),
+                        newtype);
                 });
                 if (!converted) { return _("No image found to convert"); }
                 UpdateLayout();

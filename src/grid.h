@@ -415,7 +415,7 @@ struct Grid {
                 if (c->GridShown(doc)) { c->grid->FindXY(doc, bx, by, dc, hit); }
                 if (hit.sel.grid) { return; }
                 hit.sel = Selection(cell->grid, x, y, 1, 1);
-                if (auto r = c->text.FoldIconRect(doc); r.Contains(bx, by)) {
+                if (auto r = c->text.FoldIconRect(doc, dc); r.Contains(bx, by)) {
                     r.Offset(c->GetX(doc), c->GetY(doc));
                     hit.foldicon = r;
                 }

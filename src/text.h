@@ -70,12 +70,12 @@ struct Text {
 
     Text() { WasEdited(); }
 
-    wxBitmap *DisplayImage(Document *doc) const {
-        if (cell->grid && cell->grid->folded) {
-            return sys->frame->GetFoldIcon(
-                doc->TextSize(cell->Depth() - doc->drawpath.size(), relsize));
-        }
-        return image != nullptr ? &image->Display() : nullptr;
+    // The text size of the icon of a folded grid, shown before the text instead of its image, or
+    // 0 if the grid isn't folded (see Painter::Picture()).
+    int FoldIconSize(Document *doc) const {
+        return cell->grid && cell->grid->folded
+                   ? max(1, doc->TextSize(cell->Depth() - doc->drawpath.size(), relsize))
+                   : 0;
     }
 
     // The todo checkbox the text starts with: 0 none, 1 open (U+2610), 2 ticked (U+2611).
@@ -93,12 +93,12 @@ struct Text {
         return s;
     }
 
-    // Where DisplayImage() shows the icon of a folded grid, relative to the cell, or empty.
-    wxRect FoldIconRect(Document *doc) const {
+    // Where the icon of a folded grid is shown, relative to the cell, or empty.
+    template<typename DC> wxRect FoldIconRect(Document *doc, DC &dc) const {
         if (cell->tiny || !cell->grid || !cell->grid->folded) { return {}; }
         auto ixs = 0;
         auto iys = 0;
-        treesheets::System::ImageSize(DisplayImage(doc), ixs, iys);
+        dc.PictureSize(image, FoldIconSize(doc), ixs, iys);
         return {1 + g_margin_extra, cell->ycenteroff + (cell->tys - iys) / 2 + g_margin_extra, ixs,
                 iys};
     }
@@ -261,7 +261,7 @@ struct Text {
                         wxBase64Encode(image->data.data(), image->data.size()) + "\" />");
         } else if (format == A_EXPHTMLTE && image != nullptr) {
             wxString relsize = wxString::Format(
-                "%d%%", static_cast<int>(100.0 * sys->frame->FromDIP(1.0) / image->display_scale));
+                "%d%%", static_cast<int>(100.0 * sys->dipscale / image->display_scale));
             str.Prepend("<img src=\"" + wxString::Format("%llu", image->hash) +
                         image->GetFileExtension() + "\" width=\"" + relsize + "\" height=\"" +
                         relsize + "\" />");
@@ -897,12 +897,11 @@ struct Text {
                int maxcolwidth) const {
         auto ixs = 0;
         auto iys = 0;
-        if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(doc), ixs, iys); }
+        if (!cell->tiny) { dc.PictureSize(image, FoldIconSize(doc), ixs, iys); }
 
         if (ixs != 0 && iys != 0) {
-            dc.Bitmap(DisplayImage(doc), bx + 1 + g_margin_extra,
-                      by + (cell->tys - iys) / 2 + g_margin_extra,
-                      (cell->grid && cell->grid->folded) ? nullptr : image);
+            dc.DrawPicture(image, FoldIconSize(doc), bx + 1 + g_margin_extra,
+                           by + (cell->tys - iys) / 2 + g_margin_extra);
             ixs += 2;
             iys += 2;
         }
@@ -1041,7 +1040,7 @@ struct Text {
 
         auto ixs = 0;
         auto iys = 0;
-        if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(doc), ixs, iys); }
+        if (!cell->tiny) { dc.PictureSize(image, FoldIconSize(doc), ixs, iys); }
         if (ixs != 0) { ixs += 2; }
 
         auto depth = cell->Depth() - static_cast<int>(doc->drawpath.size());
@@ -1123,7 +1122,7 @@ struct Text {
     void ForEachRangeRect(Document *doc, DC &dc, int from, int to, int maxcolwidth, F f) const {
         auto ixs = 0;
         auto iys = 0;
-        if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(doc), ixs, iys); }
+        if (!cell->tiny) { dc.PictureSize(image, FoldIconSize(doc), ixs, iys); }
         if (ixs != 0) { ixs += 2; }
         auto depth = cell->Depth() - static_cast<int>(doc->drawpath.size());
         dc.PickFont(depth, relsize, stylebits);
@@ -1179,7 +1178,7 @@ struct Text {
                     int maxcolwidth) const {
         auto ixs = 0;
         auto iys = 0;
-        if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(doc), ixs, iys); }
+        if (!cell->tiny) { dc.PictureSize(image, FoldIconSize(doc), ixs, iys); }
         if (ixs != 0) { ixs += 2; }
         auto depth = cell->Depth() - static_cast<int>(doc->drawpath.size());
         dc.PickFont(depth, relsize, stylebits);
