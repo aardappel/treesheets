@@ -410,9 +410,9 @@ struct Selection {
 // empty, and where that link starts in its text.
 struct Hit {
     Selection sel;
-    wxRect note;
-    wxRect foldicon;
-    wxRect check;
-    wxRect link;
+    Rect note;
+    Rect foldicon;
+    Rect check;
+    Rect link;
     int linkstart {0};
 };

@@ -224,9 +224,9 @@ struct Cell {
 
     // The triangle that marks a note, in the top-right corner at right, top (outside the margins
     // of the cell).
-    static wxRect NoteRect(int right, int top) { return {right - 6, top, 7, 7}; }
-    template<typename DC> static void DrawNote(DC &dc, const wxRect &r, uint color) {
-        wxPoint points[] = {{r.GetRight(), r.y}, {r.GetRight(), r.GetBottom()}, {r.x, r.y}};
+    static Rect NoteRect(int right, int top) { return {right - 6, top, 7, 7}; }
+    template<typename DC> static void DrawNote(DC &dc, const Rect &r, uint color) {
+        Point points[] = {{r.GetRight(), r.y}, {r.GetRight(), r.GetBottom()}, {r.x, r.y}};
         dc.Brush(color);
         dc.Pen(color);
         dc.Polygon(3, points);

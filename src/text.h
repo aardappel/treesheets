@@ -94,7 +94,7 @@ struct Text {
     }
 
     // Where the icon of a folded grid is shown, relative to the cell, or empty.
-    template<typename DC> wxRect FoldIconRect(Document *doc, DC &dc) const {
+    template<typename DC> Rect FoldIconRect(Document *doc, DC &dc) const {
         if (cell->tiny || !cell->grid || !cell->grid->folded) { return {}; }
         auto ixs = 0;
         auto iys = 0;
@@ -836,7 +836,7 @@ struct Text {
 
     // Where DrawCheckBox() draws its circle. Sized by the line, as a missing glyph can be narrow; the
     // space after it gives room.
-    static wxRect CheckBoxCircle(int x, int y, int w, int rh) {
+    static Rect CheckBoxCircle(int x, int y, int w, int rh) {
         auto s = max(5, rh * 3 / 5);
         return {x + max(0, (w - s) / 2), y + (rh - s) / 2, s, s};
     }
@@ -883,9 +883,9 @@ struct Text {
             dc.Ellipse(sx, sy, s, s);
         }
         if (CheckBox() == 2) {
-            wxPoint tick[] = {{sx + s * 3 / 10, sy + s / 2},
-                              {sx + s * 9 / 20, sy + s * 13 / 20},
-                              {sx + s * 7 / 10, sy + s * 7 / 20}};
+            Point tick[] = {{sx + s * 3 / 10, sy + s / 2},
+                            {sx + s * 9 / 20, sy + s * 13 / 20},
+                            {sx + s * 7 / 10, sy + s * 7 / 20}};
             dc.Pen(light ? 0x000000 : 0xFFFFFF, max(1, s / 6));
             dc.Lines(3, tick);
         }
@@ -1025,7 +1025,7 @@ struct Text {
             for (const auto &k : links.v) {
                 ForEachRangeRect(doc, dc, k.start, k.end(), maxcolwidth,
                                  [&](int x, int y, int w, int rh) {
-                                     doc->drawnlinks->push_back({wxRect(x, y, w, rh), cell, &k});
+                                     doc->drawnlinks->push_back({Rect(x, y, w, rh), cell, &k});
                                  });
             }
         }
@@ -1099,15 +1099,15 @@ struct Text {
     // visually.
     template<typename DC>
     const TextLink<wxString> *LinkAt(Document *doc, DC &dc, int x, int y, int cursor,
-                                     int maxcolwidth, wxRect &part) const {
+                                     int maxcolwidth, Rect &part) const {
         if (links.empty()) { return nullptr; }
         auto rtl = HasRightToLeft();
         for (const auto &k : links.v) {
             if (!rtl && (cursor < k.start || cursor > k.end())) { continue; }
             ForEachRangeRect(doc, dc, k.start, k.end(), maxcolwidth,
                              [&](int rx, int ry, int w, int rh) {
-                                 if (wxRect(rx, ry, w, rh + 1).Contains(x, y)) {
-                                     part = wxRect(rx, ry, w, rh + 1);
+                                 if (Rect(rx, ry, w, rh + 1).Contains(x, y)) {
+                                     part = Rect(rx, ry, w, rh + 1);
                                  }
                              });
             if (!part.IsEmpty()) { return &k; }

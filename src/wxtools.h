@@ -279,8 +279,13 @@ template<typename D> struct Painter {
     void Brush(uint c) { dc.SetBrush(wxBrush(wxColour(c))); }
     void NoBrush() { dc.SetBrush(*wxTRANSPARENT_BRUSH); }
     void Line(int x1, int y1, int x2, int y2) { dc.DrawLine(x1, y1, x2, y2); }
-    void Lines(int n, const wxPoint points[]) { dc.DrawLines(n, points); }
-    void Polygon(int n, const wxPoint points[]) { dc.DrawPolygon(n, points); }
+    static vector<wxPoint> WxPoints(int n, const Point points[]) {
+        vector<wxPoint> v;
+        loop(i, n) v.emplace_back(points[i].x, points[i].y);
+        return v;
+    }
+    void Lines(int n, const Point points[]) { dc.DrawLines(n, WxPoints(n, points).data()); }
+    void Polygon(int n, const Point points[]) { dc.DrawPolygon(n, WxPoints(n, points).data()); }
     void Rect(int x, int y, int w, int h) { dc.DrawRectangle(x, y, w, h); }
     void RoundedRect(int x, int y, int w, int h, double r) {
         dc.DrawRoundedRectangle(x, y, w, h, r);

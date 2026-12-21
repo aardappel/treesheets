@@ -1967,7 +1967,7 @@ struct Document {
 
     // Only the selected cells, on the color they show on, without the cells around them.
     wxString GetSubSVG(const Selection &sel) {
-        auto r = sel.grid->GetRect(this, sel, true);
+        wxRect r = sel.grid->GetRect(this, sel, true);
         return GetSVG(r, [&](wxSVGFileDC &dc) {
             auto *p = sel.grid->cell;
             while (p != nullptr && p->drawstyle == DS_BLOBLINE) {

@@ -362,14 +362,14 @@ struct Grid {
             }
         }
         if (view_grid_outer_spacing != 0 && cell->drawstyle == DS_GRID) {
-            wxRect r(bx + xoff + view_grid_outer_spacing, by + yoff + view_grid_outer_spacing,
-                     maxx - xoff - view_grid_outer_spacing + 1 + view_margin,
-                     maxy - yoff - view_grid_outer_spacing + 1 + view_margin);
+            Rect r(bx + xoff + view_grid_outer_spacing, by + yoff + view_grid_outer_spacing,
+                   maxx - xoff - view_grid_outer_spacing + 1 + view_margin,
+                   maxy - yoff - view_grid_outer_spacing + 1 + view_margin);
             // Not when only cells inside of it are drawn (Copy as SVG). The rounded corners reach
             // in by less than a third of their radius.
-            if (!wxRect(r)
+            if (!Rect(r)
                      .Deflate(1 + sys->roundness / 3)
-                     .Contains(wxRect(dc.left, dc.top, dc.right - dc.left, dc.bottom - dc.top))) {
+                     .Contains(Rect(dc.left, dc.top, dc.right - dc.left, dc.bottom - dc.top))) {
                 dc.RoundedOutlines(LightColor(bordercolor), r.x, r.y, r.width, r.height,
                                    sys->roundness, view_grid_outer_spacing - 1);
             }
@@ -503,7 +503,7 @@ struct Grid {
     }
 
     // The piece of border along one cell that thin selection sel stands for.
-    wxRect InsertRect(Document *doc, const Selection &sel) {
+    Rect InsertRect(Document *doc, const Selection &sel) {
         if (sel.xs == 0) {
             auto *c = C(sel.x - static_cast<int>(sel.x == xs), sel.y).get();
             int x = c->GetX(doc) +
@@ -518,14 +518,14 @@ struct Grid {
     }
 
     // The line through the whole grid there.
-    wxRect InsertLine(Document *doc, const Selection &sel) {
+    Rect InsertLine(Document *doc, const Selection &sel) {
         auto r = InsertRect(doc, sel);
-        return sel.xs == 0 ? wxRect(r.x + 1, cell->GetY(doc), g_line_width, cell->sy)
-                           : wxRect(cell->GetX(doc), r.y + 1, cell->sx, g_line_width);
+        return sel.xs == 0 ? Rect(r.x + 1, cell->GetY(doc), g_line_width, cell->sy)
+                           : Rect(cell->GetX(doc), r.y + 1, cell->sx, g_line_width);
     }
 
     // Draws it dashed, only where it's in view, as it may run far beyond it.
-    template<typename DC> static void DrawInsertLine(DC &dc, const wxRect &r) {
+    template<typename DC> static void DrawInsertLine(DC &dc, const Rect &r) {
         dc.Pen(0xC0C0C0, 1, LINES_DASHED);
         if (r.height > r.width) {
             loop(line, r.width)
@@ -542,7 +542,7 @@ struct Grid {
         dc.FillRect(LightColor(colour), r.x, r.y, r.width, r.height);
     }
 
-    wxRect GetRect(Document *doc, const Selection &sel, bool minimal = false) {
+    Rect GetRect(Document *doc, const Selection &sel, bool minimal = false) {
         if (sel.Thin()) {
             if (sel.xs != 0) {
                 if (sel.y < ys) {
@@ -564,9 +564,9 @@ struct Grid {
         } else {
             auto *tl = C(sel.x, sel.y).get();
             auto *br = C(sel.x + sel.xs - 1, sel.y + sel.ys - 1).get();
-            wxRect r(tl->GetX(doc) - cell_margin, tl->GetY(doc) - cell_margin,
-                     br->GetX(doc) + br->sx - tl->GetX(doc) + cell_margin * 2,
-                     br->GetY(doc) + br->sy - tl->GetY(doc) + cell_margin * 2);
+            Rect r(tl->GetX(doc) - cell_margin, tl->GetY(doc) - cell_margin,
+                   br->GetX(doc) + br->sx - tl->GetX(doc) + cell_margin * 2,
+                   br->GetY(doc) + br->sy - tl->GetY(doc) + cell_margin * 2);
             if (minimal && tl == br) {
                 // The content moves along with the alignment (see Cell::AlignContent()).
                 auto room = tl->sx - tl->minx;
@@ -586,7 +586,7 @@ struct Grid {
         } else {
             dc.Brush(sys->rubberbandcolor);
             dc.Pen(sys->rubberbandcolor);
-            wxRect g = GetRect(doc, sel);
+            Rect g = GetRect(doc, sel);
             int lw = g_line_width;
             int te = static_cast<int>(sel.TextEdit());
             int knob = static_cast<int>(primary);

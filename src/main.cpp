@@ -402,6 +402,7 @@ struct treesheets {
         #include "treesheets_impl.h"
     #endif
 
+    #include "geometry.h"
     #include "image.h"
     #include "text.h"
     #include "cell.h"
