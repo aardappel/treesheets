@@ -418,8 +418,8 @@ struct treesheets {
     #include "cell.h"
     #include "grid.h"
     #include "selection.h"
-    #include "sheet.h"
     #include "encryption.h"
+    #include "sheet.h"
     #include "evaluator.h"
 
     // Without the GUI, only the cells are compiled, to check that they do without it.

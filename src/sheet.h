@@ -33,6 +33,34 @@ struct Shared {
     int varassigncolor {0};
     int varreadcolor {0};
     int viewcolor {0};
+    // The global autoexport settings from before they became per document (file version 30),
+    // for documents loaded from older files.
+    int autohtmlexport {0};
+    bool autopdfexport {false};
+
+    static wxString BakName(const wxString &filename) { return ExtName(filename, ".bak"); }
+    static wxString TmpName(const wxString &filename) { return ExtName(filename, ".tmp"); }
+    static wxString NewName(const wxString &filename) { return filename + ".new"; }
+    static wxString ExtName(const wxString &filename, const wxString &ext) {
+        wxFileName fn(filename);
+        return fn.GetPathWithSep() + fn.GetName() + ext;
+    }
+
+    int AddImageToList(double scale, vector<uint8_t> &&data, char type) {
+        // A scale from a file can be anything, and a tiny one makes a huge bitmap.
+        scale = isfinite(scale) ? std::clamp(scale, g_min_image_scale, g_max_image_scale) : 1.0;
+        auto hash = CalculateHash(data);
+        loopv(i, imagelist) {
+            // The scale is part of an image's identity: cells showing the same picture at
+            // different sizes must not be merged, here or when the document is loaded again.
+            if (imagelist[i]->hash == hash && imagelist[i]->type == type &&
+                imagelist[i]->display_scale == scale) {
+                return i;
+            }
+        }
+        imagelist.push_back(make_unique<Image>(hash, scale, std::move(data), type));
+        return imagelist.size() - 1;
+    }
 };
 
 struct UndoItem {
@@ -93,6 +121,10 @@ struct Sheet {
     int undogroup {0};  // see Document::ForEachSelection()
     long undolistsizeatfullsave {0};
     bool modified {false};
+    unique_ptr<Encryption> encryption;  // Set if the document is saved with a password.
+    // Exports made along with each save: A_AUTOEXPORT_HTML_* - A_AUTOEXPORT_HTML_NONE, and PDF.
+    int autohtmlexport {0};
+    bool autopdfexport {false};
     vector<Selection> drawpath;
     int pathscalebias {0};
     Cell *currentdrawroot {nullptr};  // for use during Render() calls
@@ -317,5 +349,253 @@ struct Sheet {
     static void Adopt(Cell *c) {
         c->grid->cell = c;
         for (auto &gc : c->grid->cells) gc->parent = c;
+    }
+
+    void RefreshImageRefCount() const {
+        loopv(i, sys->imagelist) sys->imagelist[i]->trefc = 0;
+        root->ImageRefCount();
+    }
+
+    // Writes what follows the header of a file: head is stored as it is, body compressed.
+    void Write(wxOutputStream &head, wxOutputStream &body) {
+        Cell *ocs = nullptr;
+        if (selected.xs != 0 || selected.ys != 0) {
+            ocs = selected.grid
+                      ->C(selected.x != selected.grid->xs ? selected.x : selected.x - 1,
+                          selected.y != selected.grid->ys ? selected.y : selected.y - 1)
+                      .get();
+        }
+        wxDataOutputStream sos(head);
+        sos.Write8(selected.xs);
+        sos.Write8(selected.ys);
+        sos.Write8(ocs != nullptr ? drawpath.size() : 0);  // zoom level
+        sos.Write8(autohtmlexport | static_cast<int>(autopdfexport) << 2);
+        RefreshImageRefCount();
+        int realindex = 0;
+        loopv(i, sys->imagelist) {
+            if (auto &image = *sys->imagelist[i]; image.trefc) {
+                head.PutC(image.type);
+                sos.WriteDouble(image.display_scale);
+                wxInt64 imagelen(image.data.size());
+                sos.Write64(imagelen);
+                head.Write(image.data.data(), imagelen);
+                image.savedindex = realindex++;
+            }
+        }
+        head.Write("D", 1);
+        wxDataOutputStream dos(body);
+        root->Save(dos, ocs);
+        for (auto &[tag, colors] : tags) {
+            auto &[cellcolor, textcolor] = colors;
+            dos.WriteString(tag);
+            dos.Write32(cellcolor);
+            dos.Write32(textcolor);
+        }
+        dos.WriteString(wxEmptyString);
+    }
+
+    // Writes what Write() put into memory, next to the file first, so that a write that is
+    // cut short leaves the file as it was. Calls nothing of the GUI. Returns an error, or nothing.
+    static wxString WriteSave(const wxString &filename, bool istempfile, bool makebak,
+                              const Encryption *encryption, const vector<uint8_t> &head,
+                              const vector<uint8_t> &body) {
+        auto targetfilename = istempfile ? Shared::TmpName(filename) : filename;
+        auto savefilename = Shared::NewName(targetfilename);
+        auto written = false;
+        {
+            wxFFileOutputStream fos(savefilename);
+            if (!fos.IsOk()) { return _("Error writing to file."); }
+            fos.Write("TSFF", 4);
+            char vers = TS_VERSION;
+            fos.Write(&vers, 1);
+            fos.PutC(encryption ? Encryption::method : 0);
+            // With a password, the rest is encrypted as a whole once written.
+            wxMemoryOutputStream mos;
+            auto &os = encryption ? static_cast<wxOutputStream &>(mos) : fos;
+            os.Write(head.data(), head.size());
+            {
+                wxZlibOutputStream zos(os, 9);
+                if (!zos.IsOk()) { return _("Zlib error while writing file."); }
+                zos.Write(body.data(), body.size());
+            }
+            if (encryption) {
+                vector<uint8_t> encrypted(mos.GetLength());
+                mos.CopyTo(encrypted.data(), encrypted.size());
+                if (!encryption->Write(fos, encrypted)) { return _("Error encrypting file."); }
+            }
+            // On a full disk, the writes above fail, or only this one of what they buffered.
+            written = fos.IsOk() && fos.GetFile()->Flush();
+        }
+        // The file as it was is worth more than part of the new one in its place.
+        if (!written) {
+            ::wxRemoveFile(savefilename);
+            return _("Error writing to file.");
+        }
+        if (!istempfile && ::wxFileExists(filename)) {
+            // On the first save with a password, a backup would keep the contents readable.
+            if (encryption && !Encryption::IsEncrypted(filename)) {
+                ::wxRemoveFile(Shared::BakName(filename));
+            } else if (makebak) {
+                ::wxRemoveFile(Shared::BakName(filename));
+                ::wxRenameFile(filename, Shared::BakName(filename));
+            }
+        }
+        if (!::wxRenameFile(savefilename, targetfilename, true)) {
+            return _("Error renaming temporary file.");
+        }
+        if (!istempfile && ::wxFileExists(Shared::TmpName(filename))) {
+            ::wxRemoveFile(Shared::TmpName(filename));
+        }
+        return {};
+    }
+
+    // What Read() found besides the cells: the cell selected when saved, the size of the selection,
+    // the zoom level, and how much was read.
+    struct Loaded {
+        Cell *selected {nullptr};
+        int xs {1}, ys {1}, zoomlevel {0}, numcells {0}, textbytes {0};
+        bool imagesfailed {false};  // shown as red squares
+    };
+
+    // Reads a TreeSheets file. Of an encrypted one, without password, askpassword asks for it,
+    // again after a wrong one (with again), until it returns false. Returns an error, or nothing.
+    wxString Read(wxInputStream &ffis, const wxString *password,
+                  const std::function<bool(bool again, wxString &password)> &askpassword,
+                  Loaded &loaded) {
+        auto &version = sys->versionlastloaded;
+        char buf[4] {};
+        ffis.Read(buf, 4);
+        if (strncmp(buf, "TSFF", 4) != 0) { return _("Not a TreeSheets file."); }
+        ffis.Read(&version, 1);
+        if (version > TS_VERSION) { return _("File of newer version."); }
+        vector<uint8_t> body;
+        if (version >= 30) {
+            auto method = ffis.GetC();
+            if (method == Encryption::method) {
+                encryption = make_unique<Encryption>();
+                if (!encryption->Read(ffis, version, body)) { return _("File corrupted!"); }
+                if (password && !encryption->Decrypt(*password, body)) {
+                    return _("Wrong password (or the file is corrupted).");
+                }
+                for (auto again = false; !password; again = true) {
+                    wxString entered;
+                    if (!askpassword(again, entered)) { return _("Open file cancelled."); }
+                    if (encryption->Decrypt(entered, body)) { break; }
+                }
+            } else if (method != 0) {
+                return _("File corrupted!");
+            }
+        }
+        // Of an encrypted file, the decrypted rest.
+        wxMemoryInputStream mis(body.data(), body.size());
+        auto &fis = encryption ? static_cast<wxInputStream &>(mis) : ffis;
+        wxDataInputStream dis(fis);
+        loaded.xs = version >= 21 ? dis.Read8() : 1;
+        loaded.ys = version >= 21 ? dis.Read8() : 1;
+        loaded.zoomlevel = version >= 23 ? dis.Read8() : 0;
+        auto autoexport = version >= 30
+                              ? dis.Read8()
+                              : sys->autohtmlexport | static_cast<int>(sys->autopdfexport) << 2;
+        sys->fakelasteditonload = wxDateTime::Now().GetValue();
+        sys->loadimageids.clear();
+        for (;;) {
+            fis.Read(buf, 1);
+            // Read() leaves buf untouched at EOF, so without this a truncated file would keep
+            // seeing the previous block header and loop forever.
+            if (fis.LastRead() != 1) { return _("File corrupted!"); }
+            switch (*buf) {
+                case 'I':
+                case 'J': {
+                    char iti = *buf;
+                    if (version < 9) { dis.ReadString(); }
+                    auto sc = version >= 19 ? dis.ReadDouble() : 1.0;
+                    vector<uint8_t> image_data;
+                    if (version >= 22) {
+                        auto imagelen = static_cast<size_t>(dis.Read64());
+                        auto filelen = fis.GetLength();
+                        if (filelen == wxInvalidOffset || imagelen > static_cast<size_t>(filelen)) {
+                            return _("File corrupted!");
+                        }
+                        image_data.resize(imagelen);
+                        fis.Read(image_data.data(), imagelen);
+                    } else {
+                        off_t beforeimage = fis.TellI();
+
+                        if (iti == 'I') {
+                            uchar header[8];
+                            fis.Read(header, 8);
+                            uchar expected[] = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
+                            if (memcmp(header, expected, 8) != 0) {
+                                return _("Corrupt PNG header.");
+                            }
+                            dis.BigEndianOrdered(true);
+                            for (;;) {  // Skip all chunks.
+                                wxInt32 len = dis.Read32();
+                                char fourcc[4];
+                                fis.Read(fourcc, 4);
+                                // Else a truncated or corrupt file would loop forever.
+                                if (fis.LastRead() != 4 || len < 0) {
+                                    return _("Corrupt PNG header.");
+                                }
+                                fis.SeekI(len, wxFromCurrent);  // skip data
+                                dis.Read32();                   // skip CRC
+                                if (memcmp(fourcc, "IEND", 4) == 0) { break; }
+                            }
+                        } else if (iti == 'J') {
+                            // Where the JPEG ends, only its decoder (of the GUI) knows.
+                            #if wxUSE_GUI
+                                wxImage im;
+                                im.LoadFile(fis);
+                                if (!im.IsOk()) { return _("JPEG file is corrupted!"); }
+                            #else
+                                return _(
+                                    "Found an image type that is not defined in this program.");
+                            #endif
+                        }
+
+                        off_t afterimage = fis.TellI();
+                        fis.SeekI(beforeimage);
+                        auto sz = afterimage - beforeimage;
+                        image_data.resize(sz);
+                        fis.Read(image_data.data(), sz);
+                        fis.SeekI(afterimage);
+                    }
+                    if (!fis.IsOk()) {
+                        image_data.clear();
+                        loaded.imagesfailed = true;
+                    }
+
+                    sys->loadimageids.push_back(
+                        sys->AddImageToList(sc, std::move(image_data), iti));
+                    break;
+                }
+
+                case 'D': {
+                    wxZlibInputStream zis(fis);
+                    if (!zis.IsOk()) { return _("Cannot decompress file."); }
+                    wxDataInputStream dis(zis);
+                    root.reset(Cell::LoadWhich(dis, nullptr, loaded.numcells, loaded.textbytes,
+                                               loaded.selected));
+                    // The rest of the program assumes the root cell has a grid. Where the data
+                    // is cut off or damaged, the cells from there on read as empty ones. Not
+                    // checked after the tags: files exist whose list of them has no end.
+                    if (!root || !root->grid || !zis.IsOk()) { return _("File corrupted!"); }
+                    autohtmlexport = autoexport & 3;
+                    autopdfexport = (autoexport & 4) != 0;
+                    if (version >= 11) {
+                        for (;;) {
+                            auto tag = dis.ReadString();
+                            if (tag.IsEmpty()) { break; }
+                            Text::FilterControls(tag);
+                            tags[tag] = {version >= 24 ? dis.Read32() : g_cellcolor_default,
+                                         version >= 24 ? dis.Read32() : g_tagtextcolor_default};
+                        }
+                    }
+                    return {};
+                }
+
+                default: return _("Corrupt block header.");
+            }
+        }
     }
 };

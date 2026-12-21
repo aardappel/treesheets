@@ -28,10 +28,6 @@ struct System : Shared {
     bool startminimized {false};
     bool centered {true};
     bool fswatch {true};
-    // The global autoexport settings from before they became per document (file version 30),
-    // for documents loaded from older files.
-    int autohtmlexport {0};
-    bool autopdfexport {false};
     int defaultimageformat {0};
     bool showtoolbar {true};
     bool showstatusbar {true};
@@ -235,13 +231,6 @@ struct System : Shared {
         return doc->root;
     }
 
-    static wxString BakName(const wxString &filename) { return ExtName(filename, ".bak"); }
-    static wxString TmpName(const wxString &filename) { return ExtName(filename, ".tmp"); }
-    static wxString NewName(const wxString &filename) { return filename + ".new"; }
-    static wxString ExtName(const wxString &filename, const wxString &ext) {
-        wxFileName fn(filename);
-        return fn.GetPathWithSep() + fn.GetName() + ext;
-    }
 
     // An encrypted file is decrypted with password if given, or else asks for it. As a template,
     // the file becomes a new document without a filename, also when it is open already.
@@ -265,14 +254,11 @@ struct System : Shared {
             }
         }
 
-        Document *doc = nullptr;
-        auto anyimagesfailed = false;
+        auto doc = make_unique<Document>();
+        Sheet::Loaded loaded;
         auto start_loading_time = wxGetLocalTimeMillis();
-        int zoomlevel = 0;
-
         {  // limit destructors
             wxBusyCursor wait;
-            Cell *ics = nullptr;
             unique_ptr<wxInputStream> ffisp;
             if (auto *file = ::wxFileExists(fn) ? nullptr : GetEmbeddedExample(fn)) {
                 ffisp = make_unique<wxMemoryInputStream>(file->data, file->size);
@@ -288,187 +274,49 @@ struct System : Shared {
                 }
                 return _("Cannot open file.");
             }
-
-            char buf[4] {};
-            ffis.Read(buf, 4);
-            if (strncmp(buf, "TSFF", 4) != 0) { return _("Not a TreeSheets file."); }
-            ffis.Read(&versionlastloaded, 1);
-            if (versionlastloaded > TS_VERSION) { return _("File of newer version."); }
-            unique_ptr<Encryption> encryption;
-            vector<uint8_t> body;
-            if (versionlastloaded >= 30) {
-                auto method = ffis.GetC();
-                if (method == Encryption::method) {
-                    encryption = make_unique<Encryption>();
-                    if (!encryption->Read(ffis, versionlastloaded, body)) {
-                        return _("File corrupted!");
-                    }
-                    if (password && !encryption->Decrypt(*password, body)) {
-                        return _("Wrong password (or the file is corrupted).");
-                    }
-                    for (auto prompt = wxString::Format(_("Password for %s:"), filename);
-                         !password;) {
-                        wxPasswordEntryDialog dlg(frame, prompt, _("Encrypted document"));
-                        if (dlg.ShowModal() != wxID_OK) { return _("Open file cancelled."); }
-                        start_loading_time = wxGetLocalTimeMillis();
-                        if (encryption->Decrypt(dlg.GetValue(), body)) { break; }
-                        prompt = wxString::Format(
-                            _("Wrong password (or the file is corrupted). Password for %s:"),
-                            filename);
-                    }
-                } else if (method != 0) {
-                    return _("File corrupted!");
-                }
-            }
-            // Of an encrypted file, the decrypted rest.
-            wxMemoryInputStream mis(body.data(), body.size());
-            auto &fis = encryption ? static_cast<wxInputStream &>(mis) : ffis;
-            wxDataInputStream dis(fis);
-            auto xs = versionlastloaded >= 21 ? dis.Read8() : 1;
-            auto ys = versionlastloaded >= 21 ? dis.Read8() : 1;
-            zoomlevel = versionlastloaded >= 23 ? dis.Read8() : 0;
-            auto autoexport = versionlastloaded >= 30
-                                  ? dis.Read8()
-                                  : autohtmlexport | static_cast<int>(autopdfexport) << 2;
-            fakelasteditonload = wxDateTime::Now().GetValue();
-
-            loadimageids.clear();
-
-            for (;;) {
-                fis.Read(buf, 1);
-                // Read() leaves buf untouched at EOF, so without this a truncated file would keep
-                // seeing the previous block header and loop forever.
-                if (fis.LastRead() != 1) { return _("File corrupted!"); }
-                switch (*buf) {
-                    case 'I':
-                    case 'J': {
-                        char iti = *buf;
-                        if (!imagetypes.contains(iti)) {
-                            return _("Found an image type that is not defined in this program.");
-                        }
-                        if (versionlastloaded < 9) { dis.ReadString(); }
-                        auto sc = versionlastloaded >= 19 ? dis.ReadDouble() : 1.0;
-                        vector<uint8_t> image_data;
-                        if (versionlastloaded >= 22) {
-                            auto imagelen = static_cast<size_t>(dis.Read64());
-                            auto filelen = fis.GetLength();
-                            if (filelen == wxInvalidOffset ||
-                                imagelen > static_cast<size_t>(filelen)) {
-                                return _("File corrupted!");
-                            }
-                            image_data.resize(imagelen);
-                            fis.Read(image_data.data(), imagelen);
-                        } else {
-                            off_t beforeimage = fis.TellI();
-
-                            if (iti == 'I') {
-                                uchar header[8];
-                                fis.Read(header, 8);
-                                uchar expected[] = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
-                                if (memcmp(header, expected, 8) != 0) {
-                                    return _("Corrupt PNG header.");
-                                }
-                                dis.BigEndianOrdered(true);
-                                for (;;) {  // Skip all chunks.
-                                    wxInt32 len = dis.Read32();
-                                    char fourcc[4];
-                                    fis.Read(fourcc, 4);
-                                    // Else a truncated or corrupt file would loop forever.
-                                    if (fis.LastRead() != 4 || len < 0) {
-                                        return _("Corrupt PNG header.");
-                                    }
-                                    fis.SeekI(len, wxFromCurrent);  // skip data
-                                    dis.Read32();                   // skip CRC
-                                    if (memcmp(fourcc, "IEND", 4) == 0) { break; }
-                                }
-                            } else if (iti == 'J') {
-                                wxImage im;
-                                im.LoadFile(fis);
-                                if (!im.IsOk()) { return _("JPEG file is corrupted!"); }
-                            }
-
-                            off_t afterimage = fis.TellI();
-                            fis.SeekI(beforeimage);
-                            auto sz = afterimage - beforeimage;
-                            image_data.resize(sz);
-                            fis.Read(image_data.data(), sz);
-                            fis.SeekI(afterimage);
-                        }
-                        if (!fis.IsOk()) {
-                            image_data.clear();
-                            anyimagesfailed = true;
-                        }
-
-                        loadimageids.push_back(AddImageToList(sc, std::move(image_data), iti));
-                        break;
-                    }
-
-                    case 'D': {
-                        wxZlibInputStream zis(fis);
-                        if (!zis.IsOk()) { return _("Cannot decompress file."); }
-                        wxDataInputStream dis(zis);
-                        auto numcells = 0;
-                        auto textbytes = 0;
-                        unique_ptr<Cell> root(Cell::LoadWhich(dis, nullptr, numcells, textbytes, ics));
-                        // The rest of the program assumes the root cell has a grid. Where the data
-                        // is cut off or damaged, the cells from there on read as empty ones. Not
-                        // checked after the tags: files exist whose list of them has no end.
-                        if (!root || !root->grid || !zis.IsOk()) { return _("File corrupted!"); }
-
-                        doc = NewTabDoc(true, insert_at);
-                        doc->encryption = std::move(encryption);
-                        doc->autohtmlexport = autoexport & 3;
-                        doc->autopdfexport = (autoexport & 4) != 0;
-                        if (loadedfromtmp) {
-                            doc->undolistsizeatfullsave =
-                                -1;  // if not, user will lose tmp without warning when he closes
-                            doc->modified = true;
-                        }
-
-                        if (versionlastloaded >= 11) {
-                            for (;;) {
-                                auto tag = dis.ReadString();
-                                if (tag.IsEmpty()) { break; }
-                                Text::FilterControls(tag);
-                                doc->tags[tag] = {
-                                    versionlastloaded >= 24 ? dis.Read32() : g_cellcolor_default,
-                                    versionlastloaded >= 24 ? dis.Read32()
-                                                            : g_tagtextcolor_default};
-                            }
-                        }
-
-                        doc->InitWith(std::move(root), astemplate ? wxString() : filename, ics,
-                                      xs, ys);
-
-                        auto end_loading_time = wxGetLocalTimeMillis();
-
-                        frame->SetStatus(wxString::Format(
-                            _("Loaded %s (%d cells, %d characters) in %lld milliseconds."),
-                            filename, numcells, textbytes, end_loading_time - start_loading_time));
-
-                        goto done;
-                    }
-
-                    default: return _("Corrupt block header.");
-                }
+            auto askpassword = [&](bool again, wxString &password) {
+                wxPasswordEntryDialog dlg(
+                    frame,
+                    wxString::Format(
+                        again ? _("Wrong password (or the file is corrupted). Password for %s:")
+                              : _("Password for %s:"),
+                        filename),
+                    _("Encrypted document"));
+                if (dlg.ShowModal() != wxID_OK) { return false; }
+                start_loading_time = wxGetLocalTimeMillis();
+                password = dlg.GetValue();
+                return true;
+            };
+            if (auto error = doc->Read(ffis, password, askpassword, loaded); !error.empty()) {
+                return error;
             }
         }
 
-    done:
-
-        if (zoomlevel == 0) {
-            doc->UpdateLayout();
-            doc->ScrollIfSelectionOutOfView();
-            doc->canvas->Refresh();
+        auto *d = frame->NewTab(std::move(doc), true, insert_at)->doc.get();
+        if (loadedfromtmp) {
+            d->undolistsizeatfullsave =
+                -1;  // if not, user will lose tmp without warning when he closes
+            d->modified = true;
+        }
+        d->InitCellSelect(loaded.selected, loaded.xs, loaded.ys);
+        d->ChangeFileName(astemplate ? wxString() : filename, false);
+        auto end_loading_time = wxGetLocalTimeMillis();
+        frame->SetStatus(wxString::Format(
+            _("Loaded %s (%d cells, %d characters) in %lld milliseconds."), filename,
+            loaded.numcells, loaded.textbytes, end_loading_time - start_loading_time));
+        if (loaded.zoomlevel == 0) {
+            d->UpdateLayout();
+            d->ScrollIfSelectionOutOfView();
+            d->canvas->Refresh();
         } else {
-            doc->Zoom(zoomlevel, true);
+            d->Zoom(loaded.zoomlevel, true);
         }
-        if (anyimagesfailed) {
+        if (loaded.imagesfailed) {
             wxMessageBox(_("PNG decode failed on some images in this document\nThey have been replaced by red squares."),
                          _("PNG decoder failure"), wxOK, frame);
         }
 
-        if (!astemplate) { FileUsed(filename, doc); }
+        if (!astemplate) { FileUsed(filename, d); }
         return wxEmptyString;
     }
 
@@ -847,21 +695,6 @@ struct System : Shared {
         return static_cast<int>(as.size());
     }
 
-    int AddImageToList(double scale, vector<uint8_t> &&data, char type) {
-        // A scale from a file can be anything, and a tiny one makes a huge bitmap.
-        scale = isfinite(scale) ? std::clamp(scale, g_min_image_scale, g_max_image_scale) : 1.0;
-        auto hash = CalculateHash(data);
-        loopv(i, imagelist) {
-            // The scale is part of an image's identity: cells showing the same picture at
-            // different sizes must not be merged, here or when the document is loaded again.
-            if (imagelist[i]->hash == hash && imagelist[i]->type == type &&
-                imagelist[i]->display_scale == scale) {
-                return i;
-            }
-        }
-        imagelist.push_back(make_unique<Image>(hash, scale, std::move(data), type));
-        return imagelist.size() - 1;
-    }
 
     // Waits for the background exports of all documents, see Document::ExportHTMLInBackground().
     void FinishHTMLExports() {

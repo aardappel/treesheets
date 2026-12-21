@@ -1,3 +1,7 @@
+static uint64_t CalculateHash(vector<uint8_t> &buffer) {
+    return FNV1A64(buffer.data(), buffer.size());
+}
+
 struct Image {
     vector<uint8_t> data;
     char type;

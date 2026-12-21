@@ -24,7 +24,7 @@ constants and the `A_*` action enum, then `#include`s every other header in depe
 inside `namespace treesheets` (the Lobster implementation in `treesheets_impl.h` comes first):
 
 ```
-drawing.h image.h text.h cell.h grid.h selection.h sheet.h encryption.h evaluator.h
+drawing.h image.h text.h cell.h grid.h selection.h encryption.h sheet.h evaluator.h
 document.h system.h wxtools.h tscanvas.h tsframe.h agent_server.h tsapp.h
 ```
 
@@ -53,9 +53,9 @@ As a result:
 | `grid.h` | `Grid` | 2D array of `Cell`s, layout, rendering, most structural operations |
 | `text.h` | `Text` | Cell text, editing, cursor handling, drawing (with `textruns.h` / `bidi.h` for RTL text), line wrapping (libunibreak) |
 | `selection.h` | `Selection` | A rectangular selection in a grid, or a text cursor range in one cell |
-| `sheet.h` | `Sheet`, `Shared` | What the cells need of their document (cells, selection, tags, undo) and of `sys` (the settings they are drawn with, images) |
+| `sheet.h` | `Sheet`, `Shared` | A document apart from the GUI (cells, selection, tags, undo, reading and writing the file) and what the cells need of `sys` (the settings they are drawn with, images) |
 | `encryption.h` | `Encryption` | Password protected files (Monocypher: Argon2id key, XChaCha20-Poly1305) |
-| `document.h` | `Document` | One open file, a `Sheet` as shown and edited: load/save, undo/redo, rendering entry points, and `Action(int)`, the big dispatcher for every `A_*`/`wxID_*` command |
+| `document.h` | `Document` | One open file, a `Sheet` as shown and edited: saving, undo/redo, rendering entry points, and `Action(int)`, the big dispatcher for every `A_*`/`wxID_*` command |
 | `evaluator.h` | `Evaluator` | Cell operations/formulas (see `TS/examples/operation-reference.cts`) |
 | `system.h` | `System` (`sys`) | Global state, beyond `Shared`: settings (`sys->cfg`, wxConfig), file loading, fonts, images |
 | `tsframe.h` | `TSFrame` | Main window: menus, toolbar, tabs, key and menu event routing |
@@ -84,7 +84,7 @@ As a result:
   regenerate `TS/docs/script_reference.html` with
   `cmake --build <builddir> --target update-script-reference` (this needs a display).
 - **File format change:** bump `TS_VERSION` in `main.cpp`, write the new data in the relevant
-  `Save()` (`cell.h`, `grid.h`, `text.h`, `document.h`), read it behind
+  `Save()`/`Write()` (`cell.h`, `grid.h`, `text.h`, `sheet.h`), read it behind
   `if (sys->versionlastloaded >= N)` in the loaders so older files still open, and update
   `TS/docs/file_format_spec.txt`. Files from a newer version are rejected, so bump only when
   necessary.
@@ -178,9 +178,9 @@ From the maintainer (see "Contributing" in `README.md`):
 gettext catalogs are in `TS/translations/<lang>/ts.po`, and the template is `TS/translations/ts.pot`.
 After changing UI strings, run the targets `update-pot` → `update-po` → (translate) → `update-mo`
 (see README "Translating"). The `update-pot` target extracts only from `tsframe.h`, `document.h`,
-`system.h`, `wxtools.h`, `image.h` and `treesheets_impl.h`. If you add `_()` strings elsewhere,
-extend `pot_sources` in `cmake/Localization.cmake`. The compiled `.mo` files are embedded into the
-binary, so rebuild after `update-mo`.
+`sheet.h`, `system.h`, `wxtools.h`, `image.h` and `treesheets_impl.h`. If you add `_()` strings
+elsewhere, extend `pot_sources` in `cmake/Localization.cmake`. The compiled `.mo` files are embedded
+into the binary, so rebuild after `update-mo`.
 
 ## Git, CI and releases
 

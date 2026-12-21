@@ -89,16 +89,12 @@ struct Document : Sheet {
     long lastmodsinceautosave {0};
     long lastsave {wxGetLocalTime()};
     bool tmpsavesuccess {true};
-    unique_ptr<Encryption> encryption;  // Set if the document is saved with a password.
     // The write of the last save, which SaveDB() leaves to another thread, and its error.
     struct {
         std::thread thread;
         wxString filename, error;
         bool tempfile {false};
     } savewrite;
-    // Exports made along with each save: A_AUTOEXPORT_HTML_* - A_AUTOEXPORT_HTML_NONE, and PDF.
-    int autohtmlexport {0};
-    bool autopdfexport {false};
     // The copy of the document that ExportHTMLInBackground() exports, and the thread doing it.
     unique_ptr<Document> htmlexport;
     std::thread htmlexportthread;
@@ -215,46 +211,11 @@ struct Document : Sheet {
     wxString SaveDB(bool *success, bool istempfile = false, int page = -1) {
         if (filename.empty()) { return _("Save cancelled."); }
         FinishSave();
-        Cell *ocs = nullptr;
-        if (selected.xs != 0 || selected.ys != 0) {
-            ocs = selected.grid->C(
-                selected.x != selected.grid->xs ? selected.x : selected.x - 1,
-                selected.y != selected.grid->ys ? selected.y : selected.y - 1)
-            .get();
-        }
         auto start_saving_time = wxGetLocalTimeMillis();
-
-        // What follows the header: head is stored as it is, body compressed.
         wxMemoryOutputStream head, body;
         {
             wxBusyCursor wait;
-            wxDataOutputStream sos(head);
-            sos.Write8(selected.xs);
-            sos.Write8(selected.ys);
-            sos.Write8(ocs != nullptr ? drawpath.size() : 0);  // zoom level
-            sos.Write8(autohtmlexport | static_cast<int>(autopdfexport) << 2);
-            RefreshImageRefCount();
-            int realindex = 0;
-            loopv(i, sys->imagelist) {
-                if (auto &image = *sys->imagelist[i]; image.trefc) {
-                    head.PutC(image.type);
-                    sos.WriteDouble(image.display_scale);
-                    wxInt64 imagelen(image.data.size());
-                    sos.Write64(imagelen);
-                    head.Write(image.data.data(), imagelen);
-                    image.savedindex = realindex++;
-                }
-            }
-            head.Write("D", 1);
-            wxDataOutputStream dos(body);
-            root->Save(dos, ocs);
-            for (auto &[tag, colors] : tags) {
-                auto &[cellcolor, textcolor] = colors;
-                dos.WriteString(tag);
-                dos.Write32(cellcolor);
-                dos.Write32(textcolor);
-            }
-            dos.WriteString(wxEmptyString);
+            Write(head, body);
         }
         auto tovector = [](wxMemoryOutputStream &mos) {
             vector<uint8_t> v(mos.GetLength());
@@ -312,61 +273,6 @@ struct Document : Sheet {
         UpdateFileName(page);
         return wxString::Format(_("Saved %s successfully (in %lld milliseconds)."), filename,
                                 end_saving_time - start_saving_time);
-    }
-
-    // Writes what SaveDB() wrote into memory, next to the file first, so that a write that is
-    // cut short leaves the file as it was. Calls nothing of the GUI. Returns an error, or nothing.
-    static wxString WriteSave(const wxString &filename, bool istempfile, bool makebak,
-                              const Encryption *encryption, const vector<uint8_t> &head,
-                              const vector<uint8_t> &body) {
-        auto targetfilename = istempfile ? treesheets::System::TmpName(filename) : filename;
-        auto savefilename = treesheets::System::NewName(targetfilename);
-        auto written = false;
-        {
-            wxFFileOutputStream fos(savefilename);
-            if (!fos.IsOk()) { return _("Error writing to file."); }
-            fos.Write("TSFF", 4);
-            char vers = TS_VERSION;
-            fos.Write(&vers, 1);
-            fos.PutC(encryption ? Encryption::method : 0);
-            // With a password, the rest is encrypted as a whole once written.
-            wxMemoryOutputStream mos;
-            auto &os = encryption ? static_cast<wxOutputStream &>(mos) : fos;
-            os.Write(head.data(), head.size());
-            {
-                wxZlibOutputStream zos(os, 9);
-                if (!zos.IsOk()) { return _("Zlib error while writing file."); }
-                zos.Write(body.data(), body.size());
-            }
-            if (encryption) {
-                vector<uint8_t> encrypted(mos.GetLength());
-                mos.CopyTo(encrypted.data(), encrypted.size());
-                if (!encryption->Write(fos, encrypted)) { return _("Error encrypting file."); }
-            }
-            // On a full disk, the writes above fail, or only this one of what they buffered.
-            written = fos.IsOk() && fos.GetFile()->Flush();
-        }
-        // The file as it was is worth more than part of the new one in its place.
-        if (!written) {
-            ::wxRemoveFile(savefilename);
-            return _("Error writing to file.");
-        }
-        if (!istempfile && ::wxFileExists(filename)) {
-            // On the first save with a password, a backup would keep the contents readable.
-            if (encryption && !Encryption::IsEncrypted(filename)) {
-                ::wxRemoveFile(treesheets::System::BakName(filename));
-            } else if (makebak) {
-                ::wxRemoveFile(treesheets::System::BakName(filename));
-                ::wxRenameFile(filename, treesheets::System::BakName(filename));
-            }
-        }
-        if (!::wxRenameFile(savefilename, targetfilename, true)) {
-            return _("Error renaming temporary file.");
-        }
-        if (!istempfile && ::wxFileExists(treesheets::System::TmpName(filename))) {
-            ::wxRemoveFile(treesheets::System::TmpName(filename));
-        }
-        return {};
     }
 
     // Waits for the write of SaveDB() to be done, if one is running. If it failed, the document
@@ -2002,10 +1908,6 @@ struct Document : Sheet {
         return GetBitmap().GetSubBitmap(r);
     }
 
-    void RefreshImageRefCount() const {
-        loopv(i, sys->imagelist) sys->imagelist[i]->trefc = 0;
-        root->ImageRefCount();
-    }
 
     // Saves cell c as it is drawn in the current view, all of the view for its root, as a PNG
     // or WebP image.
