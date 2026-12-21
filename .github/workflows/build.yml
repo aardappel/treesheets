@@ -318,6 +318,7 @@ jobs:
     needs: version
     if: needs.version.outputs.build == 'true'
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
     - uses: actions/checkout@v7
     - uses: subosito/flutter-action@v2
@@ -327,9 +328,11 @@ jobs:
     - name: Build and test in the simulator
       working-directory: mobile
       run: |
+        # The test taps at places of this size of screen. Installing the app hangs while the
+        # simulator still boots.
         device=$(xcrun simctl list devices available -j |
-          jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-        xcrun simctl boot "$device"
+          jq -r '[.devices[][] | select(.name | test("^iPhone [0-9]+ Pro$"))] | last.udid')
+        xcrun simctl bootstatus "$device" -b
         flutter drive --driver=test_driver/integration_test.dart \
           --target=integration_test/app_test.dart -d "$device" \
           "--dart-define=TS_FILE=$GITHUB_WORKSPACE/TS/examples/tutorial.cts"
