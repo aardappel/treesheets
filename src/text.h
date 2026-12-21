@@ -83,11 +83,15 @@ struct Text {
         return t.empty() ? 0 : t[0] == L'\u2610' ? 1 : t[0] == L'\u2611' ? 2 : 0;
     }
 
-    // The line or part of a line s starting at start, as measured and drawn. wxPdfDC has no font
-    // fallback, so a font lacking the checkbox character gives it the narrow width of its missing
-    // glyph, too narrow for the circle drawn over it. An em space leaves the room it has on screen.
+    // Whether an em space is shown instead of the checkbox character, for the circle drawn over it.
+    // wxPdfDC has no font fallback, so a font lacking the character gives it the narrow width of its
+    // missing glyph, too narrow for the circle. Flutter falls back to color fonts, whose glyph is
+    // higher than the line, and would stick out behind the circle.
+    static bool BlankCheckBox(Sheet *doc) { return doc->while_exporting_pdf || !wxUSE_GUI; }
+
+    // The line or part of a line s starting at start, as measured and drawn.
     wxString Shown(Sheet *doc, int start, wxString s) const {
-        if (doc->while_exporting_pdf && start == 0 && !s.empty() && CheckBox() != 0) {
+        if (BlankCheckBox(doc) && start == 0 && !s.empty() && CheckBox() != 0) {
             s[0] = L'\u2003';
         }
         return s;
@@ -670,7 +674,7 @@ struct Text {
         auto x = 0;
         for (auto &p : pieces) {
             dc.PickFont(depth, relsize, p.stylebits);
-            p.w = dc.TextWidth(BidiPieceText(p));
+            p.w = dc.TextWidth(Shown(doc, p.start, BidiPieceText(p)));
             p.x = x;
             x += p.w;
         }
@@ -700,7 +704,7 @@ struct Text {
                     dc.TextWidth(t.Mid(p.start, pos - p.start) + tatweel) - dc.TextWidth(tatweel),
                     0, p.w);
             } else {
-                w = dc.TextWidth(t.Mid(p.start, pos - p.start));
+                w = dc.TextWidth(Shown(doc, p.start, t.Mid(p.start, pos - p.start)));
             }
         }
         return p.rtl ? p.x + p.w - w : p.x + w;
@@ -850,8 +854,7 @@ struct Text {
             (0.299 * (fg & 0xFF) + 0.587 * ((fg >> 8) & 0xFF) + 0.114 * ((fg >> 16) & 0xFF)) /
                 255.0 >
             0.5;
-        // A PDF shows an em space instead of the character, see Shown().
-        if (!doc->while_exporting_pdf) {
+        if (!BlankCheckBox(doc)) {
             dc.NoPen();
             dc.Brush(bg);
             dc.Rect(x, y, w, rh + 1);
@@ -972,7 +975,7 @@ struct Text {
                     dc.PickFont(depth, relsize, p.stylebits);
                     dc.TextColor(foreground(p.hascolor, p.color));
                     auto dy = rich ? lm.ascent - dc.Ascent() : 0;
-                    dc.Text(BidiPieceText(p), x + p.x, ty + dy);
+                    dc.Text(Shown(doc, p.start, BidiPieceText(p)), x + p.x, ty + dy);
                 }
                 dc.PickFont(depth, relsize, stylebits);
                 dc.TextColor(sys->rubberbandcolor);
@@ -1081,7 +1084,7 @@ struct Text {
         }
 
         for (;;) {
-            auto x = !Rich() ? dc.TextWidth(ls)
+            auto x = !Rich() ? dc.TextWidth(Shown(doc, linestart, ls))
                              : RangeWidth(doc, dc, depth, linestart, static_cast<int>(ls.Len()));
             // FIXME: can we do this more intelligently?
             if (x <= bx - ixs + 2 || x == 0) { break; }

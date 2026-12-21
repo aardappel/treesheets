@@ -210,6 +210,10 @@ struct Core : Sheet {
                 s = s.Left(sys->defaultmaxcolwidth) + "...";
             }
             painter.Text(s, off, off);
+            if (p->text.CheckBox() != 0 && !p->text.HasRightToLeft()) {
+                p->text.DrawCheckBox(this, painter, off, off, painter.TextWidth(s.Left(1)),
+                                     painter.CharHeight(), 0xC0C0C0, LightColor(Background()));
+            }
         }
         painter.TextColor(sys->rubberbandcolor);
         currentdrawroot->Render(this, hierarchysize, hierarchysize, painter, 0, 0, 0, 0, 0,
