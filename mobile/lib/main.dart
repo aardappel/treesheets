@@ -45,7 +45,8 @@ class _SheetPageState extends State<SheetPage> {
   var current = 0;
   Sheet get sheet => sheets[current];
   final views = <Sheet, Matrix4>{}; // how the documents that don't show were shown
-  Int32List ops = Int32List(0);
+  Int32List ops = Int32List(0); // what is drawn of the document, of the part in drawn
+  var drawn = Rect.zero;
   final input = TextEditingController(text: _sentinel);
   final inputfocus = FocusNode();
   var _keyboard = false;
@@ -56,7 +57,9 @@ class _SheetPageState extends State<SheetPage> {
   void initState() {
     super.initState();
     sheets.add(Sheet.create(3, 3));
-    ops = sheet.render(Offset.zero & sheet.size);
+    view.addListener(() {
+      if (_draw(moved: true)) setState(() {});
+    });
     _fit();
     // Once the page is built, which the password dialog and the status need.
     final filename = widget.filename;
@@ -149,8 +152,26 @@ class _SheetPageState extends State<SheetPage> {
     ).multiplied(Matrix4.diagonal3Values(scale, scale, 1));
   });
 
+  // Draws what shows of the document, and half as much again on each side of it, so that moving the
+  // view needs this only now and then: if just the view moved, unless what is drawn still covers
+  // it. True if it drew.
+  bool _draw({bool moved = false}) {
+    final all = Offset.zero & sheet.size;
+    final shown = MatrixUtils.inverseTransformRect(view.value, Offset.zero & viewport);
+    final visible = shown.intersect(all);
+    if (moved && (visible.isEmpty || drawn.expandToInclude(visible) == drawn)) return false;
+    drawn = Rect.fromLTRB(
+      shown.left - shown.width / 2,
+      shown.top - shown.height / 2,
+      shown.right + shown.width / 2,
+      shown.bottom + shown.height / 2,
+    ).intersect(all);
+    ops = drawn.isEmpty ? Int32List(0) : sheet.render(drawn);
+    return true;
+  }
+
   void _redraw([String status = '']) {
-    setState(() => ops = sheet.render(Offset.zero & sheet.size));
+    setState(() => _draw());
     // On phones and tablets, the keyboard on the screen shows while text is edited.
     if (!_desktop && sheet.editing != _keyboard) {
       _keyboard = sheet.editing;
@@ -496,6 +517,7 @@ class _SheetPageState extends State<SheetPage> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 viewport = constraints.biggest;
+                _draw(moved: true); // as when the viewport grows
                 return InteractiveViewer(
                   transformationController: view,
                   constrained: false,
@@ -538,9 +560,9 @@ class _SheetPageState extends State<SheetPage> {
                               (_) {},
                             ),
                         },
-                        child: CustomPaint(
-                          size: size,
-                          painter: SheetPainter(ops, () => setState(() {})),
+                        // Moving the view doesn't paint again.
+                        child: RepaintBoundary(
+                          child: CustomPaint(size: size, painter: SheetPainter(ops)),
                         ),
                       ),
                     ),
@@ -632,9 +654,9 @@ class _KnobDrag extends OneSequenceGestureRecognizer {
 
 class SheetPainter extends CustomPainter {
   final Int32List ops;
-  final VoidCallback imageloaded;
-  SheetPainter(this.ops, this.imageloaded);
+  SheetPainter(this.ops) : super(repaint: _loaded);
 
+  static final _loaded = ValueNotifier(0); // counts the images decoded, to paint them
   static final _images = <int, ui.Image?>{};
   static final _texts = <(String, int, int, int), TextPainter>{};
 
@@ -643,7 +665,7 @@ class SheetPainter extends CustomPainter {
     _images[i] = null;
     ui.decodeImageFromList(Sheet.image(i), (image) {
       _images[i] = image;
-      imageloaded();
+      _loaded.value++;
     });
     return null;
   }
@@ -694,7 +716,8 @@ class SheetPainter extends CustomPainter {
           fontstyle = next();
         case Op.text:
           final x = next(), y = next(), n = next();
-          final s = String.fromCharCodes(ops, i, i + n);
+          // Of a view, as fromCharCodes() would walk the list up to i.
+          final s = String.fromCharCodes(Int32List.sublistView(ops, i, i + n));
           i += n;
           _text(
             s,

@@ -21,6 +21,7 @@ void main() {
     }
 
     await step('open');
+    if (file.isNotEmpty) expect(find.text(file.split('/').last), findsOneWidget);
     const cell = Offset(220, 420); // the cell of step (2) of the tutorial
     await tester.tapAt(cell);
     await step('select');
