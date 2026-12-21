@@ -84,8 +84,8 @@ TreeSheets comes in two forms, built from the same cells:
 
 - **The desktop app** for Windows, macOS and Linux, made with [wxWidgets](https://www.wxwidgets.org). This is
   TreeSheets as you know it, with all its features.
-- **The Flutter app** in `mobile`, for Android, and for Linux to try it out on a desktop. It is new, and does
-  less so far: it opens, shows, edits and saves documents.
+- **The Flutter app** in `mobile`, for phones and tablets with Android or iOS. It is new, and does less so far: it
+  opens, shows, edits and saves documents. It also runs on Linux, Windows and macOS, to try it out on a desktop.
 
 ### The desktop app (wxWidgets)
 
@@ -158,103 +158,97 @@ cmake -S . -B _build -DFETCHCONTENT_FULLY_DISCONNECTED=OFF
 This persists in `_build/CMakeCache.txt`; you do not need to repeat it for each build. Use `ON` only
 when intentionally reusing already populated dependencies whose versions have not changed.
 
-### The Flutter app (Linux and Windows desktop, Android and iOS)
+### The Flutter app (Android, iOS, and the Linux, Windows and macOS desktop)
 
-The Flutter app builds the cells as a library, `libTreeSheetsCore`, through its own build: CMake runs with
-`-DTREESHEETS_CORE_ONLY=ON`, which builds just that library, with the base library of wxWidgets (no GUI) compiled
-from source. You don't need to build the desktop app first. The first build takes a few minutes for that, for
-Android once for each processor type.
+You don't need to build the desktop app first: the build of the Flutter app also builds the cells, as a library
+(CMake with `-DTREESHEETS_CORE_ONLY=ON`, and the base library of wxWidgets, without its GUI, from source). This makes
+the first build take a few minutes, on Android once for each processor type.
 
-1. Install the [Flutter SDK](https://docs.flutter.dev/get-started/install) and check it with `flutter doctor`.
+1. Install the [Flutter SDK](https://docs.flutter.dev/get-started/install).
 
-2. Change the working directory to the app
+2. Install what Flutter needs for the platform. `flutter doctor` checks it.
+
+   | App for | Build on | Needs |
+   | ------- | -------- | ----- |
+   | Android | Linux, macOS or Windows | A JDK (17 or newer) and the Android SDK, see [below](#android) |
+   | iOS | macOS | Xcode with the iOS simulator, and CMake (`brew install cmake`) |
+   | Linux | Linux | `clang`, `cmake`, `ninja`, `pkg-config` and the GTK 3 development files |
+   | Windows | Windows | Visual Studio with the "Desktop development with C++" workload |
+   | macOS | macOS | Xcode and CMake (`brew install cmake`) |
+
+3. Change the working directory to the app
 
 ```sh
 cd mobile
 ```
 
-#### On the Linux desktop
-
-This needs what Flutter needs for Linux apps (`clang`, `cmake`, `ninja`, `pkg-config` and the GTK 3 development
-files, see `flutter doctor`).
+4. Build and start it, for development
 
 ```sh
-flutter run -d linux                  # build and start it, for development
-flutter build linux --release         # or just build it
-build/linux/x64/release/bundle/treesheets ../TS/examples/tutorial.cts
+flutter run                           # on the connected phone, or the emulator or simulator that runs
+flutter run -d linux                  # or on the desktop: linux, windows or macos
 ```
 
-The folder `build/linux/x64/release/bundle` is the whole app: the executable, `lib/libTreeSheetsCore.so` and the
-Flutter files next to it. Give it a `.cts` file to open, or it starts with a new document. Its folder icon opens
-documents with the file dialog of the system, and its disk icons save them, also under another name.
+5. Or build it for use
 
-#### For Android
+   | App for | Command | Result in `mobile/build` |
+   | ------- | ------- | ------ |
+   | Android | `flutter build apk --release` | `app/outputs/flutter-apk/app-release.apk` |
+   | iOS | `flutter run --release` | Installed on the connected iPhone, see [below](#ios) |
+   | Linux | `flutter build linux --release` | The folder `linux/x64/release/bundle` |
+   | Windows | `flutter build windows --release` | The folder `windows/x64/runner/Release` |
+   | macOS | `flutter build macos --release` | `macos/Build/Products/Release/treesheets.app` |
 
-This needs a JDK (17 or newer) and the Android SDK, with the NDK and the CMake that the build uses. With the command
-line tools of the SDK (or the SDK Manager of Android Studio):
+   On the desktop, the folder (or the `.app`) is the whole app. Its executable takes a `.cts` file to open, or else
+   starts with a new document:
+
+```sh
+build/linux/x64/release/bundle/treesheets ../TS/examples/tutorial.cts
+build/macos/Build/Products/Release/treesheets.app/Contents/MacOS/treesheets ../TS/examples/tutorial.cts
+```
+
+#### Android
+
+The build uses the NDK and the CMake of the Android SDK. With its command line tools (or the SDK Manager of Android
+Studio):
 
 ```sh
 sdkmanager "platform-tools" "platforms;android-36" "ndk;28.2.13676358" "cmake;4.1.2"
 flutter config --android-sdk <path of the Android SDK>
 ```
 
-Then, with a phone connected over USB (with USB debugging on) or an emulator running:
+To run it on a phone, connect that over USB with USB debugging on. The APK holds the library for 64-bit and 32-bit ARM
+phones and x86_64 emulators, and runs on Android 9 and newer. Built like this, it is signed with the debug key, so it
+can be installed directly (`adb install`), but not published. Each release has a signed one as `TreeSheets-X.Y.Z.apk`.
 
-```sh
-flutter run                           # build, install and start it, for development
-flutter build apk --release           # or build build/app/outputs/flutter-apk/app-release.apk
-```
-
-The APK holds the library for 64-bit and 32-bit ARM phones and x86_64 emulators, and runs on Android 9 and newer.
-Built like this, it is signed with the debug key, so it can be installed directly (`adb install`), but not
-published.
-On Android, the app opens and saves documents in its own folder: tap the folder icon to open one, and the disk
-icon to save.
-To put a document there from a computer:
+The app opens and saves documents in its own folder. To put a document there from a computer (with a build for
+development):
 
 ```sh
 adb push mydoc.cts /data/local/tmp/
 adb shell run-as com.strlen.treesheets cp /data/local/tmp/mydoc.cts app_flutter/
 ```
 
-Each release has the APK as `TreeSheets-X.Y.Z.apk`.
+#### iOS
 
-#### On the Windows desktop
+For the simulator, start that first (`open -a Simulator`). To run the app on an iPhone, open `ios/Runner.xcworkspace` in
+Xcode once, and choose your team (an Apple ID will do) under Signing & Capabilities of the target Runner.
 
-This needs Visual Studio with the "Desktop development with C++" workload (see `flutter doctor`).
+The app opens documents with the document picker of iOS, also from iCloud Drive or Dropbox, and saves them back there,
+as it does with what other apps open in it. Save as chooses where a document goes, and the Files app shows the folder of
+the app under On My iPhone > TreeSheets.
 
-```sh
-flutter run -d windows                # build and start it, for development
-flutter build windows --release       # or just build it
-```
+#### Testing
 
-The folder `build\windows\x64\runner\Release` is the whole app: `treesheets.exe`, `TreeSheetsCore.dll` and the
-Flutter files next to it.
-
-#### For iOS
-
-This needs a Mac with Xcode (with the iOS simulator, see `flutter doctor`) and CMake (e.g. `brew install cmake`).
-The build of the app builds the cells as `TreeSheetsCore.framework` (see `mobile/ios/build_core.sh`).
-
-```sh
-open -a Simulator                     # or connect an iPhone
-flutter run                           # build, install and start it
-```
-
-To run it on an iPhone, open `ios/Runner.xcworkspace` in Xcode once, and choose your team (an Apple ID will do)
-under Signing & Capabilities of the target Runner. The app opens documents with the document picker of iOS, also from
-iCloud Drive or Dropbox, and saves them back there, as it does with what other apps open in it; Save as chooses where a document goes, and the Files app shows
-the folder of the app under On My iPhone > TreeSheets.
-
-The test in `integration_test` opens a document and edits it, with a screenshot after each step in
-`build/screenshots`, in the simulator for example:
+The test in `integration_test` opens a document and edits it, on any of the platforms (choose one with `-d`). On phones
+and tablets, it also tries the gestures, and leaves a screenshot after each step in `build/screenshots`.
 
 ```sh
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart \
   --dart-define=TS_FILE=$PWD/../TS/examples/tutorial.cts
 ```
 
-A macOS version of the Flutter app is not set up yet; there, use the wxWidgets app.
+How to use the app, and how it gets into the app stores, is in `mobile/README.md`.
 
 Translating
 -----------
