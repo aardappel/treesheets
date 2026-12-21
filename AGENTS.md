@@ -79,7 +79,10 @@ code of the run number. It is signed with the key in the repository secrets `AND
 `ANDROID_KEY_ALIAS`, or, without them, with the debug key of the runner, which differs from build
 to build, so that an APK then doesn't install over the last one. The Flutter app on Windows is
 built to check it, and the one on iOS is tested in the simulator (`flutter drive` with
-`mobile/integration_test`, screenshots as artifact); neither is released.
+`mobile/integration_test`, screenshots as artifact); neither is released on GitHub.
+
+A release also goes to the testers of the app stores (`publish-android`, `publish-ios`), once the
+repository has the secrets for them: see "Publishing" in `mobile/README.md`.
 
 ### Core types
 

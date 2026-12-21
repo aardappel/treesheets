@@ -163,9 +163,14 @@ treesheets_embed_files(TreeSheetsCore examples "${CMAKE_CURRENT_SOURCE_DIR}/TS"
     examples/tutorial*.cts examples/operation-reference*.cts)
 target_link_libraries(TreeSheetsCore PRIVATE wx::base monocypher unibreak)
 if(IOS)
-    # Apps on iOS hold their libraries as frameworks.
-    set_target_properties(TreeSheetsCore PROPERTIES FRAMEWORK TRUE
-                          MACOSX_FRAMEWORK_IDENTIFIER com.strlen.TreeSheetsCore)
+    # Apps on iOS hold their libraries as frameworks, which the App Store takes only with a version
+    # and with the reasons for what they use of the system.
+    set(privacy_info "${CMAKE_CURRENT_SOURCE_DIR}/mobile/ios/PrivacyInfo.xcprivacy")
+    target_sources(TreeSheetsCore PRIVATE "${privacy_info}")
+    set_target_properties(TreeSheetsCore PROPERTIES FRAMEWORK TRUE RESOURCE "${privacy_info}"
+                          MACOSX_FRAMEWORK_IDENTIFIER com.strlen.TreeSheetsCore
+                          MACOSX_FRAMEWORK_SHORT_VERSION_STRING 1.0
+                          MACOSX_FRAMEWORK_BUNDLE_VERSION 1)
     target_link_libraries(TreeSheetsCore PRIVATE "-framework Foundation")  # which wx::base uses
 endif()
 set_target_properties(TreeSheetsCore PROPERTIES CXX_VISIBILITY_PRESET hidden)

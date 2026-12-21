@@ -20,7 +20,18 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       build: ${{ steps.version.outputs.build }}
       notes: ${{ steps.version.outputs.notes }}
+      play: ${{ steps.stores.outputs.play }}
+      appstore: ${{ steps.stores.outputs.appstore }}
     steps:
+    # Releases go to the testers of the app stores that the repository has the secrets for.
+    - name: Look for the accounts of the app stores
+      id: stores
+      run: |
+        echo "play=$([ "$GITHUB_REF_TYPE" = tag ] && [ -n "$PLAY" ] && echo true)" >> "$GITHUB_OUTPUT"
+        echo "appstore=$([ "$GITHUB_REF_TYPE" = tag ] && [ -n "$APPSTORE" ] && echo true)" >> "$GITHUB_OUTPUT"
+      env:
+        PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+        APPSTORE: ${{ secrets.APPSTORE_KEY }}
     - uses: actions/checkout@v7
       with:
         fetch-depth: 0
@@ -282,11 +293,22 @@ jobs:
         flutter build apk --release --build-name=${{ needs.version.outputs.version }} \
           --build-number=${{ github.run_number }}
         mv build/app/outputs/flutter-apk/app-release.apk ../TreeSheets-${{ needs.version.outputs.version }}.apk
+        # Google Play takes a bundle rather than an APK.
+        if [ "${{ needs.version.outputs.play }}" = true ]; then
+          flutter build appbundle --release --build-name=${{ needs.version.outputs.version }} \
+            --build-number=${{ github.run_number }}
+        fi
     - name: Upload artifacts
       uses: actions/upload-artifact@v7
       with:
         name: android-apk
         path: TreeSheets-*.apk
+    - name: Upload the bundle for Google Play
+      if: needs.version.outputs.play == 'true'
+      uses: actions/upload-artifact@v7
+      with:
+        name: android-bundle
+        path: mobile/build/app/outputs/bundle/release/app-release.aab
 
   # The Flutter app on the desktop, to check that it builds with MSVC. Not released.
   build-flutter-windows:
@@ -393,3 +415,62 @@ jobs:
       run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$GITHUB_REF_NAME"
       env:
         GH_TOKEN: ${{ github.token }}
+
+  # To the internal testers on Google Play. Releasing it to all is done there.
+  publish-android:
+    name: Publish to Google Play (internal testing)
+    if: needs.version.outputs.play == 'true'
+    needs: [version, release]
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: android-bundle
+    - uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+      with:
+        serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+        packageName: com.strlen.treesheets
+        releaseFiles: app-release.aab
+        tracks: internal
+
+  # To TestFlight. Releasing it to all is done in App Store Connect.
+  publish-ios:
+    name: Publish to TestFlight
+    if: needs.version.outputs.appstore == 'true'
+    needs: [version, release]
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ github.sha }} # the release has deleted its marker tag
+    - uses: subosito/flutter-action@v2
+      with:
+        flutter-version: 3.50.3
+        channel: stable
+    - name: Build
+      working-directory: mobile
+      run: >
+        flutter build ipa --release --no-codesign
+        --build-name=${{ needs.version.outputs.version }} --build-number=${{ github.run_number }}
+    # Xcode signs it with a certificate that Apple keeps, for which the key needs the role Admin.
+    - name: Sign and upload
+      working-directory: mobile
+      env:
+        APPSTORE_KEY: ${{ secrets.APPSTORE_KEY }}
+        KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+        ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+        TEAM_ID: ${{ secrets.APPSTORE_TEAM_ID }}
+      run: |
+        key=$RUNNER_TEMP/AuthKey.p8 options=$RUNNER_TEMP/export.plist
+        echo "$APPSTORE_KEY" > "$key"
+        plutil -create xml1 "$options"
+        plutil -insert method -string app-store-connect "$options"
+        plutil -insert destination -string upload "$options"
+        plutil -insert signingStyle -string automatic "$options"
+        plutil -insert teamID -string "$TEAM_ID" "$options"
+        plutil -insert manageAppVersionAndBuildNumber -bool false "$options"
+        xcodebuild -exportArchive -archivePath build/ios/archive/Runner.xcarchive \
+          -exportOptionsPlist "$options" -allowProvisioningUpdates \
+          -authenticationKeyPath "$key" -authenticationKeyID "$KEY_ID" \
+          -authenticationKeyIssuerID "$ISSUER_ID"
