@@ -642,7 +642,7 @@ struct Grid {
         cell->AddUndo(doc, sel, false);
         MultiCellDeleteSub(doc, sel);
         doc->UpdateLayout();
-        doc->canvas->Refresh();
+        doc->Refresh();
     }
 
     // Returns false if the grid deleted itself, in which case it may not be used any further.
@@ -1011,7 +1011,7 @@ struct Grid {
             }
         }
         doc->UpdateLayout();
-        doc->canvas->Refresh();
+        doc->Refresh();
     }
 
     bool AllHaveTextAlign(const Selection &sel, int align) {
@@ -1040,7 +1040,7 @@ struct Grid {
         ResetAligned(sel, recursive);
         foreachcellinsel(c, sel) c->ForCells(recursive, [&](Cell *d) { d->textalign = align; });
         doc->UpdateLayout();
-        doc->canvas->Refresh();
+        doc->Refresh();
     }
 
     bool AllHaveVertAlign(const Selection &sel, int align) {
@@ -1055,7 +1055,7 @@ struct Grid {
         ResetAligned(sel, recursive);
         foreachcellinsel(c, sel) c->ForCells(recursive, [&](Cell *d) { d->vertalign = align; });
         doc->UpdateLayout();
-        doc->canvas->Refresh();
+        doc->Refresh();
     }
 
     void ColorChange(Document *doc, int which, uint color, const Selection &sel, bool recursive) {
@@ -1078,7 +1078,7 @@ struct Grid {
             }
         }
         doc->UpdateLayout();
-        doc->canvas->Refresh();
+        doc->Refresh();
     }
 
     void ReplaceStr(Document *doc, const wxString &s, const wxString &ls, const Selection &sel) {
@@ -1088,7 +1088,7 @@ struct Grid {
             c->ResetLayout();
         }
         doc->UpdateLayout();
-        doc->canvas->Refresh();
+        doc->Refresh();
     }
 
     void CSVImport(const wxArrayString &as, const wxString &sep) {

@@ -43,19 +43,7 @@ struct Selection {
     }
     bool IsAll() const { return xs == grid->xs && ys == grid->ys; }
     void SetCursorEdit(Document *doc, bool edit) {
-        wxCursor c(doc->hovercursor != wxCURSOR_NONE ? doc->hovercursor
-                   : edit                            ? wxCURSOR_IBEAM
-                                                     : wxCURSOR_ARROW);
-        #ifdef WIN32
-        // this changes the cursor instantly, but gets overridden by the local window cursor
-        ::SetCursor((HCURSOR)c.GetHCURSOR());
-        #endif
-        // this doesn't change the cursor immediately, only on mousemove.
-        // Outside of text editing, go back to the inherited default cursor: on wxGTK, the stock
-        // arrow has GTK's cursor theme size, which can be larger than the desktop's (e.g. XFCE
-        // with an unset cursor size).
-        doc->canvas->SetCursor(edit || doc->hovercursor != wxCURSOR_NONE ? c : wxNullCursor);
-
+        doc->SetEditCursor(edit);
         firstdx = firstdy = 0;
     }
 
@@ -158,7 +146,7 @@ struct Selection {
             if (dx != 0) { loop(r, ys) loop(cx, grid->xs) grid->C(cx, y + r)->Reset(); }
             doc->UpdateLayout();
             doc->ScrollIfSelectionOutOfView();
-            doc->canvas->Refresh();
+            doc->Refresh();
         } else {
             auto before = doc->BeforeSelect();
             if (ctrl && dx != 0)  // implies textedit
@@ -405,7 +393,7 @@ struct Selection {
         xs = ys = 1;
         EnterEdit(doc, MaxCursor(), MaxCursor());
         doc->UpdateLayout();
-        doc->canvas->Refresh();
+        doc->Refresh();
         return wxEmptyString;
     }
 
@@ -435,6 +423,6 @@ struct Selection {
             y = grid->ys - 1;
         }
         doc->ScrollIfSelectionOutOfView();
-        doc->canvas->Refresh();
+        doc->Refresh();
     }
 };

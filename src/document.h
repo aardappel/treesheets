@@ -525,6 +525,21 @@ struct Document {
         SetHoverNote(note);
     }
 
+    void SetEditCursor(bool edit) {
+        wxCursor c(hovercursor != wxCURSOR_NONE ? hovercursor
+                   : edit                        ? wxCURSOR_IBEAM
+                                                 : wxCURSOR_ARROW);
+        #ifdef WIN32
+        // this changes the cursor instantly, but gets overridden by the local window cursor
+        ::SetCursor((HCURSOR)c.GetHCURSOR());
+        #endif
+        // this doesn't change the cursor immediately, only on mousemove.
+        // Outside of text editing, go back to the inherited default cursor: on wxGTK, the stock
+        // arrow has GTK's cursor theme size, which can be larger than the desktop's (e.g. XFCE
+        // with an unset cursor size).
+        canvas->SetCursor(edit || hovercursor != wxCURSOR_NONE ? c : wxNullCursor);
+    }
+
     void SetHoverCursor(wxStockCursor c) {
         if (c == hovercursor) { return; }
         hovercursor = c;
@@ -812,6 +827,8 @@ struct Document {
 
     // Repaints just the old and the new selection if nothing else changed since BeforeSelect():
     // no layout and no scrolling. All that depends on the selection is drawn by DrawSelect().
+    void Refresh() { canvas->Refresh(); }
+
     void RefreshSelect(const SelectBefore &before) {
         if (before.layouts != layouts || before.view != canvas->GetViewStart() ||
             currentdrawroot->sx == 0) {
