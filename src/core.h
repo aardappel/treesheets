@@ -228,6 +228,26 @@ struct Core : Sheet {
         return hit;
     }
 
+    // The cell with a grid at x, y of the layout that is level levels inside of the view, if any.
+    Cell *GridAt(int x, int y, int level) {
+        auto hit = HitAt(x, y).sel;
+        if (hit.grid == nullptr) { return nullptr; }
+        auto *c = hit.GetCell();
+        if (c == nullptr || !c->GridShown(this)) { c = hit.grid->cell; }
+        int inside = c->Depth() - static_cast<int>(drawpath.size());
+        return level >= 1 && level <= inside ? c->Parent(inside - level) : nullptr;
+    }
+
+    // Zooms the view into the grid of c, wherever the selection is, which moves there.
+    void Enter(Cell *c) {
+        if (selected.grid == nullptr ||
+            (selected.grid->cell != c && !c->IsParentOf(selected.grid->cell))) {
+            SetSelect(Selection(c->grid, 0, 0, 1, 1));
+        }
+        CreatePath(c, drawpath);
+        DrawPathChanged();
+    }
+
     // Takes hold of the knob of the selection, if it is within radius of x, y of the layout, to
     // drag it with DragKnob(): this extends the selection from its first cell to the cell at the
     // inner corner of the knob, wherever the knob was grabbed.

@@ -152,8 +152,46 @@ TS_API const char *ts_action(Core *doc, const char *name) {
     return Utf8(doc->Action(it->second)).c_str();
 }
 
-// Zooms into the selected grid (dir 1) or out of it (dir -1).
-TS_API void ts_zoom(Core *doc, int dir) { doc->Zoom(dir); }
+static void CellRect(Core *doc, const treesheets::Cell *c, int *rect) {
+    rect[0] = c->GetX(doc);
+    rect[1] = c->GetY(doc);
+    rect[2] = c->sx;
+    rect[3] = c->sy;
+}
+
+// The left, top, width and height of the cell with a grid at x, y that is level levels inside of
+// the view, if there is one.
+TS_API int ts_gridat(Core *doc, int x, int y, int level, int *rect) {
+    auto *c = doc->GridAt(x, y, level);
+    if (c != nullptr) { CellRect(doc, c, rect); }
+    return c != nullptr;
+}
+
+// Zooms the view into that grid.
+TS_API void ts_enter(Core *doc, int x, int y, int level) {
+    if (auto *c = doc->GridAt(x, y, level)) { doc->Enter(c); }
+}
+
+// Zooms the view out by levels, and gives where the cell is then that it showed. False if it
+// already shows the root.
+TS_API int ts_leave(Core *doc, int levels, int *rect) {
+    auto *c = doc->WalkPath(doc->drawpath);
+    if (!doc->Zoom(-levels)) { return false; }
+    CellRect(doc, c, rect);
+    return true;
+}
+
+// The texts of the cells from the root (without it) to the one the view shows, each with a line
+// end after it.
+TS_API const char *ts_path(Core *doc) {
+    wxString path;
+    for (auto *c = doc->WalkPath(doc->drawpath); c->parent != nullptr; c = c->parent) {
+        auto text = c->text.t.Left(100);
+        text.Replace("\n", " ");
+        path = text + "\n" + path;
+    }
+    return Utf8(path).c_str();
+}
 
 TS_API int ts_modified(Core *doc) { return doc->modified; }
 

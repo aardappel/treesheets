@@ -144,8 +144,23 @@ final _action = _lib
       Pointer<Utf8> Function(Pointer, Pointer<Utf8>),
       Pointer<Utf8> Function(Pointer, Pointer<Utf8>)
     >('ts_action');
-final _zoom = _lib.lookupFunction<Void Function(Pointer, Int32), void Function(Pointer, int)>(
-  'ts_zoom',
+final _gridat = _lib
+    .lookupFunction<
+      Int32 Function(Pointer, Int32, Int32, Int32, Pointer<Int32>),
+      int Function(Pointer, int, int, int, Pointer<Int32>)
+    >('ts_gridat');
+final _enter = _lib
+    .lookupFunction<
+      Void Function(Pointer, Int32, Int32, Int32),
+      void Function(Pointer, int, int, int)
+    >('ts_enter');
+final _leave = _lib
+    .lookupFunction<
+      Int32 Function(Pointer, Int32, Pointer<Int32>),
+      int Function(Pointer, int, Pointer<Int32>)
+    >('ts_leave');
+final _path = _lib.lookupFunction<Pointer<Utf8> Function(Pointer), Pointer<Utf8> Function(Pointer)>(
+  'ts_path',
 );
 final _modified = _lib.lookupFunction<Int32 Function(Pointer), int Function(Pointer)>(
   'ts_modified',
@@ -222,7 +237,16 @@ class Sheet {
   bool grab(Offset p, double radius) =>
       _grab(_doc, p.dx.round(), p.dy.round(), radius.round()) != 0;
   bool dragKnob(Offset p) => _dragknob(_doc, p.dx.round(), p.dy.round()) != 0;
-  void zoom(int dir) => _zoom(_doc, dir);
+
+  // Where the grid at p is that is level levels inside of the view, if there is one.
+  Rect? gridAt(Offset p, int level) =>
+      _rect((r) => _gridat(_doc, p.dx.round(), p.dy.round(), level, r));
+  // Zooms the view into it.
+  void enter(Offset p, int level) => _enter(_doc, p.dx.round(), p.dy.round(), level);
+  // Zooms the view out, and gives where the cell is then that it showed, unless it is the root.
+  Rect? leave(int levels) => _rect((r) => _leave(_doc, levels, r));
+  // The texts of the cells from the root (without it) to the one the view shows.
+  List<String> get path => _path(_doc).toDartString().split('\n')..removeLast();
   bool get modified => _modified(_doc) != 0;
   // Whether text is edited, rather than cells selected.
   bool get editing => _editing(_doc) != 0;
@@ -231,9 +255,11 @@ class Sheet {
   bool follow() => _follow(_doc) != 0;
 
   // Where the selection is, if there is one.
-  Rect? get selection => using((arena) {
+  Rect? get selection => _rect((r) => _selection(_doc, r));
+
+  static Rect? _rect(int Function(Pointer<Int32>) f) => using((arena) {
     final r = arena<Int32>(4);
-    if (_selection(_doc, r) == 0) return null;
+    if (f(r) == 0) return null;
     return Rect.fromLTWH(r[0].toDouble(), r[1].toDouble(), r[2].toDouble(), r[3].toDouble());
   });
 

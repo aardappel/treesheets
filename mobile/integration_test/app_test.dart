@@ -17,6 +17,7 @@ void main() {
     var n = 0;
     Future<void> step(String name) async {
       await tester.pumpAndSettle(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500)); // for the last frame to show
       if (Platform.isAndroid || Platform.isIOS) await binding.takeScreenshot('${++n}_$name');
     }
 
@@ -66,5 +67,34 @@ void main() {
     await step('tutorial');
     await tester.tap(find.byTooltip('Open navigation menu'));
     await step('documents');
+    await tester.tapAt(const Offset(390, 500)); // beside the drawer, which closes
+    await tester.pumpAndSettle();
+    // Spreading two fingers zooms into the grid between them, here two levels, which the path above
+    // shows, and pinching them out of it, one level. The path goes back to the root.
+    Future<void> pinch(double from, double to) async {
+      const middle = Offset(200, 450);
+      final a = await tester.startGesture(middle - Offset(0, from / 2), pointer: 7);
+      final b = await tester.startGesture(middle + Offset(0, from / 2), pointer: 8);
+      for (var i = 1; i <= 20; i++) {
+        final d = Offset(0, (from + (to - from) * i / 20) / 2);
+        await a.moveTo(middle - d);
+        await b.moveTo(middle + d);
+        await tester.pump();
+      }
+      await a.up();
+      await b.up();
+    }
+
+    final path = find.byIcon(Icons.chevron_right);
+    expect(path, findsNothing);
+    await pinch(100, 300);
+    await step('inside');
+    expect(path, findsNWidgets(2));
+    await pinch(400, 60);
+    await step('outside');
+    expect(path, findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Tutorial'));
+    await step('root');
+    expect(path, findsNothing);
   });
 }

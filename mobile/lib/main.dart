@@ -39,14 +39,14 @@ class SheetPage extends StatefulWidget {
 // a shorter text, also from keyboards on the screen, which send no key for it.
 const _sentinel = '\u200B\u200B';
 
-class _SheetPageState extends State<SheetPage> {
+class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMixin {
   // The open documents, of which the one at current shows.
   final sheets = <Sheet>[];
   var current = 0;
   Sheet get sheet => sheets[current];
   final views = <Sheet, Matrix4>{}; // how the documents that don't show were shown
   Int32List ops = Int32List(0); // what is drawn of the document, of the part in drawn
-  var drawn = Rect.zero;
+  var drawn = Rect.zero, drawnscale = 1.0;
   final input = TextEditingController(text: _sentinel);
   final inputfocus = FocusNode(), keyfocus = FocusNode();
   var _keyboard = false;
@@ -68,6 +68,12 @@ class _SheetPageState extends State<SheetPage> {
       _documents.setMethodCallHandler((_) => _takeOpened());
       _takeOpened();
     }
+  }
+
+  @override
+  void dispose() {
+    _moving.dispose();
+    super.dispose();
   }
 
   // Opens what other apps opened in this one on iOS, see AppDelegate.swift.
@@ -136,27 +142,152 @@ class _SheetPageState extends State<SheetPage> {
   static double _keep(double t, double viewsize, double size) =>
       size <= viewsize ? (viewsize - size) / 2 : t.clamp(viewsize - size, 0.0);
 
-  // Shows the whole document if it fits at a size to read it, enlarged up to three times, or else
-  // the selection: in the middle, at such a size, or its top left if it is larger than the view.
-  void _fit() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    final size = sheet.size;
-    if (viewport.isEmpty || size.isEmpty) return;
-    double fit(Size s) => min(viewport.width / s.width, viewport.height / s.height) * 0.9;
-    final whole = fit(size) >= 0.7, r = whole ? Offset.zero & size : sheet.selection ?? Rect.zero;
-    final near = whole ? min(fit(size), 3.0) : min(fit(r.size), 1.5);
-    final scale = near < 0.7 ? 1.0 : near;
+  // How much the view would enlarge s to fill it.
+  double _fill(Size s) => min(viewport.width / s.width, viewport.height / s.height);
+
+  // The view of r at a scale: in the middle, or its top left if it is larger than the view.
+  Matrix4 _viewOf(Rect r, double scale) {
     double middle(double pos, double length, double viewlength) => length * scale > viewlength
         ? _margin - pos * scale
         : (viewlength - length * scale) / 2 - pos * scale;
-    view.value = Matrix4.translationValues(
+    final size = sheet.size;
+    return Matrix4.translationValues(
       _keep(middle(r.left, r.width, viewport.width), viewport.width, size.width * scale),
       _keep(middle(r.top, r.height, viewport.height), viewport.height, size.height * scale),
       0,
     ).multiplied(Matrix4.diagonal3Values(scale, scale, scale));
+  }
+
+  // Shows the whole document if it fits at a size to read it, enlarged up to three times, or else
+  // the selection, at such a size.
+  void _fit() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final size = sheet.size;
+    if (viewport.isEmpty || size.isEmpty) return;
+    _moving.stop();
+    final whole = _fill(size) * 0.9, r = sheet.selection ?? Rect.zero;
+    final near = whole >= 0.7 ? min(whole, 3.0) : min(_fill(r.size) * 0.9, 1.5);
+    view.value = _viewOf(whole >= 0.7 ? Offset.zero & size : r, near < 0.7 ? 1.0 : near);
     _fitted = view.value.clone();
   });
   Matrix4? _fitted; // the view that _fit() gave, to fit again when the size of the view changes
   static const _margin = 8.0;
+
+  // Moves the view to another one.
+  late final AnimationController _moving =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 300))
+        ..addListener(() {
+          final t = Curves.easeInOutCubic.transform(_moving.value);
+          view.value = Matrix4.fromList([
+            for (var i = 0; i < 16; i++) ui.lerpDouble(_from[i], _to[i], t)!,
+          ]);
+        });
+  var _from = Matrix4.identity(), _to = Matrix4.identity();
+  void _moveTo(Matrix4 to) {
+    _from = view.value.clone();
+    _to = to;
+    _moving.forward(from: 0);
+  }
+
+  // Zooms into the grid at p that is level levels inside of the view: from where it shows, it
+  // grows or shrinks to fill the view.
+  void _enter(Offset p, int level) {
+    final r = sheet.gridAt(p, level);
+    if (r == null) return;
+    final shown = MatrixUtils.transformRect(view.value, r);
+    sheet.enter(p, level);
+    _continue(shown, Offset.zero & sheet.size, () {
+      final all = Offset.zero & sheet.size;
+      // Whole, or if it is much higher than the view, by its width.
+      final wide = min(viewport.width / all.width * 0.95, 1.0);
+      return _viewOf(all, min(max(_fill(all.size) * 0.9, wide), 3.0));
+    });
+  }
+
+  // Zooms out by levels: what the view showed shrinks to where it is in what is around it.
+  void _leave(int levels) {
+    final shown = MatrixUtils.transformRect(view.value, Offset.zero & sheet.size);
+    final r = sheet.leave(levels);
+    if (r == null) return;
+    _continue(shown, r, () {
+      return _viewOf(r, max(min(_fill(sheet.size) * 0.9, 3.0), min(_fill(r.size) * 0.6, 1.0)));
+    });
+  }
+
+  // After the view zoomed in or out, shows r of what it shows now where shown was, and moves from
+  // there to the view that to gives, once the path above has its place.
+  void _continue(Rect shown, Rect r, Matrix4 Function() to) {
+    sheet.follow(); // this does
+    final scale = shown.width / max(1, r.width);
+    view.value = Matrix4.translationValues(
+      shown.left - r.left * scale,
+      shown.top - r.top * scale,
+      0,
+    ).multiplied(Matrix4.diagonal3Values(scale, scale, scale));
+    _redraw();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _moveTo(to()));
+  }
+
+  // On phones and tablets, pinching zooms the picture, and when it ends, the view into the grid
+  // that has grown beyond the view, or out of one that has shrunk to a part of it. _aim is what it
+  // would do: how many levels, and where that is.
+  double? _pinch; // the scale it began with
+  var _fingers = 0; // down on the view
+  final _aim = ValueNotifier<(int, Rect)?>(null);
+  var _focus = Offset.zero;
+  var _viewer = 0; // a new one doesn't go on scaling after the pinch
+
+  // The scale at which a grid of size s has clearly outgrown the width of the view (many are higher
+  // than it to begin with), and at which the view has clearly outgrown what it shows.
+  double _inside(Size s) => min(viewport.width / s.width * 1.3, 3.2);
+  double get _outside => min(_fill(sheet.size), 1.0) * 0.6;
+
+  void _pinchStart(ScaleStartDetails d) {
+    _moving.stop();
+    if (d.pointerCount < 2) return;
+    setState(() => _pinch = view.value.getMaxScaleOnAxis());
+  }
+
+  void _pinchUpdate(ScaleUpdateDetails d) {
+    final began = _pinch;
+    if (began == null) return;
+    final scale = view.value.getMaxScaleOnAxis();
+    _focus = view.toScene(d.localFocalPoint);
+    (int, Rect)? aim;
+    if (scale < _outside && began >= _outside && sheet.path.isNotEmpty) {
+      aim = (-1, Offset.zero & sheet.size);
+    }
+    for (var level = 1; scale > began; level++) {
+      final r = sheet.gridAt(_focus, level);
+      if (r == null || scale < _inside(r.size)) break;
+      if (began < _inside(r.size)) aim = (level, r);
+    }
+    if (aim != _aim.value) {
+      if (aim != null && aim.$1 != _aim.value?.$1) HapticFeedback.mediumImpact();
+      _aim.value = aim;
+    }
+  }
+
+  void _pinchEnd(ScaleEndDetails d) {
+    if (_pinch == null) return;
+    final aim = _aim.value;
+    _aim.value = null;
+    setState(() {
+      _pinch = null;
+      _viewer++;
+    });
+    if (aim != null) return aim.$1 > 0 ? _enter(_focus, aim.$1) : _leave(-aim.$1);
+    // Not smaller than the view, nor beyond its edges.
+    final scale = view.value.getMaxScaleOnAxis(), t = view.value.getTranslation();
+    final size = sheet.size, whole = min(_fill(size) * 0.9, 1.0);
+    if (scale < whole) return _moveTo(_viewOf(Offset.zero & size, whole));
+    final to = view.value.clone()
+      ..setTranslationRaw(
+        _keep(t.x, viewport.width, size.width * scale),
+        _keep(t.y, viewport.height, size.height * scale),
+        0,
+      );
+    if (to != view.value) _moveTo(to);
+  }
 
   // Scrolls as little as it takes to show the selection, or to fill the view with it if it is
   // larger.
@@ -196,7 +327,14 @@ class _SheetPageState extends State<SheetPage> {
     final all = Offset.zero & sheet.size;
     final shown = MatrixUtils.inverseTransformRect(view.value, Offset.zero & viewport);
     final visible = shown.intersect(all);
-    if (moved && (visible.isEmpty || drawn.expandToInclude(visible) == drawn)) return false;
+    final scale = view.value.getMaxScaleOnAxis(), zoomed = scale / drawnscale;
+    if (moved &&
+        (visible.isEmpty || drawn.expandToInclude(visible) == drawn) &&
+        zoomed > 0.5 &&
+        zoomed < 2) {
+      return false;
+    }
+    drawnscale = scale;
     drawn = Rect.fromLTRB(
       shown.left - shown.width / 2,
       shown.top - shown.height / 2,
@@ -498,6 +636,34 @@ class _SheetPageState extends State<SheetPage> {
   Widget _button(IconData icon, String tip, VoidCallback onPressed) =>
       IconButton(icon: Icon(icon), tooltip: tip, onPressed: onPressed);
 
+  // Where the view is, inside of which cells, to go back to them.
+  Widget _pathBar(List<String> path) => SizedBox(
+    height: 40,
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      reverse: true, // the end shows
+      child: Row(
+        children: [
+          for (final (i, text) in [sheet.name, ...path].indexed) ...[
+            if (i > 0) const Icon(Icons.chevron_right, size: 18),
+            TextButton(
+              onPressed: i < path.length ? () => _leave(path.length - i) : null,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(32, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                disabledForegroundColor: Theme.of(context).colorScheme.onSurface,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 200),
+                child: Text(text.trim().isEmpty ? '…' : text, overflow: TextOverflow.ellipsis),
+              ),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final size = sheet.size;
@@ -584,18 +750,25 @@ class _SheetPageState extends State<SheetPage> {
       ),
       body: Column(
         children: [
+          if (sheet.path case final path when path.isNotEmpty) _pathBar(path),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 _resized(constraints.biggest);
                 _draw(moved: true); // as when the viewport grows
-                return InteractiveViewer(
+                final viewer = InteractiveViewer(
+                  key: ValueKey(_viewer),
                   transformationController: view,
                   constrained: false,
-                  minScale: 0.25,
+                  minScale: max(0.01, min(0.25, _outside / 2)),
                   maxScale: 4,
-                  // Room for the document centered, see _keep().
-                  boundaryMargin: EdgeInsets.all(max(200, viewport.longestSide / 2)),
+                  onInteractionStart: _pinchStart,
+                  onInteractionUpdate: _pinchUpdate,
+                  onInteractionEnd: _pinchEnd,
+                  // Room for the document centered, see _keep(), and to shrink it while pinching.
+                  boundaryMargin: EdgeInsets.all(
+                    _pinch != null ? double.infinity : max(200, viewport.longestSide / 2),
+                  ),
                   // On the desktop, dragging selects, see _wheel() for scrolling and zooming.
                   panEnabled: !_desktop,
                   scaleEnabled: !_desktop,
@@ -612,8 +785,14 @@ class _SheetPageState extends State<SheetPage> {
                           if (!_desktop)
                             _KnobDrag: GestureRecognizerFactoryWithHandlers<_KnobDrag>(
                               () => _KnobDrag(
-                                // About a fingertip around the knob, at the current zoom.
-                                (p) => sheet.grab(p, 24 / view.value.getMaxScaleOnAxis()),
+                                // About a fingertip around the knob, at the current zoom, unless
+                                // the selection is too small to aim at, or this is a second finger.
+                                (p) {
+                                  final scale = view.value.getMaxScaleOnAxis();
+                                  return _fingers == 0 &&
+                                      (sheet.selection?.longestSide ?? 0) * scale > 48 &&
+                                      sheet.grab(p, 24 / scale);
+                                },
                                 (p) {
                                   if (sheet.dragKnob(p)) _redraw();
                                 },
@@ -623,11 +802,26 @@ class _SheetPageState extends State<SheetPage> {
                         },
                         // Moving the view doesn't paint again.
                         child: RepaintBoundary(
-                          child: CustomPaint(size: size, painter: SheetPainter(ops)),
+                          child: CustomPaint(size: size, painter: SheetPainter(ops, drawnscale)),
                         ),
                       ),
                     ),
                   ),
+                );
+                return Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Listener(
+                        onPointerDown: (_) => _fingers++,
+                        onPointerUp: (_) => _fingers--,
+                        onPointerCancel: (_) => _fingers--,
+                        child: viewer,
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: IgnorePointer(child: CustomPaint(painter: _AimPainter(_aim, view))),
+                    ),
+                  ],
                 );
               },
             ),
@@ -672,13 +866,10 @@ class _SheetPageState extends State<SheetPage> {
                 _button(Icons.redo, 'Redo', () => _action('wxID_REDO')),
                 _button(Icons.center_focus_strong, 'Go to the selection', _fit),
                 _button(Icons.zoom_in, 'Zoom into the grid', () {
-                  sheet.zoom(1);
-                  _redraw();
+                  final r = sheet.selection;
+                  if (r != null) _enter(r.center, 1);
                 }),
-                _button(Icons.zoom_out, 'Zoom out', () {
-                  sheet.zoom(-1);
-                  _redraw();
-                }),
+                _button(Icons.zoom_out, 'Zoom out', () => _leave(1)),
               ],
             ),
           ),
@@ -700,7 +891,10 @@ class _KnobDrag extends OneSequenceGestureRecognizer {
 
   @override
   void addAllowedPointer(PointerDownEvent event) {
-    if (!grab(event.localPosition)) return;
+    if (!grab(event.localPosition)) {
+      if (!_dragging) resolve(GestureDisposition.rejected); // a second finger, to pinch
+      return;
+    }
     super.addAllowedPointer(event);
     _start = event.position;
     _dragging = false;
@@ -730,10 +924,44 @@ class _KnobDrag extends OneSequenceGestureRecognizer {
   String get debugDescription => 'knob drag';
 }
 
+// Shows what a pinch would zoom into or out of, see _aim.
+class _AimPainter extends CustomPainter {
+  final ValueNotifier<(int, Rect)?> aim;
+  final TransformationController view;
+  _AimPainter(this.aim, this.view) : super(repaint: Listenable.merge([aim, view]));
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final a = aim.value;
+    if (a == null) return;
+    final all = Offset.zero & size;
+    final r = MatrixUtils.transformRect(view.value, a.$2);
+    canvas.clipRect(all);
+    canvas.drawPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(all)
+        ..addRect(r),
+      Paint()..color = const Color(0x55000000),
+    );
+    canvas.drawRect(
+      r.intersect(all.deflate(2)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..color = const Color(0xFF5B7FA6),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_AimPainter old) => false;
+}
+
 // Draws the ops of Sheet.render().
 class SheetPainter extends CustomPainter {
   final Int32List ops;
-  SheetPainter(this.ops) : super(repaint: _loaded);
+  final double scale; // about how much it is enlarged
+  SheetPainter(this.ops, this.scale) : super(repaint: _loaded);
 
   static final _loaded = ValueNotifier(0); // counts the images decoded, to paint them
   static final _images = <int, ui.Image?>{};
@@ -795,6 +1023,16 @@ class SheetPainter extends CustomPainter {
           fontstyle = next();
         case Op.text:
           final x = next(), y = next(), n = next();
+          final height = fontsize * 4 / 3;
+          if (height * scale < 3) {
+            // Too small to read, and there can be very many: a bar.
+            canvas.drawRect(
+              Rect.fromLTWH(x + 0.0, y + height * 0.3, n * height * 0.5, height * 0.5),
+              Paint()..color = tsColor(textcolor).withAlpha(90),
+            );
+            i += n;
+            continue;
+          }
           // Of a view, as fromCharCodes() would walk the list up to i.
           final s = String.fromCharCodes(Int32List.sublistView(ops, i, i + n));
           i += n;
