@@ -68,6 +68,8 @@ int _textWidth(Pointer<Int32> text, int len) {
 final DynamicLibrary _lib = DynamicLibrary.open(switch (Platform.operatingSystem) {
   'linux' => '${File(Platform.resolvedExecutable).parent.path}/lib/libTreeSheetsCore.so',
   'windows' => '${File(Platform.resolvedExecutable).parent.path}\\TreeSheetsCore.dll',
+  'macos' =>
+    '${File(Platform.resolvedExecutable).parent.parent.path}/Frameworks/libTreeSheetsCore.dylib',
   'ios' => 'TreeSheetsCore.framework/TreeSheetsCore',
   _ => 'libTreeSheetsCore.so',
 });

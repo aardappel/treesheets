@@ -9,11 +9,11 @@ overview; this file covers what you need to change the code safely.
 | Path | Contents |
 | ---- | -------- |
 | `src/` | All source code (≈14k lines, almost entirely headers) |
-| `mobile/` | Flutter app for phones and tablets (Android, iOS, and the Linux and Windows desktop) on the cells, through `libTreeSheetsCore` |
+| `mobile/` | Flutter app for phones and tablets (Android, iOS, and the Linux, Windows and macOS desktop) on the cells, through `libTreeSheetsCore` |
 | `TS/` | User-facing data: `docs/`, `examples/*.cts`, `images/`, `scripts/*.lobster`, `translations/`, `readme*.html` |
 | `cmake/` | CMake modules: `Lobster.cmake`, `WxPdfDoc.cmake`, `Monocypher.cmake`, `Unibreak.cmake`, `EmbedFiles.cmake`, `Localization.cmake`, `Packaging.cmake`, `AdHocSign.cmake` (ad-hoc signs the macOS bundle before the .dmg is made), `UpdateScriptReference.cmake` |
 | `platform/` | Per-OS files: Linux desktop/metainfo/MIME, `lsan.supp`, `toolchain-mingw64.cmake`; macOS `Info.plist`/icon, `toolchain-mingw64.cmake`; Windows `.rc`/icon |
-| `.github/workflows/build.yml` | CI: Linux (x64, arm64; .deb and AppImage), Windows MSVC (x64, arm64), macOS (universal), the Android APK, the Flutter app on Windows and on iOS (in the simulator, with `mobile/integration_test`), then a release per release marker tag |
+| `.github/workflows/build.yml` | CI: Linux (x64, arm64; .deb and AppImage), Windows MSVC (x64, arm64), macOS (universal), the Android APK, the Flutter app on Windows, on macOS and on iOS (in the simulator, with `mobile/integration_test`), then a release per release marker tag |
 | `.claude/skills/treesheets-agent/` | Skill and wire protocol for driving a running TreeSheets over its agent socket |
 | `.claude-plugin/` | `marketplace.json` and `plugin.json` that publish that skill as the Claude Code plugin `treesheets` |
 
@@ -64,7 +64,7 @@ whenever it doesn't need wx's GUI, and both apps have it.
 position independent code. `mobile/linux/CMakeLists.txt` and `mobile/windows/CMakeLists.txt` add
 the repository that way (on Windows as `TreeSheetsCore.dll`, with MSVC), `mobile/ios/build_core.sh`
 builds it as `TreeSheetsCore.framework` for the SDK of the app (devices or simulator; wx's base library
-needs a few settings for iOS, see `CMakeLists.txt`), and
+needs a few settings for iOS, see `CMakeLists.txt`), and for `mobile/macos` as `libTreeSheetsCore.dylib`, and
 `mobile/android/app/build.gradle.kts` builds it with the NDK (and the CMake of the Android SDK,
 version 4.1.2) for each Android ABI, for Android 9 (API 28) and later, which have `getentropy()`.
 Then wx is always built from source, statically, without what the cells don't need (wxWebRequest,
@@ -77,7 +77,7 @@ CI builds the APK with the Flutter version pinned in `build.yml` (keep it in ste
 code of the run number. It is signed with the key in the repository secrets `ANDROID_KEYSTORE`
 (the `.jks` file in base64), `ANDROID_KEYSTORE_PASSWORD` (of the store and the key) and
 `ANDROID_KEY_ALIAS`, or, without them, with the debug key of the runner, which differs from build
-to build, so that an APK then doesn't install over the last one. The Flutter app on Windows is
+to build, so that an APK then doesn't install over the last one. The Flutter app on Windows and macOS is
 built to check it, and the one on iOS is tested in the simulator (`flutter drive` with
 `mobile/integration_test`, screenshots as artifact); neither is released on GitHub.
 

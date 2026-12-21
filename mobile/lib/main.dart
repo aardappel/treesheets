@@ -429,7 +429,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
-    final ctrl = HardwareKeyboard.instance.isControlPressed;
+    final ctrl = _ctrl;
     final shift = HardwareKeyboard.instance.isShiftPressed;
     final action = switch (event.logicalKey) {
       LogicalKeyboardKey.arrowUp => 'A_UP',
@@ -551,36 +551,47 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     if (event.buttons == kPrimaryMouseButton && sheet.drag(event.localPosition)) _redraw();
   }
 
+  // The key of the shortcuts.
+  static bool get _ctrl => Platform.isMacOS || Platform.isIOS
+      ? HardwareKeyboard.instance.isMetaPressed
+      : HardwareKeyboard.instance.isControlPressed;
+
   // On the desktop, the mouse wheel scrolls (sideways with Shift), and zooms with Ctrl, around the
   // pointer. Handled here, inside InteractiveViewer, so before it, which would zoom.
   void _wheel(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
     GestureBinding.instance.pointerSignalResolver.register(event, (_) {
-      var m = view.value.clone();
-      var d = event.scrollDelta;
-      if (HardwareKeyboard.instance.isControlPressed) {
-        final p = MatrixUtils.transformPoint(m, event.localPosition);
-        final s = m.getMaxScaleOnAxis();
-        final f = (s * exp(-d.dy / 300)).clamp(0.25, 4.0) / s;
-        m =
-            Matrix4.translationValues(p.dx, p.dy, 0) *
-            Matrix4.diagonal3Values(f, f, 1) *
-            Matrix4.translationValues(-p.dx, -p.dy, 0) *
-            m;
+      final d = event.scrollDelta;
+      if (_ctrl) {
+        _zoom(MatrixUtils.transformPoint(view.value, event.localPosition), exp(-d.dy / 300));
       } else {
-        if (HardwareKeyboard.instance.isShiftPressed && d.dx == 0) d = Offset(d.dy, 0);
-        m = Matrix4.translationValues(-d.dx, -d.dy, 0) * m;
+        _scroll(HardwareKeyboard.instance.isShiftPressed && d.dx == 0 ? Offset(d.dy, 0) : d);
       }
-      // Keeps the document in view.
-      final s = m.getMaxScaleOnAxis(), t = m.getTranslation();
-      final size = sheet.size * s;
-      m.setTranslationRaw(
-        _keep(t.x, viewport.width, size.width),
-        _keep(t.y, viewport.height, size.height),
-        0,
-      );
-      view.value = m;
     });
+  }
+
+  // Two fingers on a trackpad scroll and zoom.
+  var _trackscale = 1.0;
+  void _trackpad(PointerPanZoomUpdateEvent event) {
+    _scroll(-event.panDelta);
+    _zoom(event.localPosition, event.scale / _trackscale);
+    _trackscale = event.scale;
+  }
+
+  // The listener of the view keeps the document in it.
+  void _scroll(Offset d) {
+    view.value = Matrix4.translationValues(-d.dx, -d.dy, 0) * view.value;
+  }
+
+  // Zooms by f around p of the view.
+  void _zoom(Offset p, double f) {
+    final s = view.value.getMaxScaleOnAxis();
+    f = (s * f).clamp(min(s, 0.25), max(s, 4.0)) / s;
+    view.value =
+        Matrix4.translationValues(p.dx, p.dy, 0) *
+        Matrix4.diagonal3Values(f, f, f) *
+        Matrix4.translationValues(-p.dx, -p.dy, 0) *
+        view.value;
   }
 
   Future<String> _folder() async => (await getApplicationDocumentsDirectory()).path;
@@ -904,6 +915,8 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                         },
                         onPointerUp: (_) => _fingers--,
                         onPointerCancel: (_) => _fingers--,
+                        onPointerPanZoomStart: (_) => _trackscale = 1,
+                        onPointerPanZoomUpdate: _desktop ? _trackpad : null,
                         child: viewer,
                       ),
                     ),

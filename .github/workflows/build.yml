@@ -334,6 +334,22 @@ jobs:
         name: flutter-windows-x64
         path: mobile/build/windows/x64/runner/Release
 
+  # The same with Xcode for macOS. Not released.
+  build-flutter-mac:
+    name: Build Flutter app (macOS)
+    needs: version
+    if: needs.version.outputs.build == 'true'
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: subosito/flutter-action@v2
+      with:
+        flutter-version: 3.50.3
+        channel: stable
+    - name: Build
+      working-directory: mobile
+      run: flutter build macos --release
+
   # The Flutter app on iOS, built for the simulator and tested in it. Not released.
   build-ios:
     name: Build and test iOS (simulator)
