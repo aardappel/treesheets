@@ -48,7 +48,7 @@ class _SheetPageState extends State<SheetPage> {
   Int32List ops = Int32List(0); // what is drawn of the document, of the part in drawn
   var drawn = Rect.zero;
   final input = TextEditingController(text: _sentinel);
-  final inputfocus = FocusNode();
+  final inputfocus = FocusNode(), keyfocus = FocusNode();
   var _keyboard = false;
   final view = TransformationController();
   var viewport = Size.zero;
@@ -136,21 +136,58 @@ class _SheetPageState extends State<SheetPage> {
   static double _keep(double t, double viewsize, double size) =>
       size <= viewsize ? (viewsize - size) / 2 : t.clamp(viewsize - size, 0.0);
 
-  // Shows the whole document if it fits, enlarged up to three times, or else its top left at
-  // its own size.
+  // Shows the whole document if it fits at a size to read it, enlarged up to three times, or else
+  // the selection: in the middle, at such a size, or its top left if it is larger than the view.
   void _fit() => WidgetsBinding.instance.addPostFrameCallback((_) {
     final size = sheet.size;
     if (viewport.isEmpty || size.isEmpty) return;
-    final scale = (min(viewport.width / size.width, viewport.height / size.height) * 0.9).clamp(
-      1.0,
-      3.0,
-    );
+    double fit(Size s) => min(viewport.width / s.width, viewport.height / s.height) * 0.9;
+    final whole = fit(size) >= 0.7, r = whole ? Offset.zero & size : sheet.selection ?? Rect.zero;
+    final near = whole ? min(fit(size), 3.0) : min(fit(r.size), 1.5);
+    final scale = near < 0.7 ? 1.0 : near;
+    double middle(double pos, double length, double viewlength) => length * scale > viewlength
+        ? _margin - pos * scale
+        : (viewlength - length * scale) / 2 - pos * scale;
     view.value = Matrix4.translationValues(
-      _keep(0, viewport.width, size.width * scale),
-      _keep(0, viewport.height, size.height * scale),
+      _keep(middle(r.left, r.width, viewport.width), viewport.width, size.width * scale),
+      _keep(middle(r.top, r.height, viewport.height), viewport.height, size.height * scale),
       0,
-    ).multiplied(Matrix4.diagonal3Values(scale, scale, 1));
+    ).multiplied(Matrix4.diagonal3Values(scale, scale, scale));
+    _fitted = view.value.clone();
   });
+  Matrix4? _fitted; // the view that _fit() gave, to fit again when the size of the view changes
+  static const _margin = 8.0;
+
+  // Scrolls as little as it takes to show the selection, or to fill the view with it if it is
+  // larger.
+  void _follow() {
+    final r = sheet.selection;
+    if (r == null || viewport.isEmpty) return;
+    final m = view.value.clone(), t = m.getTranslation(), scale = m.getMaxScaleOnAxis();
+    double show(double t, double pos, double length, double viewlength) {
+      final first = _margin - pos * scale;
+      final last = viewlength - _margin - (pos + length) * scale;
+      return t.clamp(min(first, last), max(first, last));
+    }
+
+    m.setTranslationRaw(
+      show(t.x, r.left, r.width, viewport.width),
+      show(t.y, r.top, r.height, viewport.height),
+      0,
+    );
+    if (m != view.value) view.value = m;
+  }
+
+  // Keeps showing what matters when the size of the view changes, as with the keyboard.
+  void _resized(Size size) {
+    if (size == viewport) return;
+    viewport = size;
+    if (sheet.editing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
+    } else if (view.value == _fitted) {
+      _fit();
+    }
+  }
 
   // Draws what shows of the document, and half as much again on each side of it, so that moving the
   // view needs this only now and then: if just the view moved, unless what is drawn still covers
@@ -171,18 +208,23 @@ class _SheetPageState extends State<SheetPage> {
   }
 
   void _redraw([String status = '']) {
+    if (sheet.follow()) _follow();
     setState(() => _draw());
-    // On phones and tablets, the keyboard on the screen shows while text is edited.
-    if (!_desktop && sheet.editing != _keyboard) {
-      _keyboard = sheet.editing;
-      if (_keyboard) inputfocus.requestFocus();
-      SystemChannels.textInput.invokeMethod(_keyboard ? 'TextInput.show' : 'TextInput.hide');
-    }
+    _fitted = null;
+    if (!_desktop && sheet.editing != _keyboard) _showKeyboard(sheet.editing);
     if (status.isNotEmpty) {
       ScaffoldMessenger.maybeOf(context)
         ?..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(status), duration: const Duration(seconds: 2)));
     }
+  }
+
+  // On phones and tablets, the keyboard on the screen shows only while text is edited. Without it,
+  // keyfocus takes the keys of a real one, so that nothing brings it back.
+  void _showKeyboard(bool show) {
+    _keyboard = show;
+    (show ? inputfocus : keyfocus).requestFocus();
+    if (show) SystemChannels.textInput.invokeMethod('TextInput.show');
   }
 
   void _action(String name) => _redraw(sheet.action(name));
@@ -225,7 +267,13 @@ class _SheetPageState extends State<SheetPage> {
       LogicalKeyboardKey.keyS when ctrl => 'save',
       _ => null,
     };
-    if (action == null) return KeyEventResult.ignored;
+    if (action == null) {
+      // Typing on the selected cell with a real keyboard, while the text field has no focus.
+      final typed = event.character;
+      if (ctrl || typed == null || !keyfocus.hasPrimaryFocus) return KeyEventResult.ignored;
+      _redraw(sheet.type(typed));
+      return KeyEventResult.handled;
+    }
     action == 'save' ? _save() : _action(action);
     return KeyEventResult.handled;
   }
@@ -248,6 +296,29 @@ class _SheetPageState extends State<SheetPage> {
     _lastdown = twice ? (Duration.zero, Offset.zero) : (event.timeStamp, event.localPosition);
     _redraw(sheet.tap(event.localPosition, twice: twice));
     inputfocus.requestFocus();
+  }
+
+  // On phones and tablets, a tap selects, and another one in the selected cell edits its text, also
+  // near its border, where a mouse would select the line between the cells. While editing, a
+  // second one soon after selects the word, and on a line, all cells.
+  var _lasttap = (DateTime(0), Offset.zero, false);
+  void _tap(TapUpDetails d) {
+    var p = d.localPosition;
+    final r = sheet.selection, thin = r != null && (r.width == 0 || r.height == 0);
+    if (r != null && !thin && r.inflate(4 / view.value.getMaxScaleOnAxis()).contains(p)) {
+      final dx = min(4.0, r.width / 2), dy = min(4.0, r.height / 2);
+      p = Offset(p.dx.clamp(r.left + dx, r.right - dx), p.dy.clamp(r.top + dy, r.bottom - dy));
+    }
+    final now = DateTime.now();
+    final (time, position, editing) = _lasttap;
+    final again =
+        now.difference(time) < kDoubleTapTimeout &&
+        (d.globalPosition - position).distance < kDoubleTapSlop;
+    final twice = again && (editing || thin);
+    _lasttap = (twice ? DateTime(0) : now, d.globalPosition, sheet.editing);
+    _redraw(sheet.tap(p, twice: twice));
+    // Also if it was closed while editing.
+    if (sheet.editing) _showKeyboard(true);
   }
 
   void _move(PointerMoveEvent event) {
@@ -516,7 +587,7 @@ class _SheetPageState extends State<SheetPage> {
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                viewport = constraints.biggest;
+                _resized(constraints.biggest);
                 _draw(moved: true); // as when the viewport grows
                 return InteractiveViewer(
                   transformationController: view,
@@ -535,17 +606,7 @@ class _SheetPageState extends State<SheetPage> {
                     // On the desktop, _down() and _move() take the mouse at once, without the
                     // wait of a GestureDetector to tell a click from a double click.
                     child: GestureDetector(
-                      onTapUp: _desktop
-                          ? null
-                          : (d) {
-                              // Shows the keyboard again, if it was closed while editing.
-                              _keyboard = false;
-                              _redraw(sheet.tap(d.localPosition));
-                            },
-                      onDoubleTapDown: _desktop
-                          ? null
-                          : (d) => _redraw(sheet.tap(d.localPosition, twice: true)),
-                      onDoubleTap: _desktop ? null : () {},
+                      onTapUp: _desktop ? null : _tap,
                       child: RawGestureDetector(
                         gestures: {
                           if (!_desktop)
@@ -575,6 +636,8 @@ class _SheetPageState extends State<SheetPage> {
           SizedBox(
             height: 1,
             child: Focus(
+              focusNode: keyfocus,
+              autofocus: !_desktop,
               onKeyEvent: _key,
               child: TextField(
                 controller: input,
@@ -607,6 +670,7 @@ class _SheetPageState extends State<SheetPage> {
                 _button(Icons.backspace_outlined, 'Delete', () => _action('A_DELETE')),
                 _button(Icons.undo, 'Undo', () => _action('wxID_UNDO')),
                 _button(Icons.redo, 'Redo', () => _action('wxID_REDO')),
+                _button(Icons.center_focus_strong, 'Go to the selection', _fit),
                 _button(Icons.zoom_in, 'Zoom into the grid', () {
                   sheet.zoom(1);
                   _redraw();
@@ -624,34 +688,49 @@ class _SheetPageState extends State<SheetPage> {
   }
 }
 
-// Draws the ops of Sheet.render().
-// On phones and tablets, takes a drag that begins on the knob of the selection at once, before
-// InteractiveViewer would pan with it, and drags the knob.
+// On phones and tablets, takes a drag that begins on the knob of the selection as soon as it moves,
+// before InteractiveViewer would pan with it, and drags the knob. Without moving, it is a tap on
+// the cell.
 class _KnobDrag extends OneSequenceGestureRecognizer {
   final bool Function(Offset) grab;
   final void Function(Offset) drag;
   _KnobDrag(this.grab, this.drag);
 
+  var _start = Offset.zero, _dragging = false;
+
   @override
   void addAllowedPointer(PointerDownEvent event) {
     if (!grab(event.localPosition)) return;
     super.addAllowedPointer(event);
-    resolve(GestureDisposition.accepted);
+    _start = event.position;
+    _dragging = false;
   }
 
   @override
   void handleEvent(PointerEvent event) {
-    if (event is PointerMoveEvent) drag(event.localPosition);
+    if (event is PointerMoveEvent) {
+      if (!_dragging && (event.position - _start).distance > kTouchSlop / 3) {
+        _dragging = true;
+        resolve(GestureDisposition.accepted);
+      }
+      if (_dragging) drag(event.localPosition);
+    }
     if (event is PointerUpEvent || event is PointerCancelEvent) stopTrackingPointer(event.pointer);
   }
 
   @override
-  void didStopTrackingLastPointer(int pointer) {}
+  void rejectGesture(int pointer) => stopTrackingPointer(pointer);
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {
+    if (!_dragging) resolve(GestureDisposition.rejected);
+  }
 
   @override
   String get debugDescription => 'knob drag';
 }
 
+// Draws the ops of Sheet.render().
 class SheetPainter extends CustomPainter {
   final Int32List ops;
   SheetPainter(this.ops) : super(repaint: _loaded);

@@ -189,6 +189,10 @@ struct Core : Sheet {
         height = currentdrawroot->sy + hierarchysize + gutter;
     }
 
+    // The app scrolls, see ts_follow().
+    bool follow {false};
+    void ScrollIfSelectionOutOfView() override { follow = true; }
+
     // Records the drawing of the part of the document from left, top to right, bottom.
     void Render(int left, int top, int right, int bottom) {
         ops.clear();

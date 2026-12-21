@@ -151,6 +151,11 @@ final _modified = _lib.lookupFunction<Int32 Function(Pointer), int Function(Poin
   'ts_modified',
 );
 
+final _follow = _lib.lookupFunction<Int32 Function(Pointer), int Function(Pointer)>('ts_follow');
+final _selection = _lib
+    .lookupFunction<Int32 Function(Pointer, Pointer<Int32>), int Function(Pointer, Pointer<Int32>)>(
+      'ts_selection',
+    );
 final _editing = _lib.lookupFunction<Int32 Function(Pointer), int Function(Pointer)>('ts_editing');
 
 var _started = false;
@@ -221,6 +226,16 @@ class Sheet {
   bool get modified => _modified(_doc) != 0;
   // Whether text is edited, rather than cells selected.
   bool get editing => _editing(_doc) != 0;
+
+  // Whether the view should scroll to the selection, after what was done since the last call.
+  bool follow() => _follow(_doc) != 0;
+
+  // Where the selection is, if there is one.
+  Rect? get selection => using((arena) {
+    final r = arena<Int32>(4);
+    if (_selection(_doc, r) == 0) return null;
+    return Rect.fromLTWH(r[0].toDouble(), r[1].toDouble(), r[2].toDouble(), r[3].toDouble());
+  });
 
   Size get size => using((arena) {
     final w = arena<Int32>(), h = arena<Int32>();

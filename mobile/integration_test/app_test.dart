@@ -33,6 +33,24 @@ void main() {
     await tester.tap(find.byIcon(Icons.undo));
     await step('undo');
     if (!Platform.isAndroid && !Platform.isIOS) return; // the rest is for touch
+    // The keyboard shows only while editing: not after a tap on another cell, and again after a
+    // second tap in that, wherever: also near its border, and on the knob at its bottom right.
+    bool keyboard() => tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus;
+    expect(keyboard(), true);
+    const other = Offset(220, 510); // the cell of step (3)
+    const edges = Rect.fromLTRB(56, 398, 382, 451); // of the cell of step (2)
+    for (final p in [cell, edges.topLeft, edges.bottomRight, edges.bottomLeft]) {
+      await tester.tapAt(other);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(keyboard(), false, reason: 'other cell, before $p');
+      await tester.tapAt(cell);
+      await tester.pump();
+      expect(keyboard(), false, reason: 'selected, before $p');
+      await tester.tapAt(p);
+      await tester.pump();
+      expect(keyboard(), true, reason: 'tapped again at $p');
+    }
+    await step('again');
     await tester.tap(find.byIcon(Icons.close)); // stops editing, the cell stays selected
     // Drags the knob of the selection down onto the cell of step (3), which selects both.
     final knob = await tester.startGesture(const Offset(385, 454));

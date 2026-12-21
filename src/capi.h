@@ -47,6 +47,7 @@ static Core *Open(wxInputStream &is, const char *password, const char **status) 
     *status = asked ? "" : Utf8(err).c_str();
     if (!err.IsEmpty()) { return nullptr; }
     doc->InitCellSelect(loaded.selected, loaded.xs, loaded.ys);
+    if (loaded.zoomlevel != 0) { doc->Zoom(loaded.zoomlevel, true); }
     doc->UpdateLayout();
     return doc.release();
 }
@@ -84,6 +85,21 @@ TS_API void ts_size(Core *doc, int *width, int *height) {
     *width = doc->width;
     *height = doc->height;
 }
+
+// The left, top, width and height of the selection in the layout, if there is one.
+TS_API int ts_selection(Core *doc, int *rect) {
+    if (doc->selected.grid == nullptr) { return false; }
+    auto r = doc->selected.grid->GetRect(doc, doc->selected);
+    rect[0] = r.x;
+    rect[1] = r.y;
+    rect[2] = r.width;
+    rect[3] = r.height;
+    return true;
+}
+
+// Whether the view should scroll to the selection if it is outside of it, after what was done since
+// the last call.
+TS_API int ts_follow(Core *doc) { return std::exchange(doc->follow, false); }
 
 // What is drawn from left, top to right, bottom, see Core::ops.
 TS_API const int *ts_render(Core *doc, int left, int top, int right, int bottom, int *n) {
