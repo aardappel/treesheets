@@ -419,8 +419,8 @@ struct treesheets {
     #include "grid.h"
     #include "selection.h"
     #include "encryption.h"
-    #include "sheet.h"
     #include "evaluator.h"
+    #include "sheet.h"
 
     // Without the GUI, only the cells are compiled, to check that they do without it.
     #if wxUSE_GUI

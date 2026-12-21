@@ -10,6 +10,7 @@ struct Shared {
     };
     wxString defaultfixedfont {"Courier New"};
     wxString searchstring;
+    Evaluator evaluator;
     vector<unique_ptr<Image>> imagelist;
     double dipscale {1.0};  // FromDIP(1.0) of the frame, see Text::ToText()
     vector<int> loadimageids;
@@ -131,6 +132,10 @@ struct Sheet {
     int hierarchysize {0};
     CursorPosCache cursorposcache;
     bool while_exporting_pdf {false};
+    vector<Cell *> itercells;
+    // The variables that the last run assigned, for formulas (see Evaluator).
+    std::unordered_map<wxString, unique_ptr<Cell>> vars;
+    bool formulasdirty {true};  // see Document::OnIdle()
     // While exporting to HTML, the anchors of the cells that internal links go to.
     std::map<const Cell *, int> htmlanchors;
     // While exporting to PDF, the parts of links that were drawn.
@@ -145,6 +150,27 @@ struct Sheet {
 
     // What else changes before AddUndo() takes a snapshot of c for a change.
     virtual void Changing(Cell *c, bool textedit) {}
+
+    // What the view does (see Document), which another one does its own way: it lays out and
+    // redraws the cells, scrolls to the selection, zooms in or out (see drawpath), and shows the
+    // file name. Selecting and undoing may change more of it.
+    virtual void UpdateLayout() {}
+    virtual void Refresh() {}
+    virtual void ScrollIfSelectionOutOfView() {}
+    virtual bool Zoom(int dir, bool fromroot = false, bool hoverpointer = true) { return false; }
+    virtual void UpdateFileName(int page = -1) const {}
+    virtual void SetSelect(const Selection &sel = Selection()) { selected = sel; }
+    virtual void Undone(Cell *c, bool textedit) {}
+
+    #define loopcellsin(par, c) \
+        CollectCells(par);      \
+        loopv(_i, itercells) for (auto c = itercells[_i]; c; c = nullptr)
+    #define loopallcells(c)     \
+        CollectCells(root.get()); \
+        for (auto c : itercells)
+    #define loopallcellssel(c, rec) \
+        CollectCellsSel(rec);     \
+        for (auto c : itercells)
 
     uint Background() const { return root ? root->cellcolor : 0xFFFFFF; }
 
@@ -210,6 +236,7 @@ struct Sheet {
     void AddUndo(Cell *c, bool newgeneration = true, bool textedit = false,
                  const Selection *scope = nullptr, bool recursive = false) {
         FinishUndo();
+        formulasdirty = true;
         Changing(c, textedit);
         redolist.clear();
         modified = true;
@@ -597,5 +624,728 @@ struct Sheet {
                 default: return _("Corrupt block header.");
             }
         }
+    }
+
+    // The actions on the cells (A_* and the like), apart from those of the GUI (see
+    // Document::Action()), by what they need: nothing, a selection, a cell or a whole grid, one
+    // cell, editing its text. Returns what to tell the user, or nothing.
+    virtual wxString Action(int action, bool recursive = false) {
+        switch (action) {
+            case wxID_EXECUTE: {
+                root->AddUndo(this);
+                auto &ev = sys->evaluator;
+                vars = ev.Eval(root.get());
+                formulasdirty = true;
+                root->ResetChildren();
+                SetSelect();
+                // Select the cell where the first error happened, if it is still there.
+                loopallcells(c) if (c == ev.failedcell) {
+                    SetSelect(c->parent->grid->FindCell(c));
+                    break;
+                }
+                UpdateLayout();
+                if (selected.grid) { ScrollOrZoom(); }
+                Refresh();
+                switch (ev.failure) {
+                    case treesheets::Evaluator::FAIL_UNKNOWNOP:
+                        return wxString::Format(_("Evaluation error: unknown operation \"%s\""),
+                                                ev.failedname);
+                    case treesheets::Evaluator::FAIL_NOINPUT:
+                        return wxString::Format(
+                            _("Evaluation error: nothing for \"%s\" to work on"), ev.failedname);
+                    case treesheets::Evaluator::FAIL_NOARGUMENT:
+                        return wxString::Format(
+                            _("Evaluation error: \"%s\" is missing an argument"), ev.failedname);
+                    case treesheets::Evaluator::FAIL_NOVARIABLE:
+                        return wxString::Format(
+                            _("Evaluation error: the variable \"%s\" has no value"), ev.failedname);
+                    default: return _("Evaluation finished.");
+                }
+            }
+
+            case A_CLRVIEW: {
+                root->AddUndo(this);
+                loopallcells(c) {
+                    if (c->celltype == CT_VIEWH || c->celltype == CT_VIEWV) { c->Clear(); }
+                }
+                root->ResetChildren();
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+            }
+
+            case wxID_UNDO:
+                if (!undolist.empty()) {
+                    Undo(undolist, redolist);
+                    return wxEmptyString;
+                } else {
+                    return _("Nothing more to undo.");
+                }
+
+            case wxID_REDO:
+                if (!redolist.empty()) {
+                    Undo(redolist, undolist, true);
+                    return wxEmptyString;
+                } else {
+                    return _("Nothing more to redo.");
+                }
+        }
+
+        if (selected.grid == nullptr) { return NoSel(); }
+
+        auto *cell = selected.GetCell();
+
+        switch (action) {
+            case A_BACKSPACE:
+                if (selected.Thin()) {
+                    if (selected.xs != 0) {
+                        DelRowCol(selected.y, 0, selected.grid->ys, 1, -1, selected.y - 1, 0, -1);
+                    } else {
+                        DelRowCol(selected.x, 0, selected.grid->xs, 1, selected.x - 1, -1, -1, 0);
+                    }
+                } else if (cell != nullptr && selected.TextEdit()) {
+                    if (selected.cursorend == 0) { return wxEmptyString; }
+                    cell->AddUndo(this, true);
+                    cell->text.Backspace(selected);
+                    UpdateLayout();
+                    Refresh();
+                } else {
+                    selected.grid->MultiCellDelete(this, selected);
+                    SetSelect(selected);
+                    UpdateLayout();
+                    Refresh();
+                }
+                ZoomOutIfNoGrid();
+                return wxEmptyString;
+
+            case A_DELETE:
+                if (selected.Thin()) {
+                    if (selected.xs != 0) {
+                        DelRowCol(selected.y, selected.grid->ys, selected.grid->ys, 0, -1,
+                                  selected.y, 0, -1);
+                    } else {
+                        DelRowCol(selected.x, selected.grid->xs, selected.grid->xs, 0, selected.x,
+                                  -1, -1, 0);
+                    }
+                } else if (cell != nullptr && selected.TextEdit()) {
+                    if (selected.cursor == cell->text.t.Len()) { return wxEmptyString; }
+                    cell->AddUndo(this, true);
+                    cell->text.Delete(selected);
+                    UpdateLayout();
+                    Refresh();
+                } else {
+                    selected.grid->MultiCellDelete(this, selected);
+                    SetSelect(selected);
+                    UpdateLayout();
+                    Refresh();
+                }
+                ZoomOutIfNoGrid();
+                return wxEmptyString;
+
+            case A_DELETE_WORD:
+                if (cell != nullptr && selected.TextEdit()) {
+                    if (selected.cursor == cell->text.t.Len()) { return wxEmptyString; }
+                    cell->AddUndo(this, true);
+                    cell->text.DeleteWord(selected);
+                    UpdateLayout();
+                    Refresh();
+                }
+                ZoomOutIfNoGrid();
+                return wxEmptyString;
+
+            case A_COLLAPSE: {
+                if (selected.Thin()) { return NoThin(); }
+                if (selected.xs * selected.ys == 1) {
+                    return _("More than one cell must be selected.");
+                }
+                auto *fc = selected.GetFirst();
+                wxString ct = "";
+                loopallcellssel(ci, true) if (ci != fc && !ci->text.t.IsEmpty()) {
+                    ct += " " + ci->text.t;
+                }
+                if (!fc->HasContent() && ct.IsEmpty()) {
+                    return _("There is no content to collapse.");
+                }
+                fc->parent->AddUndo(this);
+                fc->text.t += ct;
+                loopallcellssel(ci, false) if (ci != fc) { ci->Clear(); }
+                Selection deletesel(
+                    selected.grid,
+                    selected.x + static_cast<int>(selected.xs > 1),  // sidestep is possible?
+                    selected.y + static_cast<int>(selected.ys > 1),
+                    selected.xs - static_cast<int>(selected.xs > 1),
+                    selected.ys - static_cast<int>(selected.ys > 1));
+                selected.grid->MultiCellDeleteSub(this, deletesel);
+                SetSelect(Selection(selected.grid, selected.x, selected.y, 1, 1));
+                fc->ResetLayout();
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+            }
+
+            case wxID_BOLD:
+            case wxID_ITALIC:
+            case A_TT:
+            case wxID_UNDERLINE:
+            case wxID_STRIKETHROUGH:
+                selected.grid->SetStyle(this, selected, ActionStyle(action), recursive);
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+
+            case A_TOGGLECHECK: return ToggleCheck(false);
+
+            case A_ALIGNAUTO:
+            case A_ALIGNLEFT:
+            case A_ALIGNCENTER:
+            case A_ALIGNRIGHT:
+                selected.grid->SetTextAlign(this, selected, action - A_ALIGNAUTO + TEXTALIGN_AUTO,
+                                            recursive);
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+
+            case A_VALIGNAUTO:
+            case A_ALIGNTOP:
+            case A_ALIGNMIDDLE:
+            case A_ALIGNBOTTOM:
+                selected.grid->SetVertAlign(this, selected, action - A_VALIGNAUTO + VERTALIGN_AUTO,
+                                            recursive);
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+
+            case A_MARKDATA:
+            case A_MARKVARD:
+            case A_MARKVARU:
+            case A_MARKVIEWH:
+            case A_MARKVIEWV:
+            case A_MARKCODE:
+            case A_MARKFORMULA: {
+                int newcelltype = MarkCellType(action);
+                selected.grid->cell->AddUndo(this);
+                loopallcellssel(c, false) {
+                    c->celltype = (newcelltype == CT_CODE) ? sys->evaluator.InferCellType(c->text)
+                                                           : newcelltype;
+                    c->SyncFormula();
+                }
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+            }
+
+            case A_IMAGER: {
+                selected.grid->cell->AddUndo(this, selected, false);
+                selected.grid->ClearImages(selected);
+                loopallcellssel(c, false) c->ResetLayout();
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+            }
+
+            case A_SORTD: return Sort(true);
+            case A_SORT: return Sort(false);
+
+            case A_SCOLS:
+                selected.y = 0;
+                selected.ys = selected.grid->ys;
+                Refresh();
+                return wxEmptyString;
+
+            case A_SROWS:
+                selected.x = 0;
+                selected.xs = selected.grid->xs;
+                Refresh();
+                return wxEmptyString;
+
+            case A_BORD0:
+            case A_BORD1:
+            case A_BORD2:
+            case A_BORD3:
+            case A_BORD4:
+            case A_BORD5:
+                selected.grid->cell->AddUndo(this, Selection(), false);
+                selected.grid->SetBorder(action - A_BORD0 + 1);
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+
+            case A_WRAP:
+                if (selected.Thin()) { return NoThin(); }
+                selected.Wrap(this);
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+
+            case A_MINISIZE: {
+                selected.grid->cell->AddUndo(this, selected, true);
+                CollectCellsSel(false);
+                vector<Cell *> outer;
+                outer.insert(outer.end(), itercells.begin(), itercells.end());
+                for (auto *o : outer) {
+                    if (o->grid) {
+                        loopcellsin(o, c) if (_i != 0) {
+                            c->text.relsize =
+                                g_deftextsize - g_mintextsize() - (sys->shrinktext ? c->Depth() : 0);
+                        }
+                    }
+                }
+                outer.clear();
+                loopallcellssel(c, false) c->ResetChildren();
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+            }
+
+            case A_FOLD:
+            case A_FOLDALL:
+            case A_UNFOLDALL: {
+                // Toggling folds all of the selected grids, unless they are all folded already.
+                auto fold = action == A_FOLDALL || (action == A_FOLD && AnyUnfoldedInSelection());
+                loopallcellssel(c, action != A_FOLD) if (c->grid) {
+                    c->AddUndo(this, Selection(), false);
+                    c->grid->folded = fold;
+                }
+                UpdateLayout();
+                ScrollIfSelectionOutOfView();
+                Refresh();
+                return wxEmptyString;
+            }
+
+            case A_DELGRID: {
+                CollectCellsSel(false);
+                if (std::ranges::none_of(itercells, [](Cell *c) { return c->grid != nullptr; })) {
+                    return NoGrid();
+                }
+                selected.grid->cell->AddUndo(this, selected, false);
+                for (auto c : itercells) {
+                    c->grid = nullptr;
+                    c->ResetLayout();
+                }
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+            }
+
+            case A_TAGADD: {
+                loopallcellssel(c, false) {
+                    if (c->text.t.IsEmpty()) { continue; }
+                    tags[c->text.t] = {c->cellcolor, c->textcolor};
+                }
+                Refresh();
+                return wxEmptyString;
+            }
+
+            case A_TAGREMOVE: {
+                loopallcellssel(c, false) tags.erase(c->text.t);
+                Refresh();
+                return wxEmptyString;
+            }
+
+            case A_TRANSPOSE: {
+                if (selected.Thin()) { return NoThin(); }
+                auto *ac = selected.grid->cell;
+                ac->AddUndo(this);
+                if (selected.IsAll()) {
+                    ac->grid->Transpose();
+                    SetSelect(ac->parent != nullptr ? ac->parent->grid->FindCell(ac) : Selection());
+                } else {
+                    loopallcellssel(c, false) if (c->grid) { c->grid->Transpose(); }
+                }
+                ac->ResetChildren();
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+            }
+        }
+
+        if (cell != nullptr || (cell == nullptr && selected.IsAll())) {
+            auto *ac = cell != nullptr ? cell : selected.grid->cell;
+            switch (action) {
+                case A_HIFY:
+                    if (!ac->grid) { return NoGrid(); }
+                    if (!ac->grid->IsTable()) {
+                        return _(
+                            "Selected grid is not a table: cells must not already have sub-grids.");
+                    }
+                    ac->AddUndo(this);
+                    ac->grid->Hierarchify(this);
+                    ac->ResetChildren();
+                    SetSelect();
+                    UpdateLayout();
+                    Refresh();
+                    return wxEmptyString;
+
+                case A_FLATTEN: {
+                    if (!ac->grid) { return NoGrid(); }
+                    ac->AddUndo(this);
+                    int maxdepth = 0;
+                    int leaves = 0;
+                    ac->MaxDepthLeaves(0, maxdepth, leaves);
+                    auto g = make_shared<Grid>(maxdepth, leaves);
+                    g->InitCells();
+                    ac->grid->Flatten(0, 0, g.get());
+                    ac->grid = g;
+                    g->ReParent(ac);
+                    ac->ResetChildren();
+                    SetSelect();
+                    UpdateLayout();
+                    Refresh();
+                    return wxEmptyString;
+                }
+            }
+        }
+
+        if (cell == nullptr) { return OneCell(); }
+
+        switch (action) {
+            case A_LINK:
+            case A_LINKIMG:
+            case A_LINKREV:
+            case A_LINKIMGREV: {
+                if ((action == A_LINK || action == A_LINKREV) && cell->text.t.IsEmpty()) {
+                    return _("No text in this cell.");
+                }
+                if ((action == A_LINKIMG || action == A_LINKIMGREV) &&
+                    cell->text.image == nullptr) {
+                    return _("No image in this cell.");
+                }
+                bool t1 = false;
+                bool t2 = false;
+                auto *link = root->FindLink(selected, cell, nullptr, t1, t2,
+                                            action == A_LINK || action == A_LINKIMG,
+                                            action == A_LINKIMG || action == A_LINKIMGREV);
+                if (link == nullptr || link->parent == nullptr) {
+                    return _("No matching cell found!");
+                }
+                SetSelect(link->parent->grid->FindCell(link));
+                ScrollOrZoom(true);
+                return wxEmptyString;
+            }
+
+            case A_HSWAP: {
+                auto *pp = cell->parent->parent;
+                if (pp == nullptr) { return _("Cannot move this cell up in the hierarchy."); }
+                // Moving an empty cell up can leave an empty one in its place, which would be found
+                // and moved up again, forever.
+                if (cell->text.t.IsEmpty()) { return _("Can only swap a cell that has text."); }
+                if (pp->grid->xs != 1 && pp->grid->ys != 1) {
+                    return _("Can only move this cell into a Nx1 or 1xN grid.");
+                }
+                if (cell->parent->grid->xs != 1 && cell->parent->grid->ys != 1) {
+                    return _("Can only move this cell from a Nx1 or 1xN grid.");
+                }
+                pp->AddUndo(this);
+                SetSelect(pp->grid->HierarchySwap(cell->text.t));
+                pp->ResetChildren();
+                pp->ResetLayout();
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+            }
+        }
+
+        if (!selected.TextEdit()) { return _("only works in cell text mode"); }
+
+        switch (action) {
+            case A_SPLITCELL: {
+                cell->AddUndo(this);
+                auto part = [&](int from, int to) {
+                    auto c = make_unique<Cell>(nullptr, cell);
+                    c->text = cell->text;
+                    c->text.cell = c.get();
+                    c->text.RemoveText(to, static_cast<int>(c->text.t.Len()) - to);
+                    c->text.RemoveText(0, from);
+                    return c;
+                };
+                auto first = part(0, selected.cursor);
+                auto second = part(selected.cursor, static_cast<int>(cell->text.t.Len()));
+                second->text.image = nullptr;
+                // An existing subgrid goes next to the one holding the split text.
+                auto existing = cell->grid;
+                cell->Clear();
+                auto *target = cell;
+                if (existing) {
+                    target = cell->AddGrid(2, 1)->C(0, 0).get();
+                    auto *holder = cell->grid->C(1, 0).get();
+                    holder->grid = existing;
+                    existing->ReParent(holder);
+                }
+                auto *g = target->AddGrid(2, 1);
+                g->C(0, 0).reset(first.release()->SetParent(target));
+                g->C(1, 0).reset(second.release()->SetParent(target));
+                cell->ResetChildren();
+                SetSelect(Selection(target->grid, 1, 0, 1, 1));
+                selected.EnterEdit();
+                UpdateLayout();
+                ScrollIfSelectionOutOfView();
+                Refresh();
+                return wxEmptyString;
+            }
+
+            case A_CANCELEDIT:
+                if (LastUndoSameCellTextEdit(cell)) {
+                    Undo(undolist, redolist);
+                } else {
+                    UpdateLayout();
+                    Refresh();
+                }
+                selected.ExitEdit();
+                return wxEmptyString;
+
+            case A_BACKSPACE_WORD:
+                if (selected.cursorend == 0) { return wxEmptyString; }
+                cell->AddUndo(this, true);
+                cell->text.BackspaceWord(selected);
+                UpdateLayout();
+                Refresh();
+                ZoomOutIfNoGrid();
+                return wxEmptyString;
+            default: return _("Internal error: unimplemented operation!");
+        }
+    }
+
+    static wxString NoSel() { return _("This operation requires a selection."); }
+
+    static wxString OneCell() { return _("This operation works on a single selected cell only."); }
+
+    static wxString NoThin() { return _("This operation doesn't work on thin selections."); }
+
+    static wxString NoGrid() { return _("This operation requires a cell that contains a grid."); }
+
+    // The style a text style menu item or toolbar button toggles, or 0 for any other action.
+    static int ActionStyle(int action) {
+        switch (action) {
+            case wxID_BOLD: return STYLE_BOLD;
+            case wxID_ITALIC: return STYLE_ITALIC;
+            case A_TT: return STYLE_FIXED;
+            case wxID_UNDERLINE: return STYLE_UNDERLINE;
+            case wxID_STRIKETHROUGH: return STYLE_STRIKETHRU;
+            default: return 0;
+        }
+    }
+
+    // The cell type a Program > Mark as menu item marks cells as.
+    static int MarkCellType(int action) {
+        switch (action) {
+            case A_MARKVARD: return CT_VARD;
+            case A_MARKVARU: return CT_VARU;
+            case A_MARKVIEWH: return CT_VIEWH;
+            case A_MARKVIEWV: return CT_VIEWV;
+            case A_MARKCODE: return CT_CODE;
+            case A_MARKFORMULA: return CT_FORMULA;
+            default: return CT_DATA;
+        }
+    }
+
+    wxString Sort(bool descending) {
+        if (selected.xs != 1 && selected.ys <= 1) {
+            return _(
+                "Can't sort: make a 1xN selection to indicate what column to sort on, and what rows to affect");
+        }
+        selected.grid->cell->AddUndo(this, Selection(), false);
+        selected.grid->Sort(selected, descending);
+        UpdateLayout();
+        Refresh();
+        return wxEmptyString;
+    }
+
+    void DelRowCol(int &v, int e, int gvs, int dec, int dx, int dy, int nxs, int nys) {
+        if (v != e) {
+            selected.grid->cell->AddUndo(this, Selection(), false);
+            if (gvs == 1) {
+                selected.grid->DelSelf(this, selected);
+            } else {
+                selected.grid->DeleteCells(dx, dy, nxs, nys);
+                v -= dec;
+            }
+            UpdateLayout();
+            Refresh();
+        }
+    }
+
+    // Cells without a todo checkbox get an open one. Once all have one, they get ticked, and when
+    // all are ticked already, the checkboxes go, or with a click on one, get unticked.
+    wxString ToggleCheck(bool click) {
+        auto boxes = true;
+        auto ticked = true;
+        loopallcellssel(c, false) {
+            boxes = boxes && c->text.CheckBox() != 0;
+            ticked = ticked && c->text.CheckBox() == 2;
+        }
+        if (itercells.empty()) { return NoSel(); }
+        selected.grid->cell->AddUndo(this, selected, false);
+        for (auto *c : itercells) {
+            // The cursor stays at the same character when editing.
+            auto shift = 0;
+            if (!boxes) {
+                if (c->text.CheckBox() != 0) { continue; }
+                c->text.InsertText(0, L"\u2610 ");
+                shift = 2;
+            } else if (ticked && !click) {
+                shift = c->text.t.length() > 1 && c->text.t[1] == ' ' ? -2 : -1;
+                c->text.RemoveText(0, -shift);
+            } else {
+                c->text.ReplaceText(0, 1, ticked ? L"\u2610" : L"\u2611");
+            }
+            if (selected.TextEdit()) {
+                selected.cursor = max(0, selected.cursor + shift);
+                selected.cursorend = max(0, selected.cursorend + shift);
+            }
+            c->text.WasEdited();
+            c->ResetLayout();
+        }
+        UpdateLayout();
+        Refresh();
+        return wxEmptyString;
+    }
+
+    void CollectCells(Cell *c) {
+        itercells.clear();
+        c->CollectCells(itercells);
+    }
+
+    void CollectCellsSel(bool recurse) {
+        itercells.clear();
+        if (selected.grid != nullptr) {
+            selected.grid->CollectCellsSel(itercells, selected, recurse);
+        }
+    }
+
+    bool AnyUnfoldedInSelection() {
+        loopallcellssel(c, false) if (c->grid && !c->grid->folded) return true;
+        return false;
+    }
+
+    void ScrollOrZoom(bool zoomiftiny = false) {
+        if (selected.grid == nullptr) { return; }
+        auto *drawroot = WalkPath(drawpath);
+        // If the selection is outside of the view, zoom out only as far as needed to show it: to
+        // the deepest cell on the view's path that contains it.
+        auto *view = drawroot;
+        while (view != selected.grid->cell && !view->IsParentOf(selected.grid->cell)) {
+            view = view->parent;
+        }
+        // If we jumped to a cell which may be insided a folded cell, we have to unfold it
+        // because the rest of the code doesn't deal with a selection that is invisible :)
+        for (auto *cg = selected.grid->cell; cg != view; cg = cg->parent) {
+            if (cg->grid->folded) {
+                cg->grid->folded = false;
+                cg->ResetLayout();  // the cells inside kept their layout while folded
+            }
+        }
+        if (view == drawroot) {
+            if (zoomiftiny) { ZoomTiny(); }
+            UpdateLayout();
+            ScrollIfSelectionOutOfView();
+            Refresh();
+        } else {
+            Zoom(view->Depth() - static_cast<int>(drawpath.size()));
+            if (zoomiftiny) { ZoomTiny(); }
+        }
+    }
+
+    void ZoomTiny() {
+        if (auto *c = selected.GetCell(); c != nullptr && c->tiny) {
+            Zoom(1);  // seems to leave selection box in a weird location?
+            if (selected.GetCell() != c) { ZoomTiny(); }
+        }
+    }
+
+    void ZoomOutIfNoGrid() {
+        if (!WalkPath(drawpath)->grid) { Zoom(-1); }
+    }
+
+    void Undo(vector<unique_ptr<UndoItem>> &fromlist, vector<unique_ptr<UndoItem>> &tolist,
+              bool redo = false) {
+        FinishUndo();
+        for (bool next = true; next; ) {
+            UndoEach(fromlist, tolist, redo);
+            next = !fromlist.empty() && !tolist.empty() &&
+                   fromlist.back()->generation == tolist.back()->generation;
+        }
+        if (selected.grid != nullptr) {
+            ScrollOrZoom();
+        } else {
+            UpdateLayout();
+            Refresh();
+        }
+        UpdateFileName();
+    }
+
+    void UndoEach(vector<unique_ptr<UndoItem>> &fromlist, vector<unique_ptr<UndoItem>> &tolist,
+                  bool redo = false) {
+        auto beforesel = selected;
+        vector<Selection> beforepath;
+        if (beforesel.grid) {
+            CreatePath(beforesel.grid->cell, beforepath);
+        }
+
+        auto ui = std::move(fromlist.back());
+        fromlist.pop_back();
+
+        Cell *c = WalkPath(ui->path);
+
+        formulasdirty = true;
+        if (ui->textedit) {
+            std::swap(ui->clone->celltype, c->celltype);
+            std::swap(ui->clone->formula, c->formula);
+            std::swap(ui->clone->text, c->text);
+            c->text.cell = c;
+            ui->clone->text.cell = ui->clone.get();
+        } else {
+            if (ui->partial) { TakeBackReused(*ui, c); }
+            if (c->parent != nullptr && c->parent->grid) {
+                Grid *g = c->parent->grid.get();
+                Selection s = g->FindCell(c);
+                std::swap(ui->clone, g->C(s.x, s.y));
+                c = g->C(s.x, s.y).get();
+                c->parent = ui->clone->parent;
+            } else {
+                std::swap(ui->clone, root);
+                c = root.get();
+                c->parent = nullptr;
+            }
+        }
+        c->ResetLayout();
+
+        SetSelect(ui->sel);
+        if (selected.grid != nullptr) { selected.grid = WalkPath(ui->selpath)->grid; }
+
+        Undone(c, ui->textedit);
+        ui->sel = beforesel;
+        ui->selpath = std::move(beforepath);
+        tolist.push_back(std::move(ui));
+
+        if (undolistsizeatfullsave > static_cast<int>(undolist.size())) {
+            undolistsizeatfullsave = -1;
+        }
+        modified = undolistsizeatfullsave != static_cast<int>(undolist.size());
+    }
+
+    // Moves what the partial snapshot of ui leaves out from the cell c it is about to replace into
+    // it, and leaves in ui->reuse where it is in c, for when c replaces it again.
+    static void TakeBackReused(UndoItem &ui, Cell *c) {
+        auto *k = ui.clone.get();
+        vector<int> back(c->grid ? c->grid->cells.size() : 0, -1);
+        loopv(i, ui.reuse) if (auto j = ui.reuse[i]; j >= 0) {
+            auto &kc = k->grid->cells[i];
+            auto &cc = c->grid->cells[j];
+            if (kc) {
+                kc->grid = std::move(cc->grid);
+                Adopt(kc.get());
+                // Under a cell that may be tiny now or no longer, see Cell::Layout().
+                kc->grid->ResetChildren();
+            } else {
+                kc = std::move(cc);
+                kc->parent = k;
+                // Its layout holds unless it gets another column width.
+                if (c->grid->colwidths[j % c->grid->xs] != k->grid->colwidths[i % k->grid->xs]) {
+                    kc->Reset();
+                }
+            }
+            back[j] = i;
+        }
+        ui.reuse = std::move(back);
     }
 };

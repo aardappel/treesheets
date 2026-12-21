@@ -24,7 +24,7 @@ constants and the `A_*` action enum, then `#include`s every other header in depe
 inside `namespace treesheets` (the Lobster implementation in `treesheets_impl.h` comes first):
 
 ```
-drawing.h image.h text.h cell.h grid.h selection.h encryption.h sheet.h evaluator.h
+drawing.h image.h text.h cell.h grid.h selection.h encryption.h evaluator.h sheet.h
 document.h system.h wxtools.h tscanvas.h tsframe.h agent_server.h tsapp.h
 ```
 
@@ -38,7 +38,7 @@ As a result:
   Such clashes build on Linux but break the Windows build.
 - Some headers are included inside a struct scope. Don't add namespace-level `inline`
   variables there. Use `static inline` members or function-local statics.
-- The cells (`drawing.h` to `evaluator.h`) do without wx's GUI, so that another frontend can
+- The cells (`drawing.h` to `sheet.h`) do without wx's GUI, so that another frontend can
   use them: they take a `Sheet`, not a `Document`, use `Rect`/`Point`, and draw through the
   `DC` template parameter (`Painter` in `wxtools.h`). The target `TreeSheetsModel` compiles
   them with `wxUSE_GUI=0` (`cmake --build <builddir> --target TreeSheetsModel`), as Linux CI
@@ -55,7 +55,7 @@ As a result:
 | `selection.h` | `Selection` | A rectangular selection in a grid, or a text cursor range in one cell |
 | `sheet.h` | `Sheet`, `Shared` | A document apart from the GUI (cells, selection, tags, undo, reading and writing the file) and what the cells need of `sys` (the settings they are drawn with, images) |
 | `encryption.h` | `Encryption` | Password protected files (Monocypher: Argon2id key, XChaCha20-Poly1305) |
-| `document.h` | `Document` | One open file, a `Sheet` as shown and edited: saving, undo/redo, rendering entry points, and `Action(int)`, the big dispatcher for every `A_*`/`wxID_*` command |
+| `document.h` | `Document` | One open file, a `Sheet` as shown and edited: saving, rendering entry points, and `Action(int)`, the dispatcher for every `A_*`/`wxID_*` command, which leaves those on the cells to `Sheet::Action` |
 | `evaluator.h` | `Evaluator` | Cell operations/formulas (see `TS/examples/operation-reference.cts`) |
 | `system.h` | `System` (`sys`) | Global state, beyond `Shared`: settings (`sys->cfg`, wxConfig), file loading, fonts, images |
 | `tsframe.h` | `TSFrame` | Main window: menus, toolbar, tabs, key and menu event routing |
@@ -68,11 +68,13 @@ As a result:
 ### Common change patterns
 
 - **New command/menu item:** add an `A_*` value to the enum in `main.cpp`, add it with
-  `MyAppend(menu, A_FOO, _("&Label"), _("Help text"))` in `tsframe.h` (toolbar button there too
-  if needed), and handle it in `Document::Action` in `document.h`. Return a status string, or
-  `nullptr`/empty on success, following the surrounding cases. Keyboard shortcuts are appended to the menu
-  label (`_("&New") + "\tCTRL+N"`). Linux quirks: `Ctrl+Shift+U` is taken by GTK's Unicode input, and
-  `CTRLORALT` means Alt on Linux/Windows and Ctrl on macOS.
+  `MyAppend(menu, A_FOO, _("&Label"), _("Help text"))` in `tsframe.h` (toolbar button there too if
+  needed), and handle it in `Sheet::Action` in `sheet.h` if it only changes the cells and the
+  selection (calling the view through the virtual functions there, such as `UpdateLayout()` and
+  `Refresh()`), or else in `Document::Action` in `document.h`. Return a status string, or
+  `nullptr`/empty on success, following the surrounding cases. Keyboard shortcuts are appended to
+  the menu label (`_("&New") + "\tCTRL+N"`). Linux quirks: `Ctrl+Shift+U` is taken by GTK's Unicode
+  input, and `CTRLORALT` means Alt on Linux/Windows and Ctrl on macOS.
 - **Modifying the document:** call `AddUndo` on the affected cell/grid **before** changing it,
   as the existing actions do. Then trigger relayout/refresh the same way nearby code does
   (`canvas->Refresh()`, `ResetChildren()`, ...).

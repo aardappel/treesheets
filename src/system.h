@@ -5,7 +5,6 @@ struct System : Shared {
     wxArrayString scripts;
     wxArrayString templates;  // TreeSheets files that File > New from Template copies
     wxString lastopenfile;
-    Evaluator evaluator;
     wxString clipboardcopy;
     unique_ptr<Cell> cellclipboard;
     int cellclipboardcolwidth {0};  // Column width of a single copied cell.
