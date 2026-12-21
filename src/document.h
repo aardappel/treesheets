@@ -470,7 +470,8 @@ struct Document {
     template<typename DC> void DrawSelect(DC &dc, Selection &s, bool primary = true) {
         if (s.grid == nullptr) { return; }
         ResetFont(dc);
-        s.grid->DrawSelect(this, dc, s, primary);
+        Painter<DC> painter {this, dc};
+        s.grid->DrawSelect(this, painter, s, primary);
     }
 
     // Without highlight, only the pointer changes, for what a modifier key means over the cell.
@@ -489,7 +490,8 @@ struct Document {
         auto py = y / currentviewscale - centery / currentviewscale;
         auto *drawroot = WalkPath(drawpath);
         if (drawroot->grid) {
-            drawroot->grid->FindXY(this, px - hierarchysize, py - hierarchysize, dc);
+            Painter<DC> painter {this, dc};
+            drawroot->grid->FindXY(this, px - hierarchysize, py - hierarchysize, painter);
         }
         auto knob = false;
         if (selected.grid != nullptr && !selected.Thin()) {
@@ -881,7 +883,8 @@ struct Document {
         dc.SetUserScale(1, 1);
         Cell *c = g->C(editedsel.x, editedsel.y).get();
         int celldepth = c->Depth() - drawpath.size();
-        c->LazyLayout(this, dc, celldepth, g->colwidths[editedsel.x], false);
+        Painter<wxInfoDC> painter {this, dc};
+        c->LazyLayout(this, painter, celldepth, g->colwidths[editedsel.x], false);
         auto &prev = oldsizes[0].second;
         auto colmax = g->colmaxcache[editedsel.x], rowmax = g->rowmaxcache[editedsel.y];
         if (c->sx > colmax || c->sy > rowmax || (c->sx < prev.minx && prev.minx >= colmax) ||
@@ -1466,7 +1469,8 @@ struct Document {
         if (psb != pathscalebias) { currentdrawroot->ResetChildren(); }
         pathscalebias = psb;
         if (currentdrawroot->sx == 0) { layouts++; }
-        currentdrawroot->LazyLayout(this, dc, 0, currentdrawroot->ColWidth(), false);
+        Painter<DC> painter {this, dc};
+        currentdrawroot->LazyLayout(this, painter, 0, currentdrawroot->ColWidth(), false);
         currentdrawroot->AlignContent(this);
         ResetFont(dc);
         PickFont(dc, 0, 0, 0);
@@ -1489,6 +1493,7 @@ struct Document {
         ResetFont(dc);
         PickFont(dc, 0, 0, 0);
         dc.SetTextForeground(*wxLIGHT_GREY);
+        Painter<DC> painter {this, dc};
         int i = 0;
         for (auto *p = currentdrawroot->parent; p != nullptr; p = p->parent) {
             if (!p->text.t.IsEmpty()) {
@@ -1501,14 +1506,14 @@ struct Document {
                 }
                 DrawText(dc, s, off, off);
                 if (p->text.CheckBox() != 0 && !p->text.HasRightToLeft()) {
-                    p->text.DrawCheckBox(this, dc, off, off + 1, dc.GetTextExtent(s.Left(1)).x,
-                                         dc.GetCharHeight() - 1, *wxLIGHT_GREY,
+                    p->text.DrawCheckBox(this, painter, off, off + 1, dc.GetTextExtent(s.Left(1)).x,
+                                         dc.GetCharHeight() - 1, 0xC0C0C0,
                                          LightColor(Background()));
                 }
             }
         }
         dc.SetTextForeground(sys->rubberbandcolor);
-        currentdrawroot->Render(this, hierarchysize, hierarchysize, dc, 0, 0, 0, 0, 0,
+        currentdrawroot->Render(this, hierarchysize, hierarchysize, painter, 0, 0, 0, 0, 0,
                                 currentdrawroot->ColWidth(), 0);
         // Drawing part of the view doesn't tell which images the rest of it shows.
         if (!partial) { ClearUnusedBitmaps(); }
@@ -1745,13 +1750,15 @@ struct Document {
             const wxColour base(LightColor(sys->hovershadowcolor));
             DrawShade(dc, hovershade, wxColour(base.Red(), base.Green(), base.Blue(), 56));
         }
-        if (!hoverline.IsEmpty()) { Grid::DrawInsertLine(this, dc, hoverline); }
+        Painter<DC> painter {this, dc};
+        if (!hoverline.IsEmpty()) { Grid::DrawInsertLine(this, painter, hoverline); }
         const auto base = wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHT);
         const wxColour highlight(base.Red(), base.Green(), base.Blue(), 96);
         if (!hoverfoldicon.IsEmpty()) { DrawShade(dc, hoverfoldicon, highlight); }
         if (!hovercheck.IsEmpty()) { DrawShade(dc, hovercheck, highlight, true); }
         if (!hovernote.IsEmpty()) {
-            Cell::DrawNote(dc, hovernote, wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHT));
+            Cell::DrawNote(painter, hovernote,
+                           wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHT).GetRGB());
         }
         DrawSelect(dc, selected);
         // While a ctrl+click is held, the selection is already on the cell under the pointer, so
@@ -1983,10 +1990,11 @@ struct Document {
                 auto &c = sel.grid->C(sel.x + x, sel.y + y);
                 covered &= c->drawstyle == DS_GRID && c->actualcellcolor != bg;
             }
-            if (!covered) { DrawRectangle(dc, bg, r.x, r.y, r.width, r.height); }
+            if (!covered) { DrawRectangle(dc, LightColor(bg), r.x, r.y, r.width, r.height); }
             ResetFont(dc);
             auto *c = sel.grid->cell;
-            c->grid->Render(this, c->GetX(this), c->GetY(this), dc,
+            Painter<wxSVGFileDC> painter {this, dc};
+            c->grid->Render(this, c->GetX(this), c->GetY(this), painter,
                             c->Depth() - currentdrawroot->Depth(), 0, 0, 0, 0);
         });
     }
@@ -2087,7 +2095,7 @@ struct Document {
     }
 
     template<typename DC> void DrawView(DC &dc) {
-            DrawRectangle(dc, Background(), 0, 0, maxx, maxy);
+            DrawRectangle(dc, LightColor(Background()), 0, 0, maxx, maxy);
             Render(dc);
     }
 

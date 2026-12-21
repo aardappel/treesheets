@@ -22,13 +22,7 @@ struct System {
     vector<int> loadimageids;
     uchar versionlastloaded {0};
     wxLongLong fakelasteditonload;
-    wxPen pen_tinytext {wxColour(0x808080UL)};
-    wxPen pen_thinselect {*wxLIGHT_GREY};
-    wxPen pen_tinygridlines;
-    wxPen pen_gridlines;
-    wxColour rubberbandcolor;
-    wxPen pen_rubberband;
-    wxBrush brush_rubberband;
+    uint rubberbandcolor {0};
     int roundness {3};
     int defaultmaxcolwidth {80};
     bool makebaks {true};
@@ -116,10 +110,6 @@ struct System {
     System(bool portable)
         : cfg(portable ? new wxFileConfig("", "", wxGetCwd() + "/TreeSheets.ini", "", 0)
                        : new wxFileConfig("TreeSheets")) {
-        static const wxDash tspattern[] = {2, 4};
-        pen_thinselect.SetDashes(2, tspattern);
-        pen_thinselect.SetStyle(wxPENSTYLE_USER_DASH);
-
         roundness = static_cast<int>(cfg->Read("roundness", roundness));
         autohtmlexport = static_cast<int>(cfg->Read("autohtmlexport", autohtmlexport));
         cfg->Read("autopdfexport", &autopdfexport, autopdfexport);
@@ -170,16 +160,9 @@ struct System {
         ReadList("template", templates);
     }
 
-    void UpdatePens() {
+    void UpdateColors() {
         colormask = (followdarkmode && wxSystemSettings::GetAppearance().IsDark()) ? 0x00FFFFFF : 0;
-        pen_tinygridlines = wxPen(wxColour(LightColor(0xf2dcd8UL)));
-        pen_gridlines = wxPen(wxColour(LightColor(0xe5b7b0UL)));
-        static const wxDash glpattern[] = {1, 3};
-        pen_gridlines.SetDashes(2, glpattern);
-        pen_gridlines.SetStyle(wxPENSTYLE_USER_DASH);
         rubberbandcolor = LightColor(0x000000);
-        brush_rubberband = wxBrush(rubberbandcolor);
-        pen_rubberband = wxPen(rubberbandcolor);
     }
 
     Document *NewTabDoc(bool append = false, int insert_at = -1) const {

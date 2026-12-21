@@ -97,7 +97,7 @@ struct TSApp : wxApp {
             MSWEnableDarkMode();
         #endif
         sys = make_unique<System>(cl.portable);
-        sys->UpdatePens();
+        sys->UpdateColors();
         if (cl.start_minimized) { sys->startminimized = true; }
         SetupInternationalization();
         #ifdef __WXMSW__

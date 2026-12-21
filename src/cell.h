@@ -106,8 +106,8 @@ struct Cell {
     template<typename DC>
     void Layout(Document *doc, DC &dc, int depth, int maxcolwidth, bool forcetiny) {
         bool wastiny = tiny;
-        tiny = text.filtered && !grid || forcetiny ||
-               doc->PickFont(dc, depth, text.relsize, text.stylebits);
+        tiny =
+            text.filtered && !grid || forcetiny || dc.PickFont(depth, text.relsize, text.stylebits);
         // The cells inside are tiny along with this one.
         if (grid && tiny != wastiny) {
             for (auto &c : grid->cells) { c->ResetChildren(); }
@@ -118,9 +118,9 @@ struct Cell {
         int leftoffset = 0;
         if (!HasText()) {
             if (ixs == 0 || iys == 0) {
-                sx = sy = tiny ? 1 : doc->CharHeight(dc);
+                sx = sy = tiny ? 1 : dc.CharHeight();
             } else {
-                leftoffset = doc->CharHeight(dc);
+                leftoffset = dc.CharHeight();
             }
         } else {
             text.TextSize(dc, sx, sy, static_cast<int>(tiny), leftoffset, maxcolwidth, doc, depth);
@@ -129,7 +129,7 @@ struct Cell {
             sx += ixs + 2;
             sy = max(iys + 2, sy);
         }
-        text.extent = sx + depth * doc->CharHeight(dc);
+        text.extent = sx + depth * dc.CharHeight();
         txs = sx;
         tys = sy;
         if (GridShown(doc)) {
@@ -184,7 +184,7 @@ struct Cell {
         }
 
         if (drawstyle == DS_GRID && actualcellcolor != parentcolor) {
-            DrawRectangle(dc, actualcellcolor, bx - ml, by - mt, sx + ml + mr, sy + mt + mb);
+            dc.FillRect(LightColor(actualcellcolor), bx - ml, by - mt, sx + ml + mr, sy + mt + mb);
         }
         auto blob = drawstyle != DS_GRID && HasContent() && !tiny;
         // A blob in the color of what it is drawn on is darker, so that it stands out.
@@ -192,22 +192,21 @@ struct Cell {
             auto *cp = reinterpret_cast<uchar *>(&actualcellcolor);
             loop(i, 4) cp[i] = cp[i] * 850 / 1000;
         }
-        const wxColour wxactualcellcolor = LightColor(actualcellcolor);
+        const auto drawncolor = LightColor(actualcellcolor);
         if (blob) {
             if (drawstyle == DS_BLOBSHIER) {
-                DrawRoundedRectangle(dc, wxactualcellcolor, bx - cell_margin, by - cell_margin,
-                                     minx + cell_margin * 2, miny + cell_margin * 2,
-                                     sys->roundness);
+                dc.FillRoundedRect(drawncolor, bx - cell_margin, by - cell_margin,
+                                   minx + cell_margin * 2, miny + cell_margin * 2, sys->roundness);
             } else if (HasHeader()) {
-                DrawRoundedRectangle(dc, wxactualcellcolor, bx - cell_margin + g_margin_extra / 2,
-                                     by - cell_margin + ycenteroff + g_margin_extra / 2,
-                                     txs + cell_margin * 2 + g_margin_extra,
-                                     tys + cell_margin * 2 + g_margin_extra, sys->roundness);
+                dc.FillRoundedRect(drawncolor, bx - cell_margin + g_margin_extra / 2,
+                                   by - cell_margin + ycenteroff + g_margin_extra / 2,
+                                   txs + cell_margin * 2 + g_margin_extra,
+                                   tys + cell_margin * 2 + g_margin_extra, sys->roundness);
             // FIXME: this half a g_margin_extra is a bit of hack
             }
         }
-        dc.SetTextBackground(wxactualcellcolor);
-        int xoff = verticaltextandgrid ? 0 : text.extent - depth * doc->CharHeight(dc);
+        dc.TextBackground(drawncolor);
+        int xoff = verticaltextandgrid ? 0 : text.extent - depth * dc.CharHeight();
         int yoff = text.Render(doc, bx, by + ycenteroff, depth, dc, xoff, maxcolwidth);
         yoff = verticaltextandgrid ? yoff : 0;
         if (GridShown(doc)) {
@@ -226,11 +225,11 @@ struct Cell {
     // The triangle that marks a note, in the top-right corner at right, top (outside the margins
     // of the cell).
     static wxRect NoteRect(int right, int top) { return {right - 6, top, 7, 7}; }
-    template<typename DC> static void DrawNote(DC &dc, const wxRect &r, const wxColour &color) {
+    template<typename DC> static void DrawNote(DC &dc, const wxRect &r, uint color) {
         wxPoint points[] = {{r.GetRight(), r.y}, {r.GetRight(), r.GetBottom()}, {r.x, r.y}};
-        dc.SetBrush(wxBrush(color));
-        dc.SetPen(wxPen(color));
-        dc.DrawPolygon(3, points);
+        dc.Brush(color);
+        dc.Pen(color);
+        dc.Polygon(3, points);
     }
 
     void CloneStyleFrom(Cell const *o) {

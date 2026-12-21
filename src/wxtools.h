@@ -1,12 +1,12 @@
 template<typename DC>
 static void DrawRectangle(DC &dc, uint color, int x, int y, int xs, int ys, bool outline = false) {
-    const wxColour lightCol = LightColor(color);
+    const wxColour col(color);
     if (outline) {
         dc.SetBrush(*wxTRANSPARENT_BRUSH);
     } else {
-        dc.SetBrush(wxBrush(lightCol));
+        dc.SetBrush(wxBrush(col));
     }
-    dc.SetPen(wxPen(lightCol));
+    dc.SetPen(wxPen(col));
     dc.DrawRectangle(x, y, xs, ys);
 }
 
@@ -224,6 +224,82 @@ template<typename DC> static void DrawText(DC &dc, const wxString &text, int x, 
 }
 
 static uint SwapColor(uint c) { return ((c & 0xFF) << 16) | (c & 0xFF00) | ((c & 0xFF0000) >> 16); }
+
+enum { LINES_SOLID, LINES_DOTTED, LINES_DASHED };
+
+// What the cells (Cell, Grid, Text) draw and measure with, in their own terms rather than wx's:
+// colors as drawn (LightColor() already applied), and int coordinates. Lines, shapes and text use
+// the pen, brush, text color and font set last. It wraps a wx DC of the type D, so what depends
+// on the kind of DC (PDF, SVG) stays as it is, and it costs no more than calling the DC itself.
+template<typename D> struct Painter {
+    Document *doc;
+    D &dc;
+    // wxSVGFileDC writes coordinates and the scale with two decimals.
+    static constexpr bool svg = is_same_v<D, wxSVGFileDC>;
+
+    Painter(Document *doc, D &dc) : doc(doc), dc(dc) {}
+
+    // Selects the font of text at depth, relsize and stylebits. True if that's the smallest size.
+    bool PickFont(int depth, int relsize, int stylebits) {
+        return doc->PickFont(dc, depth, relsize, stylebits);
+    }
+    int CharHeight() { return doc->CharHeight(dc); }
+    int Ascent() const { return dc.GetFontMetrics().ascent; }
+    int TextWidth(const wxString &s) const {
+        auto w = 0;
+        dc.GetTextExtent(s, &w, nullptr);
+        return w;
+    }
+    void TextExtent(const wxString &s, int &w, int &h) const { dc.GetTextExtent(s, &w, &h); }
+    void Text(const wxString &s, int x, int y) { DrawText(dc, s, x, y); }
+    void TextColor(uint c) { dc.SetTextForeground(wxColour(c)); }
+    void TextBackground(uint c) { dc.SetTextBackground(wxColour(c)); }
+    uint TextBackground() const { return dc.GetTextBackground().GetRGB(); }
+
+    void Pen(uint c, int width = 1, int style = LINES_SOLID) {
+        wxPen pen(wxColour(c), width);
+        if (style != LINES_SOLID) {
+            static const wxDash dotted[] = {1, 3};
+            static const wxDash dashed[] = {2, 4};
+            pen.SetDashes(2, style == LINES_DOTTED ? dotted : dashed);
+            pen.SetStyle(wxPENSTYLE_USER_DASH);
+        }
+        dc.SetPen(pen);
+    }
+    void NoPen() { dc.SetPen(*wxTRANSPARENT_PEN); }
+    void Brush(uint c) { dc.SetBrush(wxBrush(wxColour(c))); }
+    void NoBrush() { dc.SetBrush(*wxTRANSPARENT_BRUSH); }
+    void Line(int x1, int y1, int x2, int y2) { dc.DrawLine(x1, y1, x2, y2); }
+    void Lines(int n, const wxPoint points[]) { dc.DrawLines(n, points); }
+    void Polygon(int n, const wxPoint points[]) { dc.DrawPolygon(n, points); }
+    void Rect(int x, int y, int w, int h) { dc.DrawRectangle(x, y, w, h); }
+    void RoundedRect(int x, int y, int w, int h, double r) {
+        dc.DrawRoundedRectangle(x, y, w, h, r);
+    }
+    void Ellipse(int x, int y, int w, int h) { dc.DrawEllipse(x, y, w, h); }
+
+    // These set the pen and brush themselves.
+    void FillRect(uint c, int x, int y, int w, int h, bool outline = false) {
+        DrawRectangle(dc, c, x, y, w, h, outline);
+    }
+    void FillRoundedRect(uint c, int x, int y, int w, int h, double r) {
+        DrawRoundedRectangle(dc, wxColour(c), x, y, w, h, r);
+    }
+    void RoundedOutlines(uint c, int x, int y, int w, int h, double r, int n) {
+        DrawRoundedOutlines(dc, wxColour(c), x, y, w, h, r, n);
+    }
+
+    void Bitmap(wxBitmap *bm, int x, int y, const Image *image = nullptr) {
+        treesheets::System::ImageDraw(bm, dc, x, y, image);
+    }
+    // The bend at x, y where the line from a cell goes up (or down) and turns right to a child.
+    void Bend(int x, int y, bool up) {
+        dc.DrawBitmap(up ? sys->frame->line_nw : sys->frame->line_sw, x, y, true);
+    }
+
+    void GetScale(double &x, double &y) const { dc.GetUserScale(&x, &y); }
+    void SetScale(double x, double y) { dc.SetUserScale(x, y); }
+};
 
 struct DropTarget : wxDropTarget {
     DropTarget(wxDataObject *data) : wxDropTarget(data) {};
@@ -445,15 +521,17 @@ struct ColorDropdown : wxOwnerDrawnComboBox {
     wxCoord OnMeasureItemWidth(size_t item) const override { return FromDIP(40); }
 
     void OnDrawBackground(wxDC &dc, const wxRect &rect, int item, int flags) const override {
-        DrawRectangle(dc,
-                      (flags & wxODCB_PAINTING_SELECTED) && !(flags & wxODCB_PAINTING_CONTROL)
-                          ? 0xA9A9A9
-                          : 0xFFFFFF,
-                      rect.x, rect.y, rect.width, rect.height);
+        DrawRectangle(
+            dc,
+            LightColor((flags & wxODCB_PAINTING_SELECTED) && !(flags & wxODCB_PAINTING_CONTROL)
+                           ? 0xA9A9A9
+                           : 0xFFFFFF),
+            rect.x, rect.y, rect.width, rect.height);
     }
 
     void OnDrawItem(wxDC &dc, const wxRect &rect, int item, int flags) const override {
-        DrawRectangle(dc, item == CUSTOMCOLORIDX ? sys->customcolor : celltextcolors[item],
+        DrawRectangle(dc,
+                      LightColor(item == CUSTOMCOLORIDX ? sys->customcolor : celltextcolors[item]),
                       rect.x + 1, rect.y + 1, rect.width - 2, rect.height - 2);
         if (item == CUSTOMCOLORIDX) {
             dc.SetTextForeground(sys->rubberbandcolor);
@@ -628,11 +706,12 @@ struct ImageDropdown : wxOwnerDrawnComboBox {
     wxCoord OnMeasureItemWidth(size_t item) const override { return FromDIP(image_space); }
 
     void OnDrawBackground(wxDC &dc, const wxRect &rect, int item, int flags) const override {
-        DrawRectangle(dc,
-                      (flags & wxODCB_PAINTING_SELECTED) && !(flags & wxODCB_PAINTING_CONTROL)
-                          ? 0xA9A9A9
-                          : 0xFFFFFF,
-                      rect.x, rect.y, rect.width, rect.height, true);
+        DrawRectangle(
+            dc,
+            LightColor((flags & wxODCB_PAINTING_SELECTED) && !(flags & wxODCB_PAINTING_CONTROL)
+                           ? 0xA9A9A9
+                           : 0xFFFFFF),
+            rect.x, rect.y, rect.width, rect.height, true);
     }
 
     void OnDrawItem(wxDC &dc, const wxRect &rect, int item, int flags) const override {

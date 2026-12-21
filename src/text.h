@@ -486,23 +486,23 @@ struct Text {
 
     // Leaves the base font selected.
     template<typename DC> LineMetrics GetLineMetrics(Document *doc, DC &dc, int depth) const {
-        doc->PickFont(dc, depth, relsize, stylebits);
+        dc.PickFont(depth, relsize, stylebits);
         LineMetrics lm;
-        lm.height = doc->CharHeight(dc);
-        lm.ascent = dc.GetFontMetrics().ascent;
+        lm.height = dc.CharHeight();
+        lm.ascent = dc.Ascent();
         if (runs.empty()) { return lm; }
         auto maxdescent = lm.height - lm.ascent;
         auto last = stylebits;
         for (const auto &r : runs.v) {
             if (r.stylebits == last) { continue; }
             last = r.stylebits;
-            doc->PickFont(dc, depth, relsize, last);
-            auto ascent = dc.GetFontMetrics().ascent;
+            dc.PickFont(depth, relsize, last);
+            auto ascent = dc.Ascent();
             lm.ascent = max(lm.ascent, ascent);
-            maxdescent = max(maxdescent, doc->CharHeight(dc) - ascent);
+            maxdescent = max(maxdescent, dc.CharHeight() - ascent);
         }
         lm.height = lm.ascent + maxdescent;
-        doc->PickFont(dc, depth, relsize, stylebits);
+        dc.PickFont(depth, relsize, stylebits);
         return lm;
     }
 
@@ -511,17 +511,12 @@ struct Text {
     template<typename DC>
     int RangeWidth(Document *doc, DC &dc, int depth, int start, int len) const {
         auto total = 0;
-        if (!Rich()) {
-            dc.GetTextExtent(Shown(doc, start, t.Mid(start, len)), &total, nullptr);
-            return total;
-        }
+        if (!Rich()) { return dc.TextWidth(Shown(doc, start, t.Mid(start, len))); }
         DrawnSegments(start, len, [&](int s, int l, int sb, bool, uint) {
-            doc->PickFont(dc, depth, relsize, sb);
-            auto w = 0;
-            dc.GetTextExtent(Shown(doc, s, t.Mid(s, l)), &w, nullptr);
-            total += w;
+            dc.PickFont(depth, relsize, sb);
+            total += dc.TextWidth(Shown(doc, s, t.Mid(s, l)));
         });
-        doc->PickFont(dc, depth, relsize, stylebits);
+        dc.PickFont(depth, relsize, stylebits);
         return total;
     }
 
@@ -545,7 +540,7 @@ struct Text {
                 x = RangeWidth(doc, dc, depth, start, static_cast<int>(curl.Len()));
                 y = lm.height;
             } else {
-                dc.GetTextExtent(curl, &x, &y);
+                dc.TextExtent(curl, x, y);
             }
             sx = max(x, sx);
             sy += y;
@@ -676,12 +671,12 @@ struct Text {
         }
         auto x = 0;
         for (auto &p : pieces) {
-            doc->PickFont(dc, depth, relsize, p.stylebits);
-            dc.GetTextExtent(BidiPieceText(p), &p.w, nullptr);
+            dc.PickFont(depth, relsize, p.stylebits);
+            p.w = dc.TextWidth(BidiPieceText(p));
             p.x = x;
             x += p.w;
         }
-        doc->PickFont(dc, depth, relsize, stylebits);
+        dc.PickFont(depth, relsize, stylebits);
         return x;
     }
 
@@ -698,17 +693,16 @@ struct Text {
         if (pos >= p.end()) {
             w = p.w;
         } else if (pos > p.start) {
-            doc->PickFont(dc, depth, relsize, p.stylebits);
+            dc.PickFont(depth, relsize, p.stylebits);
             auto next = pos;
             while (next < p.end() && bidi::Classify(t[next].GetValue()) == bidi::NSM) { next++; }
             if (p.rtl && next < p.end() && bidi::JoinsToPrevious(t[next].GetValue())) {
                 const wxString tatweel(wxUniChar(0x0640));
-                auto tw = 0;
-                dc.GetTextExtent(t.Mid(p.start, pos - p.start) + tatweel, &w, nullptr);
-                dc.GetTextExtent(tatweel, &tw, nullptr);
-                w = std::clamp(w - tw, 0, p.w);
+                w = std::clamp(
+                    dc.TextWidth(t.Mid(p.start, pos - p.start) + tatweel) - dc.TextWidth(tatweel),
+                    0, p.w);
             } else {
-                dc.GetTextExtent(t.Mid(p.start, pos - p.start), &w, nullptr);
+                w = dc.TextWidth(t.Mid(p.start, pos - p.start));
             }
         }
         return p.rtl ? p.x + p.w - w : p.x + w;
@@ -731,7 +725,7 @@ struct Text {
                 break;
             }
         }
-        doc->PickFont(dc, depth, relsize, stylebits);
+        dc.PickFont(depth, relsize, stylebits);
         return x;
     }
 
@@ -852,43 +846,50 @@ struct Text {
     // shape when zoomed in, and a unit is a whole point there, so it is drawn in tenths of those
     // (wxSVGFileDC writes the scale with two decimals).
     template<typename DC>
-    void DrawCheckBox(Document *doc, DC &dc, int x, int y, int w, int rh, const wxColour &fg,
-                      const wxColour &bg) const {
-        const auto light = fg.GetLuminance() > 0.5;
+    void DrawCheckBox(Document *doc, DC &dc, int x, int y, int w, int rh, uint fg, uint bg) const {
+        // Its luminance, as wxColour::GetLuminance().
+        const auto light =
+            (0.299 * (fg & 0xFF) + 0.587 * ((fg >> 8) & 0xFF) + 0.114 * ((fg >> 16) & 0xFF)) /
+                255.0 >
+            0.5;
         // A PDF shows an em space instead of the character, see Shown().
         if (!doc->while_exporting_pdf) {
-            dc.SetPen(*wxTRANSPARENT_PEN);
-            dc.SetBrush(wxBrush(bg));
-            dc.DrawRectangle(x, y, w, rh + 1);
+            dc.NoPen();
+            dc.Brush(bg);
+            dc.Rect(x, y, w, rh + 1);
         }
         const auto circle = CheckBoxCircle(x, y, w, rh);
-        const auto units = doc->while_exporting_pdf || is_same_v<DC, wxSVGFileDC> ? 10 : 1;
+        const auto units = doc->while_exporting_pdf || DC::svg ? 10 : 1;
         auto scalex = 1.0;
         auto scaley = 1.0;
         if (units != 1) {
-            dc.GetUserScale(&scalex, &scaley);
-            dc.SetUserScale(scalex / units, scaley / units);
+            dc.GetScale(scalex, scaley);
+            dc.SetScale(scalex / units, scaley / units);
         }
         auto s = circle.width * units;
         auto sx = circle.x * units;
         auto sy = circle.y * units;
-        dc.SetPen(wxPen(fg, max(1, s / 9)));
-        dc.SetBrush(CheckBox() == 2 ? wxBrush(fg) : *wxTRANSPARENT_BRUSH);
+        dc.Pen(fg, max(1, s / 9));
+        if (CheckBox() == 2) {
+            dc.Brush(fg);
+        } else {
+            dc.NoBrush();
+        }
         // wxPdfDC draws an ellipse with 8 curves and a rounded rectangle with 4, which look the
         // same and are faster to write.
         if (doc->while_exporting_pdf) {
-            dc.DrawRoundedRectangle(sx, sy, s, s, s / 2);
+            dc.RoundedRect(sx, sy, s, s, s / 2);
         } else {
-            dc.DrawEllipse(sx, sy, s, s);
+            dc.Ellipse(sx, sy, s, s);
         }
         if (CheckBox() == 2) {
             wxPoint tick[] = {{sx + s * 3 / 10, sy + s / 2},
                               {sx + s * 9 / 20, sy + s * 13 / 20},
                               {sx + s * 7 / 10, sy + s * 7 / 20}};
-            dc.SetPen(wxPen(light ? *wxBLACK : *wxWHITE, max(1, s / 6)));
-            dc.DrawLines(3, tick);
+            dc.Pen(light ? 0x000000 : 0xFFFFFF, max(1, s / 6));
+            dc.Lines(3, tick);
         }
-        if (units != 1) { dc.SetUserScale(scalex, scaley); }
+        if (units != 1) { dc.SetScale(scalex, scaley); }
     }
 
     template<typename DC>
@@ -899,20 +900,20 @@ struct Text {
         if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(doc), ixs, iys); }
 
         if (ixs != 0 && iys != 0) {
-            treesheets::System::ImageDraw(DisplayImage(doc), dc, bx + 1 + g_margin_extra,
-                                          by + (cell->tys - iys) / 2 + g_margin_extra,
-                                          (cell->grid && cell->grid->folded) ? nullptr : image);
+            dc.Bitmap(DisplayImage(doc), bx + 1 + g_margin_extra,
+                      by + (cell->tys - iys) / 2 + g_margin_extra,
+                      (cell->grid && cell->grid->folded) ? nullptr : image);
             ixs += 2;
             iys += 2;
         }
 
         if (t.empty()) { return iys; }
 
-        doc->PickFont(dc, depth, relsize, stylebits);
+        dc.PickFont(depth, relsize, stylebits);
 
         auto rich = !cell->tiny && Rich();
         auto lm = rich ? GetLineMetrics(doc, dc, depth) : LineMetrics();
-        auto h = cell->tiny ? 1 : (rich ? lm.height : doc->CharHeight(dc));
+        auto h = cell->tiny ? 1 : (rich ? lm.height : dc.CharHeight());
         leftoffset = h;
         auto i = 0;
         auto lines = 0;
@@ -921,30 +922,23 @@ struct Text {
         auto align = cell->tiny ? TEXTALIGN_LEFT : cell->TextAlign();
         auto bd = GetBidi();
         std::vector<BidiPiece> pieces;
-        auto setforeground = [&](bool hascolor, uint color) {
-            if (searchfound) {
-                dc.SetTextForeground(wxColour(sys->searchcolor));
-            } else if (filtered) {
-                dc.SetTextForeground(*wxLIGHT_GREY);
-            } else if (istag) {
-                dc.SetTextForeground(LightColor(doc->tags[t].second));
-            } else if (hascolor) {
-                dc.SetTextForeground(LightColor(color));
-            } else if (cell->textcolor != 0U) {
-                dc.SetTextForeground(LightColor(cell->textcolor));
-            } else {
-                dc.SetTextForeground(sys->rubberbandcolor);
-            }
+        auto foreground = [&](bool hascolor, uint color) -> uint {
+            if (searchfound) { return sys->searchcolor; }
+            if (filtered) { return 0xC0C0C0; }
+            if (istag) { return LightColor(doc->tags[t].second); }
+            if (hascolor) { return LightColor(color); }
+            if (cell->textcolor != 0U) { return LightColor(cell->textcolor); }
+            return sys->rubberbandcolor;
         };
         if (cell->tiny) {
             if (searchfound) {
-                dc.SetPen(wxPen(wxColour(sys->searchcolor)));
+                dc.Pen(sys->searchcolor);
             } else if (filtered) {
-                dc.SetPen(*wxLIGHT_GREY_PEN);
+                dc.Pen(0xC0C0C0);
             } else if (istag) {
-                dc.SetPen(wxPen(LightColor(doc->tags[t].second)));
+                dc.Pen(LightColor(doc->tags[t].second));
             } else {
-                dc.SetPen(sys->pen_tinytext);
+                dc.Pen(0x808080);
             }
         }
         for (;;) {
@@ -953,15 +947,15 @@ struct Text {
             if (curl.IsEmpty()) { break; }
             if (cell->tiny) {
                 if (sys->fastrender) {
-                    dc.DrawLine(bx + ixs, by + lines * h, bx + ixs + static_cast<int>(curl.Len()),
-                                by + lines * h);
+                    dc.Line(bx + ixs, by + lines * h, bx + ixs + static_cast<int>(curl.Len()),
+                            by + lines * h);
                 } else {
                     auto word = 0;
                     loop(p, static_cast<int>(curl.Len()) + 1) {
                         if (static_cast<int>(curl.Len()) <= p || curl[p] == ' ') {
                             if (word != 0) {
-                                dc.DrawLine(bx + p - word + ixs, by + lines * h, bx + p,
-                                            by + lines * h);
+                                dc.Line(bx + p - word + ixs, by + lines * h, bx + p,
+                                        by + lines * h);
                             }
                             word = 0;
                         } else {
@@ -978,13 +972,13 @@ struct Text {
                     if (p.blank && (p.stylebits & (STYLE_UNDERLINE | STYLE_STRIKETHRU)) == 0) {
                         continue;
                     }
-                    doc->PickFont(dc, depth, relsize, p.stylebits);
-                    setforeground(p.hascolor, p.color);
-                    auto dy = rich ? lm.ascent - dc.GetFontMetrics().ascent : 0;
-                    DrawText(dc, BidiPieceText(p), x + p.x, ty + dy);
+                    dc.PickFont(depth, relsize, p.stylebits);
+                    dc.TextColor(foreground(p.hascolor, p.color));
+                    auto dy = rich ? lm.ascent - dc.Ascent() : 0;
+                    dc.Text(BidiPieceText(p), x + p.x, ty + dy);
                 }
-                doc->PickFont(dc, depth, relsize, stylebits);
-                dc.SetTextForeground(sys->rubberbandcolor);
+                dc.PickFont(depth, relsize, stylebits);
+                dc.TextColor(sys->rubberbandcolor);
             } else if (rich) {
                 auto x = bx + 2 + ixs + g_margin_extra;
                 if (align != TEXTALIGN_LEFT) {
@@ -994,29 +988,23 @@ struct Text {
                 auto ty = by + lines * h + g_margin_extra;
                 DrawnSegments(start, static_cast<int>(curl.Len()),
                               [&](int s, int l, int sb, bool hascolor, uint color) {
-                                  doc->PickFont(dc, depth, relsize, sb);
-                                  setforeground(hascolor, color);
+                                  dc.PickFont(depth, relsize, sb);
+                                  dc.TextColor(foreground(hascolor, color));
                                   auto str = Shown(doc, s, t.Mid(s, l));
-                                  auto w = 0;
-                                  dc.GetTextExtent(str, &w, nullptr);
-                                  DrawText(dc, str, x, ty + lm.ascent - dc.GetFontMetrics().ascent);
-                                  x += w;
+                                  dc.Text(str, x, ty + lm.ascent - dc.Ascent());
+                                  x += dc.TextWidth(str);
                               });
-                doc->PickFont(dc, depth, relsize, stylebits);
-                dc.SetTextForeground(sys->rubberbandcolor);
+                dc.PickFont(depth, relsize, stylebits);
+                dc.TextColor(sys->rubberbandcolor);
             } else {
                 // The default color is set already, and stays so for the next cell.
                 auto colored = searchfound || filtered || istag || cell->textcolor != 0U;
-                if (colored) { setforeground(false, 0); }
+                if (colored) { dc.TextColor(foreground(false, 0)); }
                 auto tx = bx + 2 + ixs;
-                if (align != TEXTALIGN_LEFT) {
-                    auto w = 0;
-                    dc.GetTextExtent(curl, &w, nullptr);
-                    tx += AlignOffset(align, w, ixs);
-                }
+                if (align != TEXTALIGN_LEFT) { tx += AlignOffset(align, dc.TextWidth(curl), ixs); }
                 auto ty = by + lines * h;
-                DrawText(dc, curl, tx + g_margin_extra, ty + g_margin_extra);
-                if (colored) { dc.SetTextForeground(sys->rubberbandcolor); }
+                dc.Text(curl, tx + g_margin_extra, ty + g_margin_extra);
+                if (colored) { dc.TextColor(sys->rubberbandcolor); }
             }
             lines++;
         }
@@ -1025,10 +1013,9 @@ struct Text {
         if (CheckBox() != 0 && !cell->tiny) {
             // In the color of the checkbox character, which a selection of it can give it.
             const auto *r = runs.At(0);
-            setforeground(r != nullptr && r->hascolor, r != nullptr ? r->color : 0);
-            const auto fg = dc.GetTextForeground();
-            const auto bg = dc.GetTextBackground();
-            dc.SetTextForeground(sys->rubberbandcolor);
+            const auto fg = foreground(r != nullptr && r->hascolor, r != nullptr ? r->color : 0);
+            const auto bg = dc.TextBackground();
+            dc.TextColor(sys->rubberbandcolor);
             auto dx = bx - cell->GetX(doc);
             auto dy = by - cell->ycenteroff - cell->GetY(doc);
             ForEachRangeRect(doc, dc, 0, 1, maxcolwidth, [&](int x, int y, int w, int rh) {
@@ -1047,7 +1034,8 @@ struct Text {
         return max(lines * h, iys);
     }
 
-    void FindCursor(Document *doc, int bx, int by, wxReadOnlyDC &dc, Selection &s, int maxcolwidth) const {
+    template<typename DC>
+    void FindCursor(Document *doc, int bx, int by, DC &dc, Selection &s, int maxcolwidth) const {
         bx -= g_margin_extra;
         by -= g_margin_extra;
 
@@ -1057,11 +1045,11 @@ struct Text {
         if (ixs != 0) { ixs += 2; }
 
         auto depth = cell->Depth() - static_cast<int>(doc->drawpath.size());
-        doc->PickFont(dc, depth, relsize, stylebits);
+        dc.PickFont(depth, relsize, stylebits);
 
         auto i = 0;
         auto linestart = 0;
-        auto line = by / (Rich() ? GetLineMetrics(doc, dc, depth).height : doc->CharHeight(dc));
+        auto line = by / (Rich() ? GetLineMetrics(doc, dc, depth).height : dc.CharHeight());
         wxString ls;
 
         loop(l, line + 1) {
@@ -1085,7 +1073,7 @@ struct Text {
                     }
                 }
             }
-            doc->PickFont(dc, depth, relsize, stylebits);
+            dc.PickFont(depth, relsize, stylebits);
             s.cursorend = s.cursor;
             return;
         }
@@ -1096,12 +1084,8 @@ struct Text {
         }
 
         for (;;) {
-            auto x = 0;
-            if (!Rich()) {
-                dc.GetTextExtent(ls, &x, nullptr);
-            } else {
-                x = RangeWidth(doc, dc, depth, linestart, static_cast<int>(ls.Len()));
-            }
+            auto x = !Rich() ? dc.TextWidth(ls)
+                             : RangeWidth(doc, dc, depth, linestart, static_cast<int>(ls.Len()));
             // FIXME: can we do this more intelligently?
             if (x <= bx - ixs + 2 || x == 0) { break; }
             ls.Truncate(ls.Len() - 1);
@@ -1142,8 +1126,8 @@ struct Text {
         if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(doc), ixs, iys); }
         if (ixs != 0) { ixs += 2; }
         auto depth = cell->Depth() - static_cast<int>(doc->drawpath.size());
-        doc->PickFont(dc, depth, relsize, stylebits);
-        auto h = Rich() ? GetLineMetrics(doc, dc, depth).height : doc->CharHeight(dc);
+        dc.PickFont(depth, relsize, stylebits);
+        auto h = Rich() ? GetLineMetrics(doc, dc, depth).height : dc.CharHeight();
         auto align = cell->TextAlign();
         auto bd = GetBidi();
         std::vector<BidiPiece> pieces;
@@ -1173,7 +1157,7 @@ struct Text {
                         spans.emplace_back(x1, x2);
                     }
                 }
-                doc->PickFont(dc, depth, relsize, stylebits);
+                dc.PickFont(depth, relsize, stylebits);
                 for (auto [x1, x2] : spans) { f(linex + x1, y, x2 - x1, h - 1); }
             } else if (from <= end && to >= start) {
                 auto x2 = RangeWidth(doc, dc, depth, start, min(to, end) - start);
@@ -1198,8 +1182,8 @@ struct Text {
         if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(doc), ixs, iys); }
         if (ixs != 0) { ixs += 2; }
         auto depth = cell->Depth() - static_cast<int>(doc->drawpath.size());
-        doc->PickFont(dc, depth, relsize, stylebits);
-        auto h = Rich() ? GetLineMetrics(doc, dc, depth).height : doc->CharHeight(dc);
+        dc.PickFont(depth, relsize, stylebits);
+        auto h = Rich() ? GetLineMetrics(doc, dc, depth).height : dc.CharHeight();
         auto align = cell->TextAlign();
         auto lineoffset = [&](int start, int len) {
             if (align == TEXTALIGN_LEFT) { return 0; }
@@ -1212,7 +1196,7 @@ struct Text {
             // isn't worth caching.
             ForEachRangeRect(doc, dc, s.cursor, s.cursorend, maxcolwidth,
                              [&](int x, int y, int w, int rh) {
-                                 DrawRectangle(dc, color, x, y, w, rh, true);
+                                 dc.FillRect(LightColor(color), x, y, w, rh, true);
                                  HintIMELocation(doc, x, y, rh, stylebits);
                              });
             return;
@@ -1274,7 +1258,7 @@ struct Text {
         if (cc.found) {
             int startx = cell->GetX(doc) + cc.localdx;
             int starty = cell->GetY(doc) + cc.line * h + 1 + cell->ycenteroff + g_margin_extra;
-            DrawRectangle(dc, color, startx, starty, 2, h - 2);
+            dc.FillRect(LightColor(color), startx, starty, 2, h - 2);
             HintIMELocation(doc, startx, starty, h - 2, stylebits);
         }
     }

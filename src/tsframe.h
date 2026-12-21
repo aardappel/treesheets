@@ -1885,7 +1885,7 @@ struct TSFrame : wxFrame {
                 break;
             case A_INVERTRENDER:
                 Toggle("followdarkmode", sys->followdarkmode);
-                sys->UpdatePens();
+                sys->UpdateColors();
                 Refresh();
                 break;
             case A_FULLSCREEN:
@@ -2237,7 +2237,7 @@ struct TSFrame : wxFrame {
     }
 
     void OnSysColourChanged(wxSysColourChangedEvent &se) {
-        sys->UpdatePens();
+        sys->UpdateColors();
         UpdateToolbarIcons();
         se.Skip();
     }

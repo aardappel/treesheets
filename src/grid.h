@@ -296,7 +296,7 @@ struct Grid {
                             LineSpan(by + yoff + view_grid_outer_spacing - ldelta,
                                      by + maxy + g_line_width + view_margin + ldelta, doc->scrolly,
                                      doc->maxy);
-                        loop(line, g_line_width) dc.DrawLine(xl + line, top, xl + line, bottom);
+                        loop(line, g_line_width) dc.Line(xl + line, top, xl + line, bottom);
                     }
                 }
                 for (int y = ldelta; y <= ys - ldelta; y++) {
@@ -305,27 +305,20 @@ struct Grid {
                         auto [left, right] =
                             LineSpan(bx + xoff + view_grid_outer_spacing + g_line_width - ldelta,
                                      bx + maxx + view_margin + ldelta, doc->scrollx, doc->maxx);
-                        loop(line, g_line_width) dc.DrawLine(left, yl + line, right, yl + line);
+                        loop(line, g_line_width) dc.Line(left, yl + line, right, yl + line);
                     }
                 }
             };
             bool dashed = !sys->fastrender && view_grid_outer_spacing != 0;
             if (dashed && cell->cellcolor != 0xFFFFFF) {
-                dc.SetPen(wxPen(LightColor(0xFFFFFF)));
+                dc.Pen(LightColor(0xFFFFFF));
                 drawlines();
             }
             // dotted lines result in very expensive drawline calls
-            if (sys->innerbordercolor) {
-                wxPen borderpen {LightColor(bordercolor)};
-                if (dashed) {
-                    static const wxDash glpattern[] = {1, 3};
-                    borderpen.SetDashes(2, glpattern);
-                    borderpen.SetStyle(wxPENSTYLE_USER_DASH);
-                }
-                dc.SetPen(borderpen);
-            } else {
-                dc.SetPen(dashed ? sys->pen_gridlines : sys->pen_tinygridlines);
-            }
+            dc.Pen(LightColor(sys->innerbordercolor ? bordercolor
+                              : dashed              ? 0xe5b7b0
+                                                    : 0xf2dcd8),
+                   1, dashed ? LINES_DOTTED : LINES_SOLID);
             drawlines();
         }
 
@@ -337,7 +330,7 @@ struct Grid {
             int srcx = bx + (cell->verticaltextandgrid ? 8 : cell->txs + 4) + g_margin_extra;
             int destyfirst = -1;
             int destylast = -1;
-            dc.SetPen(*wxGREY_PEN);
+            dc.Pen(0x808080);
             foreachcelly(c) if (c->HasContent() && !c->tiny) {
                 int desty = c->ycenteroff + by + c->oy + c->tys / 2 + g_margin_extra;
                 int destx = bx + c->ox - 2 + g_margin_extra;
@@ -346,29 +339,27 @@ struct Grid {
                 if (abs(srcy - desty) < arcsize && !cell->verticaltextandgrid) {
                     if (destyfirst < 0) { destyfirst = desty; }
                     destylast = desty;
-                    if (visible) { dc.DrawLine(srcx, desty, destx, desty); }
+                    if (visible) { dc.Line(srcx, desty, destx, desty); }
                 } else {
                     if (desty < srcy) {
                         if (destyfirst < 0) { destyfirst = desty + arcsize; }
                         destylast = desty + arcsize;
-                        if (visible) { dc.DrawBitmap(sys->frame->line_nw, srcx, desty, true); }
+                        if (visible) { dc.Bend(srcx, desty, true); }
                     } else {
                         destylast = desty - arcsize;
-                        if (visible) {
-                            dc.DrawBitmap(sys->frame->line_sw, srcx, desty - arcsize, true);
-                        }
+                        if (visible) { dc.Bend(srcx, desty - arcsize, false); }
                         desty--;
                     }
-                    if (visible) { dc.DrawLine(srcx + arcsize, desty, destx, desty); }
+                    if (visible) { dc.Line(srcx + arcsize, desty, destx, desty); }
                 }
             }
             if (cell->verticaltextandgrid) {
-                if (destylast > 0) { dc.DrawLine(srcx, srcy, srcx, destylast); }
+                if (destylast > 0) { dc.Line(srcx, srcy, srcx, destylast); }
             } else {
                 if (destyfirst >= 0 && destylast >= 0 && destyfirst < destylast) {
                     destyfirst = min(destyfirst, srcy);
                     destylast = max(destylast, srcy);
-                    dc.DrawLine(srcx, destyfirst, srcx, destylast);
+                    dc.Line(srcx, destyfirst, srcx, destylast);
                 }
             }
         }
@@ -381,8 +372,8 @@ struct Grid {
             if (!wxRect(r).Deflate(1 + sys->roundness / 3)
                      .Contains(wxRect(doc->scrollx, doc->scrolly, doc->maxx - doc->scrollx,
                                       doc->maxy - doc->scrolly))) {
-                DrawRoundedOutlines(dc, LightColor(bordercolor), r.x, r.y, r.width, r.height,
-                                    sys->roundness, view_grid_outer_spacing - 1);
+                dc.RoundedOutlines(LightColor(bordercolor), r.x, r.y, r.width, r.height,
+                                   sys->roundness, view_grid_outer_spacing - 1);
             }
         }
     }
@@ -537,22 +528,22 @@ struct Grid {
 
     // Draws it dashed, only where it's in view, as it may run far beyond it.
     template<typename DC> static void DrawInsertLine(Document *doc, DC &dc, const wxRect &r) {
-        dc.SetPen(sys->pen_thinselect);
+        dc.Pen(0xC0C0C0, 1, LINES_DASHED);
         if (r.height > r.width) {
             loop(line, r.width)
-                dc.DrawLine(r.x + line, max(r.y, doc->scrolly), r.x + line,
-                            min(r.y + r.height, doc->maxy));
+                dc.Line(r.x + line, max(r.y, doc->scrolly), r.x + line,
+                        min(r.y + r.height, doc->maxy));
         } else {
             loop(line, r.height)
-                dc.DrawLine(max(r.x, doc->scrollx), r.y + line, min(r.x + r.width, doc->maxx),
-                            r.y + line);
+                dc.Line(max(r.x, doc->scrollx), r.y + line, min(r.x + r.width, doc->maxx),
+                        r.y + line);
         }
     }
 
     template<typename DC> void DrawInsert(Document *doc, DC &dc, Selection &sel, uint colour) {
         DrawInsertLine(doc, dc, InsertLine(doc, sel));
         auto r = InsertRect(doc, sel);
-        DrawRectangle(dc, colour, r.x, r.y, r.width, r.height);
+        dc.FillRect(LightColor(colour), r.x, r.y, r.width, r.height);
     }
 
     wxRect GetRect(Document *doc, const Selection &sel, bool minimal = false) {
@@ -597,24 +588,24 @@ struct Grid {
         if (sel.Thin()) {
             DrawInsert(doc, dc, sel, 0);
         } else {
-            dc.SetBrush(sys->brush_rubberband);
-            dc.SetPen(sys->pen_rubberband);
+            dc.Brush(sys->rubberbandcolor);
+            dc.Pen(sys->rubberbandcolor);
             wxRect g = GetRect(doc, sel);
             int lw = g_line_width;
             int te = static_cast<int>(sel.TextEdit());
             int knob = static_cast<int>(primary);
-            dc.DrawRectangle(g.x - 1 - lw, g.y - 1 - lw, g.width + 2 + 2 * lw, 2 + lw - te);
-            dc.DrawRectangle(g.x - 1 - lw, g.y - 1 + g.height + te,
-                             g.width + 2 + 2 * lw - 5 * knob, 2 + lw - te);
+            dc.Rect(g.x - 1 - lw, g.y - 1 - lw, g.width + 2 + 2 * lw, 2 + lw - te);
+            dc.Rect(g.x - 1 - lw, g.y - 1 + g.height + te, g.width + 2 + 2 * lw - 5 * knob,
+                    2 + lw - te);
 
-            dc.DrawRectangle(g.x - 1 - lw, g.y + 1 - te, 2 + lw - te, g.height - 2 + 2 * te);
-            dc.DrawRectangle(g.x - 1 + g.width + te, g.y + 1 - te, 2 + lw - te,
-                             g.height - 2 + 2 * te - (2 + te) * knob);
+            dc.Rect(g.x - 1 - lw, g.y + 1 - te, 2 + lw - te, g.height - 2 + 2 * te);
+            dc.Rect(g.x - 1 + g.width + te, g.y + 1 - te, 2 + lw - te,
+                    g.height - 2 + 2 * te - (2 + te) * knob);
 
             if (primary) {
-                dc.DrawRectangle(g.x + g.width, g.y + g.height - 2, lw + 2, lw + 4);
-                dc.DrawRectangle(g.x + g.width - lw - 1, g.y + g.height - 2 + 2 * te, lw + 1,
-                                 lw + 4 - 2 * te);
+                dc.Rect(g.x + g.width, g.y + g.height - 2, lw + 2, lw + 4);
+                dc.Rect(g.x + g.width - lw - 1, g.y + g.height - 2 + 2 * te, lw + 1,
+                        lw + 4 - 2 * te);
             }
             if (sel.TextEdit()) {
                 DrawCursor(doc, dc, sel, true, sys->cursorcolor);
