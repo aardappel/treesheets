@@ -1,6 +1,7 @@
-// A point and a rectangle in document coordinates for the cells, which can't use wxPoint and
-// wxRect, as those are part of the GUI. They work as wxPoint and wxRect do, and convert to and
-// from them in the GUI.
+// What the cells draw with, apart from the GUI (see Painter).
+
+// A point and a rectangle in document coordinates, which work as wxPoint and wxRect (part of the
+// GUI) do, and convert to and from them in the GUI.
 struct Point {
     int x {0};
     int y {0};
@@ -63,3 +64,11 @@ struct Rect {
         return {x1, y1, max(x + width, r.x + r.width) - x1, max(y + height, r.y + r.height) - y1};
     }
 };
+
+enum { LINES_SOLID, LINES_DOTTED, LINES_DASHED };
+
+// A color 0xBBGGRR as 0xRRGGBB, and back.
+static uint SwapColor(uint c) { return ((c & 0xFF) << 16) | (c & 0xFF00) | ((c & 0xFF0000) >> 16); }
+
+// A color as drawn, in the light or dark colors of the view.
+static uint LightColor(uint color) { return color ^ sys->colormask; }

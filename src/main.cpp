@@ -42,8 +42,8 @@ static const std::array<uint, 42> celltextcolors = {
     0x808000, 0xFFFF00, 0xFFFF80, 0xFFFFC0, 0xE0E0C0,
 };
 
-static const std::map<char, pair<wxBitmapType, wxString>> imagetypes = {
-    {'I', {wxBITMAP_TYPE_PNG, "image/png"}}, {'J', {wxBITMAP_TYPE_JPEG, "image/jpeg"}}};
+static const std::map<char, wxBitmapType> imagetypes = {{'I', wxBITMAP_TYPE_PNG},
+                                                        {'J', wxBITMAP_TYPE_JPEG}};
 
 static auto g_deftextsize_default = 12;
 static auto g_deftextsize = g_deftextsize_default;
@@ -402,7 +402,7 @@ struct treesheets {
         #include "treesheets_impl.h"
     #endif
 
-    #include "geometry.h"
+    #include "drawing.h"
     #include "image.h"
     #include "text.h"
     #include "cell.h"

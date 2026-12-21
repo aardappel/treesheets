@@ -223,10 +223,6 @@ template<typename DC> static void DrawText(DC &dc, const wxString &text, int x, 
     }
 }
 
-static uint SwapColor(uint c) { return ((c & 0xFF) << 16) | (c & 0xFF00) | ((c & 0xFF0000) >> 16); }
-
-enum { LINES_SOLID, LINES_DOTTED, LINES_DASHED };
-
 // What the cells (Cell, Grid, Text) draw and measure with, in their own terms rather than wx's:
 // colors as drawn (LightColor() already applied), and int coordinates. Lines, shapes and text use
 // the pen, brush, text color and font set last. It wraps a wx DC of the type D, so what depends
@@ -317,6 +313,8 @@ template<typename D> struct Painter {
         treesheets::System::ImageDraw(Picture(image, foldsize), dc, x, y,
                                       foldsize != 0 ? nullptr : image);
     }
+    // Where text is typed, for the input method: the text cursor or the selected range.
+    void HintIME(int x, int y, int h, int stylebits) { HintIMELocation(doc, x, y, h, stylebits); }
     // The bend at x, y where the line from a cell goes up (or down) and turns right to a child.
     void Bend(int x, int y, bool up) {
         dc.DrawBitmap(up ? sys->frame->line_nw : sys->frame->line_sw, x, y, true);
@@ -607,8 +605,6 @@ struct ColorsDialog : wxDialog {
         }
     }
 };
-
-static uint LightColor(uint color) { return color ^ sys->colormask; }
 
 static const EmbeddedFile *FindEmbeddedFile(std::span<const EmbeddedFile> files,
                                              const wxString &name) {

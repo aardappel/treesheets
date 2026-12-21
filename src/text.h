@@ -257,7 +257,7 @@ struct Text {
         }
         if (format == A_EXPTEXT && image != nullptr) str.Append(" ");
         if (format == A_EXPHTMLTI && image != nullptr) {
-            str.Prepend("<img src=\"data:" + imagetypes.at(image->type).second + ";base64," +
+            str.Prepend("<img src=\"data:" + image->MimeType() + ";base64," +
                         wxBase64Encode(image->data.data(), image->data.size()) + "\" />");
         } else if (format == A_EXPHTMLTE && image != nullptr) {
             wxString relsize = wxString::Format(
@@ -1196,7 +1196,7 @@ struct Text {
             ForEachRangeRect(doc, dc, s.cursor, s.cursorend, maxcolwidth,
                              [&](int x, int y, int w, int rh) {
                                  dc.FillRect(LightColor(color), x, y, w, rh, true);
-                                 HintIMELocation(doc, x, y, rh, stylebits);
+                                 dc.HintIME(x, y, rh, stylebits);
                              });
             return;
         }
@@ -1258,7 +1258,7 @@ struct Text {
             int startx = cell->GetX(doc) + cc.localdx;
             int starty = cell->GetY(doc) + cc.line * h + 1 + cell->ycenteroff + g_margin_extra;
             dc.FillRect(LightColor(color), startx, starty, 2, h - 2);
-            HintIMELocation(doc, startx, starty, h - 2, stylebits);
+            dc.HintIME(startx, starty, h - 2, stylebits);
         }
     }
 

@@ -606,7 +606,7 @@ struct Grid {
             if (sel.TextEdit()) {
                 DrawCursor(doc, dc, sel, true, sys->cursorcolor);
             } else if (primary) {
-                HintIMELocation(doc, g.x, g.y, g_deftextsize * 1.333, 0);
+                dc.HintIME(g.x, g.y, g_deftextsize * 1.333, 0);
             }
         }
     }

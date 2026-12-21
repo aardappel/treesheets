@@ -1186,7 +1186,7 @@ struct Document {
                 if (c != nullptr && !c->text.t && c->text.image != nullptr) {
                     auto *image = c->text.image;
                     if (!image->data.empty()) {
-                        auto &it = imagetypes.at(image->type).first;
+                        auto &it = imagetypes.at(image->type);
                         auto bitmap = ConvertBufferToWxBitmap(image->data, it);
                         dragdata.Add(new wxBitmapDataObject(bitmap));
                     }
@@ -1233,7 +1233,7 @@ struct Document {
                 }
                 if (c != nullptr && !c->text.t && c->text.image != nullptr) {
                     auto *image = c->text.image;
-                    auto &it = imagetypes.at(image->type).first;
+                    auto &it = imagetypes.at(image->type);
                     auto bitmap = ConvertBufferToWxBitmap(image->data, it);
                     auto *bmpobj = new wxBitmapDataObject(bitmap);
                     clipboarddata->Add(bmpobj);
@@ -3683,7 +3683,7 @@ struct Document {
                     auto scale = action == A_IMAGESCW
                                      ? static_cast<double>(v) / image.pixel_width
                                      : v / 100.0;
-                    auto &it = imagetypes.at(image.type).first;
+                    auto &it = imagetypes.at(image.type);
                     auto im = ConvertBufferToWxImage(image.data, it);
                     im.Rescale(std::max(1, static_cast<int>(im.GetWidth() * scale)),
                                std::max(1, static_cast<int>(im.GetHeight() * scale)));
@@ -3739,7 +3739,7 @@ struct Document {
                 loopallcellssel(c, true) if (auto *image = c->text.image) {
                     if (!wxTheClipboard->Open()) { return wxEmptyString; }
                     wxTheClipboard->SetData(new wxBitmapDataObject(
-                        ConvertBufferToWxBitmap(image->data, imagetypes.at(image->type).first)));
+                        ConvertBufferToWxBitmap(image->data, imagetypes.at(image->type))));
                     wxTheClipboard->Close();
                     return _("Bitmap copied to clipboard");
                 }
@@ -3755,8 +3755,8 @@ struct Document {
                     return NewImage(
                         image.display_scale,
                         ConvertWxImageToBuffer(
-                            ConvertBufferToWxImage(image.data, imagetypes.at(image.type).first),
-                            imagetypes.at(newtype).first),
+                            ConvertBufferToWxImage(image.data, imagetypes.at(image.type)),
+                            imagetypes.at(newtype)),
                         newtype);
                 });
                 if (!converted) { return _("No image found to convert"); }

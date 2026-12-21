@@ -28,4 +28,6 @@ struct Image {
             default: return ".png";
         }
     }
+
+    wxString MimeType() const { return type == 'J' ? "image/jpeg" : "image/png"; }
 };

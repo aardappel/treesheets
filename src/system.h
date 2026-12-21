@@ -934,7 +934,7 @@ struct System {
     wxBitmap &Display(Image &image) {
         auto &ib = imagebitmaps[{image.hash, image.type, image.display_scale}];
         if (!ib.bm.IsOk()) {
-            auto bm = ConvertBufferToWxBitmap(image.data, imagetypes.at(image.type).first);
+            auto bm = ConvertBufferToWxBitmap(image.data, imagetypes.at(image.type));
             ib.pixelwidth = bm.GetWidth();
 #ifndef __WXMSW__
             ib.bm = bm;
@@ -986,7 +986,7 @@ struct System {
                 // pixels again to avoid blurry images in the PDF.
                 if (image != nullptr) {
                     auto original =
-                        ConvertBufferToWxBitmap(image->data, imagetypes.at(image->type).first);
+                        ConvertBufferToWxBitmap(image->data, imagetypes.at(image->type));
                     if (original.IsOk()) {
                         const double f = static_cast<double>(original.GetWidth()) /
                                          std::max(1, bm->GetWidth());
