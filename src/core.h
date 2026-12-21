@@ -34,7 +34,7 @@ struct Core : Sheet {
 
     struct Painter {
         Core *doc;
-        static constexpr bool svg = false;
+        static constexpr bool svg = true;  // likewise shown at any size, see DrawCheckBox()
         int left, top, right, bottom;
         uint textbackground {0xFFFFFF};
         double scalex {1}, scaley {1};
