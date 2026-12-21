@@ -140,3 +140,6 @@ TS_API const char *ts_action(Core *doc, const char *name) {
 TS_API void ts_zoom(Core *doc, int dir) { doc->Zoom(dir); }
 
 TS_API int ts_modified(Core *doc) { return doc->modified; }
+
+// Whether text is edited, rather than cells selected.
+TS_API int ts_editing(Core *doc) { return doc->selected.TextEdit(); }

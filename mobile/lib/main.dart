@@ -48,6 +48,7 @@ class _SheetPageState extends State<SheetPage> {
   Int32List ops = Int32List(0);
   final input = TextEditingController(text: _sentinel);
   final inputfocus = FocusNode();
+  var _keyboard = false;
   final view = TransformationController();
   var viewport = Size.zero;
 
@@ -150,6 +151,12 @@ class _SheetPageState extends State<SheetPage> {
 
   void _redraw([String status = '']) {
     setState(() => ops = sheet.render(Offset.zero & sheet.size));
+    // On phones and tablets, the keyboard on the screen shows while text is edited.
+    if (!_desktop && sheet.editing != _keyboard) {
+      _keyboard = sheet.editing;
+      if (_keyboard) inputfocus.requestFocus();
+      SystemChannels.textInput.invokeMethod(_keyboard ? 'TextInput.show' : 'TextInput.hide');
+    }
     if (status.isNotEmpty) {
       ScaffoldMessenger.maybeOf(context)
         ?..hideCurrentSnackBar()
@@ -509,10 +516,9 @@ class _SheetPageState extends State<SheetPage> {
                       onTapUp: _desktop
                           ? null
                           : (d) {
+                              // Shows the keyboard again, if it was closed while editing.
+                              _keyboard = false;
                               _redraw(sheet.tap(d.localPosition));
-                              inputfocus.requestFocus();
-                              // Also when focused, after the keyboard on the screen was closed.
-                              SystemChannels.textInput.invokeMethod('TextInput.show');
                             },
                       onDoubleTapDown: _desktop
                           ? null
@@ -551,7 +557,7 @@ class _SheetPageState extends State<SheetPage> {
               child: TextField(
                 controller: input,
                 focusNode: inputfocus,
-                autofocus: true,
+                autofocus: _desktop,
                 autocorrect: false,
                 enableSuggestions: false,
                 showCursor: false,
@@ -561,7 +567,7 @@ class _SheetPageState extends State<SheetPage> {
                 onChanged: _typed,
                 onSubmitted: (_) {
                   _action('A_ENTERCELL');
-                  inputfocus.requestFocus();
+                  if (_desktop || _keyboard) inputfocus.requestFocus();
                 },
               ),
             ),

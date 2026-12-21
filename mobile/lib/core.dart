@@ -151,6 +151,8 @@ final _modified = _lib.lookupFunction<Int32 Function(Pointer), int Function(Poin
   'ts_modified',
 );
 
+final _editing = _lib.lookupFunction<Int32 Function(Pointer), int Function(Pointer)>('ts_editing');
+
 var _started = false;
 
 // One document.
@@ -217,6 +219,8 @@ class Sheet {
   bool dragKnob(Offset p) => _dragknob(_doc, p.dx.round(), p.dy.round()) != 0;
   void zoom(int dir) => _zoom(_doc, dir);
   bool get modified => _modified(_doc) != 0;
+  // Whether text is edited, rather than cells selected.
+  bool get editing => _editing(_doc) != 0;
 
   Size get size => using((arena) {
     final w = arena<Int32>(), h = arena<Int32>();
