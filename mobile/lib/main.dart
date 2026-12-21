@@ -504,10 +504,8 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   // On phones and tablets, holding a finger on a cell folds or unfolds its grid, or that around it.
   // Until then, a frame closes around what this would do, and lifting or moving the finger, or
   // another one, leaves it.
-  late final AnimationController _holding = AnimationController(
-    vsync: this,
-    duration: kLongPressTimeout,
-  );
+  static const _holdtime = Duration(milliseconds: 850); // kLongPressTimeout folds too easily
+  late final AnimationController _holding = AnimationController(vsync: this, duration: _holdtime);
   (Offset, Rect)? _hold; // where the finger is, and the cell
   void _holdStart(LongPressDownDetails d) {
     final p = d.localPosition, r = _fingers > 1 ? null : sheet.foldAt(p);
@@ -867,11 +865,17 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                     // wait of a GestureDetector to tell a click from a double click.
                     child: GestureDetector(
                       onTapUp: _desktop ? null : _tap,
-                      onLongPressDown: _desktop ? null : _holdStart,
-                      onLongPressCancel: _desktop ? null : _holdCancel,
-                      onLongPress: _desktop ? null : _holdEnd,
                       child: RawGestureDetector(
                         gestures: {
+                          if (!_desktop)
+                            LongPressGestureRecognizer:
+                                GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+                                  () => LongPressGestureRecognizer(duration: _holdtime),
+                                  (recognizer) => recognizer
+                                    ..onLongPressDown = _holdStart
+                                    ..onLongPressCancel = _holdCancel
+                                    ..onLongPress = _holdEnd,
+                                ),
                           if (!_desktop)
                             _KnobDrag: GestureRecognizerFactoryWithHandlers<_KnobDrag>(
                               () => _KnobDrag(

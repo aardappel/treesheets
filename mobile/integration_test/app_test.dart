@@ -118,10 +118,10 @@ void main() {
     }
 
     final unfolded = size();
-    await hold(const Offset(200, 450), 200);
+    await hold(const Offset(200, 450), 600);
     await step('held');
     expect(size(), unfolded);
-    await hold(const Offset(200, 450), 700);
+    await hold(const Offset(200, 450), 1100);
     await step('folded');
     expect(size().height, lessThan(unfolded.height));
     await tester.tap(find.byIcon(Icons.undo));
