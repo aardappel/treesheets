@@ -404,3 +404,15 @@ struct Selection {
         }
     }
 };
+
+// What Grid::FindXY() finds at a point: the cell or the border between cells, and on that cell
+// the note triangle, fold icon, todo checkbox and part of a link, in document coordinates, or
+// empty, and where that link starts in its text.
+struct Hit {
+    Selection sel;
+    wxRect note;
+    wxRect foldicon;
+    wxRect check;
+    wxRect link;
+    int linkstart {0};
+};

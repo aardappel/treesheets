@@ -236,8 +236,17 @@ template<typename D> struct Painter {
     D &dc;
     // wxSVGFileDC writes coordinates and the scale with two decimals.
     static constexpr bool svg = is_same_v<D, wxSVGFileDC>;
+    // The part of the document that is drawn, in document coordinates, right and bottom
+    // exclusive: Grid::Render() skips what is outside of it.
+    int left, top, right, bottom;
 
-    Painter(Document *doc, D &dc) : doc(doc), dc(dc) {}
+    Painter(Document *doc, D &dc)
+        : doc(doc),
+          dc(dc),
+          left(doc->scrollx),
+          top(doc->scrolly),
+          right(doc->maxx),
+          bottom(doc->maxy) {}
 
     // Selects the font of text at depth, relsize and stylebits. True if that's the smallest size.
     bool PickFont(int depth, int relsize, int stylebits) {

@@ -266,13 +266,12 @@ struct Grid {
     void Render(Document *doc, int bx, int by, DC &dc, int depth, int sx, int sy, int xoff,
                 int yoff) {
         auto [x0, x1, y0, y1] =
-            OverlappingCells(doc->scrollx - bx, doc->maxx - bx, doc->scrolly - by, doc->maxy - by);
+            OverlappingCells(dc.left - bx, dc.right - bx, dc.top - by, dc.bottom - by);
         for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) {
             auto &c = C(x, y);
             int cx = bx + c->ox;
             int cy = by + c->oy;
-            if (cx < doc->maxx && cx + c->sx > doc->scrollx && cy < doc->maxy &&
-                cy + c->sy > doc->scrolly) {
+            if (cx < dc.right && cx + c->sx > dc.left && cy < dc.bottom && cy + c->sy > dc.top) {
                 c->Render(doc, cx, cy, dc, depth + 1, x == 0 ? view_margin : g_line_width,
                           x == xs - 1 ? view_margin : 0, y == 0 ? view_margin : g_line_width,
                           y == ys - 1 ? view_margin : 0, colwidths[x], cell_margin);
@@ -288,23 +287,22 @@ struct Grid {
             auto drawlines = [&]() {
                 for (int x = ldelta; x <= xs - ldelta; x++) {
                     int xl = (x == xs ? maxx : C(x, 0)->ox - g_line_width) + bx;
-                    if (xl >= doc->scrollx && xl < doc->maxx) {
+                    if (xl >= dc.left && xl < dc.right) {
                         // Extend by ldelta so the line overlaps the rounded outer border
                         // (drawn afterwards) instead of leaving a 1px gap where the
                         // exclusive-endpoint line and the inclusive rounded-rect edge meet.
-                        auto [top, bottom] =
-                            LineSpan(by + yoff + view_grid_outer_spacing - ldelta,
-                                     by + maxy + g_line_width + view_margin + ldelta, doc->scrolly,
-                                     doc->maxy);
+                        auto [top, bottom] = LineSpan(
+                            by + yoff + view_grid_outer_spacing - ldelta,
+                            by + maxy + g_line_width + view_margin + ldelta, dc.top, dc.bottom);
                         loop(line, g_line_width) dc.Line(xl + line, top, xl + line, bottom);
                     }
                 }
                 for (int y = ldelta; y <= ys - ldelta; y++) {
                     int yl = (y == ys ? maxy : C(0, y)->oy - g_line_width) + by;
-                    if (yl >= doc->scrolly && yl < doc->maxy) {
+                    if (yl >= dc.top && yl < dc.bottom) {
                         auto [left, right] =
                             LineSpan(bx + xoff + view_grid_outer_spacing + g_line_width - ldelta,
-                                     bx + maxx + view_margin + ldelta, doc->scrollx, doc->maxx);
+                                     bx + maxx + view_margin + ldelta, dc.left, dc.right);
                         loop(line, g_line_width) dc.Line(left, yl + line, right, yl + line);
                     }
                 }
@@ -334,8 +332,8 @@ struct Grid {
             foreachcelly(c) if (c->HasContent() && !c->tiny) {
                 int desty = c->ycenteroff + by + c->oy + c->tys / 2 + g_margin_extra;
                 int destx = bx + c->ox - 2 + g_margin_extra;
-                bool visible = srcx < doc->maxx && destx > doc->scrollx &&
-                               desty - arcsize < doc->maxy && desty + arcsize > doc->scrolly;
+                bool visible = srcx < dc.right && destx > dc.left && desty - arcsize < dc.bottom &&
+                               desty + arcsize > dc.top;
                 if (abs(srcy - desty) < arcsize && !cell->verticaltextandgrid) {
                     if (destyfirst < 0) { destyfirst = desty; }
                     destylast = desty;
@@ -369,16 +367,16 @@ struct Grid {
                      maxy - yoff - view_grid_outer_spacing + 1 + view_margin);
             // Not when only cells inside of it are drawn (Copy as SVG). The rounded corners reach
             // in by less than a third of their radius.
-            if (!wxRect(r).Deflate(1 + sys->roundness / 3)
-                     .Contains(wxRect(doc->scrollx, doc->scrolly, doc->maxx - doc->scrollx,
-                                      doc->maxy - doc->scrolly))) {
+            if (!wxRect(r)
+                     .Deflate(1 + sys->roundness / 3)
+                     .Contains(wxRect(dc.left, dc.top, dc.right - dc.left, dc.bottom - dc.top))) {
                 dc.RoundedOutlines(LightColor(bordercolor), r.x, r.y, r.width, r.height,
                                    sys->roundness, view_grid_outer_spacing - 1);
             }
         }
     }
 
-    template<typename DC> void FindXY(Document *doc, int px, int py, DC &dc) {
+    template<typename DC> void FindXY(Document *doc, int px, int py, DC &dc, Hit &hit) {
         // Each cell reacts to a point up to g_line_width + g_selmargin outside of it (see below).
         int m = g_line_width + g_selmargin;
         auto [x0, x1, y0, y1] = OverlappingCells(px - m, px + m + 1, py - m, py + m + 1);
@@ -390,42 +388,42 @@ struct Grid {
             if (auto r = Cell::NoteRect(c->sx + (x == xs - 1 ? view_margin : 0),
                                         -(y == 0 ? view_margin : g_line_width));
                 c->ShowsNote(doc) && r.Contains(bx, by)) {
-                doc->hover = Selection(cell->grid, x, y, 1, 1);
+                hit.sel = Selection(cell->grid, x, y, 1, 1);
                 r.Offset(c->GetX(doc), c->GetY(doc));
-                doc->hovernote = r;
+                hit.note = r;
                 return;
             }
             if (bx >= 0 && by >= -g_line_width - g_selmargin && bx < c->sx && by < g_selmargin) {
-                doc->hover = Selection(cell->grid, x, y, 1, 0);
+                hit.sel = Selection(cell->grid, x, y, 1, 0);
                 return;
             }
             if (bx >= 0 && by >= c->sy - g_selmargin && bx < c->sx &&
                 by < c->sy + g_line_width + g_selmargin) {
-                doc->hover = Selection(cell->grid, x, y + 1, 1, 0);
+                hit.sel = Selection(cell->grid, x, y + 1, 1, 0);
                 return;
             }
             if (bx >= -g_line_width - g_selmargin && by >= 0 && bx < g_selmargin && by < c->sy) {
-                doc->hover = Selection(cell->grid, x, y, 0, 1);
+                hit.sel = Selection(cell->grid, x, y, 0, 1);
                 return;
             }
             if (bx >= c->sx - g_selmargin && by >= 0 && bx < c->sx + g_line_width + g_selmargin &&
                 by < c->sy) {
-                doc->hover = Selection(cell->grid, x + 1, y, 0, 1);
+                hit.sel = Selection(cell->grid, x + 1, y, 0, 1);
                 return;
             }
             if (c->IsInside(bx, by)) {
-                if (c->GridShown(doc)) { c->grid->FindXY(doc, bx, by, dc); }
-                if (doc->hover.grid) { return; }
-                doc->hover = Selection(cell->grid, x, y, 1, 1);
+                if (c->GridShown(doc)) { c->grid->FindXY(doc, bx, by, dc, hit); }
+                if (hit.sel.grid) { return; }
+                hit.sel = Selection(cell->grid, x, y, 1, 1);
                 if (auto r = c->text.FoldIconRect(doc); r.Contains(bx, by)) {
                     r.Offset(c->GetX(doc), c->GetY(doc));
-                    doc->hoverfoldicon = r;
+                    hit.foldicon = r;
                 }
                 if (c->HasText()) {
-                    c->text.FindCursor(doc, bx, by - c->ycenteroff, dc, doc->hover, colwidths[x]);
+                    c->text.FindCursor(doc, bx, by - c->ycenteroff, dc, hit.sel, colwidths[x]);
                     if (auto *k = c->text.LinkAt(doc, dc, bx + c->GetX(doc), by + c->GetY(doc),
-                                                 doc->hover.cursor, colwidths[x], doc->hoverlink)) {
-                        doc->hoverlinkstart = k->start;
+                                                 hit.sel.cursor, colwidths[x], hit.link)) {
+                        hit.linkstart = k->start;
                     }
                     if (c->text.CheckBox() != 0) {
                         c->text.ForEachRangeRect(doc, dc, 0, 1, colwidths[x],
@@ -435,7 +433,7 @@ struct Grid {
                                                      if (r.Union({rx, ry, w, rh + 1})
                                                              .Contains(bx + c->GetX(doc),
                                                                        by + c->GetY(doc))) {
-                                                         doc->hovercheck = r;
+                                                         hit.check = r;
                                                      }
                                                  });
                     }
@@ -527,21 +525,19 @@ struct Grid {
     }
 
     // Draws it dashed, only where it's in view, as it may run far beyond it.
-    template<typename DC> static void DrawInsertLine(Document *doc, DC &dc, const wxRect &r) {
+    template<typename DC> static void DrawInsertLine(DC &dc, const wxRect &r) {
         dc.Pen(0xC0C0C0, 1, LINES_DASHED);
         if (r.height > r.width) {
             loop(line, r.width)
-                dc.Line(r.x + line, max(r.y, doc->scrolly), r.x + line,
-                        min(r.y + r.height, doc->maxy));
+                dc.Line(r.x + line, max(r.y, dc.top), r.x + line, min(r.y + r.height, dc.bottom));
         } else {
             loop(line, r.height)
-                dc.Line(max(r.x, doc->scrollx), r.y + line, min(r.x + r.width, doc->maxx),
-                        r.y + line);
+                dc.Line(max(r.x, dc.left), r.y + line, min(r.x + r.width, dc.right), r.y + line);
         }
     }
 
     template<typename DC> void DrawInsert(Document *doc, DC &dc, Selection &sel, uint colour) {
-        DrawInsertLine(doc, dc, InsertLine(doc, sel));
+        DrawInsertLine(dc, InsertLine(doc, sel));
         auto r = InsertRect(doc, sel);
         dc.FillRect(LightColor(colour), r.x, r.y, r.width, r.height);
     }

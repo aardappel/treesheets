@@ -482,18 +482,17 @@ struct Document {
         int y = 0;
         canvas->CalcUnscrolledPosition(mx, my, &x, &y);
         prev = hover;
-        hover = Selection();
-        auto prevfoldicon = hoverfoldicon;
-        auto prevnote = hovernote;
-        auto prevcheck = hovercheck;
-        hoverfoldicon = hovernote = hoverlink = hovercheck = wxRect();
+        Hit hit;
         auto px = x / currentviewscale - centerx / currentviewscale;
         auto py = y / currentviewscale - centery / currentviewscale;
         auto *drawroot = WalkPath(drawpath);
         if (drawroot->grid) {
             Painter<DC> painter {this, dc};
-            drawroot->grid->FindXY(this, px - hierarchysize, py - hierarchysize, painter);
+            drawroot->grid->FindXY(this, px - hierarchysize, py - hierarchysize, painter, hit);
         }
+        hover = hit.sel;
+        hoverlink = hit.link;
+        hoverlinkstart = hit.linkstart;
         auto knob = false;
         if (selected.grid != nullptr && !selected.Thin()) {
             auto g = selected.grid->GetRect(this, selected);
@@ -506,12 +505,6 @@ struct Document {
                            ? wxCURSOR_SIZENWSE
                        : !hoverlink.IsEmpty() && ms.CmdDown() ? wxCURSOR_HAND
                                                               : wxCURSOR_NONE);
-        auto foldicon = hoverfoldicon;  // as FindXY() found them
-        auto note = hovernote;
-        hoverfoldicon = prevfoldicon;
-        hovernote = prevnote;
-        auto check = hovercheck;
-        hovercheck = prevcheck;
         if (!highlight) { return; }
         wxRect shade;
         wxRect line;
@@ -523,9 +516,9 @@ struct Document {
             if (hover.Thin()) { line = hover.grid->InsertLine(this, hover); }
         }
         SetHoverShade(shade, line);
-        SetHighlight(hoverfoldicon, foldicon);
-        SetHighlight(hovercheck, check);
-        SetHoverNote(note);
+        SetHighlight(hoverfoldicon, hit.foldicon);
+        SetHighlight(hovercheck, hit.check);
+        SetHoverNote(hit.note);
     }
 
     void SetEditCursor(bool edit) {
@@ -1757,7 +1750,7 @@ struct Document {
             DrawShade(dc, hovershade, wxColour(base.Red(), base.Green(), base.Blue(), 56));
         }
         Painter<DC> painter {this, dc};
-        if (!hoverline.IsEmpty()) { Grid::DrawInsertLine(this, painter, hoverline); }
+        if (!hoverline.IsEmpty()) { Grid::DrawInsertLine(painter, hoverline); }
         const auto base = wxSystemSettings::GetColour(wxSYS_COLOUR_HIGHLIGHT);
         const wxColour highlight(base.Red(), base.Green(), base.Blue(), 96);
         if (!hoverfoldicon.IsEmpty()) { DrawShade(dc, hoverfoldicon, highlight); }

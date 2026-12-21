@@ -387,6 +387,7 @@ struct treesheets {
     struct Cell;
     struct Grid;
     struct Selection;
+    struct Hit;
     struct Document;
     struct Evaluator;
 
