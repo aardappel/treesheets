@@ -30,14 +30,21 @@ TS_API Core *ts_new(int xs, int ys) {
     return doc;
 }
 
-// The document of the TreeSheets file filename, or nullptr, with the reason in *status.
+// The document of the TreeSheets file filename, or nullptr, with the reason in *status, which is
+// empty if it is encrypted and password is missing or wrong.
 static Core *Open(wxInputStream &is, const char *password, const char **status) {
     auto doc = make_unique<Core>();
-    auto pw = wxString::FromUTF8(password ? password : "");
     Core::Loaded loaded;
-    auto err =
-        doc->Read(is, password ? &pw : nullptr, [](bool, wxString &) { return false; }, loaded);
-    *status = Utf8(err).c_str();
+    auto asked = false;
+    auto err = doc->Read(
+        is, nullptr,
+        [&](bool again, wxString &entered) {
+            asked = again || !password;
+            if (!asked) { entered = wxString::FromUTF8(password); }
+            return !asked;
+        },
+        loaded);
+    *status = asked ? "" : Utf8(err).c_str();
     if (!err.IsEmpty()) { return nullptr; }
     doc->InitCellSelect(loaded.selected, loaded.xs, loaded.ys);
     doc->UpdateLayout();

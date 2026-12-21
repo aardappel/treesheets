@@ -181,7 +181,8 @@ class Sheet {
     return Sheet._(_tutorial(language.toNativeUtf8(allocator: arena)), '', 'Tutorial');
   });
 
-  // The document of the file, or else the reason it couldn't be opened.
+  // The document of the file, or else the reason it couldn't be opened, which is empty if it is
+  // encrypted and password is missing or wrong.
   static (Sheet?, String) open(String filename, [String? password]) => using((arena) {
     _start();
     final status = arena<Pointer<Utf8>>();

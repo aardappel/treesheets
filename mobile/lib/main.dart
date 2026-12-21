@@ -54,12 +54,12 @@ class _SheetPageState extends State<SheetPage> {
   @override
   void initState() {
     super.initState();
-    final (opened, status) = widget.filename != null ? Sheet.open(widget.filename!) : (null, '');
-    sheets.add(opened ?? Sheet.create(3, 3));
+    sheets.add(Sheet.create(3, 3));
     ops = sheet.render(Offset.zero & sheet.size);
-    // The status shows once the page is built.
-    if (status.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _redraw(status));
     _fit();
+    // Once the page is built, which the password dialog and the status need.
+    final filename = widget.filename;
+    if (filename != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openFile(filename));
     if (Platform.isIOS) {
       _documents.setMethodCallHandler((_) => _takeOpened());
       _takeOpened();
@@ -260,25 +260,30 @@ class _SheetPageState extends State<SheetPage> {
 
   Future<String> _folder() async => (await getApplicationDocumentsDirectory()).path;
 
-  Future<String?> _ask(String title, String hint, [String text = '']) => showDialog<String>(
-    context: context,
-    builder: (context) {
-      final field = TextEditingController(text: text);
-      return AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: field,
-          autofocus: true,
-          decoration: InputDecoration(hintText: hint),
-          onSubmitted: (s) => Navigator.pop(context, s),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, field.text), child: const Text('OK')),
-        ],
+  Future<String?> _ask(String title, String hint, {String text = '', bool secret = false}) =>
+      showDialog<String>(
+        context: context,
+        builder: (context) {
+          final field = TextEditingController(text: text);
+          return AlertDialog(
+            title: Text(title),
+            content: TextField(
+              controller: field,
+              autofocus: true,
+              obscureText: secret,
+              decoration: InputDecoration(hintText: hint),
+              onSubmitted: (s) => Navigator.pop(context, s),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+              TextButton(
+                onPressed: () => Navigator.pop(context, field.text),
+                child: const Text('OK'),
+              ),
+            ],
+          );
+        },
       );
-    },
-  );
 
   // Opens and saves documents where the document picker finds them on iOS, see AppDelegate.swift.
   static const _documents = MethodChannel('treesheets/documents');
@@ -313,7 +318,7 @@ class _SheetPageState extends State<SheetPage> {
         ],
       ),
     );
-    if (filename == '') filename = await _ask('Open', 'Path of a .cts file', '$folder/');
+    if (filename == '') filename = await _ask('Open', 'Path of a .cts file', text: '$folder/');
     return filename;
   }
 
@@ -332,9 +337,14 @@ class _SheetPageState extends State<SheetPage> {
     final open = sheets.where((s) => s.filename == filename).firstOrNull;
     if (open != null) return _show(open);
     var (opened, status) = Sheet.open(filename);
-    while (opened == null && status.contains('password') && mounted) {
-      final password = await _ask('Password', 'Password of $filename');
-      if (password == null) break;
+    for (var again = false; opened == null && status.isEmpty && mounted; again = true) {
+      final name = filename.split(Platform.pathSeparator).last;
+      final password = await _ask(
+        again ? 'Wrong password' : 'Password',
+        'Password of $name',
+        secret: true,
+      );
+      if (password == null) return;
       (opened, status) = Sheet.open(filename, password);
     }
     opened != null ? _show(opened, status) : _redraw(status);
@@ -370,7 +380,7 @@ class _SheetPageState extends State<SheetPage> {
     final name = await _ask(
       'Save as',
       'Name of the document',
-      sheet.filename.isEmpty ? '' : sheet.name,
+      text: sheet.filename.isEmpty ? '' : sheet.name,
     );
     if (name == null || name.isEmpty) return;
     final previous = sheet.filename;
