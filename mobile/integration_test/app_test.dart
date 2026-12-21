@@ -106,5 +106,26 @@ void main() {
     await finger.up();
     await step('still');
     expect(view.value, before);
+    // Holding a finger on a cell folds the grid it is in, so that the document gets smaller, and
+    // again unfolds it, but lifting it before doesn't.
+    Size size() => tester.getSize(
+      find.byWidgetPredicate((w) => w is CustomPaint && w.painter is SheetPainter),
+    );
+    Future<void> hold(Offset p, int ms) async {
+      final finger = await tester.startGesture(p);
+      await tester.pump(Duration(milliseconds: ms));
+      await finger.up();
+    }
+
+    final unfolded = size();
+    await hold(const Offset(200, 450), 200);
+    await step('held');
+    expect(size(), unfolded);
+    await hold(const Offset(200, 450), 700);
+    await step('folded');
+    expect(size().height, lessThan(unfolded.height));
+    await tester.tap(find.byIcon(Icons.undo));
+    await step('unfolded');
+    expect(size(), unfolded);
   });
 }

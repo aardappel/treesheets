@@ -248,6 +248,16 @@ struct Core : Sheet {
         DrawPathChanged();
     }
 
+    // The cell to fold or unfold at x, y of the layout: the one there if it has a grid, or else the
+    // one whose grid it is in, unless the view shows just that.
+    Cell *FoldAt(int x, int y) {
+        auto hit = HitAt(x, y).sel;
+        if (hit.grid == nullptr) { return nullptr; }
+        auto *c = hit.GetCell();
+        if (c == nullptr || !c->grid) { c = hit.grid->cell; }
+        return c != currentdrawroot ? c : nullptr;
+    }
+
     // Takes hold of the knob of the selection, if it is within radius of x, y of the layout, to
     // drag it with DragKnob(): this extends the selection from its first cell to the cell at the
     // inner corner of the knob, wherever the knob was grabbed.

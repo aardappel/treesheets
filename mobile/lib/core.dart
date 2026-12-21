@@ -149,6 +149,15 @@ final _gridat = _lib
       Int32 Function(Pointer, Int32, Int32, Int32, Pointer<Int32>),
       int Function(Pointer, int, int, int, Pointer<Int32>)
     >('ts_gridat');
+final _foldat = _lib
+    .lookupFunction<
+      Int32 Function(Pointer, Int32, Int32, Pointer<Int32>),
+      int Function(Pointer, int, int, Pointer<Int32>)
+    >('ts_foldat');
+final _fold = _lib
+    .lookupFunction<Void Function(Pointer, Int32, Int32), void Function(Pointer, int, int)>(
+      'ts_fold',
+    );
 final _enter = _lib
     .lookupFunction<
       Void Function(Pointer, Int32, Int32, Int32),
@@ -237,6 +246,11 @@ class Sheet {
   bool grab(Offset p, double radius) =>
       _grab(_doc, p.dx.round(), p.dy.round(), radius.round()) != 0;
   bool dragKnob(Offset p) => _dragknob(_doc, p.dx.round(), p.dy.round()) != 0;
+
+  // Where the cell is that fold() folds or unfolds at p, if there is one: that with a grid there, or
+  // the one around it. This selects it.
+  Rect? foldAt(Offset p) => _rect((r) => _foldat(_doc, p.dx.round(), p.dy.round(), r));
+  void fold(Offset p) => _fold(_doc, p.dx.round(), p.dy.round());
 
   // Where the grid at p is that is level levels inside of the view, if there is one.
   Rect? gridAt(Offset p, int level) =>

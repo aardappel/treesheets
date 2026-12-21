@@ -39,7 +39,7 @@ class SheetPage extends StatefulWidget {
 // a shorter text, also from keyboards on the screen, which send no key for it.
 const _sentinel = '\u200B\u200B';
 
-class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMixin {
+class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   // The open documents, of which the one at current shows.
   final sheets = <Sheet>[];
   var current = 0;
@@ -74,6 +74,7 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
   @override
   void dispose() {
     _moving.dispose();
+    _holding.dispose();
     super.dispose();
   }
 
@@ -155,13 +156,17 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
   var _free = false;
   void _settle() {
     if (_free || _pinch != null || viewport.isEmpty) return;
-    final m = view.value.clone(), t = m.getTranslation(), size = sheet.size * m.getMaxScaleOnAxis();
-    m.setTranslationRaw(
+    final m = _settled(view.value);
+    if (m != view.value) view.value = m;
+  }
+
+  Matrix4 _settled(Matrix4 m) {
+    final t = m.getTranslation(), size = sheet.size * m.getMaxScaleOnAxis();
+    return m.clone()..setTranslationRaw(
       _keep(t.x, viewport.width, size.width),
       _keep(t.y, viewport.height, size.height, _full),
       0,
     );
-    if (m != view.value) view.value = m;
   }
 
   // How much the view would enlarge s to fill it.
@@ -324,21 +329,25 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
   // Scrolls as little as it takes to show the selection, or to fill the view with it if it is
   // larger.
   void _follow() {
+    final m = _following(view.value);
+    if (m != view.value) view.value = m;
+  }
+
+  Matrix4 _following(Matrix4 m) {
     final r = sheet.selection;
-    if (r == null || viewport.isEmpty) return;
-    final m = view.value.clone(), t = m.getTranslation(), scale = m.getMaxScaleOnAxis();
+    if (r == null || viewport.isEmpty) return m;
+    final t = m.getTranslation(), scale = m.getMaxScaleOnAxis();
     double show(double t, double pos, double length, double viewlength) {
       final first = _margin - pos * scale;
       final last = viewlength - _margin - (pos + length) * scale;
       return t.clamp(min(first, last), max(first, last));
     }
 
-    m.setTranslationRaw(
+    return m.clone()..setTranslationRaw(
       show(t.x, r.left, r.width, viewport.width),
       show(t.y, r.top, r.height, viewport.height),
       0,
     );
-    if (m != view.value) view.value = m;
   }
 
   // Keeps showing what matters when the size of the view changes, as with the keyboard.
@@ -490,6 +499,54 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
     _redraw(sheet.tap(p, twice: twice));
     // Also if it was closed while editing.
     if (sheet.editing) _showKeyboard(true);
+  }
+
+  // On phones and tablets, holding a finger on a cell folds or unfolds its grid, or that around it.
+  // Until then, a frame closes around what this would do, and lifting or moving the finger, or
+  // another one, leaves it.
+  late final AnimationController _holding = AnimationController(
+    vsync: this,
+    duration: kLongPressTimeout,
+  );
+  (Offset, Rect)? _hold; // where the finger is, and the cell
+  void _holdStart(LongPressDownDetails d) {
+    final p = d.localPosition, r = _fingers > 1 ? null : sheet.foldAt(p);
+    // One that waits on the knob before dragging it folds at most what is selected.
+    if (r == null || _onKnob(p) && !_covers(sheet.selection!.inflate(6), r)) return;
+    _hold = (p, r);
+    _holding.forward(from: 0);
+  }
+
+  void _holdCancel() {
+    _hold = null;
+    _holding.reset();
+  }
+
+  void _holdEnd() {
+    final hold = _hold;
+    _holdCancel();
+    if (hold == null) return;
+    final (p, was) = hold;
+    HapticFeedback.mediumImpact();
+    _stop();
+    sheet.fold(p);
+    // The cell stays where it is, and what is around it moves, as far as the view allows.
+    final r = sheet.selection!, scale = view.value.getMaxScaleOnAxis();
+    final d = (was.topLeft - r.topLeft) * scale, t = view.value.getTranslation();
+    _free = true;
+    view.value = view.value.clone()..setTranslationRaw(t.x + d.dx, t.y + d.dy, 0);
+    sheet.follow(); // this does
+    _redraw();
+    _moveTo(_settled(_following(view.value)));
+  }
+
+  static bool _covers(Rect a, Rect b) => a.expandToInclude(b) == a;
+
+  // Whether p is about a fingertip around the knob, at the current zoom, unless the selection is
+  // too small to aim at. Takes hold of it then.
+  bool _onKnob(Offset p) {
+    final scale = view.value.getMaxScaleOnAxis();
+    return (sheet.selection?.longestSide ?? 0) * scale > 48 && sheet.grab(p, 24 / scale);
   }
 
   void _move(PointerMoveEvent event) {
@@ -810,19 +867,15 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
                     // wait of a GestureDetector to tell a click from a double click.
                     child: GestureDetector(
                       onTapUp: _desktop ? null : _tap,
+                      onLongPressDown: _desktop ? null : _holdStart,
+                      onLongPressCancel: _desktop ? null : _holdCancel,
+                      onLongPress: _desktop ? null : _holdEnd,
                       child: RawGestureDetector(
                         gestures: {
                           if (!_desktop)
                             _KnobDrag: GestureRecognizerFactoryWithHandlers<_KnobDrag>(
                               () => _KnobDrag(
-                                // About a fingertip around the knob, at the current zoom, unless
-                                // the selection is too small to aim at, or this is a second finger.
-                                (p) {
-                                  final scale = view.value.getMaxScaleOnAxis();
-                                  return _fingers == 0 &&
-                                      (sheet.selection?.longestSide ?? 0) * scale > 48 &&
-                                      sheet.grab(p, 24 / scale);
-                                },
+                                (p) => _fingers == 0 && _onKnob(p), // not a second finger
                                 (p) {
                                   if (sheet.dragKnob(p)) _redraw();
                                 },
@@ -842,7 +895,9 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
                   children: [
                     Positioned.fill(
                       child: Listener(
-                        onPointerDown: (_) => _fingers++,
+                        onPointerDown: (_) {
+                          if (++_fingers > 1) _holdCancel();
+                        },
                         onPointerUp: (_) => _fingers--,
                         onPointerCancel: (_) => _fingers--,
                         child: viewer,
@@ -850,6 +905,11 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
                     ),
                     Positioned.fill(
                       child: IgnorePointer(child: CustomPaint(painter: _AimPainter(_aim, view))),
+                    ),
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: CustomPaint(painter: _HoldPainter(_holding, () => _hold?.$2, view)),
+                      ),
                     ),
                   ],
                 );
@@ -985,6 +1045,36 @@ class _AimPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_AimPainter old) => false;
+}
+
+// Draws the frame that closes around the cell to fold while a finger is held on it, see _holdStart().
+class _HoldPainter extends CustomPainter {
+  final Animation<double> holding;
+  final Rect? Function() cell;
+  final TransformationController view;
+  _HoldPainter(this.holding, this.cell, this.view) : super(repaint: holding);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = cell(), t = (holding.value - 0.3) / 0.7; // a tap is over before it shows
+    if (r == null || t <= 0) return;
+    final all = (Offset.zero & size).deflate(2);
+    final frame = MatrixUtils.transformRect(view.value, r).inflate(2).intersect(all);
+    if (frame.isEmpty) return;
+    const color = Color(0xFF5B7FA6);
+    canvas.drawRect(frame, Paint()..color = color.withValues(alpha: 0.15 * t));
+    final line = (Path()..addRect(frame)).computeMetrics().first;
+    canvas.drawPath(
+      line.extractPath(0, line.length * t),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_HoldPainter old) => false;
 }
 
 // Draws the ops of Sheet.render().

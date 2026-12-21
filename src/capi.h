@@ -167,7 +167,23 @@ TS_API int ts_gridat(Core *doc, int x, int y, int level, int *rect) {
     return c != nullptr;
 }
 
-// Zooms the view into that grid.
+// The left, top, width and height of the cell that ts_fold() folds or unfolds at x, y, if there is
+// one.
+TS_API int ts_foldat(Core *doc, int x, int y, int *rect) {
+    auto *c = doc->FoldAt(x, y);
+    if (c != nullptr) { CellRect(doc, c, rect); }
+    return c != nullptr;
+}
+
+// Selects that cell, and folds or unfolds it.
+TS_API void ts_fold(Core *doc, int x, int y) {
+    if (auto *c = doc->FoldAt(x, y)) {
+        doc->SetSelect(c->parent->grid->FindCell(c));
+        doc->Action(A_FOLD);
+    }
+}
+
+// Zooms the view into the grid of ts_gridat().
 TS_API void ts_enter(Core *doc, int x, int y, int level) {
     if (auto *c = doc->GridAt(x, y, level)) { doc->Enter(c); }
 }
