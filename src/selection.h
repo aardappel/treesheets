@@ -42,25 +42,20 @@ struct Selection {
         return !Thin() ? PASTE_FIT : xs != 0 ? PASTE_INSERTROWS : PASTE_INSERTCOLUMNS;
     }
     bool IsAll() const { return xs == grid->xs && ys == grid->ys; }
-    void SetCursorEdit(Document *doc, bool edit) {
-        doc->SetEditCursor(edit);
+    bool TextEdit() const { return textedit; }
+    void EnterEditOnly() {
+        textedit = true;
         firstdx = firstdy = 0;
     }
-
-    bool TextEdit() const { return textedit; }
-    void EnterEditOnly(Document *doc) {
-        textedit = true;
-        SetCursorEdit(doc, true);
-    }
-    void EnterEdit(Document *doc, int cursor = 0, int cursorend = 0) {
-        EnterEditOnly(doc);
+    void EnterEdit(int cursor = 0, int cursorend = 0) {
+        EnterEditOnly();
         this->cursor = cursor;
         this->cursorend = cursorend;
     }
-    void ExitEdit(Document *doc) {
+    void ExitEdit() {
         textedit = false;
         cursor = cursorend = 0;
-        SetCursorEdit(doc, false);
+        firstdx = firstdy = 0;
     }
 
     bool IsInside(Selection &o) {
@@ -144,11 +139,7 @@ struct Selection {
 
             // Only cells moved into another column can get another width to lay out in.
             if (dx != 0) { loop(r, ys) loop(cx, grid->xs) grid->C(cx, y + r)->Reset(); }
-            doc->UpdateLayout();
-            doc->ScrollIfSelectionOutOfView();
-            doc->Refresh();
         } else {
-            auto before = doc->BeforeSelect();
             if (ctrl && dx != 0)  // implies textedit
             {
                 if (cursor == cursorend) { firstdx = dx; }
@@ -297,7 +288,7 @@ struct Selection {
                                     y += dy;
                                 }
                             }
-                            ExitEdit(doc);
+                            ExitEdit();
                         }
                     } else if (notboundarypar)  // thin selection, moving in parallel direction
                     {
@@ -323,9 +314,6 @@ struct Selection {
                     }
                 };
             }
-            doc->UpdateLayout();
-            doc->ScrollIfSelectionOutOfView();
-            doc->RefreshSelect(before);
         };
     }
 
@@ -342,9 +330,8 @@ struct Selection {
         }
     }
 
-    void Next(Document *doc, bool backwards) {
-        auto before = doc->BeforeSelect();
-        ExitEdit(doc);
+    void Next(bool backwards) {
+        ExitEdit();
         if (backwards) {
             if (x > 0) {
                 x--;
@@ -365,14 +352,10 @@ struct Selection {
                 x = y = 0;
             }
         }
-        EnterEdit(doc, 0, MaxCursor());
-        doc->UpdateLayout();
-        doc->ScrollIfSelectionOutOfView();
-        doc->RefreshSelect(before);
+        EnterEdit(0, MaxCursor());
     }
 
-    wxString Wrap(Document *doc) {
-        if (Thin()) { return treesheets::Document::NoThin(); }
+    void Wrap(Document *doc) {
         grid->cell->AddUndo(doc, *this, false);
         Cell *np = grid->CloneSel(*this).release();
         np->grid->CloneStyleFrom(grid.get());
@@ -391,10 +374,7 @@ struct Selection {
         grid->C(x, y).reset(np);
         np->parent = grid->cell;
         xs = ys = 1;
-        EnterEdit(doc, MaxCursor(), MaxCursor());
-        doc->UpdateLayout();
-        doc->Refresh();
-        return wxEmptyString;
+        EnterEdit(MaxCursor(), MaxCursor());
     }
 
     Cell *ThinExpand(Document *doc, bool jumptofirst = false) {
@@ -414,7 +394,7 @@ struct Selection {
         return GetCell();
     }
 
-    void HomeEnd(Document *doc, bool ishome) {
+    void HomeEnd(bool ishome) {
         xs = ys = 1;
         if (ishome) {
             x = y = 0;
@@ -422,7 +402,5 @@ struct Selection {
             x = grid->xs - 1;
             y = grid->ys - 1;
         }
-        doc->ScrollIfSelectionOutOfView();
-        doc->Refresh();
     }
 };

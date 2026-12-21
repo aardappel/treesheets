@@ -209,6 +209,7 @@ struct Document {
     double currentviewscale {1.0};
     int editfilter {0};
     bool formulasdirty {true};  // see OnIdle()
+    bool editcursor {false};    // whether the pointer is the one for text editing, see OnIdle()
     // The variables that the last run assigned, for formulas (see Evaluator).
     std::unordered_map<wxString, unique_ptr<Cell>> vars;
     // The cell whose text was being edited at the last OnIdle(), and the cell that was typed in
@@ -829,8 +830,6 @@ struct Document {
 
     // Repaints just the old and the new selection if nothing else changed since BeforeSelect():
     // no layout and no scrolling. All that depends on the selection is drawn by DrawSelect().
-    void Refresh() { canvas->Refresh(); }
-
     void RefreshSelect(const SelectBefore &before) {
         if (before.layouts != layouts || before.view != canvas->GetViewStart() ||
             currentdrawroot->sx == 0) {
@@ -842,7 +841,16 @@ struct Document {
     }
 
     void Cursor(int action, bool ctrl, bool shift, bool exitedit = false) {
+        auto move = ctrl && !selected.TextEdit();  // moves the selected cells
+        auto before = BeforeSelect();
         selected.Cursor(this, action, ctrl, shift, exitedit);
+        UpdateLayout();
+        ScrollIfSelectionOutOfView();
+        if (move) {
+            canvas->Refresh();
+        } else {
+            RefreshSelect(before);
+        }
         sys->frame->UpdateStatus(selected, true);
     }
 
@@ -943,9 +951,7 @@ struct Document {
         }
     }
 
-    void ResetCursor() {
-        if (selected.grid != nullptr) { selected.SetCursorEdit(this, selected.TextEdit()); }
-    }
+    void ResetCursor() { selected.firstdx = selected.firstdy = 0; }
 
     void SetSelect(const Selection &sel = Selection()) {
         selected = sel;
@@ -997,8 +1003,8 @@ struct Document {
             ClearMultiSel();
             return;
         }
-        if (selected.TextEdit()) { selected.ExitEdit(this); }
-        if (prev.TextEdit()) { prev.ExitEdit(this); }
+        if (selected.TextEdit()) { selected.ExitEdit(); }
+        if (prev.TextEdit()) { prev.ExitEdit(); }
         auto it = std::ranges::find_if(multisel, [&](auto &s) { return s.GetCell() == c; });
         if (prev.GetCell() == c) {
             selected = multisel.back();
@@ -1094,7 +1100,7 @@ struct Document {
             Action(!recursive ? A_FOLD : AnyUnfoldedInSelection() ? A_FOLDALL : A_UNFOLDALL);
         };
         if (fold && foldsel.grid != nullptr && hover.IsInside(foldsel)) {
-            hover.ExitEdit(this);
+            hover.ExitEdit();
             SetSelect(foldsel);
             foldselected();
             return;
@@ -1104,7 +1110,7 @@ struct Document {
             Cell *c = hover.GetCell();
             if (c == nullptr || !c->grid) { c = hover.grid->cell; }
             if (c != WalkPath(drawpath)) {
-                hover.ExitEdit(this);
+                hover.ExitEdit();
                 SetSelect(c->parent->grid->FindCell(c));
                 foldselected();
                 return;
@@ -1114,7 +1120,7 @@ struct Document {
         if (selected.Thin() && selected.grid != nullptr) {
             selected.SelAll();
         } else if (Cell *c = selected.GetCell()) {
-            selected.EnterEditOnly(this);
+            selected.EnterEditOnly();
             c->text.SelectWord(selected);
             begindrag = selected;
         }
@@ -1554,7 +1560,7 @@ struct Document {
         KeepFoldSel(isctrlshiftdrag == 1);
         if (!right && !hovernote.IsEmpty() && isctrlshiftdrag == 0) {
             // After the click, as the dialog would take the mouse button release.
-            hover.ExitEdit(this);
+            hover.ExitEdit();
             SetSelect(hover);
             canvas->CallAfter([this] { sys->frame->SetStatus(Action(A_EDITNOTE)); });
             return;
@@ -1562,7 +1568,7 @@ struct Document {
         if (!right && !hovercheck.IsEmpty() && isctrlshiftdrag == 0) {
             // Keeps editing the cell, if it is the one being edited.
             if (!selected.TextEdit() || selected.GetCell() != hover.GetCell()) {
-                hover.ExitEdit(this);
+                hover.ExitEdit();
                 SetSelect(hover);
             }
             sys->frame->SetStatus(ToggleCheck(true));
@@ -1584,7 +1590,7 @@ struct Document {
                 }
             }
             foldpeekstart = wxGetLocalTimeMillis();
-            hover.ExitEdit(this);
+            hover.ExitEdit();
             SetSelect(hover);
             UpdateLayout();
             return;
@@ -1595,9 +1601,9 @@ struct Document {
     // Selects what is hovered, to edit its text where the pointer is if it's the selected cell.
     void SelectHover() {
         if (hover.GetCell() != nullptr && selected.GetCell() == hover.GetCell()) {
-            hover.EnterEditOnly(this);
+            hover.EnterEditOnly();
         } else {
-            hover.ExitEdit(this);
+            hover.ExitEdit();
         }
         SetSelect(hover);
     }
@@ -2892,6 +2898,8 @@ struct Document {
                 } else {
                     if (selected.grid == nullptr) { return NoSel(); }
                     selected.grid->ReplaceStr(this, replaces, lreplaces, selected);
+                    UpdateLayout();
+                    canvas->Refresh();
                     if (action == A_REPLACEONCEJ) { return SearchNext(false, true, false); }
                 }
                 return _("Text has been replaced.");
@@ -3076,6 +3084,8 @@ struct Document {
                 } else {
                     selected.grid->MultiCellDelete(this, selected);
                     SetSelect(selected);
+                    UpdateLayout();
+                    canvas->Refresh();
                 }
                 ZoomOutIfNoGrid();
                 return wxEmptyString;
@@ -3098,6 +3108,8 @@ struct Document {
                 } else {
                     selected.grid->MultiCellDelete(this, selected);
                     SetSelect(selected);
+                    UpdateLayout();
+                    canvas->Refresh();
                 }
                 ZoomOutIfNoGrid();
                 return wxEmptyString;
@@ -3267,6 +3279,8 @@ struct Document {
             case wxID_UNDERLINE:
             case wxID_STRIKETHROUGH:
                 selected.grid->SetStyle(this, selected, ActionStyle(action), recursive);
+                UpdateLayout();
+                canvas->Refresh();
                 return wxEmptyString;
             case A_TOGGLECHECK: return ToggleCheck(false);
 
@@ -3276,6 +3290,8 @@ struct Document {
             case A_ALIGNRIGHT:
                 selected.grid->SetTextAlign(this, selected, action - A_ALIGNAUTO + TEXTALIGN_AUTO,
                                             recursive);
+                UpdateLayout();
+                canvas->Refresh();
                 return wxEmptyString;
 
             case A_VALIGNAUTO:
@@ -3284,6 +3300,8 @@ struct Document {
             case A_ALIGNBOTTOM:
                 selected.grid->SetVertAlign(this, selected, action - A_VALIGNAUTO + VERTALIGN_AUTO,
                                             recursive);
+                UpdateLayout();
+                canvas->Refresh();
                 return wxEmptyString;
 
             case A_MARKDATA:
@@ -3450,7 +3468,6 @@ struct Document {
                     Cursor(action == A_PROGRESSCELL ? A_RIGHT : A_DOWN, false, false, true);
                 } else {
                     selected.EnterEdit(
-                        this,
                         action == A_ENTERCELL_JUMPTOEND ? static_cast<int>(cell->text.t.Len()) : 0,
                         static_cast<int>(cell->text.t.Len()));
                     UpdateLayout();
@@ -3527,7 +3544,12 @@ struct Document {
             case A_BS: return layrender(DS_BLOBSHIER, true, false, true);
             case A_LS: return layrender(DS_BLOBLINE, true, false, true);
 
-            case A_WRAP: return selected.Wrap(this);
+            case A_WRAP:
+                if (selected.Thin()) { return NoThin(); }
+                selected.Wrap(this);
+                UpdateLayout();
+                canvas->Refresh();
+                return wxEmptyString;
 
             case A_RESETSIZE:
             case A_RESETWIDTH:
@@ -3578,12 +3600,18 @@ struct Document {
             // Like picking the color from the dropdown: the selected cells, not the ones inside.
             case A_LASTCELLCOLOR:
                 selected.grid->ColorChange(this, A_CELLCOLOR, sys->lastcellcolor, selected, false);
+                UpdateLayout();
+                canvas->Refresh();
                 return wxEmptyString;
             case A_LASTTEXTCOLOR:
                 selected.grid->ColorChange(this, A_TEXTCOLOR, sys->lasttextcolor, selected, false);
+                UpdateLayout();
+                canvas->Refresh();
                 return wxEmptyString;
             case A_LASTBORDCOLOR:
                 selected.grid->ColorChange(this, A_BORDCOLOR, sys->lastbordcolor, selected, false);
+                UpdateLayout();
+                canvas->Refresh();
                 return wxEmptyString;
 
             case A_MINISIZE: {
@@ -3641,7 +3669,9 @@ struct Document {
             case A_CHOME:
             case A_CEND:
                 if (selected.TextEdit()) { break; }
-                selected.HomeEnd(this, action == A_HOME || action == A_CHOME);
+                selected.HomeEnd(action == A_HOME || action == A_CHOME);
+                ScrollIfSelectionOutOfView();
+                canvas->Refresh();
                 return wxEmptyString;
 
             case A_IMAGESCP:
@@ -3858,8 +3888,15 @@ struct Document {
         if (cell == nullptr) { return OneCell(); }
 
         switch (action) {
-            case A_NEXT: selected.Next(this, false); return wxEmptyString;
-            case A_PREV: selected.Next(this, true); return wxEmptyString;
+            case A_NEXT:
+            case A_PREV: {
+                auto before = BeforeSelect();
+                selected.Next(action == A_PREV);
+                UpdateLayout();
+                ScrollIfSelectionOutOfView();
+                RefreshSelect(before);
+                return wxEmptyString;
+            }
 
             case A_LINK:
             case A_LINKIMG:
@@ -4026,7 +4063,7 @@ struct Document {
                 g->C(1, 0).reset(second.release()->SetParent(target));
                 cell->ResetChildren();
                 SetSelect(Selection(target->grid, 1, 0, 1, 1));
-                selected.EnterEdit(this);
+                selected.EnterEdit();
                 UpdateLayout();
                 ScrollIfSelectionOutOfView();
                 canvas->Refresh();
@@ -4040,7 +4077,7 @@ struct Document {
                     UpdateLayout();
                     canvas->Refresh();
                 }
-                selected.ExitEdit(this);
+                selected.ExitEdit();
                 return wxEmptyString;
 
             case A_BACKSPACE_WORD:
@@ -4112,6 +4149,10 @@ struct Document {
     // is one now, and data if not anymore, a formula cell shows its formula while it's edited,
     // and the formulas are recalculated after changes.
     void OnIdle() {
+        if (selected.TextEdit() != editcursor) {
+            editcursor = selected.TextEdit();
+            SetEditCursor(editcursor);
+        }
         auto *c = selected.TextEdit() ? selected.GetCell() : nullptr;
         if (c != editcell) {
             if (editcell != nullptr && editcell == textedited) {
@@ -4176,7 +4217,7 @@ struct Document {
     wxString SetFormulaBarText(const wxString &s) {
         auto *c = selected.GetCell();
         if (c == nullptr) { return OneCell(); }
-        selected.ExitEdit(this);
+        selected.ExitEdit();
         editcell = nullptr;
         c->AddUndo(this);
         c->text.SetText(s);
@@ -4670,6 +4711,8 @@ struct Document {
         auto recursive = wxGetKeyState(WXK_SHIFT);
         ForEachSelection(
             [&] { selected.grid->ColorChange(this, which, col, selected, recursive); });
+        UpdateLayout();
+        canvas->Refresh();
     }
 
     static Image *NewImage(double scale, vector<uint8_t> &&data, char type) {
@@ -4878,7 +4921,7 @@ struct Document {
                     c->text.WasEdited();
                     c->ResetLayout();
                 }
-                selected.ExitEdit(this);
+                selected.ExitEdit();
                 UpdateLayout();
                 canvas->Refresh();
                 return wxEmptyString;

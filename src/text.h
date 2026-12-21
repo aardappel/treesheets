@@ -1328,7 +1328,7 @@ struct Text {
     auto Insert(Document *doc, const wxString &ins, Selection &s, bool keeprelsize,
                 const Text *src = nullptr) {
         auto prevl = t.Len();
-        if (!s.TextEdit()) { Clear(doc, s); }
+        if (!s.TextEdit()) { Clear(s); }
         RangeSelRemove(s);
         if (prevl == 0U && !keeprelsize) { SetRelSize(s); }
         InsertText(s.cursor, ins);
@@ -1386,7 +1386,7 @@ struct Text {
     }
 
     // Typing over a cell replaces its text, and a formula with it.
-    void Clear(Document *doc, Selection &s) {
+    void Clear(Selection &s) {
         if (cell->celltype == CT_FORMULA) {
             cell->celltype = CT_DATA;
             cell->formula = nullptr;
@@ -1394,7 +1394,7 @@ struct Text {
         t.Clear();
         runs.clear();
         links.clear();
-        s.EnterEdit(doc);
+        s.EnterEdit();
     }
 
     void HomeEnd(Selection &s, bool home) const {
