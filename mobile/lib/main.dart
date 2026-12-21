@@ -1,10 +1,12 @@
 // TreeSheets for phones and tablets: shows and edits a document of the cells of TreeSheets, which
 // lay it out and draw it (see core.dart).
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -42,6 +44,8 @@ class _SheetPageState extends State<SheetPage> {
   Int32List ops = Int32List(0);
   final input = TextEditingController(text: _sentinel);
   final inputfocus = FocusNode();
+  final view = TransformationController();
+  var viewport = Size.zero;
 
   @override
   void initState() {
@@ -110,6 +114,56 @@ class _SheetPageState extends State<SheetPage> {
 
   // The folder of the document, to start the file dialogs in.
   String? _directory() => sheet.filename.isEmpty ? null : File(sheet.filename).parent.path;
+
+  // On the desktop, a click selects, or edits the text of the selected cell, at once, and a second
+  // one soon after at the same place is a double click. Dragging then extends the selection.
+  var _lastdown = (Duration.zero, Offset.zero);
+  void _down(PointerDownEvent event) {
+    if (event.buttons != kPrimaryMouseButton) return;
+    final (time, position) = _lastdown;
+    final twice =
+        event.timeStamp - time < kDoubleTapTimeout &&
+        (event.localPosition - position).distance < kDoubleTapSlop;
+    _lastdown = twice ? (Duration.zero, Offset.zero) : (event.timeStamp, event.localPosition);
+    _redraw(sheet.tap(event.localPosition, twice: twice));
+    inputfocus.requestFocus();
+  }
+
+  void _move(PointerMoveEvent event) {
+    if (event.buttons == kPrimaryMouseButton && sheet.drag(event.localPosition)) _redraw();
+  }
+
+  // On the desktop, the mouse wheel scrolls (sideways with Shift), and zooms with Ctrl, around the
+  // pointer. Handled here, inside InteractiveViewer, so before it, which would zoom.
+  void _wheel(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent) return;
+    GestureBinding.instance.pointerSignalResolver.register(event, (_) {
+      var m = view.value.clone();
+      var d = event.scrollDelta;
+      if (HardwareKeyboard.instance.isControlPressed) {
+        final p = MatrixUtils.transformPoint(m, event.localPosition);
+        final s = m.getMaxScaleOnAxis();
+        final f = (s * exp(-d.dy / 300)).clamp(0.25, 4.0) / s;
+        m =
+            Matrix4.translationValues(p.dx, p.dy, 0) *
+            Matrix4.diagonal3Values(f, f, 1) *
+            Matrix4.translationValues(-p.dx, -p.dy, 0) *
+            m;
+      } else {
+        if (HardwareKeyboard.instance.isShiftPressed && d.dx == 0) d = Offset(d.dy, 0);
+        m = Matrix4.translationValues(-d.dx, -d.dy, 0) * m;
+      }
+      // Keeps the document in view.
+      final s = m.getMaxScaleOnAxis(), t = m.getTranslation();
+      final size = sheet.size * s;
+      m.setTranslationRaw(
+        t.x.clamp(min(0.0, viewport.width - size.width), 0.0),
+        t.y.clamp(min(0.0, viewport.height - size.height), 0.0),
+        0,
+      );
+      view.value = m;
+    });
+  }
 
   Future<String> _folder() async => (await getApplicationDocumentsDirectory()).path;
 
@@ -254,22 +308,45 @@ class _SheetPageState extends State<SheetPage> {
       body: Column(
         children: [
           Expanded(
-            child: InteractiveViewer(
-              constrained: false,
-              minScale: 0.25,
-              maxScale: 4,
-              boundaryMargin: const EdgeInsets.all(200),
-              child: GestureDetector(
-                onTapUp: (d) {
-                  _redraw(sheet.tap(d.localPosition));
-                  inputfocus.requestFocus();
-                  // Also when focused, after the keyboard on the screen was closed.
-                  SystemChannels.textInput.invokeMethod('TextInput.show');
-                },
-                onDoubleTapDown: (d) => _redraw(sheet.tap(d.localPosition, twice: true)),
-                onDoubleTap: () {},
-                child: CustomPaint(size: size, painter: SheetPainter(ops, () => setState(() {}))),
-              ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                viewport = constraints.biggest;
+                return InteractiveViewer(
+                  transformationController: view,
+                  constrained: false,
+                  minScale: 0.25,
+                  maxScale: 4,
+                  boundaryMargin: const EdgeInsets.all(200),
+                  // On the desktop, dragging selects, see _wheel() for scrolling and zooming.
+                  panEnabled: !_desktop,
+                  scaleEnabled: !_desktop,
+                  child: Listener(
+                    onPointerSignal: _wheel,
+                    onPointerDown: _desktop ? _down : null,
+                    onPointerMove: _desktop ? _move : null,
+                    // On the desktop, _down() and _move() take the mouse at once, without the
+                    // wait of a GestureDetector to tell a click from a double click.
+                    child: GestureDetector(
+                      onTapUp: _desktop
+                          ? null
+                          : (d) {
+                              _redraw(sheet.tap(d.localPosition));
+                              inputfocus.requestFocus();
+                              // Also when focused, after the keyboard on the screen was closed.
+                              SystemChannels.textInput.invokeMethod('TextInput.show');
+                            },
+                      onDoubleTapDown: _desktop
+                          ? null
+                          : (d) => _redraw(sheet.tap(d.localPosition, twice: true)),
+                      onDoubleTap: _desktop ? null : () {},
+                      child: CustomPaint(
+                        size: size,
+                        painter: SheetPainter(ops, () => setState(() {})),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           // Takes the typed text, see _sentinel.

@@ -116,6 +116,7 @@ struct CursorPosCache {
 struct Sheet {
     unique_ptr<Cell> root {nullptr};
     Selection selected;
+    Selection begindrag;  // where a drag of the pointer began, see DragTo()
     map<wxString, pair<uint, uint>> tags;
     vector<unique_ptr<UndoItem>> undolist;
     vector<unique_ptr<UndoItem>> redolist;
@@ -163,7 +164,10 @@ struct Sheet {
         return true;
     }
     virtual void UpdateFileName(int page = -1) const {}
-    virtual void SetSelect(const Selection &sel = Selection()) { selected = sel; }
+    virtual void SetSelect(const Selection &sel = Selection()) {
+        selected = sel;
+        begindrag = sel;
+    }
     virtual void Undone(Cell *c, bool textedit) {}
     virtual void SelectionChanged() {}
     virtual void Cursor(int action, bool ctrl, bool shift, bool exitedit = false) {
@@ -1313,6 +1317,21 @@ struct Sheet {
         vector<uint8_t> v(mos.GetLength());
         mos.CopyTo(v.data(), v.size());
         return v;
+    }
+
+    // Extends the selection from begindrag to hover, where the pointer is dragged to. True if it
+    // changed.
+    bool DragTo(const Selection &hover) {
+        if (hover.Thin()) { return false; }
+        if (begindrag.Thin() || selected.Thin()) {
+            SetSelect(hover);
+        } else {
+            Selection old = selected;
+            selected.Merge(begindrag, hover);
+            if (old == selected) { return false; }
+        }
+        selected.firstdx = selected.firstdy = 0;
+        return true;
     }
 
     static wxString NoSel() { return _("This operation requires a selection."); }

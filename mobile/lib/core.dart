@@ -111,6 +111,10 @@ final _image = _lib
       Pointer<Uint8> Function(Int32, Pointer<Int32>, Pointer<Int32>),
       Pointer<Uint8> Function(int, Pointer<Int32>, Pointer<Int32>)
     >('ts_image');
+final _drag = _lib
+    .lookupFunction<Int32 Function(Pointer, Int32, Int32), int Function(Pointer, int, int)>(
+      'ts_drag',
+    );
 final _tap = _lib
     .lookupFunction<
       Pointer<Utf8> Function(Pointer, Int32, Int32, Int32),
@@ -178,6 +182,9 @@ class Sheet {
   String type(String text) => _call((s) => _type(_doc, s), text);
   String tap(Offset p, {bool twice = false}) =>
       _tap(_doc, p.dx.round(), p.dy.round(), twice ? 1 : 0).toDartString();
+  // Extends the selection to where the pointer is dragged to, after a tap where it began. True if
+  // it changed.
+  bool drag(Offset p) => _drag(_doc, p.dx.round(), p.dy.round()) != 0;
   void zoom(int dir) => _zoom(_doc, dir);
   bool get modified => _modified(_doc) != 0;
 

@@ -213,14 +213,21 @@ struct Core : Sheet {
         if (selected.grid != nullptr) { selected.grid->DrawSelect(this, painter, selected); }
     }
 
+    // What is at x, y of the layout.
+    Hit HitAt(int x, int y) {
+        Hit hit;
+        auto *drawroot = WalkPath(drawpath);
+        if (drawroot->grid) {
+            auto painter = MakePainter();
+            drawroot->grid->FindXY(this, x - hierarchysize, y - hierarchysize, painter, hit);
+        }
+        return hit;
+    }
+
     // A tap at x, y of the layout: once selects, or edits the text of the selected cell there,
     // twice edits the word there, or selects all of a grid between cells.
     wxString Tap(int x, int y, bool twice) {
-        auto *drawroot = WalkPath(drawpath);
-        if (!drawroot->grid) { return wxEmptyString; }
-        Hit hit;
-        auto painter = MakePainter();
-        drawroot->grid->FindXY(this, x - hierarchysize, y - hierarchysize, painter, hit);
+        auto hit = HitAt(x, y);
         auto hover = hit.sel;
         if (hover.grid == nullptr) { return wxEmptyString; }
         if (!hit.check.IsEmpty() || !hit.foldicon.IsEmpty()) {
@@ -235,6 +242,7 @@ struct Core : Sheet {
             } else if (Cell *c = selected.GetCell()) {
                 selected.EnterEditOnly();
                 c->text.SelectWord(selected);
+                begindrag = selected;
             }
         } else if (hover.GetCell() != nullptr && selected.GetCell() == hover.GetCell()) {
             hover.EnterEditOnly();

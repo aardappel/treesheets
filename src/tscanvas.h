@@ -111,20 +111,9 @@ struct TSCanvas : public wxScrolledCanvas {
     void DragToHover() {
         if (doc->isctrlshiftdrag != 0) {
             doc->begindrag = doc->hover;
-        } else if (!doc->hover.Thin()) {
+        } else {
             auto before = doc->BeforeSelect();
-            if (doc->begindrag.Thin() || doc->selected.Thin()) {
-                doc->SetSelect(doc->hover);
-                doc->ResetCursor();
-                doc->RefreshSelect(before);
-            } else {
-                Selection old = doc->selected;
-                doc->selected.Merge(doc->begindrag, doc->hover);
-                if (!(old == doc->selected)) {
-                    doc->ResetCursor();
-                    doc->RefreshSelect(before);
-                }
-            }
+            if (doc->DragTo(doc->hover)) { doc->RefreshSelect(before); }
         }
         sys->frame->UpdateStatus(doc->selected, true);
     }

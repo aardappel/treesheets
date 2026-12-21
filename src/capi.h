@@ -79,6 +79,9 @@ TS_API const char *ts_tap(Core *doc, int x, int y, int twice) {
     return Utf8(doc->Tap(x, y, twice != 0)).c_str();
 }
 
+// Extends the selection to x, y, where the pointer is dragged to after a tap where it began.
+TS_API int ts_drag(Core *doc, int x, int y) { return doc->DragTo(doc->HitAt(x, y).sel); }
+
 TS_API const char *ts_type(Core *doc, const char *text) {
     return Utf8(doc->Type(wxString::FromUTF8(text))).c_str();
 }

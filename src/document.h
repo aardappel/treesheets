@@ -40,7 +40,6 @@ struct Document : Sheet {
     // that has been deleted since.
     wxRect hovershade;
     wxRect hoverline;  // Likewise, the dashed line through the grid of a hovered border.
-    Selection begindrag;
     // The multi-cell selection that a ctrl(+shift)+click inside it changed, which the double-click
     // it may start folds as a whole.
     Selection foldsel;
@@ -711,13 +710,6 @@ struct Document : Sheet {
         // LazyLayout() laid out its grid again for its own width, not the column's.
         c->AlignContent(this);
         return true;
-    }
-
-    void ResetCursor() { selected.firstdx = selected.firstdy = 0; }
-
-    void SetSelect(const Selection &sel = Selection()) override {
-        selected = sel;
-        begindrag = sel;
     }
 
     void SelectUp() {
