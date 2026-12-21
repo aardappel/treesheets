@@ -70,11 +70,8 @@ struct Text {
 
     Text() { WasEdited(); }
 
-    wxBitmap *DisplayImage() const {
+    wxBitmap *DisplayImage(Document *doc) const {
         if (cell->grid && cell->grid->folded) {
-            auto *tab = sys->frame->GetCurrentTab();
-            if (!tab) { return sys->frame->GetFoldIcon(g_deftextsize); }
-            auto *doc = tab->doc.get();
             return sys->frame->GetFoldIcon(
                 doc->TextSize(cell->Depth() - doc->drawpath.size(), relsize));
         }
@@ -97,11 +94,11 @@ struct Text {
     }
 
     // Where DisplayImage() shows the icon of a folded grid, relative to the cell, or empty.
-    wxRect FoldIconRect() const {
+    wxRect FoldIconRect(Document *doc) const {
         if (cell->tiny || !cell->grid || !cell->grid->folded) { return {}; }
         auto ixs = 0;
         auto iys = 0;
-        treesheets::System::ImageSize(DisplayImage(), ixs, iys);
+        treesheets::System::ImageSize(DisplayImage(doc), ixs, iys);
         return {1 + g_margin_extra, cell->ycenteroff + (cell->tys - iys) / 2 + g_margin_extra, ixs,
                 iys};
     }
@@ -899,10 +896,10 @@ struct Text {
                int maxcolwidth) const {
         auto ixs = 0;
         auto iys = 0;
-        if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(), ixs, iys); }
+        if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(doc), ixs, iys); }
 
         if (ixs != 0 && iys != 0) {
-            treesheets::System::ImageDraw(DisplayImage(), dc, bx + 1 + g_margin_extra,
+            treesheets::System::ImageDraw(DisplayImage(doc), dc, bx + 1 + g_margin_extra,
                                           by + (cell->tys - iys) / 2 + g_margin_extra,
                                           (cell->grid && cell->grid->folded) ? nullptr : image);
             ixs += 2;
@@ -1056,7 +1053,7 @@ struct Text {
 
         auto ixs = 0;
         auto iys = 0;
-        if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(), ixs, iys); }
+        if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(doc), ixs, iys); }
         if (ixs != 0) { ixs += 2; }
 
         auto depth = cell->Depth() - static_cast<int>(doc->drawpath.size());
@@ -1142,7 +1139,7 @@ struct Text {
     void ForEachRangeRect(Document *doc, DC &dc, int from, int to, int maxcolwidth, F f) const {
         auto ixs = 0;
         auto iys = 0;
-        if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(), ixs, iys); }
+        if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(doc), ixs, iys); }
         if (ixs != 0) { ixs += 2; }
         auto depth = cell->Depth() - static_cast<int>(doc->drawpath.size());
         doc->PickFont(dc, depth, relsize, stylebits);
@@ -1198,7 +1195,7 @@ struct Text {
                     int maxcolwidth) const {
         auto ixs = 0;
         auto iys = 0;
-        if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(), ixs, iys); }
+        if (!cell->tiny) { treesheets::System::ImageSize(DisplayImage(doc), ixs, iys); }
         if (ixs != 0) { ixs += 2; }
         auto depth = cell->Depth() - static_cast<int>(doc->drawpath.size());
         doc->PickFont(dc, depth, relsize, stylebits);

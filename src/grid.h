@@ -426,7 +426,7 @@ struct Grid {
                 if (c->GridShown(doc)) { c->grid->FindXY(doc, bx, by, dc); }
                 if (doc->hover.grid) { return; }
                 doc->hover = Selection(cell->grid, x, y, 1, 1);
-                if (auto r = c->text.FoldIconRect(); r.Contains(bx, by)) {
+                if (auto r = c->text.FoldIconRect(doc); r.Contains(bx, by)) {
                     r.Offset(c->GetX(doc), c->GetY(doc));
                     doc->hoverfoldicon = r;
                 }

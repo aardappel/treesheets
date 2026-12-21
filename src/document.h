@@ -822,6 +822,11 @@ struct Document {
         if (auto r = SelectRect(selected); !r.IsEmpty()) { RefreshDocRect(r); }
     }
 
+    void Cursor(int action, bool ctrl, bool shift, bool exitedit = false) {
+        selected.Cursor(this, action, ctrl, shift, exitedit);
+        sys->frame->UpdateStatus(selected, true);
+    }
+
     // Grid::Layout() has to revisit every cell in a grid on every call, even when only
     // one cell actually changed, because that's the only way it can tell whether the
     // edited cell's column/row is still governed by some other (unchanged) cell's size.
@@ -3183,21 +3188,21 @@ struct Document {
                     (action == A_LEFT ? selected.ys == 0 : action == A_UP && selected.xs == 0)) {
                     return Action(A_CANCELEDIT);
                 }
-                selected.Cursor(this, action, false, false);
+                Cursor(action, false, false);
                 return wxEmptyString;
 
             case A_MUP:
             case A_MDOWN:
             case A_MLEFT:
             case A_MRIGHT:
-                selected.Cursor(this, action - A_MUP + A_UP, true, false);
+                Cursor(action - A_MUP + A_UP, true, false);
                 return wxEmptyString;
 
             case A_SUP:
             case A_SDOWN:
             case A_SLEFT:
             case A_SRIGHT:
-                selected.Cursor(this, action - A_SUP + A_UP, false, true);
+                Cursor(action - A_SUP + A_UP, false, true);
                 return wxEmptyString;
 
             case A_SCLEFT:
@@ -3227,7 +3232,7 @@ struct Document {
                     sys->frame->UpdateStatus(selected, true);
                     canvas->Refresh();
                 } else if (action == A_SCLEFT || action == A_SCRIGHT) {
-                    selected.Cursor(this, action - A_SCUP + A_UP, true, true);
+                    Cursor(action - A_SCUP + A_UP, true, true);
                 }
                 return wxEmptyString;
 
@@ -3417,8 +3422,7 @@ struct Document {
                     return OneCell();
                 }
                 if (selected.TextEdit()) {
-                    selected.Cursor(this, action == A_PROGRESSCELL ? A_RIGHT : A_DOWN, false, false,
-                                    true);
+                    Cursor(action == A_PROGRESSCELL ? A_RIGHT : A_DOWN, false, false, true);
                 } else {
                     selected.EnterEdit(
                         this,
