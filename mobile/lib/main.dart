@@ -52,7 +52,9 @@ class _SheetPageState extends State<SheetPage> {
     super.initState();
     final (opened, status) = widget.filename != null ? Sheet.open(widget.filename!) : (null, '');
     sheet = opened ?? Sheet.create(3, 3);
-    _redraw(status);
+    ops = sheet.render(Offset.zero & sheet.size);
+    // The status shows once the page is built.
+    if (status.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _redraw(status));
   }
 
   void _redraw([String status = '']) {

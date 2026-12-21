@@ -121,6 +121,14 @@ if(TREESHEETS_CORE_ONLY)
     if(ANDROID)
         add_library(Threads::Threads INTERFACE IMPORTED)
     endif()
+    # Without the GUI, wxWidgets doesn't tell its base library on iOS that it's not on macOS. It finds
+    # the libraries of one SDK, devices or simulator, so it uses its own zlib and regex libraries,
+    # and CoreFoundation rather than iconv.
+    if(IOS)
+        add_compile_definitions(__WXOSX_IPHONE__)
+        set(wxUSE_SYS_LIBS OFF CACHE BOOL "" FORCE)
+        set(wxUSE_LIBICONV OFF CACHE BOOL "" FORCE)
+    endif()
 endif()
 
 include(FetchContent)
@@ -149,6 +157,12 @@ else()
 endif()
 target_compile_definitions(TreeSheetsCore PRIVATE wxUSE_GUI=0)
 target_link_libraries(TreeSheetsCore PRIVATE wx::base monocypher unibreak)
+if(IOS)
+    # Apps on iOS hold their libraries as frameworks.
+    set_target_properties(TreeSheetsCore PROPERTIES FRAMEWORK TRUE
+                          MACOSX_FRAMEWORK_IDENTIFIER com.strlen.TreeSheetsCore)
+    target_link_libraries(TreeSheetsCore PRIVATE "-framework Foundation")  # which wx::base uses
+endif()
 set_target_properties(TreeSheetsCore PROPERTIES CXX_VISIBILITY_PRESET hidden)
 if(TREESHEETS_CORE_ONLY)
     # Only the functions of src/capi.h, not those of the static libraries.
@@ -166,7 +180,8 @@ add_executable(TreeSheets src/main.cpp ${treesheets_headers})
 
 target_compile_definitions(TreeSheets PRIVATE "PACKAGE_VERSION=\"${TREESHEETS_VERSION}\"")
 target_link_libraries(TreeSheets PRIVATE wx::aui wx::adv wx::core wx::xml wx::net monocypher unibreak)
-# The random salts and nonces come from the OS: BCryptGenRandom on Windows, getentropy elsewhere.
+# The random salts and nonces come from the OS: BCryptGenRandom on Windows, arc4random_buf on Apple
+# systems, getentropy elsewhere.
 if(WIN32)
     target_link_libraries(TreeSheets PRIVATE bcrypt)
 endif()

@@ -312,6 +312,34 @@ jobs:
         name: flutter-windows-x64
         path: mobile/build/windows/x64/runner/Release
 
+  # The Flutter app on iOS, built for the simulator and tested in it. Not released.
+  build-ios:
+    name: Build and test iOS (simulator)
+    needs: version
+    if: needs.version.outputs.build == 'true'
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: subosito/flutter-action@v2
+      with:
+        flutter-version: 3.50.3
+        channel: stable
+    - name: Build and test in the simulator
+      working-directory: mobile
+      run: |
+        device=$(xcrun simctl list devices available -j |
+          jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+        xcrun simctl boot "$device"
+        flutter drive --driver=test_driver/integration_test.dart \
+          --target=integration_test/app_test.dart -d "$device" \
+          "--dart-define=TS_FILE=$GITHUB_WORKSPACE/TS/examples/tutorial.cts"
+    - name: Upload screenshots
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: ios-simulator-screenshots
+        path: mobile/build/screenshots
+
   purge-caches:
     name: Purge old caches
     if: github.event_name == 'push'

@@ -32,9 +32,6 @@
 #else
     #include <sys/socket.h>
     #include <unistd.h>
-    #ifdef __APPLE__
-        #include <sys/random.h>
-    #endif
 #endif
 
 #if defined(__WXGTK3__) && defined(TREESHEETS_USE_PANGO)
@@ -121,7 +118,7 @@ extern "C" {
 #include <utility>
 #include <vector>
 
-#ifdef __WXMAC__
+#if defined(__WXMAC__) && wxUSE_GUI
     #include <mach-o/dyld.h>
     #include "macos.h"
 #endif

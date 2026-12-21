@@ -6,6 +6,7 @@ TreeSheets desktop app (see `src/core.h` and "Two frontends on the same cells" i
 ```sh
 flutter run -d linux                      # try it out on Linux, optionally with a .cts file
 flutter run -d windows                    # or on Windows, with Visual Studio
+flutter run                               # or on an iPhone or its simulator, on a Mac with Xcode
 flutter build apk                         # Android, with the NDK and the CMake of the Android SDK
 ```
 

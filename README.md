@@ -158,7 +158,7 @@ cmake -S . -B _build -DFETCHCONTENT_FULLY_DISCONNECTED=OFF
 This persists in `_build/CMakeCache.txt`; you do not need to repeat it for each build. Use `ON` only
 when intentionally reusing already populated dependencies whose versions have not changed.
 
-### The Flutter app (Linux and Windows desktop, and Android)
+### The Flutter app (Linux and Windows desktop, Android and iOS)
 
 The Flutter app builds the cells as a library, `libTreeSheetsCore`, through its own build: CMake runs with
 `-DTREESHEETS_CORE_ONLY=ON`, which builds just that library, with the base library of wxWidgets (no GUI) compiled
@@ -231,7 +231,29 @@ flutter build windows --release       # or just build it
 The folder `build\windows\x64\runner\Release` is the whole app: `treesheets.exe`, `TreeSheetsCore.dll` and the
 Flutter files next to it.
 
-macOS and iOS versions of the Flutter app are not set up yet; there, use the wxWidgets app.
+#### For iOS
+
+This needs a Mac with Xcode (with the iOS simulator, see `flutter doctor`) and CMake (e.g. `brew install cmake`).
+The build of the app builds the cells as `TreeSheetsCore.framework` (see `mobile/ios/build_core.sh`).
+
+```sh
+open -a Simulator                     # or connect an iPhone
+flutter run                           # build, install and start it
+```
+
+To run it on an iPhone, open `ios/Runner.xcworkspace` in Xcode once, and choose your team (an Apple ID will do)
+under Signing & Capabilities of the target Runner. Like on Android, the app opens and saves documents in its own
+folder, which the Files app shows under On My iPhone > TreeSheets.
+
+The test in `integration_test` opens a document and edits it, with a screenshot after each step in
+`build/screenshots`, in the simulator for example:
+
+```sh
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart \
+  --dart-define=TS_FILE=$PWD/../TS/examples/tutorial.cts
+```
+
+A macOS version of the Flutter app is not set up yet; there, use the wxWidgets app.
 
 Translating
 -----------

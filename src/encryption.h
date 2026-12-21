@@ -22,6 +22,9 @@ struct Encryption {
         #ifdef _WIN32
             return BCRYPT_SUCCESS(BCryptGenRandom(nullptr, buf, static_cast<ULONG>(len),
                                                   BCRYPT_USE_SYSTEM_PREFERRED_RNG));
+        #elif defined(__APPLE__)  // also on iOS, which has no getentropy
+            arc4random_buf(buf, len);
+            return true;
         #else
             for (size_t i = 0; i < len; i += 256) {  // getentropy's limit per call
                 if (getentropy(buf + i, min<size_t>(len - i, 256)) != 0) { return false; }
