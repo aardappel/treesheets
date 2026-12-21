@@ -277,6 +277,8 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   // than it to begin with), and at which the view has clearly outgrown what it shows.
   double _inside(Size s) => min(viewport.width / s.width * 1.3, 3.2);
   double get _outside => min(_fill(sheet.size), 1.0) * 0.6;
+  // The smallest scale to zoom to, which leaves room to go below _outside.
+  double get _smallest => max(0.01, min(0.25, _outside / 2));
 
   void _pinchStart(ScaleStartDetails d) {
     _stop();
@@ -586,7 +588,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   // Zooms by f around p of the view.
   void _zoom(Offset p, double f) {
     final s = view.value.getMaxScaleOnAxis();
-    f = (s * f).clamp(min(s, 0.25), max(s, 4.0)) / s;
+    f = (s * f).clamp(min(s, _smallest), max(s, 4.0)) / s;
     view.value =
         Matrix4.translationValues(p.dx, p.dy, 0) *
         Matrix4.diagonal3Values(f, f, f) *
@@ -859,7 +861,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                   key: ValueKey(_viewer),
                   transformationController: view,
                   constrained: false,
-                  minScale: max(0.01, min(0.25, _outside / 2)),
+                  minScale: _smallest,
                   maxScale: 4,
                   onInteractionStart: _pinchStart,
                   onInteractionUpdate: _pinchUpdate,
