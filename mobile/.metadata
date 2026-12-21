@@ -21,6 +21,9 @@ migration:
     - platform: linux
       create_revision: 493b58a7f990b9f69491a0116208c713946ece77
       base_revision: 493b58a7f990b9f69491a0116208c713946ece77
+    - platform: windows
+      create_revision: 493b58a7f990b9f69491a0116208c713946ece77
+      base_revision: 493b58a7f990b9f69491a0116208c713946ece77
 
   # User provided section
 

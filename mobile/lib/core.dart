@@ -65,11 +65,11 @@ int _textWidth(Pointer<Int32> text, int len) {
   return _widths.putIfAbsent(_measureStyle, () => {}).putIfAbsent(s, () => _layout(s).width.ceil());
 }
 
-final DynamicLibrary _lib = DynamicLibrary.open(
-  Platform.isLinux
-      ? '${File(Platform.resolvedExecutable).parent.path}/lib/libTreeSheetsCore.so'
-      : 'libTreeSheetsCore.so',
-);
+final DynamicLibrary _lib = DynamicLibrary.open(switch (Platform.operatingSystem) {
+  'linux' => '${File(Platform.resolvedExecutable).parent.path}/lib/libTreeSheetsCore.so',
+  'windows' => '${File(Platform.resolvedExecutable).parent.path}\\TreeSheetsCore.dll',
+  _ => 'libTreeSheetsCore.so',
+});
 
 final _init = _lib
     .lookupFunction<

@@ -158,7 +158,7 @@ cmake -S . -B _build -DFETCHCONTENT_FULLY_DISCONNECTED=OFF
 This persists in `_build/CMakeCache.txt`; you do not need to repeat it for each build. Use `ON` only
 when intentionally reusing already populated dependencies whose versions have not changed.
 
-### The Flutter app (Linux desktop and Android)
+### The Flutter app (Linux and Windows desktop, and Android)
 
 The Flutter app builds the cells as a library, `libTreeSheetsCore`, through its own build: CMake runs with
 `-DTREESHEETS_CORE_ONLY=ON`, which builds just that library, with the base library of wxWidgets (no GUI) compiled
@@ -206,7 +206,8 @@ flutter build apk --release           # or build build/app/outputs/flutter-apk/a
 ```
 
 The APK holds the library for 64-bit and 32-bit ARM phones and x86_64 emulators, and runs on Android 9 and newer.
-It is signed with the debug key for now, so it can be installed directly (`adb install`), but not published.
+Built like this, it is signed with the debug key, so it can be installed directly (`adb install`), but not
+published.
 On Android, the app opens and saves documents in its own folder: tap the folder icon to open one, and the disk
 icon to save.
 To put a document there from a computer:
@@ -216,7 +217,21 @@ adb push mydoc.cts /data/local/tmp/
 adb shell run-as com.strlen.treesheets cp /data/local/tmp/mydoc.cts app_flutter/
 ```
 
-Windows, macOS and iOS versions of the Flutter app are not set up yet; on the desktop, use the wxWidgets app.
+Each release has the APK as `TreeSheets-X.Y.Z.apk`.
+
+#### On the Windows desktop
+
+This needs Visual Studio with the "Desktop development with C++" workload (see `flutter doctor`).
+
+```sh
+flutter run -d windows                # build and start it, for development
+flutter build windows --release       # or just build it
+```
+
+The folder `build\windows\x64\runner\Release` is the whole app: `treesheets.exe`, `TreeSheetsCore.dll` and the
+Flutter files next to it.
+
+macOS and iOS versions of the Flutter app are not set up yet; there, use the wxWidgets app.
 
 Translating
 -----------

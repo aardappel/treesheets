@@ -9,11 +9,11 @@ overview; this file covers what you need to change the code safely.
 | Path | Contents |
 | ---- | -------- |
 | `src/` | All source code (≈14k lines, almost entirely headers) |
-| `mobile/` | Flutter app for phones and tablets (Android, and Linux to try it out) on the cells, through `libTreeSheetsCore` |
+| `mobile/` | Flutter app for phones and tablets (Android, and the Linux and Windows desktop) on the cells, through `libTreeSheetsCore` |
 | `TS/` | User-facing data: `docs/`, `examples/*.cts`, `images/`, `scripts/*.lobster`, `translations/`, `readme*.html` |
 | `cmake/` | CMake modules: `Lobster.cmake`, `WxPdfDoc.cmake`, `Monocypher.cmake`, `Unibreak.cmake`, `EmbedFiles.cmake`, `Localization.cmake`, `Packaging.cmake`, `AdHocSign.cmake` (ad-hoc signs the macOS bundle before the .dmg is made), `UpdateScriptReference.cmake` |
 | `platform/` | Per-OS files: Linux desktop/metainfo/MIME, `lsan.supp`, `toolchain-mingw64.cmake`; macOS `Info.plist`/icon, `toolchain-mingw64.cmake`; Windows `.rc`/icon |
-| `.github/workflows/build.yml` | CI: Linux (x64, arm64; .deb and AppImage), Windows MSVC (x64, arm64), macOS (universal), then a release per release marker tag |
+| `.github/workflows/build.yml` | CI: Linux (x64, arm64; .deb and AppImage), Windows MSVC (x64, arm64), macOS (universal), the Android APK and the Flutter app on Windows, then a release per release marker tag |
 | `.claude/skills/treesheets-agent/` | Skill and wire protocol for driving a running TreeSheets over its agent socket |
 | `.claude-plugin/` | `marketplace.json` and `plugin.json` that publish that skill as the Claude Code plugin `treesheets` |
 
@@ -61,13 +61,22 @@ offers). So an action belongs in `Sheet::Action` (with the view through its virt
 whenever it doesn't need wx's GUI, and both apps have it.
 
 `-DTREESHEETS_CORE_ONLY=ON` builds just `libTreeSheetsCore`, with wx's base library alone and
-position independent code. `mobile/linux/CMakeLists.txt` adds the repository that way, and
+position independent code. `mobile/linux/CMakeLists.txt` and `mobile/windows/CMakeLists.txt` add
+the repository that way (on Windows as `TreeSheetsCore.dll`, with MSVC), and
 `mobile/android/app/build.gradle.kts` builds it with the NDK (and the CMake of the Android SDK,
 version 4.1.2) for each Android ABI, for Android 9 (API 28) and later, which have `getentropy()`.
 Then wx is always built from source, statically, without what the cells don't need (wxWebRequest,
 wxSecretStore). Build and run the
 app with Flutter (`flutter run -d linux` or `flutter build apk` in `mobile/`, a file to open as
 argument on Linux). After changing `capi.h`, change `core.dart` to match.
+
+CI builds the APK with the Flutter version pinned in `build.yml` (keep it in step with the one
+`mobile/pubspec.lock` was made with) and releases it as `TreeSheets-X.Y.Z.apk`, with the version
+code of the run number. It is signed with the key in the repository secrets `ANDROID_KEYSTORE`
+(the `.jks` file in base64), `ANDROID_KEYSTORE_PASSWORD` (of the store and the key) and
+`ANDROID_KEY_ALIAS`, or, without them, with the debug key of the runner, which differs from build
+to build, so that an APK then doesn't install over the last one. The Flutter app on Windows is
+built to check it, and is not released.
 
 ### Core types
 

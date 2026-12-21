@@ -251,6 +251,67 @@ jobs:
     - name: Remove CPack artifact
       run: rm -f _build/TreeSheets-*.dmg
 
+  build-android:
+    name: Build Android
+    needs: version
+    if: needs.version.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: 21
+    - uses: subosito/flutter-action@v2
+      with:
+        flutter-version: 3.50.3
+        channel: stable
+    - name: Build APK
+      working-directory: mobile
+      env:
+        KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      run: |
+        # Signed with the key of the repository when it has one, so that each release installs over
+        # the last, and otherwise with the debug key of the runner.
+        if [ -n "$KEYSTORE" ]; then
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export ANDROID_KEYSTORE=$RUNNER_TEMP/release.jks
+        fi
+        flutter build apk --release --build-name=${{ needs.version.outputs.version }} \
+          --build-number=${{ github.run_number }}
+        mv build/app/outputs/flutter-apk/app-release.apk ../TreeSheets-${{ needs.version.outputs.version }}.apk
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: android-apk
+        path: TreeSheets-*.apk
+
+  # The Flutter app on the desktop, to check that it builds with MSVC. Not released.
+  build-flutter-windows:
+    name: Build Flutter app (Windows)
+    needs: version
+    if: needs.version.outputs.build == 'true'
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: subosito/flutter-action@v2
+      with:
+        flutter-version: 3.50.3
+        channel: stable
+    - name: Build
+      working-directory: mobile
+      run: >
+        flutter build windows --release
+        "--build-name=${{ needs.version.outputs.version }}"
+        "--build-number=${{ github.run_number }}"
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: flutter-windows-x64
+        path: mobile/build/windows/x64/runner/Release
+
   purge-caches:
     name: Purge old caches
     if: github.event_name == 'push'
@@ -278,7 +339,7 @@ jobs:
   release:
     name: Create release
     if: github.ref_type == 'tag'
-    needs: [version, build-linux, build-windows, build-mac]
+    needs: [version, build-linux, build-windows, build-mac, build-android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -287,6 +348,7 @@ jobs:
       uses: actions/download-artifact@v8
       with:
         path: dist
+        pattern: "{linux-builds-*,windows-builds-*,macos-disk-image,android-apk}"
         merge-multiple: true
     - name: Create release
       run: >
