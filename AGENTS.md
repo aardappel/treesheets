@@ -9,6 +9,7 @@ overview; this file covers what you need to change the code safely.
 | Path | Contents |
 | ---- | -------- |
 | `src/` | All source code (≈14k lines, almost entirely headers) |
+| `mobile/` | Flutter app for phones and tablets (Android, and Linux to try it out) on the cells, through `libTreeSheetsCore` |
 | `TS/` | User-facing data: `docs/`, `examples/*.cts`, `images/`, `scripts/*.lobster`, `translations/`, `readme*.html` |
 | `cmake/` | CMake modules: `Lobster.cmake`, `WxPdfDoc.cmake`, `Monocypher.cmake`, `Unibreak.cmake`, `EmbedFiles.cmake`, `Localization.cmake`, `Packaging.cmake`, `AdHocSign.cmake` (ad-hoc signs the macOS bundle before the .dmg is made), `UpdateScriptReference.cmake` |
 | `platform/` | Per-OS files: Linux desktop/metainfo/MIME, `lsan.supp`, `toolchain-mingw64.cmake`; macOS `Info.plist`/icon, `toolchain-mingw64.cmake`; Windows `.rc`/icon |
@@ -28,6 +29,9 @@ drawing.h image.h text.h cell.h grid.h selection.h encryption.h evaluator.h shee
 document.h system.h wxtools.h tscanvas.h tsframe.h agent_server.h tsapp.h
 ```
 
+Without the GUI (`wxUSE_GUI=0`), `core.h` takes the place of `document.h` to `tsapp.h`, and the C
+functions of `capi.h` follow the struct.
+
 As a result:
 - New headers must be added to that include list at the right position. Headers have no
   include guards or includes of their own. They rely on what comes before them.
@@ -40,9 +44,30 @@ As a result:
   variables there. Use `static inline` members or function-local statics.
 - The cells (`drawing.h` to `sheet.h`) do without wx's GUI, so that another frontend can
   use them: they take a `Sheet`, not a `Document`, use `Rect`/`Point`, and draw through the
-  `DC` template parameter (`Painter` in `wxtools.h`). The target `TreeSheetsModel` compiles
-  them with `wxUSE_GUI=0` (`cmake --build <builddir> --target TreeSheetsModel`), as Linux CI
-  does. GUI-only includes go in the `#if wxUSE_GUI` part of `stdafx.h`.
+  `DC` template parameter (`Painter` in `wxtools.h`, `Core::Painter` in `core.h`). The target
+  `TreeSheetsCore` compiles them with `wxUSE_GUI=0` (`cmake --build <builddir> --target
+  TreeSheetsCore`), as Linux CI does. GUI-only includes go in the `#if wxUSE_GUI` part of
+  `stdafx.h`.
+
+### Two frontends on the same cells
+
+The wxWidgets app (`TreeSheets`) and the Flutter app in `mobile/` share all of `drawing.h` to
+`sheet.h`. `Core` in `core.h` is the `Sheet` of the Flutter app, as `Document` is that of the wx
+app: it lays out and draws the cells with the fonts of Flutter, which it measures through callbacks,
+and records what is drawn as a list of ints (`Core::ops`) that `mobile/lib/main.dart` draws. The
+app calls the C functions of `capi.h` through `dart:ffi` (`mobile/lib/core.dart`), and does each
+action by the name of its `A_*`/`wxID_*` constant (`ts_action()`, which lists the actions it
+offers). So an action belongs in `Sheet::Action` (with the view through its virtual functions)
+whenever it doesn't need wx's GUI, and both apps have it.
+
+`-DTREESHEETS_CORE_ONLY=ON` builds just `libTreeSheetsCore`, with wx's base library alone and
+position independent code. `mobile/linux/CMakeLists.txt` adds the repository that way, and
+`mobile/android/app/build.gradle.kts` builds it with the NDK (and the CMake of the Android SDK,
+version 4.1.2) for each Android ABI, for Android 9 (API 28) and later, which have `getentropy()`.
+Then wx is always built from source, statically, without what the cells don't need (wxWebRequest,
+wxSecretStore). Build and run the
+app with Flutter (`flutter run -d linux` or `flutter build apk` in `mobile/`, a file to open as
+argument on Linux). After changing `capi.h`, change `core.dart` to match.
 
 ### Core types
 
@@ -72,7 +97,8 @@ As a result:
   needed), and handle it in `Sheet::Action` in `sheet.h` if it only changes the cells and the
   selection (calling the view through the virtual functions there, such as `UpdateLayout()` and
   `Refresh()`), or else in `Document::Action` in `document.h`. Return a status string, or
-  `nullptr`/empty on success, following the surrounding cases. Keyboard shortcuts are appended to
+  `nullptr`/empty on success, following the surrounding cases. To offer it in the Flutter app as well, list it in `ts_action()`
+  (`capi.h`) and add it to the menu or the buttons of `mobile/lib/main.dart`. Keyboard shortcuts are appended to
   the menu label (`_("&New") + "\tCTRL+N"`). Linux quirks: `Ctrl+Shift+U` is taken by GTK's Unicode
   input, and `CTRLORALT` means Alt on Linux/Windows and Ctrl on macOS.
 - **Modifying the document:** call `AddUndo` on the affected cell/grid **before** changing it,

@@ -57,6 +57,10 @@ TreeSheets has been licensed under the ZLIB license (see ZLIB_LICENSE.txt).
 intended to be used by more than one person (me). On the positive side, you'll find the code very small and simple,
 with all functionality easy to find and only in one place (no copy pasting or over-engineering). Enjoy.
 
+`mobile` contains an app for phones and tablets, made with [Flutter](https://flutter.dev). It works on the same
+cells as the desktop app (all of `src` up to `sheet.h`), which it uses as a library, so both open, show and edit the
+same files the same way.
+
 `TS` is the folder that contains all user-facing files, typically the build process results in an executable to be put
 in the root of this folder, and distributing to users is then a matter of giving them this folder.
 
@@ -76,6 +80,15 @@ Ideas for future features and known bugs are tracked in the [issues](https://git
 
 Building
 --------
+TreeSheets comes in two forms, built from the same cells:
+
+- **The desktop app** for Windows, macOS and Linux, made with [wxWidgets](https://www.wxwidgets.org). This is
+  TreeSheets as you know it, with all its features.
+- **The Flutter app** in `mobile`, for Android, and for Linux to try it out on a desktop. It is new, and does
+  less so far: it opens, shows, edits and saves documents.
+
+### The desktop app (wxWidgets)
+
 This project uses CMake to enable compilation on various platforms and CPack on top of it to package the produced binaries. The build, installation and packaging instructions are within `CMakeLists.txt`.
 If you're comfortable with a C++ compiler and CMake, these steps will get you a working build of TreeSheets:
 
@@ -144,6 +157,66 @@ cmake -S . -B _build -DFETCHCONTENT_FULLY_DISCONNECTED=OFF
 
 This persists in `_build/CMakeCache.txt`; you do not need to repeat it for each build. Use `ON` only
 when intentionally reusing already populated dependencies whose versions have not changed.
+
+### The Flutter app (Linux desktop and Android)
+
+The Flutter app builds the cells as a library, `libTreeSheetsCore`, through its own build: CMake runs with
+`-DTREESHEETS_CORE_ONLY=ON`, which builds just that library, with the base library of wxWidgets (no GUI) compiled
+from source. You don't need to build the desktop app first. The first build takes a few minutes for that, for
+Android once for each processor type.
+
+1. Install the [Flutter SDK](https://docs.flutter.dev/get-started/install) and check it with `flutter doctor`.
+
+2. Change the working directory to the app
+
+```sh
+cd mobile
+```
+
+#### On the Linux desktop
+
+This needs what Flutter needs for Linux apps (`clang`, `cmake`, `ninja`, `pkg-config` and the GTK 3 development
+files, see `flutter doctor`).
+
+```sh
+flutter run -d linux                  # build and start it, for development
+flutter build linux --release         # or just build it
+build/linux/x64/release/bundle/treesheets ../TS/examples/tutorial.cts
+```
+
+The folder `build/linux/x64/release/bundle` is the whole app: the executable, `lib/libTreeSheetsCore.so` and the
+Flutter files next to it. Give it a `.cts` file to open, or it starts with a new document. Its folder icon opens
+documents with the file dialog of the system, and its disk icons save them, also under another name.
+
+#### For Android
+
+This needs a JDK (17 or newer) and the Android SDK, with the NDK and the CMake that the build uses. With the command
+line tools of the SDK (or the SDK Manager of Android Studio):
+
+```sh
+sdkmanager "platform-tools" "platforms;android-36" "ndk;28.2.13676358" "cmake;4.1.2"
+flutter config --android-sdk <path of the Android SDK>
+```
+
+Then, with a phone connected over USB (with USB debugging on) or an emulator running:
+
+```sh
+flutter run                           # build, install and start it, for development
+flutter build apk --release           # or build build/app/outputs/flutter-apk/app-release.apk
+```
+
+The APK holds the library for 64-bit and 32-bit ARM phones and x86_64 emulators, and runs on Android 9 and newer.
+It is signed with the debug key for now, so it can be installed directly (`adb install`), but not published.
+On Android, the app opens and saves documents in its own folder: tap the folder icon to open one, and the disk
+icon to save.
+To put a document there from a computer:
+
+```sh
+adb push mydoc.cts /data/local/tmp/
+adb shell run-as com.strlen.treesheets cp /data/local/tmp/mydoc.cts app_flutter/
+```
+
+Windows, macOS and iOS versions of the Flutter app are not set up yet; on the desktop, use the wxWidgets app.
 
 Translating
 -----------

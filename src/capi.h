@@ -1,0 +1,110 @@
+// The C functions a frontend other than wxWidgets' (see mobile/) uses a document through (see
+// core.h). Text is UTF-8. A returned string is valid until the next call.
+
+#ifdef _WIN32
+    #define TS_API extern "C" __declspec(dllexport)
+#else
+    #define TS_API extern "C" __attribute__((visibility("default")))
+#endif
+
+using Core = treesheets::Core;
+
+static std::string &Utf8(const wxString &s) {
+    static std::string r;
+    r = s.utf8_string();
+    return r;
+}
+
+// Starts the cells with the frontend's measure functions.
+TS_API void ts_init(void (*font)(int, int, int *, int *), int (*textwidth)(const int *, int)) {
+    if (!treesheets::sys) { treesheets::sys = make_unique<treesheets::Shared>(); }
+    Core::measure = {font, textwidth};
+}
+
+// A new document with a grid of xs by ys cells.
+TS_API Core *ts_new(int xs, int ys) {
+    auto doc = new Core();
+    doc->root = Core::NewRoot(xs, ys);
+    doc->InitCellSelect(nullptr, 1, 1);
+    doc->UpdateLayout();
+    return doc;
+}
+
+// The document of the TreeSheets file filename, or nullptr, with the reason in *status.
+TS_API Core *ts_open(const char *filename, const char *password, const char **status) {
+    auto doc = make_unique<Core>();
+    wxFFileInputStream fis(wxString::FromUTF8(filename));
+    if (!fis.IsOk()) {
+        *status = Utf8(_("Cannot open file.")).c_str();
+        return nullptr;
+    }
+    auto pw = wxString::FromUTF8(password ? password : "");
+    Core::Loaded loaded;
+    auto err =
+        doc->Read(fis, password ? &pw : nullptr, [](bool, wxString &) { return false; }, loaded);
+    *status = Utf8(err).c_str();
+    if (!err.IsEmpty()) { return nullptr; }
+    doc->InitCellSelect(loaded.selected, loaded.xs, loaded.ys);
+    doc->UpdateLayout();
+    return doc.release();
+}
+
+TS_API const char *ts_save(Core *doc, const char *filename) {
+    return Utf8(doc->Save(wxString::FromUTF8(filename))).c_str();
+}
+
+TS_API void ts_close(Core *doc) { delete doc; }
+
+TS_API void ts_size(Core *doc, int *width, int *height) {
+    *width = doc->width;
+    *height = doc->height;
+}
+
+// What is drawn from left, top to right, bottom, see Core::ops.
+TS_API const int *ts_render(Core *doc, int left, int top, int right, int bottom, int *n) {
+    doc->Render(left, top, right, bottom);
+    *n = static_cast<int>(doc->ops.size());
+    return doc->ops.data();
+}
+
+// The data of image i of the ops, and whether it's a JPEG rather than a PNG.
+TS_API const uint8_t *ts_image(int i, int *size, int *jpeg) {
+    auto &image = *treesheets::sys->imagelist[i];
+    *size = static_cast<int>(image.data.size());
+    *jpeg = image.type == 'J';
+    return image.data.data();
+}
+
+TS_API const char *ts_tap(Core *doc, int x, int y, int twice) {
+    return Utf8(doc->Tap(x, y, twice != 0)).c_str();
+}
+
+TS_API const char *ts_type(Core *doc, const char *text) {
+    return Utf8(doc->Type(wxString::FromUTF8(text))).c_str();
+}
+
+// Does the action of the name of its A_* or wxID_* constant, such as "A_DELETE".
+TS_API const char *ts_action(Core *doc, const char *name) {
+    #define TS_ACTION(a) {#a, a}
+    static const std::map<std::string, int> actions = {
+        TS_ACTION(wxID_UNDO),     TS_ACTION(wxID_REDO),   TS_ACTION(wxID_EXECUTE),
+        TS_ACTION(wxID_BOLD),     TS_ACTION(wxID_ITALIC), TS_ACTION(wxID_UNDERLINE),
+        TS_ACTION(A_TT),          TS_ACTION(A_DELETE),    TS_ACTION(A_BACKSPACE),
+        TS_ACTION(A_DELGRID),     TS_ACTION(A_ENTERCELL), TS_ACTION(A_ENTERGRID),
+        TS_ACTION(A_CANCELEDIT),  TS_ACTION(A_UP),        TS_ACTION(A_DOWN),
+        TS_ACTION(A_LEFT),        TS_ACTION(A_RIGHT),     TS_ACTION(A_TOGGLECHECK),
+        TS_ACTION(A_FOLD),        TS_ACTION(A_SORT),      TS_ACTION(A_SORTD),
+        TS_ACTION(A_TRANSPOSE),   TS_ACTION(A_HIFY),      TS_ACTION(A_FLATTEN),
+        TS_ACTION(A_WRAP),        TS_ACTION(A_COLLAPSE),  TS_ACTION(A_SPLITCELL),
+        TS_ACTION(A_ALIGNCENTER), TS_ACTION(A_MARKCODE),  TS_ACTION(A_MARKDATA),
+    };
+    #undef TS_ACTION
+    auto it = actions.find(name);
+    if (it == actions.end()) { return Utf8(_("Internal error: unimplemented operation!")).c_str(); }
+    return Utf8(doc->Action(it->second)).c_str();
+}
+
+// Zooms into the selected grid (dir 1) or out of it (dir -1).
+TS_API void ts_zoom(Core *doc, int dir) { doc->Zoom(dir); }
+
+TS_API int ts_modified(Core *doc) { return doc->modified; }

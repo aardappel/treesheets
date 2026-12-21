@@ -38,6 +38,9 @@ option(ENABLE_IPO "Enable interprocedural/link time optimization" ON)
 option(ENABLE_CLANG_TIDY "Run clang-tidy linter" OFF)
 option(ENABLE_ASAN "Enable AddressSanitizer" OFF)
 option(TREESHEETS_BUNDLE_WXWIDGETS "Always build wxWidgets from source as static libraries linked into TreeSheets, without installing them" OFF)
+# The cells alone as a shared library for other frontends (see src/core.h and mobile/), with just
+# the base library of wxWidgets, instead of TreeSheets.
+option(TREESHEETS_CORE_ONLY "Build only the library TreeSheetsCore, for other frontends" OFF)
 if(LINUX OR BSD)
     option(TREESHEETS_RELOCATABLE_INSTALLATION "Install data relative to the TreeSheets binary, instead of respecting the Filesystem Hierarchy Standard" OFF)
 endif()
@@ -86,7 +89,7 @@ foreach(option WEBVIEW STC RIBBON PROPGRID RICHTEXT MEDIACTRL)
 endforeach()
 # wxWebRequest checks for updates, with libcurl where the system has no backend of its own.
 # wxWidgets switches both off in the cache when it can't find libcurl, so try again each time.
-if(UNIX AND NOT APPLE)
+if(UNIX AND NOT APPLE AND NOT TREESHEETS_CORE_ONLY)
     set(wxUSE_WEBREQUEST ON CACHE BOOL "" FORCE)
     set(wxUSE_WEBREQUEST_CURL ON CACHE BOOL "" FORCE)
 endif()
@@ -107,10 +110,23 @@ if(NOT wxBUILD_SHARED)
     set(wxUSE_WXHTML_HELP FALSE)
 endif()
 
+if(TREESHEETS_CORE_ONLY)
+    set(wxUSE_GUI OFF CACHE BOOL "" FORCE)
+    set(wxUSE_WEBREQUEST OFF CACHE BOOL "" FORCE)
+    set(wxUSE_SECRETSTORE OFF CACHE BOOL "" FORCE)
+    set(wxBUILD_SHARED OFF CACHE BOOL "" FORCE)
+    set(wxBUILD_INSTALL OFF CACHE BOOL "" FORCE)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+    # wxWidgets links Threads::Threads, but on Android, where they are in libc, doesn't look for it.
+    if(ANDROID)
+        add_library(Threads::Threads INTERFACE IMPORTED)
+    endif()
+endif()
+
 include(FetchContent)
 
-# Use an installed wxWidgets if there is one, unless it's to be bundled
-if(NOT TREESHEETS_BUNDLE_WXWIDGETS)
+# Use an installed wxWidgets if there is one, unless it's to be bundled, as in the library
+if(NOT TREESHEETS_BUNDLE_WXWIDGETS AND NOT TREESHEETS_CORE_ONLY)
     set(wxwidgets_find_package_args FIND_PACKAGE_ARGS 3.4.0 NAMES wxWidgets)
 endif()
 FetchContent_Declare(
@@ -121,6 +137,27 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(wxwidgets)
 
+include(cmake/Monocypher.cmake)
+include(cmake/Unibreak.cmake)
+
+# The cells without the GUI (wxUSE_GUI=0), as a library for other frontends (see src/main.cpp).
+# Otherwise only compiled when asked for, to check that they do without the GUI.
+if(TREESHEETS_CORE_ONLY)
+    add_library(TreeSheetsCore SHARED src/main.cpp)
+else()
+    add_library(TreeSheetsCore OBJECT EXCLUDE_FROM_ALL src/main.cpp)
+endif()
+target_compile_definitions(TreeSheetsCore PRIVATE wxUSE_GUI=0)
+target_link_libraries(TreeSheetsCore PRIVATE wx::base monocypher unibreak)
+set_target_properties(TreeSheetsCore PROPERTIES CXX_VISIBILITY_PRESET hidden)
+if(TREESHEETS_CORE_ONLY)
+    # Only the functions of src/capi.h, not those of the static libraries.
+    if(NOT APPLE AND NOT MSVC)
+        target_link_options(TreeSheetsCore PRIVATE -Wl,--exclude-libs,ALL)
+    endif()
+    return()
+endif()
+
 ### TreeSheets executable
 
 # List headers in IDE projects; they are compiled through main.cpp.
@@ -128,7 +165,11 @@ file(GLOB treesheets_headers CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/
 add_executable(TreeSheets src/main.cpp ${treesheets_headers})
 
 target_compile_definitions(TreeSheets PRIVATE "PACKAGE_VERSION=\"${TREESHEETS_VERSION}\"")
-target_link_libraries(TreeSheets PRIVATE wx::aui wx::adv wx::core wx::xml wx::net)
+target_link_libraries(TreeSheets PRIVATE wx::aui wx::adv wx::core wx::xml wx::net monocypher unibreak)
+# The random salts and nonces come from the OS: BCryptGenRandom on Windows, getentropy elsewhere.
+if(WIN32)
+    target_link_libraries(TreeSheets PRIVATE bcrypt)
+endif()
 target_precompile_headers(TreeSheets PRIVATE src/stdafx.h)
 
 # Compile the images, translations, tutorials and operation references into the executable (see
@@ -259,14 +300,6 @@ else()
     set(TREESHEETS_PKGDATADIR .)
 endif()
 
-include(cmake/Monocypher.cmake)
-include(cmake/Unibreak.cmake)
-
-# The cells alone, compiled without the GUI (wxUSE_GUI=0) to check that they do without it, which
-# a frontend other than wxWidgets' needs (see src/main.cpp). Only built when asked for.
-add_library(TreeSheetsModel OBJECT EXCLUDE_FROM_ALL src/main.cpp)
-target_compile_definitions(TreeSheetsModel PRIVATE wxUSE_GUI=0)
-target_link_libraries(TreeSheetsModel PRIVATE wx::base monocypher unibreak)
 
 ### Optional features
 

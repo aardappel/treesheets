@@ -1,6 +1,5 @@
 # libunibreak (Unicode line breaking, UAX #14, and East Asian Width) for wrapping cell text, see
-# Text::GetLine in src/text.h. Included from the top-level CMakeLists.txt after the TreeSheets
-# target exists.
+# Text::GetLine in src/text.h.
 
 FetchContent_Declare(
     libunibreak
@@ -20,4 +19,3 @@ add_library(unibreak STATIC
     ${UNIBREAK_SRC}/emojidef.c
 )
 target_include_directories(unibreak PUBLIC ${UNIBREAK_SRC})
-target_link_libraries(TreeSheets PRIVATE unibreak)

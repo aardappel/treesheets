@@ -422,7 +422,7 @@ struct treesheets {
     #include "evaluator.h"
     #include "sheet.h"
 
-    // Without the GUI, only the cells are compiled, to check that they do without it.
+    // Without the GUI, the cells are a library for other frontends (see core.h).
     #if wxUSE_GUI
         #include "document.h"
 
@@ -435,6 +435,8 @@ struct treesheets {
             #include "agent_server.h"
         #endif
         #include "tsapp.h"
+    #else
+        #include "core.h"
     #endif
 };
 
@@ -444,4 +446,6 @@ struct treesheets {
 
 #if wxUSE_GUI
     wxIMPLEMENT_APP(treesheets::TSApp);
+#else
+    #include "capi.h"
 #endif

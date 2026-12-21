@@ -23,6 +23,7 @@
 #include <wx/zstream.h>
 
 #ifdef _WIN32
+    #include <wx/msw/wrapwin.h>  // windows.h, which wx's GUI would include
     #include <winuser.h>
     #include <bcrypt.h>
     #include <imm.h>

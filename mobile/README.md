@@ -1,0 +1,13 @@
+# TreeSheets for phones and tablets
+
+A Flutter app on the cells of TreeSheets: `libTreeSheetsCore`, built from the same sources as the
+TreeSheets desktop app (see `src/core.h` and "Two frontends on the same cells" in `AGENTS.md`).
+
+```sh
+flutter run -d linux                      # try it out on Linux, optionally with a .cts file
+flutter build apk                         # Android, with the NDK and the CMake of the Android SDK
+```
+
+It opens and saves TreeSheets files (with the file dialogs of the system on the desktop, in its own folder on
+Android), and shows and edits them: tap a cell
+to select it, tap it again to edit its text, double tap to edit a word, pinch to zoom.

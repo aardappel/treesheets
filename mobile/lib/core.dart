@@ -1,0 +1,210 @@
+// The cells of TreeSheets, in libTreeSheetsCore (see src/core.h and src/capi.h).
+import 'dart:ffi' hide Size;
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:ffi/ffi.dart';
+import 'package:material_ui/material_ui.dart';
+
+const styleBold = 1, styleItalic = 2, styleFixed = 4, styleUnderline = 8, styleStrikethru = 16;
+
+// The ops of Core::ops.
+enum Op {
+  pen,
+  noPen,
+  brush,
+  noBrush,
+  textColor,
+  font,
+  text,
+  line,
+  lines,
+  polygon,
+  rect,
+  roundedRect,
+  ellipse,
+  picture,
+  bend,
+  scale,
+}
+
+// A color of the file, 0xBBGGRR.
+Color tsColor(int c) => Color.fromARGB(255, c & 0xFF, (c >> 8) & 0xFF, (c >> 16) & 0xFF);
+
+TextStyle fontStyle(int size, int style, [Color color = const Color(0xFF000000)]) => TextStyle(
+  color: color,
+  fontSize: size * 4 / 3, // points at 96 dpi
+  fontWeight: style & styleBold != 0 ? FontWeight.bold : FontWeight.normal,
+  fontStyle: style & styleItalic != 0 ? FontStyle.italic : FontStyle.normal,
+  fontFamily: style & styleFixed != 0 ? 'monospace' : null,
+  decoration: TextDecoration.combine([
+    if (style & styleUnderline != 0) TextDecoration.underline,
+    if (style & styleStrikethru != 0) TextDecoration.lineThrough,
+  ]),
+  height: 1.0,
+);
+
+// What the core measures text with, in the font it selected last.
+var _measureStyle = fontStyle(12, 0);
+final _widths = <TextStyle, Map<String, int>>{};
+
+TextPainter _layout(String s) => TextPainter(
+  text: TextSpan(text: s, style: _measureStyle),
+  textDirection: TextDirection.ltr,
+)..layout();
+
+void _font(int size, int style, Pointer<Int32> height, Pointer<Int32> ascent) {
+  _measureStyle = fontStyle(size, style);
+  final tp = _layout('Xg');
+  height.value = tp.height.ceil();
+  ascent.value = tp.computeDistanceToActualBaseline(TextBaseline.alphabetic).ceil();
+}
+
+int _textWidth(Pointer<Int32> text, int len) {
+  final s = String.fromCharCodes(text.asTypedList(len));
+  return _widths.putIfAbsent(_measureStyle, () => {}).putIfAbsent(s, () => _layout(s).width.ceil());
+}
+
+final DynamicLibrary _lib = DynamicLibrary.open(
+  Platform.isLinux
+      ? '${File(Platform.resolvedExecutable).parent.path}/lib/libTreeSheetsCore.so'
+      : 'libTreeSheetsCore.so',
+);
+
+final _init = _lib
+    .lookupFunction<
+      Void Function(
+        Pointer<NativeFunction<Void Function(Int32, Int32, Pointer<Int32>, Pointer<Int32>)>>,
+        Pointer<NativeFunction<Int32 Function(Pointer<Int32>, Int32)>>,
+      ),
+      void Function(
+        Pointer<NativeFunction<Void Function(Int32, Int32, Pointer<Int32>, Pointer<Int32>)>>,
+        Pointer<NativeFunction<Int32 Function(Pointer<Int32>, Int32)>>,
+      )
+    >('ts_init');
+final _new = _lib.lookupFunction<Pointer Function(Int32, Int32), Pointer Function(int, int)>(
+  'ts_new',
+);
+final _open = _lib
+    .lookupFunction<
+      Pointer Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Pointer<Utf8>>),
+      Pointer Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Pointer<Utf8>>)
+    >('ts_open');
+final _save = _lib
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>),
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>)
+    >('ts_save');
+final _close = _lib.lookupFunction<Void Function(Pointer), void Function(Pointer)>('ts_close');
+final _size = _lib
+    .lookupFunction<
+      Void Function(Pointer, Pointer<Int32>, Pointer<Int32>),
+      void Function(Pointer, Pointer<Int32>, Pointer<Int32>)
+    >('ts_size');
+final _render = _lib
+    .lookupFunction<
+      Pointer<Int32> Function(Pointer, Int32, Int32, Int32, Int32, Pointer<Int32>),
+      Pointer<Int32> Function(Pointer, int, int, int, int, Pointer<Int32>)
+    >('ts_render');
+final _image = _lib
+    .lookupFunction<
+      Pointer<Uint8> Function(Int32, Pointer<Int32>, Pointer<Int32>),
+      Pointer<Uint8> Function(int, Pointer<Int32>, Pointer<Int32>)
+    >('ts_image');
+final _tap = _lib
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer, Int32, Int32, Int32),
+      Pointer<Utf8> Function(Pointer, int, int, int)
+    >('ts_tap');
+final _type = _lib
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>),
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>)
+    >('ts_type');
+final _action = _lib
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>),
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>)
+    >('ts_action');
+final _zoom = _lib.lookupFunction<Void Function(Pointer, Int32), void Function(Pointer, int)>(
+  'ts_zoom',
+);
+final _modified = _lib.lookupFunction<Int32 Function(Pointer), int Function(Pointer)>(
+  'ts_modified',
+);
+
+var _started = false;
+
+// One document.
+class Sheet {
+  final Pointer _doc;
+  String filename;
+
+  Sheet._(this._doc, this.filename);
+
+  static void _start() {
+    if (_started) return;
+    _started = true;
+    _init(Pointer.fromFunction(_font), Pointer.fromFunction(_textWidth, 0));
+  }
+
+  static Sheet create(int xs, int ys) {
+    _start();
+    return Sheet._(_new(xs, ys), '');
+  }
+
+  // The document of the file, or else the reason it couldn't be opened.
+  static (Sheet?, String) open(String filename, [String? password]) => using((arena) {
+    _start();
+    final status = arena<Pointer<Utf8>>();
+    final doc = _open(
+      filename.toNativeUtf8(allocator: arena),
+      password?.toNativeUtf8(allocator: arena) ?? nullptr,
+      status,
+    );
+    return (doc == nullptr ? null : Sheet._(doc, filename), status.value.toDartString());
+  });
+
+  String _call(Pointer<Utf8> Function(Pointer<Utf8>) f, String s) =>
+      using((arena) => f(s.toNativeUtf8(allocator: arena)).toDartString());
+
+  String save([String? to]) {
+    if (to != null) filename = to;
+    return _call((s) => _save(_doc, s), filename);
+  }
+
+  void close() => _close(_doc);
+  String action(String name) => _call((s) => _action(_doc, s), name);
+  String type(String text) => _call((s) => _type(_doc, s), text);
+  String tap(Offset p, {bool twice = false}) =>
+      _tap(_doc, p.dx.round(), p.dy.round(), twice ? 1 : 0).toDartString();
+  void zoom(int dir) => _zoom(_doc, dir);
+  bool get modified => _modified(_doc) != 0;
+
+  Size get size => using((arena) {
+    final w = arena<Int32>(), h = arena<Int32>();
+    _size(_doc, w, h);
+    return Size(w.value.toDouble(), h.value.toDouble());
+  });
+
+  // What is drawn of rect, see Op.
+  Int32List render(Rect rect) => using((arena) {
+    final n = arena<Int32>();
+    final ops = _render(
+      _doc,
+      rect.left.floor(),
+      rect.top.floor(),
+      rect.right.ceil(),
+      rect.bottom.ceil(),
+      n,
+    );
+    return Int32List.fromList(ops.asTypedList(n.value));
+  });
+
+  // The bytes of image i of the ops.
+  static Uint8List image(int i) => using((arena) {
+    final size = arena<Int32>(), jpeg = arena<Int32>();
+    final data = _image(i, size, jpeg);
+    return Uint8List.fromList(data.asTypedList(size.value));
+  });
+}

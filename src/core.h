@@ -1,0 +1,275 @@
+// A document for a frontend other than wxWidgets' (see mobile/), which the C functions in capi.h
+// call. It lays out and draws its cells with the fonts of the frontend: Painter measures text
+// through the frontend's functions in Measure, and records what is drawn in ops, for the frontend
+// to draw.
+struct Core : Sheet {
+    // What the frontend measures with. Text comes as Unicode code points.
+    struct Measure {
+        // Selects the font of size and stylebits (STYLE_*) and gives its line height and ascent.
+        void (*font)(int size, int stylebits, int *height, int *ascent);
+        int (*textwidth)(const int *text, int len);  // in the font selected last
+    };
+    static inline Measure measure {};
+
+    // What is drawn, as ints: an OP_* and its arguments. Colors are 0xBBGGRR, as in the file.
+    enum {
+        OP_PEN,          // color width style (LINES_*)
+        OP_NOPEN,        //
+        OP_BRUSH,        // color
+        OP_NOBRUSH,      //
+        OP_TEXTCOLOR,    // color
+        OP_FONT,         // size stylebits
+        OP_TEXT,         // x y n, then n code points
+        OP_LINE,         // x1 y1 x2 y2
+        OP_LINES,        // n, then n points x y
+        OP_POLYGON,      // n, then n points x y
+        OP_RECT,         // x y w h
+        OP_ROUNDEDRECT,  // x y w h radius*100
+        OP_ELLIPSE,      // x y w h
+        OP_PICTURE,      // image foldsize x y w h: an image of imagelist, or else a fold icon
+        OP_BEND,         // x y up
+        OP_SCALE,        // x*1000 y*1000
+    };
+    vector<int> ops;
+
+    struct Painter {
+        Core *doc;
+        static constexpr bool svg = false;
+        int left, top, right, bottom;
+        uint textbackground {0xFFFFFF};
+        double scalex {1}, scaley {1};
+
+        void Op(std::initializer_list<int> args) { doc->ops.insert(doc->ops.end(), args); }
+        void Points(int op, int n, const Point points[]) {
+            Op({op, n});
+            loop(i, n) Op({points[i].x, points[i].y});
+        }
+
+        bool PickFont(int depth, int relsize, int stylebits) {
+            auto size = doc->TextSize(depth, relsize);
+            stylebits &=
+                STYLE_BOLD | STYLE_ITALIC | STYLE_FIXED | STYLE_UNDERLINE | STYLE_STRIKETHRU;
+            if (doc->font != pair {size, stylebits}) {
+                doc->font = {size, stylebits};
+                measure.font(size, stylebits, &doc->fontmetrics.first, &doc->fontmetrics.second);
+                Op({OP_FONT, size, stylebits});
+            }
+            return size == g_mintextsize();
+        }
+        int CharHeight() const { return doc->fontmetrics.first; }
+        int Ascent() const { return doc->fontmetrics.second; }
+        static vector<int> CodePoints(const wxString &s) {
+            vector<int> v;
+            for (auto c : s) { v.push_back(static_cast<int>(c.GetValue())); }
+            return v;
+        }
+        int TextWidth(const wxString &s) const {
+            auto v = CodePoints(s);
+            return measure.textwidth(v.data(), static_cast<int>(v.size()));
+        }
+        void TextExtent(const wxString &s, int &w, int &h) const {
+            w = TextWidth(s);
+            h = CharHeight();
+        }
+        void Text(const wxString &s, int x, int y) {
+            auto v = CodePoints(s);
+            Op({OP_TEXT, x, y, static_cast<int>(v.size())});
+            doc->ops.insert(doc->ops.end(), v.begin(), v.end());
+        }
+        void TextColor(uint c) { Op({OP_TEXTCOLOR, static_cast<int>(c)}); }
+        void TextBackground(uint c) { textbackground = c; }
+        uint TextBackground() const { return textbackground; }
+        void Pen(uint c, int width = 1, int style = LINES_SOLID) {
+            Op({OP_PEN, static_cast<int>(c), width, style});
+        }
+        void NoPen() { Op({OP_NOPEN}); }
+        void Brush(uint c) { Op({OP_BRUSH, static_cast<int>(c)}); }
+        void NoBrush() { Op({OP_NOBRUSH}); }
+        void Line(int x1, int y1, int x2, int y2) { Op({OP_LINE, x1, y1, x2, y2}); }
+        void Lines(int n, const Point points[]) { Points(OP_LINES, n, points); }
+        void Polygon(int n, const Point points[]) { Points(OP_POLYGON, n, points); }
+        void Rect(int x, int y, int w, int h) { Op({OP_RECT, x, y, w, h}); }
+        void RoundedRect(int x, int y, int w, int h, double r) {
+            Op({OP_ROUNDEDRECT, x, y, w, h, static_cast<int>(r * 100)});
+        }
+        void Ellipse(int x, int y, int w, int h) { Op({OP_ELLIPSE, x, y, w, h}); }
+        void FillRect(uint c, int x, int y, int w, int h, bool outline = false) {
+            if (outline) {
+                NoBrush();
+            } else {
+                Brush(c);
+            }
+            Pen(c);
+            Rect(x, y, w, h);
+        }
+        void FillRoundedRect(uint c, int x, int y, int w, int h, double r) {
+            Brush(c);
+            Pen(c);
+            RoundedRect(x, y, w, h, r);
+        }
+        void RoundedOutlines(uint c, int x, int y, int w, int h, double r, int n) {
+            NoBrush();
+            Pen(c);
+            loop(i, n) RoundedRect(x - i, y - i, w + i * 2, h + i * 2, r + i);
+        }
+        void PictureSize(Image *image, int foldsize, int &xs, int &ys) const {
+            if (foldsize != 0) {
+                xs = ys = foldsize;
+            } else if (image != nullptr) {
+                auto [w, h] = PixelSize(*image);
+                xs = static_cast<int>(w / image->display_scale);
+                ys = static_cast<int>(h / image->display_scale);
+            }
+        }
+        void DrawPicture(Image *image, int foldsize, int x, int y) {
+            int w = 0;
+            int h = 0;
+            PictureSize(image, foldsize, w, h);
+            int index = -1;
+            if (foldsize == 0) {
+                loopv(i, sys->imagelist) if (sys->imagelist[i].get() == image) index = i;
+            }
+            Op({OP_PICTURE, index, foldsize, x, y, w, h});
+        }
+        void HintIME(int x, int y, int h, int stylebits) {}
+        void Bend(int x, int y, bool up) { Op({OP_BEND, x, y, up}); }
+        void GetScale(double &x, double &y) const {
+            x = scalex;
+            y = scaley;
+        }
+        void SetScale(double x, double y) {
+            scalex = x;
+            scaley = y;
+            Op({OP_SCALE, static_cast<int>(x * 1000), static_cast<int>(y * 1000)});
+        }
+    };
+
+    pair<int, int> font {-1, -1};  // size and stylebits selected last
+    pair<int, int> fontmetrics;    // its line height and ascent
+    int width {0}, height {0};     // of the layout
+    static constexpr int gutter = 6;
+
+    // The pixel size of a PNG or JPEG, from its header.
+    static pair<int, int> PixelSize(const Image &image) {
+        auto &d = image.data;
+        auto at = [&](size_t i) { return i + 1 < d.size() ? d[i] << 8 | d[i + 1] : 0; };
+        if (image.type != 'J') { return {at(18), at(22)}; }
+        for (size_t i = 2; i + 9 < d.size(); i += 2 + at(i + 2)) {
+            if (d[i] != 0xFF) { break; }
+            auto m = d[i + 1];
+            if (m >= 0xC0 && m <= 0xCF && m != 0xC4 && m != 0xC8 && m != 0xCC) {
+                return {at(i + 7), at(i + 5)};
+            }
+        }
+        return {0, 0};
+    }
+
+    Painter MakePainter(int left = 0, int top = 0, int right = INT_MAX, int bottom = INT_MAX) {
+        font = {-1, -1};
+        return {this, left, top, right, bottom};
+    }
+
+    void UpdateLayout() override {
+        if (!root) return;
+        currentdrawroot = WalkPath(drawpath);
+        int psb = currentdrawroot == root.get() ? 0 : currentdrawroot->MinRelsize();
+        if (psb < 0 || psb == INT_MAX) { psb = 0; }
+        if (psb != pathscalebias) { currentdrawroot->ResetChildren(); }
+        pathscalebias = psb;
+        auto painter = MakePainter();
+        currentdrawroot->LazyLayout(this, painter, 0, currentdrawroot->ColWidth(), false);
+        currentdrawroot->AlignContent(this);
+        painter.PickFont(0, 0, 0);
+        hierarchysize = 0;
+        for (Cell *p = currentdrawroot->parent; p != nullptr; p = p->parent) {
+            if (!p->text.t.IsEmpty()) { hierarchysize += painter.CharHeight(); }
+        }
+        hierarchysize += gutter;
+        width = currentdrawroot->sx + hierarchysize + gutter;
+        height = currentdrawroot->sy + hierarchysize + gutter;
+    }
+
+    // Records the drawing of the part of the document from left, top to right, bottom.
+    void Render(int left, int top, int right, int bottom) {
+        ops.clear();
+        if (!root) return;
+        auto painter = MakePainter(left, top, right, bottom);
+        painter.FillRect(Background(), left, top, right - left, bottom - top);
+        painter.PickFont(0, 0, 0);
+        painter.TextColor(0xC0C0C0);
+        int i = 0;
+        for (auto *p = currentdrawroot->parent; p != nullptr; p = p->parent) {
+            if (p->text.t.IsEmpty()) { continue; }
+            int off = hierarchysize - painter.CharHeight() * ++i;
+            auto s = p->text.Shown(this, 0, p->text.t);
+            if (static_cast<int>(s.Len()) > sys->defaultmaxcolwidth) {
+                s = s.Left(sys->defaultmaxcolwidth) + "...";
+            }
+            painter.Text(s, off, off);
+        }
+        painter.TextColor(sys->rubberbandcolor);
+        currentdrawroot->Render(this, hierarchysize, hierarchysize, painter, 0, 0, 0, 0, 0,
+                                currentdrawroot->ColWidth(), 0);
+        if (selected.grid != nullptr) { selected.grid->DrawSelect(this, painter, selected); }
+    }
+
+    // A tap at x, y of the layout: once selects, or edits the text of the selected cell there,
+    // twice edits the word there, or selects all of a grid between cells.
+    wxString Tap(int x, int y, bool twice) {
+        auto *drawroot = WalkPath(drawpath);
+        if (!drawroot->grid) { return wxEmptyString; }
+        Hit hit;
+        auto painter = MakePainter();
+        drawroot->grid->FindXY(this, x - hierarchysize, y - hierarchysize, painter, hit);
+        auto hover = hit.sel;
+        if (hover.grid == nullptr) { return wxEmptyString; }
+        if (!hit.check.IsEmpty() || !hit.foldicon.IsEmpty()) {
+            hover.ExitEdit();
+            SetSelect(hover);
+            return hit.check.IsEmpty() ? Action(A_FOLD) : ToggleCheck(true);
+        }
+        if (twice) {
+            SetSelect(hover);
+            if (selected.Thin()) {
+                selected.SelAll();
+            } else if (Cell *c = selected.GetCell()) {
+                selected.EnterEditOnly();
+                c->text.SelectWord(selected);
+            }
+        } else if (hover.GetCell() != nullptr && selected.GetCell() == hover.GetCell()) {
+            hover.EnterEditOnly();
+            SetSelect(hover);
+        } else {
+            hover.ExitEdit();
+            SetSelect(hover);
+        }
+        return wxEmptyString;
+    }
+
+    wxString Save(const wxString &filename) {
+        wxMemoryOutputStream head, body;
+        Write(head, body);
+        auto error = WriteSave(filename, false, true, encryption.get(), Bytes(head), Bytes(body));
+        if (error.IsEmpty()) {
+            undolistsizeatfullsave = undolist.size();
+            modified = false;
+        }
+        return error;
+    }
+
+    // Types the text into the selection, as wxWidgets' TSCanvas does with each character.
+    wxString Type(const wxString &text) {
+        if (selected.grid == nullptr) { return NoSel(); }
+        for (auto ch : text) {
+            auto *c = selected.ThinExpand(this);
+            if (c == nullptr) {
+                selected.Wrap(this);
+                c = selected.GetCell();
+            }
+            c->AddUndo(this, true);
+            c->text.Key(this, static_cast<int>(ch.GetValue()), selected);
+        }
+        UpdateLayout();
+        return wxEmptyString;
+    }
+};
