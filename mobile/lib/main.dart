@@ -58,6 +58,7 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
     super.initState();
     sheets.add(Sheet.create(3, 3));
     view.addListener(() {
+      _settle();
       if (_draw(moved: true)) setState(() {});
     });
     _fit();
@@ -138,9 +139,30 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
   }
 
   // The translation of the document that keeps it in view (on the axis of the sizes given):
-  // centered if it fits, else at most to its edges.
-  static double _keep(double t, double viewsize, double size) =>
-      size <= viewsize ? (viewsize - size) / 2 : t.clamp(viewsize - size, 0.0);
+  // centered if it fits, else at most to its edges. With the keyboard, it may also stay where it is
+  // in the full size of the view without it, rather than move each time that shows.
+  static double _keep(double t, double viewsize, double size, [double? full]) => t.clamp(
+    min(viewsize - size, (viewsize - size) / 2),
+    max(0.0, ((full ?? viewsize) - size) / 2),
+  );
+  double get _full {
+    final v = View.of(context);
+    return viewport.height + v.viewInsets.bottom / v.devicePixelRatio;
+  }
+
+  // Keeps the document in view whatever moves the view or changes a size, see _keep(), so that no
+  // later touch makes it jump there: but not while pinching or moving the view to where it is.
+  var _free = false;
+  void _settle() {
+    if (_free || _pinch != null || viewport.isEmpty) return;
+    final m = view.value.clone(), t = m.getTranslation(), size = sheet.size * m.getMaxScaleOnAxis();
+    m.setTranslationRaw(
+      _keep(t.x, viewport.width, size.width),
+      _keep(t.y, viewport.height, size.height, _full),
+      0,
+    );
+    if (m != view.value) view.value = m;
+  }
 
   // How much the view would enlarge s to fill it.
   double _fill(Size s) => min(viewport.width / s.width, viewport.height / s.height);
@@ -163,7 +185,7 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
   void _fit() => WidgetsBinding.instance.addPostFrameCallback((_) {
     final size = sheet.size;
     if (viewport.isEmpty || size.isEmpty) return;
-    _moving.stop();
+    _stop();
     final whole = _fill(size) * 0.9, r = sheet.selection ?? Rect.zero;
     final near = whole >= 0.7 ? min(whole, 3.0) : min(_fill(r.size) * 0.9, 1.5);
     view.value = _viewOf(whole >= 0.7 ? Offset.zero & size : r, near < 0.7 ? 1.0 : near);
@@ -176,6 +198,7 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
   late final AnimationController _moving =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 300))
         ..addListener(() {
+          if (_moving.isCompleted) _free = false;
           final t = Curves.easeInOutCubic.transform(_moving.value);
           view.value = Matrix4.fromList([
             for (var i = 0; i < 16; i++) ui.lerpDouble(_from[i], _to[i], t)!,
@@ -185,7 +208,13 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
   void _moveTo(Matrix4 to) {
     _from = view.value.clone();
     _to = to;
+    _free = true;
     _moving.forward(from: 0);
+  }
+
+  void _stop() {
+    _moving.stop();
+    _free = false;
   }
 
   // Zooms into the grid at p that is level levels inside of the view: from where it shows, it
@@ -209,7 +238,9 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
     final r = sheet.leave(levels);
     if (r == null) return;
     _continue(shown, r, () {
-      return _viewOf(r, max(min(_fill(sheet.size) * 0.9, 3.0), min(_fill(r.size) * 0.6, 1.0)));
+      // Whole if that is large enough to read, as in _fit(), or else r with some of what is around.
+      final whole = min(_fill(sheet.size) * 0.9, 3.0);
+      return _viewOf(r, whole >= 0.7 ? whole : max(whole, min(_fill(r.size) * 0.6, 1.0)));
     });
   }
 
@@ -217,6 +248,7 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
   // there to the view that to gives, once the path above has its place.
   void _continue(Rect shown, Rect r, Matrix4 Function() to) {
     sheet.follow(); // this does
+    _free = true;
     final scale = shown.width / max(1, r.width);
     view.value = Matrix4.translationValues(
       shown.left - r.left * scale,
@@ -242,7 +274,7 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
   double get _outside => min(_fill(sheet.size), 1.0) * 0.6;
 
   void _pinchStart(ScaleStartDetails d) {
-    _moving.stop();
+    _stop();
     if (d.pointerCount < 2) return;
     setState(() => _pinch = view.value.getMaxScaleOnAxis());
   }
@@ -280,13 +312,13 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
     final scale = view.value.getMaxScaleOnAxis(), t = view.value.getTranslation();
     final size = sheet.size, whole = min(_fill(size) * 0.9, 1.0);
     if (scale < whole) return _moveTo(_viewOf(Offset.zero & size, whole));
-    final to = view.value.clone()
-      ..setTranslationRaw(
+    _moveTo(
+      view.value.clone()..setTranslationRaw(
         _keep(t.x, viewport.width, size.width * scale),
         _keep(t.y, viewport.height, size.height * scale),
         0,
-      );
-    if (to != view.value) _moveTo(to);
+      ),
+    );
   }
 
   // Scrolls as little as it takes to show the selection, or to fill the view with it if it is
@@ -313,11 +345,11 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
   void _resized(Size size) {
     if (size == viewport) return;
     viewport = size;
-    if (sheet.editing) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
-    } else if (view.value == _fitted) {
-      _fit();
-    }
+    if (!sheet.editing && view.value == _fitted) return _fit();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _settle();
+      if (sheet.editing) _follow();
+    });
   }
 
   // Draws what shows of the document, and half as much again on each side of it, so that moving the
@@ -348,6 +380,7 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
   void _redraw([String status = '']) {
     if (sheet.follow()) _follow();
     setState(() => _draw());
+    _settle();
     _fitted = null;
     if (!_desktop && sheet.editing != _keyboard) _showKeyboard(sheet.editing);
     if (status.isNotEmpty) {
@@ -765,10 +798,7 @@ class _SheetPageState extends State<SheetPage> with SingleTickerProviderStateMix
                   onInteractionStart: _pinchStart,
                   onInteractionUpdate: _pinchUpdate,
                   onInteractionEnd: _pinchEnd,
-                  // Room for the document centered, see _keep(), and to shrink it while pinching.
-                  boundaryMargin: EdgeInsets.all(
-                    _pinch != null ? double.infinity : max(200, viewport.longestSide / 2),
-                  ),
+                  boundaryMargin: const EdgeInsets.all(double.infinity), // see _settle()
                   // On the desktop, dragging selects, see _wheel() for scrolling and zooming.
                   panEnabled: !_desktop,
                   scaleEnabled: !_desktop,

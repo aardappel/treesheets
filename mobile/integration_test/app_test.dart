@@ -96,5 +96,15 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Tutorial'));
     await step('root');
     expect(path, findsNothing);
+    // The whole document shows centered, and stays there when a finger moves a bit.
+    final viewer = tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
+    final view = viewer.transformationController!, before = view.value.clone();
+    final finger = await tester.startGesture(const Offset(200, 450));
+    await finger.moveBy(const Offset(25, 0));
+    await tester.pump();
+    await finger.moveBy(const Offset(-25, 0));
+    await finger.up();
+    await step('still');
+    expect(view.value, before);
   });
 }
