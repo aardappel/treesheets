@@ -356,13 +356,26 @@ jobs:
     needs: version
     if: needs.version.outputs.build == 'true'
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
     - uses: actions/checkout@v7
     - uses: subosito/flutter-action@v2
       with:
         flutter-version: 3.50.3
         channel: stable
+    - name: get compiler version
+      id: compiler
+      # Every runner image gets its own cache, as on macOS.
+      run: |
+        echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}-$(c++ -dumpversion)" >> "$GITHUB_OUTPUT"
+        # Or else Xcode rebuilds everything, as restored files have other inodes.
+        defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
+    - name: cache build of the cells
+      uses: actions/cache@v6
+      with:
+        path: mobile/build/ios/core-iphonesimulator
+        key: iOS-simulator-${{ steps.compiler.outputs.id }}-core-${{ hashFiles('CMakeLists.txt', 'cmake/**', 'mobile/ios/build_core.sh') }}
+        restore-keys: iOS-simulator-${{ steps.compiler.outputs.id }}-core-
     - name: Build and test in the simulator
       working-directory: mobile
       run: |
