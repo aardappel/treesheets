@@ -54,7 +54,8 @@ already running:
 
 - **If you have a TreeSheets source checkout and dev build** (e.g. this
   repo): `./_build/TreeSheets.app/Contents/MacOS/TreeSheets -a` on macOS, or
-  `./_build/TreeSheets -a` on Linux (see "Dev-build gotcha" below).
+  `./_build/TreeSheets -a` on Linux. A bare build directory is enough: images
+  and Lobster's modules are compiled in.
 - **If you only have an installed/binary distribution**, find it first — do
   not guess a path:
   - macOS: `mdfind "kMDItemCFBundleIdentifier == 'com.strlen.TreeSheets'"` or
@@ -109,42 +110,12 @@ Wine maps the Windows TCP socket onto a real host socket on `127.0.0.1`.
   files stay. Answer it rather than killing the process; that leaves a stale
   autosave file behind, see below.
 
-**Dev-build gotcha (only affects a `cmake --build`-only checkout, not an
-installed distribution):** the resources directory may be missing, which
-makes the app hang at startup behind an invisible modal alert about missing
-icons — the socket never appears in that case. On macOS, fix once from the
-build directory with `cmake --install . --prefix "$(pwd)"`. On Linux this
-doesn't translate directly (see "Linux" below); a proper installed
-distribution already has this handled by its installer/package, so this
-whole gotcha doesn't apply there.
+### Quitting an instance
 
-### Linux resource-path notes (dev builds only)
-
-By default (unless configured with `-DTREESHEETS_RELOCATABLE_INSTALLATION=ON`),
-`TREESHEETS_DATADIR`/`TREESHEETS_DOCDIR` are baked into the binary at
-configure time as *absolute* paths under `CMAKE_INSTALL_PREFIX` (GNUInstallDirs
-layout, e.g. `<prefix>/share/TreeSheets`, `<prefix>/share/doc/TreeSheets`);
-`ResolvePath()` looks next to the executable first, then falls back to that
-compiled-in path. So the macOS `cmake --install . --prefix "$(pwd)"` dev
-trick doesn't line up on Linux — either actually install to the configured
-prefix (`sudo cmake --install .`), or reconfigure with
-`-DTREESHEETS_RELOCATABLE_INSTALLATION=ON` first so it behaves like the
-macOS case. (Sourced from reading `CMakeLists.txt`/`src/tsapp.h`, not
-verified on an actual Linux machine.)
-
-Cleanup on quit: macOS needed an explicit `wxEVT_END_SESSION` handler because
-Cmd+Q / AppleScript "quit" bypass the normal close chain there (a Cocoa/wx
-quirk — see `src/tsapp.h` if you have source). **Verified on Linux/GTK**: a
-real window-close request (`wmctrl -c <window-id>`, or the window manager's
-close button) goes through the ordinary close chain and removes both the
-`.sock` and `.sock.token` files, no workaround needed. `SIGTERM`/`kill`
-against the process, unsurprisingly, does *not* — that bypasses `OnClosing`
-entirely, same as it would on any platform, so don't read a leftover
-socket/token file after a forceful kill as a bug. Sending the `Ctrl+Q` /
-`Exit` accelerator via a synthetic key event (`xdotool key ctrl+q`) was
-unreliable in testing (silently did nothing, no dialog, no exit) — if you
-need to script a quit for testing, prefer a real close request
-(`wmctrl -c`) over synthesizing the keypress.
+Close a test instance through its window (`wmctrl -c <window-id>`, or quit it
+on macOS): that removes the endpoint and token files. `SIGTERM`/`kill` skips
+that and leaves them behind, which is not a bug (the client ignores them).
+`xdotool key ctrl+q` was unreliable in testing.
 
 **A stale autosave file can make the app look hung on launch.** If a
 `<name>.tmp` file exists next to `<name>.cts` when that file is (re)opened —
@@ -177,16 +148,11 @@ it instead?"*. This is a genuinely separate top-level window (title
 
 ### No socket (or `.port` file) appears even after a clean launch
 
-Two different causes, worth telling apart:
-
-1. **Missing resources** (dev build only, see above) — the process hangs
-   before ever reaching the point where it opens the socket.
-2. **This binary predates the agent-socket feature** — it starts fine, `-a`
-   is silently ignored (unrecognized single-char flags are no-ops), and no
-   socket ever appears. There's nothing to talk to until that TreeSheets is
-   rebuilt from a source tree that has this feature, or a newer release
-   ships it. Don't spend long debugging a launch that "works" but never
-   produces a socket — check this early.
+The binary most likely predates the agent socket: it starts fine and ignores
+`-a`. Nothing can talk to it until it is replaced by a newer release or build,
+so check this early instead of debugging the launch. In builds from before
+images were compiled in, missing resources could also hang the start behind a
+message box.
 
 ## Talking to it
 
@@ -364,56 +330,16 @@ Other things worth knowing regardless of how you looked up the API:
   and anything the test does — including intentionally crashing it to
   reproduce autosave-dialog behavior — stays inside that throwaway
   directory. Delete the throwaway `$HOME` afterward.
-- `ts.save_document(saveas: int) -> int` writes the current document to disk
-  — same as the Save (`saveas` false/0) / Save As (`saveas` true/1) menu
-  actions, returns false on failure/cancel. Plain `save_document(false)` on a
-  document that already has a filename (e.g. one just opened with
-  `ts.load_document(...)`) saves silently with no dialog — that's the safe,
-  scriptable case, and the one to use after editing a document you loaded or
-  created via `new_document`. **If the document has no filename yet, or you
-  pass `true`, it pops a blocking native "Save As" file dialog on the GUI
-  thread** — `HandleLine()` runs `ScriptRun()` synchronously on the wx main
-  thread with no timeout, so the `eval` call (and the whole app) hangs until
-  a human fills in and confirms that dialog; this one is a TreeSheets-side
-  behavior, not a Lobster engine bug, and is not affected by the Lobster
-  version. Don't call it that way from an
-  unattended script; if you need to save a brand-new, never-saved document
-  non-interactively, give it a filename first some other way (e.g. save the
-  `.cts` once by hand, or `ts.load_document()` an existing file before
-  editing) so `save_document(false)` has a filename to write to. Or, better:
-  use `ts.save_document_as(filename: string) -> int` instead, which writes to
-  the given path directly and never shows a dialog — this is the one to use
-  when scripting "create a new document and save it to a specific path"
-  end-to-end without any human interaction. It also sets that path as the
-  document's filename, so a later plain `save_document(false)` re-saves to
-  the same place. Appends `.cts` automatically if the given filename has no
-  extension.
+- **Saving:** `ts.save_document_as(filename)` writes to the given path without
+  a dialog, makes it the document's filename, and appends `.cts` if there is no
+  extension. `ts.save_document(false)` saves a document that has a filename,
+  also without a dialog. **Without a filename, or with `true`, it shows a
+  Save As dialog that blocks the `eval` and the whole app** until a person
+  answers it, so never call it that way from an unattended script. Both return
+  false on failure.
 
-## Resolved: recursive-traversal slowdown / nested-loop silent drop
-
-Earlier versions of the bundled Lobster engine (pre-v2026.7) had two related
-bugs, both filed as
-[aardappel/lobster#449](https://github.com/aardappel/lobster/issues/449):
-a recursive Lobster function combining `ts.*` native calls with `+=`
-accumulation into a captured string went pathologically slow (tens of
-seconds to minutes) past roughly 250-300 such calls, freezing the whole app
-with no way to cancel; and, separately and much less reliably, a flat
-non-recursive nested-`for`-loop script was once seen to silently drop its
-response past ~700-800 native calls in one `eval`, though this could not be
-reproduced on demand even on the buggy version.
-
-Both are fixed upstream as of Lobster v2026.7 (`cmake/Lobster.cmake` pins
-that or newer). Re-verified directly: the same recursive-traversal repro that
-used to reliably wedge the app at ~250-300 calls now completes in well
-under 100ms at 1,600+ recursive native-call-laden invocations (5-6x the old
-trigger scale), and the nested-loop repro returns correctly at ~800 calls.
-Writing a straightforward recursive traversal (e.g. "dump the whole
-document as text" as a recursive function) is safe again; no need to
-rewrite it as an explicit-stack iterative loop.
-
-If a single `eval` call still seems to hang or drop its response with no
-error on this version, don't assume it's this — check the obvious things
-first: shell-quoting mangling a `-c` inline script if you didn't write it
+If an `eval` seems to hang or drop its response with no error, check first:
+shell-quoting mangling a `-c` inline script if you didn't write it
 to a file, or a trailing `save_document(...)` call left over from a
 copy-pasted script, which pops a **blocking native Save-As dialog** if the
 document has no filename yet (see above) and looks identical to a full app
