@@ -195,6 +195,15 @@ struct Sheet {
     // typed in last. Either may have been deleted since.
     Cell *editcell {nullptr};
     const Cell *textedited {nullptr};
+    // Identifies the last undo item added by AddResizeUndo(), so that further steps of a deferred
+    // burst of Document::Wheel() (which the user can't see individually), or of column width
+    // changes, don't each add another one, unless they change cells outside of its scope. While it
+    // is the last one, nothing else changed the document since.
+    Cell *pendingundocell {nullptr};
+    UndoItem *pendingundoitem {nullptr};
+    Selection pendingundoscope;
+    bool pendingundorecursive {false};
+    bool pendingundowidth {false};
     // While exporting to HTML, the anchors of the cells that internal links go to.
     std::map<const Cell *, int> htmlanchors;
     // While exporting to PDF, the parts of links that were drawn.
@@ -313,6 +322,7 @@ struct Sheet {
         FinishUndo();
         formulasdirty = true;
         if (textedit) { textedited = c; }
+        pendingundoitem = nullptr;  // it may be freed, see AddResizeUndo()
         Changing(c, textedit);
         redolist.clear();
         modified = true;
@@ -1014,6 +1024,15 @@ struct Sheet {
                 Refresh();
                 return wxEmptyString;
 
+            case A_INCSIZE:
+            case A_DECSIZE: return ResizeText(action == A_INCSIZE ? 1 : -1, true);
+            case A_INCSIZENH:
+            case A_DECSIZENH: return ResizeText(action == A_INCSIZENH ? 1 : -1, false);
+            case A_INCWIDTH:
+            case A_DECWIDTH: return ResizeColumns(action == A_INCWIDTH ? 1 : -1, true);
+            case A_INCWIDTHNH:
+            case A_DECWIDTHNH: return ResizeColumns(action == A_INCWIDTHNH ? 1 : -1, false);
+
             case A_RESETSIZE:
             case A_RESETWIDTH:
             case A_RESETSTYLE:
@@ -1659,6 +1678,52 @@ struct Sheet {
         return wxEmptyString;
     }
 
+    // Like Cell::AddUndo(), without zeroing the cached geometry. The steps of a burst are undone
+    // together, and so are consecutive column width changes.
+    void AddResizeUndo(Cell *c, Selection &scope, bool recursive, bool width,
+                       bool burst = false) {
+        bool merge = !undolist.empty() && undolist.back().get() == pendingundoitem &&
+                     pendingundocell == c && undolist.size() != undolistsizeatfullsave &&
+                     (burst || width && pendingundowidth);
+        if (merge && scope.IsInside(pendingundoscope) && (pendingundorecursive || !recursive)) {
+            return;
+        }
+        AddUndo(c, !merge, false, &scope, recursive);
+        pendingundocell = c;
+        pendingundoitem = undolist.back().get();
+        pendingundoscope = scope;
+        pendingundorecursive = recursive;
+        pendingundowidth = width;
+    }
+
+    // Makes the text of the selected cells larger or smaller by dir steps, and if hierarchical that
+    // inside them.
+    wxString ResizeText(int dir, bool hierarchical) {
+        selected.grid->cell->AddUndo(this, selected, hierarchical);
+        selected.grid->RelSize(-dir, selected, pathscalebias, hierarchical);
+        selected.grid->ResetResized(selected, hierarchical);
+        UpdateLayout();
+        ScrollIfSelectionOutOfView();
+        Refresh();
+        SelectionChanged();
+        return dir > 0 ? _("Text size increased.") : _("Text size decreased.");
+    }
+
+    // Likewise the width of the selected columns.
+    wxString ResizeColumns(int dir, bool hierarchical) {
+        if (selected.xs == 0) { return _("nothing to resize"); }
+        Selection cols(selected.grid, selected.x, 0, selected.xs, selected.grid->ys);
+        AddResizeUndo(selected.grid->cell, cols, hierarchical, true);
+        selected.grid->ResizeColWidths(dir, selected, hierarchical);
+        selected.grid->cell->ResetLayout();
+        selected.grid->ResetResized(cols, hierarchical);
+        UpdateLayout();
+        ScrollIfSelectionOutOfView();
+        Refresh();
+        SelectionChanged();
+        return dir > 0 ? _("Column width increased.") : _("Column width decreased.");
+    }
+
     // Selects the first cell of the grid of cell, which gets one of columns x rows if it has none.
     wxString EnterGrid(Cell *cell, int columns = 1, int rows = 1) {
         if (cell->grid) {
@@ -1900,6 +1965,7 @@ struct Sheet {
 
     void Undo(vector<unique_ptr<UndoItem>> &fromlist, vector<unique_ptr<UndoItem>> &tolist,
               bool redo = false) {
+        pendingundoitem = nullptr;  // what follows is another change, see AddResizeUndo()
         FinishUndo();
         for (bool next = true; next; ) {
             UndoEach(fromlist, tolist, redo);

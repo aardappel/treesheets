@@ -321,11 +321,10 @@ struct TSCanvas : public wxScrolledCanvas {
                 loop(i, abs(steps)) doc->Action(steps > 0 ? A_INCFONTSIZE : A_DECFONTSIZE);
                 return;
             }
-            bool deferlayout = me.AltDown() || me.ShiftDown();
             // CTRL+ALT+wheel and CTRL+SHIFT+wheel leave sub-grids alone, like CTRL+ALT+PGUP/PGDN
             // and CTRL+SHIFT+PGUP/PGDN.
             sys->frame->SetStatus(doc->Wheel(steps, me.AltDown(), ctrl, me.ShiftDown(),
-                                             !me.CmdDown(), deferlayout));
+                                             !me.CmdDown()));
         } else if (me.GetWheelAxis() != 0U) {
             CursorScroll(me.GetWheelRotation() * g_scrollratewheel, 0);
         } else {
@@ -356,7 +355,7 @@ struct TSCanvas : public wxScrolledCanvas {
         // Zoom at the fingers: on a touch screen, they don't move the mouse pointer.
         if (steps != 0) {
             sys->frame->SetStatus(
-                doc->Wheel(steps, false, true, false, true, false, ge.GetPosition()));
+                doc->Wheel(steps, false, true, false, true, ge.GetPosition()));
         }
     }
 

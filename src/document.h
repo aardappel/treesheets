@@ -8,18 +8,9 @@ struct CellGeom {
 
 struct Document : Sheet {
     TSCanvas *canvas {nullptr};
-    // Set while Wheel(..., deferlayout = true) changed sizes/widths but left the cached cell
-    // geometry untouched (so paints and hover stay consistent); UpdateLayout() resets it.
+    // Set while Wheel() changed sizes/widths but left the cached cell geometry untouched (so paints
+    // and hover stay consistent); UpdateLayout() resets it.
     bool layoutpending {false};
-    // Identifies the last undo item added by AddResizeUndo(), so that further steps of a deferred
-    // burst (which the user can't see individually), or of column width changes, don't each add
-    // another one, unless they change cells outside of its scope. While it is the last one,
-    // nothing else changed the document since.
-    Cell *pendingundocell {nullptr};
-    UndoItem *pendingundoitem {nullptr};
-    Selection pendingundoscope;
-    bool pendingundorecursive {false};
-    bool pendingundowidth {false};
     // The cells whose size the burst changed, to lay out again, or all cells (no grid).
     Selection pendingsel;
     bool pendinghierarchical {false};
@@ -1015,23 +1006,6 @@ struct Document : Sheet {
         return layoutpending && !undolist.empty() && undolist.back().get() == pendingundoitem;
     }
 
-    // Like Cell::AddUndo(), without zeroing the cached geometry. The steps of a burst are undone
-    // together, and so are consecutive column width changes.
-    void AddResizeUndo(Cell *c, Selection &scope, bool recursive, bool width) {
-        bool merge = !undolist.empty() && undolist.back().get() == pendingundoitem &&
-                     pendingundocell == c && undolist.size() != undolistsizeatfullsave &&
-                     (layoutpending || width && pendingundowidth);
-        if (merge && scope.IsInside(pendingundoscope) && (pendingundorecursive || !recursive)) {
-            return;
-        }
-        AddUndo(c, !merge, false, &scope, recursive);
-        pendingundocell = c;
-        pendingundoitem = undolist.back().get();
-        pendingundoscope = scope;
-        pendingundorecursive = recursive;
-        pendingundowidth = width;
-    }
-
     // Adds sel to the cells the deferred burst has to lay out again, or makes that all of them for
     // cells of another grid.
     void AddPendingCells(const Selection &sel, bool hierarchical) {
@@ -1052,7 +1026,7 @@ struct Document : Sheet {
         }
     }
 
-    // Performs the relayout and redraw that Wheel(..., deferlayout = true) postponed.
+    // Performs the relayout and redraw that Wheel() postponed after changing sizes or widths.
     void FlushPendingLayout() {
         if (!layoutpending) { return; }
         UpdateLayout();  // also clears layoutpending and resets the stale geometry
@@ -1064,44 +1038,27 @@ struct Document : Sheet {
     // `at` is where a zoom gesture happened, in window coordinates. Otherwise the zoom follows the
     // mouse pointer.
     wxString Wheel(int dir, bool alt, bool ctrl, bool shift, bool hierarchical = true,
-                   bool deferlayout = false, optional<wxPoint> at = nullopt) {
+                   optional<wxPoint> at = nullopt) {
         if (dir == 0) { return wxEmptyString; }
         if (alt) {
             if (selected.grid == nullptr) { return NoSel(); }
             if (selected.xs > 0) {
                 // The cells of the columns, and if hierarchical those inside them, get a width.
                 Selection cols(selected.grid, selected.x, 0, selected.xs, selected.grid->ys);
-                AddResizeUndo(selected.grid->cell, cols, hierarchical, true);
+                AddResizeUndo(selected.grid->cell, cols, hierarchical, true, layoutpending);
                 selected.grid->ResizeColWidths(dir, selected, hierarchical);
-                if (deferlayout) {
-                    AddPendingCells(cols, hierarchical);
-                    layoutpending = true;
-                } else {
-                    selected.grid->cell->ResetLayout();
-                    selected.grid->ResetResized(cols, hierarchical);
-                    UpdateLayout();
-                    ScrollIfSelectionOutOfView();
-                    canvas->Refresh();
-                }
+                AddPendingCells(cols, hierarchical);
+                layoutpending = true;
                 sys->frame->UpdateStatus(selected, false);
                 return dir > 0 ? _("Column width increased.") : _("Column width decreased.");
             }
             return _("nothing to resize");
         } else if (shift) {
             if (selected.grid == nullptr) { return NoSel(); }
-            if (deferlayout) {
-                AddResizeUndo(selected.grid->cell, selected, hierarchical, false);
-                selected.grid->RelSize(-dir, selected, pathscalebias, hierarchical);
-                AddPendingCells(selected, hierarchical);
-                layoutpending = true;
-            } else {
-                selected.grid->cell->AddUndo(this, selected, hierarchical);
-                selected.grid->RelSize(-dir, selected, pathscalebias, hierarchical);
-                selected.grid->ResetResized(selected, hierarchical);
-                UpdateLayout();
-                ScrollIfSelectionOutOfView();
-                canvas->Refresh();
-            }
+            AddResizeUndo(selected.grid->cell, selected, hierarchical, false, layoutpending);
+            selected.grid->RelSize(-dir, selected, pathscalebias, hierarchical);
+            AddPendingCells(selected, hierarchical);
+            layoutpending = true;
             sys->frame->UpdateStatus(selected, false);
             return dir > 0 ? _("Text size increased.") : _("Text size decreased.");
         } else if (ctrl) {
@@ -2294,14 +2251,6 @@ struct Document : Sheet {
             case A_ZOOMOUT:
                 return Wheel(-1, false, true,
                              false);  // Zoom(-1, dc); return "zoomed out (menu)";
-            case A_INCSIZE: return Wheel(1, false, false, true);
-            case A_DECSIZE: return Wheel(-1, false, false, true);
-            case A_INCSIZENH: return Wheel(1, false, false, true, false);
-            case A_DECSIZENH: return Wheel(-1, false, false, true, false);
-            case A_INCWIDTH: return Wheel(1, true, false, false);
-            case A_DECWIDTH: return Wheel(-1, true, false, false);
-            case A_INCWIDTHNH: return Wheel(1, true, false, false, false);
-            case A_DECWIDTHNH: return Wheel(-1, true, false, false, false);
 
             case wxID_SELECT_FONT:
             case A_SET_FIXED_FONT: {
@@ -3150,7 +3099,6 @@ struct Document : Sheet {
 
     void Changing(Cell *c, bool textedit) override {
         EndFoldPeek();
-        pendingundoitem = nullptr;  // it may be freed, see AddResizeUndo()
         lastmodsinceautosave = wxGetLocalTime();
         if (!modified) {
             modified = true;
