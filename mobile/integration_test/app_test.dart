@@ -22,6 +22,14 @@ void main() {
       if (Platform.isAndroid || Platform.isIOS) await binding.takeScreenshot('${++n}_$name');
     }
 
+    // Scrolls to the button below the document, which has more than fit on a phone.
+    Future<void> press(String tip) async {
+      await tester.ensureVisible(find.byTooltip(tip));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(tip));
+      await tester.pumpAndSettle();
+    }
+
     await step('open');
     if (file.isNotEmpty) expect(find.text(file.split('/').last), findsOneWidget);
     const cell = Offset(220, 420); // the cell of step (2) of the tutorial
@@ -32,25 +40,22 @@ void main() {
     // What the keyboard types, after the sentinels of the hidden text field.
     await tester.enterText(find.byType(TextField), '\u200B\u200BHallo ');
     await step('type');
-    await tester.tap(find.byIcon(Icons.undo));
+    await press('Undo');
     await step('undo');
-    // Copies a cell into a new row below it, colors it, and searches for a text and replaces it.
+    // Copies a cell into a new row below it, changes that, and searches for a text and replaces it.
     Future<void> copyAndSearch() async {
       Sheet sheet() => (tester.state(find.byType(SheetPage)) as dynamic).sheet as Sheet;
-      if (sheet().editing) await tester.tap(find.byIcon(Icons.close));
+      if (sheet().editing) await press('Stop editing (Escape)');
       await tester.pumpAndSettle();
       final before = sheet().size;
       for (final button in ['Copy', 'Down', 'Paste']) {
-        await tester.tap(find.byTooltip(button));
-        await tester.pumpAndSettle();
+        await press(button);
       }
       await step('paste');
       expect(sheet().size.height, greaterThan(before.height));
       // Colors the text of the new cell red.
-      if (sheet().selection!.isEmpty) await tester.tap(find.byTooltip('Up'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Color'));
-      await tester.pumpAndSettle();
+      if (sheet().selection!.isEmpty) await press('Up');
+      await press('Color');
       await tester.tap(find.text('Text'));
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('#ff0000'));
@@ -61,9 +66,7 @@ void main() {
       expect(find.text('Reset colors'), findsNothing);
       // Makes its text larger, and its column wider.
       final (textsize, colwidth) = sheet().sizes!;
-      await tester.ensureVisible(find.byTooltip('Size'));
-      await tester.tap(find.byTooltip('Size'));
-      await tester.pumpAndSettle();
+      await press('Size');
       await tester.tap(find.byTooltip('Text size: more'));
       await tester.tap(find.byTooltip('Column width: more'));
       await step('size');
@@ -111,7 +114,7 @@ void main() {
       expect(keyboard(), true, reason: 'tapped again at $p');
     }
     await step('again');
-    await tester.tap(find.byIcon(Icons.close)); // stops editing, the cell stays selected
+    await press('Stop editing (Escape)'); // stops editing, the cell stays selected
     // Drags the knob of the selection down onto the cell of step (3), which selects both.
     final knob = await tester.startGesture(const Offset(385, 454));
     for (var y = 460.0; y <= 520; y += 10) {
@@ -183,7 +186,7 @@ void main() {
     await hold(const Offset(200, 450), 1100);
     await step('folded');
     expect(size().height, lessThan(unfolded.height));
-    await tester.tap(find.byIcon(Icons.undo));
+    await press('Undo');
     await step('unfolded');
     expect(size(), unfolded);
     await copyAndSearch();

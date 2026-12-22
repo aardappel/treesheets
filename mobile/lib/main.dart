@@ -1379,13 +1379,13 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                 _button(Icons.edit, 'Edit cell (Enter)', () => _action('A_ENTERCELL')),
                 _button(Icons.close, 'Stop editing (Escape)', () => _action('A_CANCELEDIT')),
                 _button(Icons.backspace_outlined, 'Delete', () => _action('A_DELETE')),
+                _button(Icons.undo, 'Undo', () => _action('wxID_UNDO')),
+                _button(Icons.redo, 'Redo', () => _action('wxID_REDO')),
                 _button(Icons.cut, 'Cut', () => _action('wxID_CUT')),
                 _button(Icons.copy, 'Copy', () => _action('wxID_COPY')),
                 _button(Icons.paste, 'Paste', () => _paste('wxID_PASTE')),
                 _button(Icons.palette_outlined, 'Color', _pickColor),
                 _button(Icons.format_size, 'Size', _pickSize),
-                _button(Icons.undo, 'Undo', () => _action('wxID_UNDO')),
-                _button(Icons.redo, 'Redo', () => _action('wxID_REDO')),
                 _button(Icons.center_focus_strong, 'Go to the selection', _fit),
                 _button(Icons.zoom_in, 'Zoom into the grid', () {
                   final r = sheet.selection;
