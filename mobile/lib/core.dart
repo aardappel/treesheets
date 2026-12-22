@@ -181,6 +181,37 @@ final _sizes = _lib
       Int32 Function(Pointer, Pointer<Int32>, Pointer<Int32>),
       int Function(Pointer, Pointer<Int32>, Pointer<Int32>)
     >('ts_sizes');
+final _launched = _lib
+    .lookupFunction<Pointer<Utf8> Function(Pointer), Pointer<Utf8> Function(Pointer)>(
+      'ts_launched',
+    );
+final _noteat = _lib
+    .lookupFunction<Int32 Function(Pointer, Int32, Int32), int Function(Pointer, int, int)>(
+      'ts_noteat',
+    );
+final _note = _lib.lookupFunction<Pointer<Utf8> Function(Pointer), Pointer<Utf8> Function(Pointer)>(
+  'ts_note',
+);
+final _setnote = _lib
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>),
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>)
+    >('ts_setnote');
+final _followlink = _lib
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer, Int32, Int32),
+      Pointer<Utf8> Function(Pointer, int, int)
+    >('ts_followlink');
+final _link = _lib
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer, Pointer<Int32>),
+      Pointer<Utf8> Function(Pointer, Pointer<Int32>)
+    >('ts_link');
+final _setlink = _lib
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer, Int32, Pointer<Utf8>),
+      Pointer<Utf8> Function(Pointer, int, Pointer<Utf8>)
+    >('ts_setlink');
 final _gridat = _lib
     .lookupFunction<
       Int32 Function(Pointer, Int32, Int32, Int32, Pointer<Int32>),
@@ -273,10 +304,29 @@ class Sheet {
   void close() => _close(_doc);
   String action(String name) => _call((s) => _action(_doc, s), name);
   // The text to put into the clipboard, if an action copied anything.
-  String? get copied {
-    final s = _copied(_doc);
-    return s == nullptr ? null : s.toDartString();
-  }
+  String? get copied => _text(_copied(_doc));
+  // The next URL to open, if an action or followLink() gave any.
+  String? get launched => _text(_launched(_doc));
+  static String? _text(Pointer<Utf8> s) => s == nullptr ? null : s.toDartString();
+
+  // The note of the selected cell, or null unless it is one cell.
+  String? get note => _text(_note(_doc));
+  String setNote(String note) => _call((s) => _setnote(_doc, s), note);
+  // Whether the triangle that marks a note is at p, where a tap then just selects the cell.
+  bool noteAt(Offset p) => _noteat(_doc, p.dx.round(), p.dy.round()) != 0;
+
+  // What the selected text links to, or could, and whether that is the text of a cell rather than a
+  // URL or file, or null if there is no text, or not one cell.
+  (String, bool)? get link => using((arena) {
+    final internal = arena<Int32>();
+    final target = _text(_link(_doc, internal));
+    return target == null ? null : (target, internal.value != 0);
+  });
+  // Links that text to target, or unlinks it if that is empty.
+  String setLink(String target, bool internal) =>
+      _call((s) => _setlink(_doc, internal ? 1 : 0, s), target);
+  // Follows the link at p, or gives null if there is none.
+  String? followLink(Offset p) => _text(_followlink(_doc, p.dx.round(), p.dy.round()));
 
   // Pastes the text of the clipboard, or the cells if these were copied last, as the action name.
   String paste(String name, String text) => using(

@@ -197,6 +197,16 @@ struct Core : Sheet {
     std::optional<wxString> copied;
     void Copy(int action) override { copied = CopyCells(); }
 
+    // The URLs for the frontend to open, see ts_launched().
+    vector<wxString> launched;
+    bool Launch(const wxString &target, bool file) override {
+        if (target.IsEmpty()) { return false; }
+        launched.push_back(file                         ? wxFileName::FileNameToURL(target)
+                           : Text::HasURLScheme(target) ? target
+                                                        : "http://" + target);
+        return true;
+    }
+
     // Records the drawing of the part of the document from left, top to right, bottom.
     void Render(int left, int top, int right, int bottom) {
         ops.clear();
@@ -297,7 +307,10 @@ struct Core : Sheet {
             SetSelect(hover);
             return hit.check.IsEmpty() ? Action(A_FOLD) : ToggleCheck(true);
         }
-        if (twice) {
+        if (!hit.note.IsEmpty()) {
+            hover.ExitEdit();
+            SetSelect(hover);
+        } else if (twice) {
             SetSelect(hover);
             if (selected.Thin()) {
                 selected.SelAll();
@@ -326,7 +339,8 @@ struct Core : Sheet {
         return static_cast<int>(which == A_CELLCOLOR ? cellcolor : textcolor);
     }
 
-    wxString Save(const wxString &filename) {
+    wxString Save(const wxString &name) {
+        filename = name;
         wxMemoryOutputStream head, body;
         Write(head, body);
         auto error = WriteSave(filename, false, true, encryption.get(), Bytes(head), Bytes(body));

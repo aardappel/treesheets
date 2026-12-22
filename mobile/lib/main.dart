@@ -10,6 +10,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'core.dart';
 
@@ -437,6 +438,79 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     _redraw(sheet.action(name));
     final copied = sheet.copied;
     if (copied != null) Clipboard.setData(ClipboardData(text: copied));
+    _launch();
+  }
+
+  // Opens the links that were followed, in the browser or the app for them.
+  Future<void> _launch() async {
+    for (var url = sheet.launched; url != null; url = sheet.launched) {
+      final uri = Uri.tryParse(url);
+      var opened = false;
+      try {
+        opened = uri != null && await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } on PlatformException catch (_) {}
+      if (!mounted) return;
+      if (!opened) _redraw('The link could not be opened.');
+    }
+  }
+
+  Future<void> _editNote() async {
+    final note = sheet.note;
+    final edited = note == null && !(sheet.selection?.isEmpty ?? false)
+        ? '' // for the status
+        : await _ask('Note', 'Empty to remove the note', text: note ?? '', multiline: true);
+    if (!mounted) return;
+    if (edited != null) _redraw(sheet.setNote(edited));
+    _focusCells();
+  }
+
+  Future<void> _editLink() async {
+    final link = sheet.link;
+    if (link == null) return _redraw('Select a cell with text, or text in it, to link.');
+    var (target, internal) = link;
+    final field = TextEditingController(text: target);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, update) => AlertDialog(
+          title: const Text('Link'),
+          scrollable: true,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 12,
+            children: [
+              SegmentedButton(
+                segments: const [
+                  ButtonSegment(value: false, label: Text('Web or file')),
+                  ButtonSegment(value: true, label: Text('Cell')),
+                ],
+                showSelectedIcon: false,
+                selected: {internal},
+                onSelectionChanged: (s) => update(() => internal = s.first),
+              ),
+              TextField(
+                controller: field,
+                autofocus: true,
+                autocorrect: false,
+                keyboardType: internal ? TextInputType.text : TextInputType.url,
+                decoration: InputDecoration(
+                  labelText: internal ? 'Text of the cell' : 'Address',
+                  hintText: 'Empty to remove the link',
+                ),
+                onSubmitted: (_) => Navigator.pop(context, true),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('OK')),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (ok ?? false) _redraw(sheet.setLink(field.text, internal));
+    _focusCells();
   }
 
   Future<void> _paste(String name) async {
@@ -733,6 +807,9 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       LogicalKeyboardKey.keyF when ctrl => 'find',
       LogicalKeyboardKey.keyH when ctrl => 'replace',
       LogicalKeyboardKey.keyS when ctrl => 'save',
+      LogicalKeyboardKey.keyE when ctrl => 'note',
+      LogicalKeyboardKey.keyK when ctrl => 'link',
+      LogicalKeyboardKey.f5 => 'A_BROWSE',
       _ => null,
     };
     if (action == null) {
@@ -749,6 +826,10 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
         _openSearch();
       case 'replace':
         _openSearch(replace: true);
+      case 'note':
+        _editNote();
+      case 'link':
+        _editLink();
       case 'wxID_PASTE':
         _paste(action);
       default:
@@ -773,8 +854,15 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
         event.timeStamp - time < kDoubleTapTimeout &&
         (event.localPosition - position).distance < kDoubleTapSlop;
     _lastdown = twice ? (Duration.zero, Offset.zero) : (event.timeStamp, event.localPosition);
-    _redraw(sheet.tap(event.localPosition, twice: twice));
+    final followed = _ctrl ? sheet.followLink(event.localPosition) : null;
+    final note = sheet.noteAt(event.localPosition);
+    _redraw(followed ?? sheet.tap(event.localPosition, twice: twice));
     inputfocus.requestFocus();
+    if (followed != null) {
+      _launch();
+    } else if (note) {
+      _editNote();
+    }
   }
 
   // On phones and tablets, a tap selects, and another one in the selected cell edits its text, also
@@ -795,7 +883,9 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
         (d.globalPosition - position).distance < kDoubleTapSlop;
     final twice = again && (editing || thin);
     _lasttap = (twice ? DateTime(0) : now, d.globalPosition, sheet.editing);
+    final note = sheet.noteAt(p);
     _redraw(sheet.tap(p, twice: twice));
+    if (note) _editNote();
     // Also if it was closed while editing.
     if (sheet.editing) _showKeyboard(true);
   }
@@ -895,30 +985,34 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   Future<String> _folder() async => (await getApplicationDocumentsDirectory()).path;
 
-  Future<String?> _ask(String title, String hint, {String text = '', bool secret = false}) =>
-      showDialog<String>(
-        context: context,
-        builder: (context) {
-          final field = TextEditingController(text: text);
-          return AlertDialog(
-            title: Text(title),
-            content: TextField(
-              controller: field,
-              autofocus: true,
-              obscureText: secret,
-              decoration: InputDecoration(hintText: hint),
-              onSubmitted: (s) => Navigator.pop(context, s),
-            ),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-              TextButton(
-                onPressed: () => Navigator.pop(context, field.text),
-                child: const Text('OK'),
-              ),
-            ],
-          );
-        },
+  Future<String?> _ask(
+    String title,
+    String hint, {
+    String text = '',
+    bool secret = false,
+    bool multiline = false,
+  }) => showDialog<String>(
+    context: context,
+    builder: (context) {
+      final field = TextEditingController(text: text);
+      return AlertDialog(
+        title: Text(title),
+        content: TextField(
+          controller: field,
+          autofocus: true,
+          obscureText: secret,
+          minLines: multiline ? 4 : null,
+          maxLines: multiline ? 10 : 1,
+          decoration: InputDecoration(hintText: hint),
+          onSubmitted: (s) => Navigator.pop(context, s),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(context, field.text), child: const Text('OK')),
+        ],
       );
+    },
+  );
 
   // Opens and saves documents where the document picker finds them on iOS, see AppDelegate.swift.
   static const _documents = MethodChannel('treesheets/documents');
@@ -1358,6 +1452,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                 enableSuggestions: false,
                 showCursor: false,
                 enableInteractiveSelection: false,
+                onTapOutside: (_) {}, // keeps the focus, see _down()
                 style: const TextStyle(fontSize: 1, color: Color(0x00000000)),
                 decoration: const InputDecoration(border: InputBorder.none),
                 onChanged: _typed,
@@ -1386,6 +1481,13 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                 _button(Icons.paste, 'Paste', () => _paste('wxID_PASTE')),
                 _button(Icons.palette_outlined, 'Color', _pickColor),
                 _button(Icons.format_size, 'Size', _pickSize),
+                _button(
+                  (sheet.note ?? '').isEmpty ? Icons.sticky_note_2_outlined : Icons.sticky_note_2,
+                  'Note',
+                  _editNote,
+                ),
+                _button(Icons.link, 'Link', _editLink),
+                _button(Icons.open_in_new, 'Open link', () => _action('A_BROWSE')),
                 _button(Icons.center_focus_strong, 'Go to the selection', _fit),
                 _button(Icons.zoom_in, 'Zoom into the grid', () {
                   final r = sheet.selection;

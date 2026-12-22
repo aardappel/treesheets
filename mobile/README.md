@@ -41,6 +41,10 @@ replaces it (Ctrl+H).
 Color in the menu (or the palette below the document) colors the selected cells, their text, or the border of their grid.
 Size, next to it, makes their text larger or smaller, and their columns wider or narrower.
 
+A triangle in the corner of a cell marks a note, which opens with a tap on it. Note below the document (Ctrl+E) edits
+that of the selected cell, and Link (Ctrl+K) what its text, or the selected part, links to: a web page, a file, or the
+nearest cell with a text. Open link (F5), or on the desktop Ctrl and a click on it (Cmd on macOS), goes there.
+
 The title (or ☰) lists the open documents, to switch between them, and opens the tutorial, in the language of the device.
 
 ## Publishing

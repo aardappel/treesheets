@@ -58,7 +58,9 @@ TS_API Core *ts_open(const char *filename, const char *password, const char **st
         *status = Utf8(_("Cannot open file.")).c_str();
         return nullptr;
     }
-    return Open(fis, password, status);
+    auto *doc = Open(fis, password, status);
+    if (doc != nullptr) { doc->filename = wxString::FromUTF8(filename); }
+    return doc;
 }
 
 // The tutorial in language (such as pt_BR, or else pt), or else in English.
@@ -123,6 +125,17 @@ TS_API const char *ts_tap(Core *doc, int x, int y, int twice) {
     return Utf8(doc->Tap(x, y, twice != 0)).c_str();
 }
 
+// Whether the triangle that marks a note is at x, y, where a tap then just selects the cell.
+TS_API int ts_noteat(Core *doc, int x, int y) { return !doc->HitAt(x, y).note.IsEmpty(); }
+
+// Follows the link at x, y, or gives nullptr if there is none.
+TS_API const char *ts_followlink(Core *doc, int x, int y) {
+    auto hit = doc->HitAt(x, y);
+    if (hit.link.IsEmpty()) { return nullptr; }
+    auto *c = hit.sel.GetCell();
+    return Utf8(doc->FollowLink(c, *c->text.links.At(hit.linkstart))).c_str();
+}
+
 // Extends the selection to x, y, where the pointer is dragged to after a tap where it began.
 TS_API int ts_drag(Core *doc, int x, int y) { return doc->DragTo(doc->HitAt(x, y).sel); }
 
@@ -166,7 +179,7 @@ static int ActionOf(const char *name) {
         TS_ACTION(A_DECWIDTH), TS_ACTION(A_INCWIDTHNH), TS_ACTION(A_DECWIDTHNH),
         TS_ACTION(A_RESETWIDTH), TS_ACTION(A_MINISIZE), TS_ACTION(A_IMAGER), TS_ACTION(A_TAGADD),
         TS_ACTION(A_TAGREMOVE), TS_ACTION(A_LINK), TS_ACTION(A_LINKREV), TS_ACTION(A_LINKIMG),
-        TS_ACTION(A_LINKIMGREV), TS_ACTION(A_MARKDATA), TS_ACTION(A_MARKCODE),
+        TS_ACTION(A_LINKIMGREV), TS_ACTION(A_BROWSE), TS_ACTION(A_MARKDATA), TS_ACTION(A_MARKCODE),
         TS_ACTION(A_MARKVARD), TS_ACTION(A_MARKVARU), TS_ACTION(A_MARKVIEWH),
         TS_ACTION(A_MARKVIEWV), TS_ACTION(A_MARKFORMULA), TS_ACTION(A_CLRVIEW),
     };
@@ -187,6 +200,40 @@ TS_API const char *ts_action(Core *doc, const char *name) {
 TS_API const char *ts_copied(Core *doc) {
     auto copied = std::exchange(doc->copied, std::nullopt);
     return copied ? Utf8(*copied).c_str() : nullptr;
+}
+
+// The next URL to open, of those that A_BROWSE or ts_followlink() gave, or nullptr.
+TS_API const char *ts_launched(Core *doc) {
+    if (doc->launched.empty()) { return nullptr; }
+    auto url = doc->launched.front();
+    doc->launched.erase(doc->launched.begin());
+    return Utf8(url).c_str();
+}
+
+// The note of the selected cell, or nullptr unless it is one cell.
+TS_API const char *ts_note(Core *doc) {
+    auto *c = doc->selected.GetCell();
+    return c != nullptr ? Utf8(c->note).c_str() : nullptr;
+}
+
+TS_API const char *ts_setnote(Core *doc, const char *note) {
+    return Utf8(doc->SetNote(wxString::FromUTF8(note))).c_str();
+}
+
+// What the selected text links to, or could, and whether that is the text of a cell rather than a
+// URL or file. Gives nullptr if there is no text, or not one cell.
+TS_API const char *ts_link(Core *doc, int *internal) {
+    auto *c = doc->selected.GetCell();
+    bool in = false;
+    wxString target;
+    if (c == nullptr || !doc->ProposeLink(c, in, target)) { return nullptr; }
+    *internal = in;
+    return Utf8(target).c_str();
+}
+
+// Links that text to target, or unlinks it if that is empty.
+TS_API const char *ts_setlink(Core *doc, int internal, const char *target) {
+    return Utf8(doc->SetLink(internal != 0, wxString::FromUTF8(target))).c_str();
 }
 
 // Pastes the text of the clipboard, or the cells if these were copied last: wxID_PASTE,

@@ -93,6 +93,31 @@ void main() {
       await tester.tap(find.byTooltip('Close search'));
       await step('close');
       expect(find.byTooltip('Next match'), findsNothing);
+      // Gives a cell of a new document a note, and links it to the one above.
+      await tester.tap(find.byTooltip('New'));
+      await tester.pumpAndSettle();
+      for (final text in ['Hallo', 'Welt']) {
+        sheet().type(text);
+        sheet().action('A_ENTERCELL');
+      }
+      await press('Up');
+      await press('Note');
+      await tester.enterText(find.widgetWithText(TextField, 'Empty to remove the note'), 'A\nB');
+      await step('note');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(sheet().note, 'A\nB');
+      await press('Link');
+      await tester.tap(find.text('Cell'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Text of the cell'), 'Hallo');
+      await step('link');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(sheet().link, ('Hallo', true));
+      final linked = sheet().selection;
+      await press('Open link');
+      expect(sheet().selection, isNot(linked));
     }
 
     if (!Platform.isAndroid && !Platform.isIOS) return copyAndSearch(); // the rest is for touch
