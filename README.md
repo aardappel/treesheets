@@ -254,6 +254,9 @@ cd emsdk
 ./emsdk activate 7.0.5
 ```
 
+On Arch Linux, `pacman -S emscripten` does as well, with `. /etc/profile.d/emscripten.sh` in place of `emsdk_env.sh`
+below. After changing from one to the other, delete `mobile/build/core-web`.
+
 Then, in each new terminal, put it into the `PATH`, and build the app in `mobile`:
 
 ```sh
