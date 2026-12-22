@@ -10,6 +10,10 @@ struct Shared {
     };
     wxString defaultfixedfont {"Courier New"};
     wxString searchstring;
+    // The cells copied last, and their text, by which Sheet::PasteText() recognizes them.
+    unique_ptr<Cell> cellclipboard;
+    int cellclipboardcolwidth {0};  // Column width of a single copied cell.
+    wxString clipboardcopy;
     Evaluator evaluator;
     vector<unique_ptr<Image>> imagelist;
     double dipscale {1.0};  // FromDIP(1.0) of the frame, see Text::ToText()
@@ -22,15 +26,17 @@ struct Shared {
     bool thinselc {true};
     bool formulasseen {false};  // whether any cell has been a formula, see Cell::SyncFormula()
     bool casesensitivesearch {true};
+    bool restrictview {false};
+    bool flatcopy {false};
     bool darkennonmatchingcells {false};
     bool fastrender {true};
     bool shrinktext {true};
     bool innerbordercolor {false};
     uint colormask {0};
     int cursorcolor {0};
-    int searchcolor {0};
     int linkcolor {0};
     // The defaults of System::ColorSettings().
+    int searchcolor {0x0000FF};
     int operationcolor {0x8080FF};
     int varassigncolor {0xFF8080};
     int varreadcolor {0xFFA0A0};
@@ -62,6 +68,49 @@ struct Shared {
         }
         imagelist.push_back(make_unique<Image>(hash, scale, std::move(data), type));
         return imagelist.size() - 1;
+    }
+
+    // Shows the cells with text s, or all if it's empty, and Sheet::SearchNext() finds them.
+    void Search(const wxString &s) {
+        darkennonmatchingcells = !s.IsEmpty();
+        searchstring = casesensitivesearch ? s : s.Lower();
+    }
+
+    static int CountCol(const wxString &s) {
+        auto col = 0;
+        while (s[col] == ' ' || s[col] == '\t') { col++; }
+        return col;
+    }
+
+    // Tab separated text, unlike indented text, has tabs after the indentation of a line.
+    static bool IsTSV(const wxArrayString &as) {
+        for (auto &s : as) {
+            if (s.find('\t', CountCol(s)) != wxString::npos) { return true; }
+        }
+        return false;
+    }
+
+    int FillRows(Grid *g, const wxArrayString &as, int column, int startrow, int starty) {
+        auto y = starty;
+        for (int i = startrow, n = as.size(); i < n; i++) {
+            auto s = as[i];
+            auto col = CountCol(s);
+            if (col < column && startrow != 0) { return i; }
+            // Lines indented beyond the deepest nesting allowed become rows of that level.
+            if (auto *c = col > column ? g->C(0, y - 1).get() : nullptr;
+                c != nullptr && c->Depth() < g_max_depth) {
+                auto *sg = c->grid.get();
+                i = FillRows(sg != nullptr ? sg : c->AddGrid(), as, col, i,
+                             sg != nullptr ? sg->ys : 0) -
+                    1;
+            } else {
+                if (g->ys <= y) { g->InsertCells(-1, y, 0, 1); }
+                auto &t = g->C(0, y)->text;
+                t.SetText(s.Mid(col));
+                y++;
+            }
+        }
+        return static_cast<int>(as.size());
     }
 };
 
@@ -174,6 +223,7 @@ struct Sheet {
         begindrag = sel;
     }
     virtual void Undone() {}
+    virtual void Copy(int action) {}  // puts CopyCells() into the clipboard of the system
     virtual void SelectionChanged() {}
     virtual void Cursor(int action, bool ctrl, bool shift, bool exitedit = false) {
         selected.Cursor(this, action, ctrl, shift, exitedit);
@@ -696,6 +746,9 @@ struct Sheet {
                 return wxEmptyString;
             }
 
+            case A_SEARCHNEXT:
+            case A_SEARCHPREV: return SearchNext(true, action == A_SEARCHPREV);
+
             case wxID_UNDO:
                 if (!undolist.empty()) {
                     Undo(undolist, redolist);
@@ -718,6 +771,44 @@ struct Sheet {
         auto *cell = selected.GetCell();
 
         switch (action) {
+            case wxID_CUT:
+            case wxID_COPY:
+            case A_COPYWI:
+            case A_COPYCT:
+                if (selected.Thin()) { return NoThin(); }
+                if (selected.TextEdit() && selected.cursor == selected.cursorend) {
+                    return _("No text selected.");
+                }
+                Copy(action);
+                if (action == wxID_CUT) {
+                    if (!selected.TextEdit()) {
+                        selected.grid->MultiCellDelete(this, selected);
+                        SetSelect(selected);
+                    } else if (cell != nullptr) {
+                        cell->AddUndo(this, true);
+                        cell->text.Backspace(selected);
+                    }
+                    UpdateLayout();
+                    Refresh();
+                }
+                ZoomOutIfNoGrid();
+                return wxEmptyString;
+
+            case wxID_SELECTALL:
+                selected.SelAll();
+                Refresh();
+                SelectionChanged();
+                return wxEmptyString;
+
+            case A_PASTESTYLE:
+                if (!sys->cellclipboard) { return _("No style to paste."); }
+                selected.grid->cell->AddUndo(this, selected, false);
+                selected.grid->SetStyles(selected, sys->cellclipboard.get());
+                loopallcellssel(c, false) c->ResetLayout();
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+
             case A_UP:
             case A_DOWN:
             case A_LEFT:
@@ -1313,6 +1404,189 @@ struct Sheet {
         for (auto *c : fe.changed) { c->ResetLayout(); }
         UpdateLayout();
         Refresh();
+    }
+
+    // Cells without sub-grids are copied as tab separated text, which spreadsheets understand,
+    // and as indented text otherwise.
+    wxString CopyText() {
+        auto tree = selected.TextEdit();
+        if (!tree && !sys->flatcopy) {
+            loopallcellssel(c, false) tree = tree || c->grid;
+        }
+        return selected.grid->ConvertToText(selected, 0, tree ? A_EXPTEXT : A_EXPTSV, this, false,
+                                            currentdrawroot, sys->flatcopy);
+    }
+
+    // Keeps just the selected text of cell c in the cell clipboard, if it has styles or links,
+    // which then come along when it is pasted.
+    bool CopyTextRange() {
+        auto &cc = *sys->cellclipboard;
+        auto len = static_cast<int>(cc.text.t.Len());
+        auto from = max(selected.cursor, 0);
+        auto to = min(selected.cursorend, len);
+        if (from >= to || !cc.text.Rich()) { return false; }
+        cc.text.RemoveText(to, len - to);
+        cc.text.RemoveText(0, from);
+        if (!cc.text.Rich()) { return false; }
+        cc.celltype = CT_DATA;
+        cc.formula = nullptr;
+        cc.grid = nullptr;
+        cc.text.image = nullptr;
+        cc.note.Clear();
+        sys->cellclipboardcolwidth = 0;
+        return true;
+    }
+
+    void CopyToCellClipboard(Cell *c) {
+        sys->cellclipboard = c != nullptr ? c->Clone(nullptr) : selected.grid->CloneSel(selected);
+        sys->cellclipboardcolwidth = c != nullptr ? c->ColWidth() : 0;
+    }
+
+    // Copies the selection to the cell clipboard, and returns its text for that of the system.
+    wxString CopyCells() {
+        CopyToCellClipboard(selected.GetCell());
+        auto s = CopyText();
+        sys->clipboardcopy = !selected.TextEdit() || CopyTextRange() ? s : wxString();
+        return s;
+    }
+
+    // Fills a selection of several cells with the copied cell or line of text, or repeats the
+    // copied cells over it if they fit a whole number of times. False if they don't.
+    bool PasteFill(int action, const wxString &text) {
+        auto &g = selected.grid;
+        if ((action == wxID_PASTE || action == A_PASTENOSTYLE) && sys->cellclipboard &&
+            text == sys->clipboardcopy) {
+            const Cell *cc = sys->cellclipboard.get();
+            Grid *block = cc->grid && !cc->HasText() ? cc->grid.get() : nullptr;
+            int bx = block ? block->xs : 1;
+            int by = block ? block->ys : 1;
+            if (selected.xs % bx || selected.ys % by) { return false; }
+            g->cell->AddUndo(this);
+            loop(y, selected.ys) loop(x, selected.xs) {
+                const Cell *src = block ? block->C(x % bx, y % by).get() : cc;
+                auto &c = g->C(selected.x + x, selected.y + y);
+                auto clone = src->Clone(g->cell);
+                if (action == A_PASTENOSTYLE) { clone->InheritStyle(c.get(), g.get()); }
+                c = std::move(clone);
+            }
+            loop(x, selected.xs) {
+                auto &width = g->colwidths[selected.x + x];
+                auto w = block ? block->colwidths[x % bx] : sys->cellclipboardcolwidth;
+                if (width < w) {
+                    width = w;
+                    g->ResetResized(Selection(g, selected.x + x, 0, 1, g->ys), false);
+                }
+            }
+        } else {
+            const wxArrayString &lines = wxStringTokenize(text, LINE_DELIMITERS);
+            if (action == A_PASTETSV || lines.size() != 1 || Shared::IsTSV(lines)) { return false; }
+            g->cell->AddUndo(this, selected, false);
+            loop(y, selected.ys) loop(x, selected.xs) {
+                auto *c = g->C(selected.x + x, selected.y + y).get();
+                c->text.SetText(lines[0]);
+                EndFormulaEdit(c, false);  // as if typed, so "=..." becomes a formula
+                c->Reset();
+            }
+        }
+        return true;
+    }
+
+    void PasteSingleText(Cell *c, wxString s) {
+        Text::FilterControls(s);
+        c->text.Insert(this, s, selected, false);
+    }
+
+    void PasteText(const wxString &text, int pastemode = PASTE_FIT, bool astext = false,
+                   bool astsv = false, bool plain = false) {
+        if (text.IsEmpty()) { return; }
+        Cell *cell = selected.ThinExpand(this);
+        // The cells copied last, with their styles unless plain, unless only their text is wanted.
+        if (!astext && sys->clipboardcopy == text && sys->cellclipboard) {
+            cell->Paste(this, sys->cellclipboard.get(), selected, pastemode,
+                        sys->cellclipboardcolwidth, plain);
+        } else {
+            const wxArrayString &lines = wxStringTokenize(text, LINE_DELIMITERS);
+            astsv =
+                astsv || ((lines.size() > 1 || !selected.TextEdit()) && Shared::IsTSV(lines));
+            if (lines.size() == 1 && !astsv) {
+                cell->AddUndo(this);
+                cell->ResetLayout();
+                PasteSingleText(cell, lines[0]);
+                textedited = cell;  // as if typed, so "=..." becomes a formula
+            } else if (!lines.empty()) {
+                cell->parent->AddUndo(this);
+                cell->ResetLayout();
+                cell->grid = nullptr;
+                if (astsv) {
+                    cell->AddGrid(1, static_cast<int>(lines.size()))->CSVImport(lines, L'\t');
+                } else {
+                    sys->FillRows(cell->AddGrid(), lines, Shared::CountCol(lines[0]), 0, 0);
+                }
+                if (!cell->HasText()) {
+                    cell->grid->MergeWithParent(cell->parent->grid, selected, this, pastemode);
+                }
+            }
+        }
+    }
+
+    // Pastes text from the clipboard of the system: wxID_PASTE, or one of the A_PASTE* that do so.
+    wxString Paste(int action, const wxString &text) {
+        if (selected.grid == nullptr) { return NoSel(); }
+        if (text.IsEmpty()) { return wxEmptyString; }
+        if (!selected.Thin() && selected.GetCell() == nullptr) {
+            if (PasteFill(action, text)) {
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+            }
+            selected.xs = selected.ys = 1;  // pasted at the top left instead
+        }
+        PasteText(text, selected.PasteMode(), action == A_PASTETEXT || action == A_PASTETSV,
+                  action == A_PASTETSV, action == A_PASTENOSTYLE);
+        UpdateLayout();
+        ScrollIfSelectionOutOfView();
+        Refresh();
+        return wxEmptyString;
+    }
+
+    // Selects the next cell that Shared::Search() shows, or with jump false, just tells if there is
+    // one.
+    wxString SearchNext(bool jump, bool reverse) {
+        if (root == nullptr || currentdrawroot == nullptr) {
+            return wxEmptyString;  // fix crash when opening new doc
+        }
+        if (sys->searchstring.IsEmpty()) { return _("No search string."); }
+        bool lastsel = true;
+        Cell *searchroot = sys->restrictview ? currentdrawroot : root.get();
+        Cell *next = searchroot->FindNextSearchMatchStart(
+            sys->searchstring, nullptr, selected.GetCell(), lastsel, reverse, sys->restrictview);
+        if (next == nullptr || next->parent == nullptr) { return _("No matches for search."); }
+        if (!jump) { return wxEmptyString; }
+        SetSelect(next->parent->grid->FindCell(next));
+        ScrollOrZoom(true);
+        return wxEmptyString;
+    }
+
+    // Replaces what Shared::Search() shows, for A_REPLACE*.
+    wxString Replace(int action, wxString replaces) {
+        if (sys->searchstring.IsEmpty()) { return _("No search."); }
+        Text::FilterControls(replaces);
+        auto lreplaces = sys->casesensitivesearch ? wxString(wxEmptyString) : replaces.Lower();
+        if (action == A_REPLACEALL) {
+            Cell *replaceroot = sys->restrictview ? currentdrawroot : root.get();
+            replaceroot->AddUndo(this);  // expensive?
+            replaceroot->FindReplaceAllStart(replaces, lreplaces, sys->restrictview);
+            replaceroot->ResetChildren();
+            UpdateLayout();
+            Refresh();
+        } else {
+            if (selected.grid == nullptr) { return NoSel(); }
+            selected.grid->ReplaceStr(this, replaces, lreplaces, selected);
+            UpdateLayout();
+            Refresh();
+            if (action == A_REPLACEONCEJ) { return SearchNext(true, false); }
+        }
+        return _("Text has been replaced.");
     }
 
     // Selects the first cell of the grid of cell, which gets one of columns x rows if it has none.

@@ -877,7 +877,7 @@ struct Document : Sheet {
             case wxDF_BITMAP: PasteOrDrop(*dndobji); break;
             case wxDF_FILENAME: PasteOrDrop(*dndobjf); break;
             case wxDF_TEXT:
-            case wxDF_UNICODETEXT: PasteOrDrop(*dndobjt, pastemode);
+            case wxDF_UNICODETEXT: PasteText(dndobjt->GetText(), pastemode);
             default:;
         }
     }
@@ -890,43 +890,7 @@ struct Document : Sheet {
         return new wxHTMLDataObject(html);
     }
 
-    // Cells without sub-grids are copied as tab separated text, which spreadsheets understand,
-    // and as indented text otherwise.
-    wxString CopyText() {
-        auto tree = selected.TextEdit();
-        if (!tree && !sys->flatcopy) {
-            loopallcellssel(c, false) tree = tree || c->grid;
-        }
-        return selected.grid->ConvertToText(selected, 0, tree ? A_EXPTEXT : A_EXPTSV, this, false,
-                                            currentdrawroot, sys->flatcopy);
-    }
-
-    // Keeps just the selected text of cell c in the cell clipboard, if it has styles or links,
-    // which then come along when it is pasted.
-    bool CopyTextRange() {
-        auto &cc = *sys->cellclipboard;
-        auto len = static_cast<int>(cc.text.t.Len());
-        auto from = max(selected.cursor, 0);
-        auto to = min(selected.cursorend, len);
-        if (from >= to || !cc.text.Rich()) { return false; }
-        cc.text.RemoveText(to, len - to);
-        cc.text.RemoveText(0, from);
-        if (!cc.text.Rich()) { return false; }
-        cc.celltype = CT_DATA;
-        cc.formula = nullptr;
-        cc.grid = nullptr;
-        cc.text.image = nullptr;
-        cc.note.Clear();
-        sys->cellclipboardcolwidth = 0;
-        return true;
-    }
-
-    void CopyToCellClipboard(Cell *c) {
-        sys->cellclipboard = c != nullptr ? c->Clone(nullptr) : selected.grid->CloneSel(selected);
-        sys->cellclipboardcolwidth = c != nullptr ? c->ColWidth() : 0;
-    }
-
-    void Copy(int action) {
+    void Copy(int action) override {
         if (selected.grid == nullptr || selected.Thin()) { return; }
         auto *c = selected.GetCell();
         sys->clipboardcopy = wxEmptyString;
@@ -973,15 +937,12 @@ struct Document : Sheet {
             case wxID_COPY:
             case A_COPYWI:
             default: {
-                CopyToCellClipboard(c);
                 auto clipboarddata = make_unique<wxDataObjectComposite>();
-                auto s = CopyText();
+                auto s = CopyCells();
                 clipboarddata->Add(new wxTextDataObject(s));
                 if (!selected.TextEdit()) {
                     auto *htmlobj = CopyEntireCells(s, action);
                     clipboarddata->Add(htmlobj);
-                } else if (CopyTextRange()) {
-                    sys->clipboardcopy = s;
                 }
                 if (c != nullptr && !c->text.t && c->text.image != nullptr) {
                     auto *image = c->text.image;
@@ -2444,9 +2405,7 @@ struct Document : Sheet {
 
             case A_SEARCHNEXT:
             case A_SEARCHPREV: {
-                if (!sys->searchstring.IsEmpty()) {
-                    return SearchNext(false, true, action == A_SEARCHPREV);
-                }
+                if (!sys->searchstring.IsEmpty()) { break; }
                 if (auto *c = selected.GetCell()) {
                     auto s = c->text.ToText(0, selected, A_EXPTEXT);
                     if (s.IsEmpty()) { return _("No text to search for."); }
@@ -2461,10 +2420,8 @@ struct Document : Sheet {
             case A_CASESENSITIVESEARCH: {
                 sys->casesensitivesearch = !(sys->casesensitivesearch);
                 sys->cfg->Write("casesensitivesearch", sys->casesensitivesearch);
-                sys->searchstring = (sys->casesensitivesearch)
-                                        ? sys->frame->filter->GetValue()
-                                        : sys->frame->filter->GetValue().Lower();
-                auto message = SearchNext(false, false, false);
+                sys->Search(sys->frame->filter->GetValue());
+                auto message = SearchNext(false, false);
                 canvas->Refresh();
                 return message;
             }
@@ -2503,28 +2460,7 @@ struct Document : Sheet {
                 return wxEmptyString;
             case A_REPLACEONCE:
             case A_REPLACEONCEJ:
-            case A_REPLACEALL: {
-                if (sys->searchstring.IsEmpty()) { return _("No search."); }
-                auto replaces = sys->frame->replaces->GetValue();
-                Text::FilterControls(replaces);
-                auto lreplaces =
-                    sys->casesensitivesearch ? wxString(wxEmptyString) : replaces.Lower();
-                if (action == A_REPLACEALL) {
-                    Cell *replaceroot = sys->restrictview ? currentdrawroot : root.get();
-                    replaceroot->AddUndo(this);  // expensive?
-                    replaceroot->FindReplaceAllStart(replaces, lreplaces, sys->restrictview);
-                    replaceroot->ResetChildren();
-                    UpdateLayout();
-                    canvas->Refresh();
-                } else {
-                    if (selected.grid == nullptr) { return NoSel(); }
-                    selected.grid->ReplaceStr(this, replaces, lreplaces, selected);
-                    UpdateLayout();
-                    canvas->Refresh();
-                    if (action == A_REPLACEONCEJ) { return SearchNext(false, true, false); }
-                }
-                return _("Text has been replaced.");
-            }
+            case A_REPLACEALL: return Replace(action, sys->frame->replaces->GetValue());
 
             case A_CLEARREPLACE: {
                 sys->frame->replaces->Clear();
@@ -2689,31 +2625,6 @@ struct Document : Sheet {
         auto *cell = selected.GetCell();
 
         switch (action) {
-            case wxID_CUT:
-            case wxID_COPY:
-            case A_COPYWI:
-            case A_COPYCT:
-                if (selected.Thin()) {
-                    return NoThin();
-                }
-                if (selected.TextEdit()) {
-                    if (selected.cursor == selected.cursorend) { return _("No text selected."); }
-                }
-                Copy(action);
-                if (action == wxID_CUT) {
-                    if (!selected.TextEdit()) {
-                        selected.grid->MultiCellDelete(this, selected);
-                        SetSelect(selected);
-                    } else if (cell != nullptr) {
-                        cell->AddUndo(this, true);
-                        cell->text.Backspace(selected);
-                    }
-                    UpdateLayout();
-                    canvas->Refresh();
-                }
-                ZoomOutIfNoGrid();
-                return wxEmptyString;
-
             case A_COPYBM:
                 if (selected.Thin()) { return NoThin(); }
                 if (wxTheClipboard->Open()) {
@@ -2742,12 +2653,6 @@ struct Document : Sheet {
                 return _("SVG copied to clipboard");
             }
 
-            case wxID_SELECTALL:
-                selected.SelAll();
-                canvas->Refresh();
-                sys->frame->UpdateStatus(selected, true);
-                return wxEmptyString;
-
             case A_CANCELEDIT:
                 // Nothing left to escape from: a way out for those who forget F11.
                 if (!selected.TextEdit() && selected.grid->cell->parent == nullptr &&
@@ -2770,47 +2675,34 @@ struct Document : Sheet {
             case A_PASTENOSTYLE:
             case A_PASTETEXT:
             case A_PASTETSV: {
-                auto astext = action == A_PASTETEXT || action == A_PASTETSV;
-                auto plain = action == A_PASTENOSTYLE;
-                if (!selected.Thin() && selected.GetCell() == nullptr) {
-                    if (PasteFill(action)) {
-                        UpdateLayout();
-                        canvas->Refresh();
-                        return wxEmptyString;
-                    }
-                    selected.xs = selected.ys = 1;  // pasted at the top left instead
+                wxString text;
+                auto opened = wxTheClipboard->Open();
+                if (!opened) {
+                    text = sys->clipboardcopy;
+                } else if (wxTextDataObject tdo; wxTheClipboard->GetData(tdo)) {
+                    text = tdo.GetText();
                 }
-                int pastemode = selected.PasteMode();
-                if ((cell = selected.ThinExpand(this)) == nullptr) { return OneCell(); }
-
-                if (wxTheClipboard->Open()) {
-                    if (wxTextDataObject tdo;
-                        wxTheClipboard->GetData(tdo) && tdo.GetText().Len() > 0) {
-                        PasteOrDrop(tdo, pastemode, astext, action == A_PASTETSV, plain);
-                    } else if (astext) {
-                        // Only text can be pasted as text.
-                    } else if (wxFileDataObject fdo;
-                               wxTheClipboard->GetData(fdo) && fdo.GetFilenames().GetCount() > 0) {
-                        PasteOrDrop(fdo);
-                    #ifdef __WXMAC__
-                        } else if (auto [img, scale] = GetImageFromMacClipboard(); img.IsOk()) {
-                            PasteOrDrop(img, scale);
-                    #endif
-                    } else if (wxBitmapDataObject bdo;
-                               wxTheClipboard->GetData(bdo) && bdo.GetBitmap().IsOk()) {
-                        PasteOrDrop(bdo);
-                    }
-                    wxTheClipboard->Close();
-                    UpdateLayout();
-                    ScrollIfSelectionOutOfView();
-                    canvas->Refresh();
-                } else if (sys->cellclipboard && !astext) {
-                    cell->Paste(this, sys->cellclipboard.get(), selected, pastemode,
-                                sys->cellclipboardcolwidth, plain);
-                    UpdateLayout();
-                    ScrollIfSelectionOutOfView();
-                    canvas->Refresh();
+                // Only text can be pasted as text.
+                if (!text.IsEmpty() || !opened || action == A_PASTETEXT || action == A_PASTETSV) {
+                    if (opened) { wxTheClipboard->Close(); }
+                    return Paste(action, text);
                 }
+                if (!selected.Thin()) { selected.xs = selected.ys = 1; }  // at the top left
+                if (wxFileDataObject fdo;
+                    wxTheClipboard->GetData(fdo) && fdo.GetFilenames().GetCount() > 0) {
+                    PasteOrDrop(fdo);
+                #ifdef __WXMAC__
+                    } else if (auto [img, scale] = GetImageFromMacClipboard(); img.IsOk()) {
+                        PasteOrDrop(img, scale);
+                #endif
+                } else if (wxBitmapDataObject bdo;
+                           wxTheClipboard->GetData(bdo) && bdo.GetBitmap().IsOk()) {
+                    PasteOrDrop(bdo);
+                }
+                wxTheClipboard->Close();
+                UpdateLayout();
+                ScrollIfSelectionOutOfView();
+                canvas->Refresh();
                 return wxEmptyString;
             }
 
@@ -2848,15 +2740,6 @@ struct Document : Sheet {
                 }
                 return wxEmptyString;
             }
-
-            case A_PASTESTYLE:
-                if (!sys->cellclipboard) { return _("No style to paste."); }
-                selected.grid->cell->AddUndo(this, selected, false);
-                selected.grid->SetStyles(selected, sys->cellclipboard.get());
-                loopallcellssel(c, false) c->ResetLayout();
-                UpdateLayout();
-                canvas->Refresh();
-                return wxEmptyString;
 
             case A_IMAGE: {
                 // A thin selection gets its new cell only once an image is actually chosen.
@@ -3208,23 +3091,6 @@ struct Document : Sheet {
         return Sheet::Action(action, recursive);
     }
 
-    wxString SearchNext(bool focusmatch, bool jump, bool reverse) {
-        if (root == nullptr || currentdrawroot == nullptr) {
-            return wxEmptyString;  // fix crash when opening new doc
-        }
-        if (sys->searchstring.IsEmpty()) { return _("No search string."); }
-        bool lastsel = true;
-        Cell *searchroot = sys->restrictview ? currentdrawroot : root.get();
-        Cell *next = searchroot->FindNextSearchMatchStart(
-            sys->searchstring, nullptr, selected.GetCell(), lastsel, reverse, sys->restrictview);
-        if (next == nullptr || next->parent == nullptr) { return _("No matches for search."); }
-        if (!jump) { return wxEmptyString; }
-        SetSelect(next->parent->grid->FindCell(next));
-        if (focusmatch) { canvas->SetFocus(); }
-        ScrollOrZoom(true);
-        return wxEmptyString;
-    }
-
     wxString layrender(int ds, bool vert, bool toggle = false, bool noset = false) {
         if (selected.Thin()) { return NoThin(); }
         // With Shift held, only the selected cells, not the ones inside.
@@ -3270,60 +3136,6 @@ struct Document : Sheet {
         return wxEmptyString;
     }
 
-    // Fills a selection of several cells with the copied cell or line of text, or repeats the
-    // copied cells over it if they fit a whole number of times. False if they don't.
-    bool PasteFill(int action) {
-        wxString text;
-        auto opened = wxTheClipboard->Open();
-        if (opened) {
-            if (wxTextDataObject tdo; wxTheClipboard->GetData(tdo)) { text = tdo.GetText(); }
-            wxTheClipboard->Close();
-        }
-        auto &g = selected.grid;
-        if ((action == wxID_PASTE || action == A_PASTENOSTYLE) && sys->cellclipboard &&
-            (!opened || (!text.IsEmpty() && text == sys->clipboardcopy))) {
-            const Cell *cc = sys->cellclipboard.get();
-            Grid *block = cc->grid && !cc->HasText() ? cc->grid.get() : nullptr;
-            int bx = block ? block->xs : 1;
-            int by = block ? block->ys : 1;
-            if (selected.xs % bx || selected.ys % by) { return false; }
-            g->cell->AddUndo(this);
-            loop(y, selected.ys) loop(x, selected.xs) {
-                const Cell *src = block ? block->C(x % bx, y % by).get() : cc;
-                auto &c = g->C(selected.x + x, selected.y + y);
-                auto clone = src->Clone(g->cell);
-                if (action == A_PASTENOSTYLE) { clone->InheritStyle(c.get(), g.get()); }
-                c = std::move(clone);
-            }
-            loop(x, selected.xs) {
-                auto &width = g->colwidths[selected.x + x];
-                auto w = block ? block->colwidths[x % bx] : sys->cellclipboardcolwidth;
-                if (width < w) {
-                    width = w;
-                    g->ResetResized(Selection(g, selected.x + x, 0, 1, g->ys), false);
-                }
-            }
-        } else {
-            const wxArrayString &lines = wxStringTokenize(text, LINE_DELIMITERS);
-            if (action == A_PASTETSV || lines.size() != 1 || treesheets::System::IsTSV(lines)) {
-                return false;
-            }
-            g->cell->AddUndo(this, selected, false);
-            loop(y, selected.ys) loop(x, selected.xs) {
-                auto *c = g->C(selected.x + x, selected.y + y).get();
-                c->text.SetText(lines[0]);
-                EndFormulaEdit(c, false);  // as if typed, so "=..." becomes a formula
-                c->Reset();
-            }
-        }
-        return true;
-    }
-
-    void PasteSingleText(Cell *c, wxString s) {
-        Text::FilterControls(s);
-        c->text.Insert(this, s, selected, false);
-    }
-
     // Polymorphism with wxDataObjectSimple does not work on Windows; bitmap format seems to not be
     // recognized.
 
@@ -3357,43 +3169,6 @@ struct Document : Sheet {
         cell->AddUndo(this);
         if (!LoadImageIntoCell(filename, cell, sys->frame->FromDIP(1.0))) {
             PasteSingleText(cell, filename);
-        }
-    }
-
-    void PasteOrDrop(const wxTextDataObject &textdataobject, int pastemode = PASTE_FIT,
-                     bool astext = false, bool astsv = false, bool plain = false) {
-        if (textdataobject.GetText() != wxEmptyString) {
-            Cell *cell = selected.ThinExpand(this);
-            auto text = textdataobject.GetText();
-            // The cells copied last, with their styles unless plain, unless only their text is
-            // wanted.
-            if (!astext && sys->clipboardcopy == text && sys->cellclipboard) {
-                cell->Paste(this, sys->cellclipboard.get(), selected, pastemode,
-                            sys->cellclipboardcolwidth, plain);
-            } else {
-                const wxArrayString &lines = wxStringTokenize(text, LINE_DELIMITERS);
-                astsv = astsv || ((lines.size() > 1 || !selected.TextEdit()) &&
-                                  treesheets::System::IsTSV(lines));
-                if (lines.size() == 1 && !astsv) {
-                    cell->AddUndo(this);
-                    cell->ResetLayout();
-                    PasteSingleText(cell, lines[0]);
-                    textedited = cell;  // as if typed, so "=..." becomes a formula
-                } else if (!lines.empty()) {
-                    cell->parent->AddUndo(this);
-                    cell->ResetLayout();
-                    cell->grid = nullptr;
-                    if (astsv) {
-                        cell->AddGrid(1, static_cast<int>(lines.size()))->CSVImport(lines, L'\t');
-                    } else {
-                        sys->FillRows(cell->AddGrid(), lines,
-                                      treesheets::System::CountCol(lines[0]), 0, 0);
-                    }
-                    if (!cell->HasText()) {
-                        cell->grid->MergeWithParent(cell->parent->grid, selected, this, pastemode);
-                    }
-                }
-            }
         }
     }
 

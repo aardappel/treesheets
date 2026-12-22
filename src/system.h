@@ -5,9 +5,6 @@ struct System : Shared {
     wxArrayString scripts;
     wxArrayString templates;  // TreeSheets files that File > New from Template copies
     wxString lastopenfile;
-    wxString clipboardcopy;
-    unique_ptr<Cell> cellclipboard;
-    int cellclipboardcolwidth {0};  // Column width of a single copied cell.
     bool makebaks {true};
     bool totray {false};
     bool autosave {true};
@@ -31,8 +28,6 @@ struct System : Shared {
     bool showtoolbar {true};
     bool showstatusbar {true};
     bool followdarkmode {false};
-    bool restrictview {false};
-    bool flatcopy {false};
     bool filtershowrows {false};
     bool filtershowsubgrids {false};
     bool filterunion {false};
@@ -650,44 +645,6 @@ struct System : Shared {
             wxAtoi(node->GetAttribute("outerspacing", wxString() << g_usergridouterspacing_default)),
             0, g_max_grid_outer_spacing);
     }
-
-    static int CountCol(const wxString &s) {
-        auto col = 0;
-        while (s[col] == ' ' || s[col] == '\t') { col++; }
-        return col;
-    }
-
-    // Tab separated text, unlike indented text, has tabs after the indentation of a line.
-    static bool IsTSV(const wxArrayString &as) {
-        for (auto &s : as) {
-            if (s.find('\t', CountCol(s)) != wxString::npos) { return true; }
-        }
-        return false;
-    }
-
-    int FillRows(Grid *g, const wxArrayString &as, int column, int startrow, int starty) {
-        auto y = starty;
-        for (int i = startrow, n = as.size(); i < n; i++) {
-            auto s = as[i];
-            auto col = CountCol(s);
-            if (col < column && startrow != 0) { return i; }
-            // Lines indented beyond the deepest nesting allowed become rows of that level.
-            if (auto *c = col > column ? g->C(0, y - 1).get() : nullptr;
-                c != nullptr && c->Depth() < g_max_depth) {
-                auto *sg = c->grid.get();
-                i = FillRows(sg != nullptr ? sg : c->AddGrid(), as, col, i,
-                             sg != nullptr ? sg->ys : 0) -
-                    1;
-            } else {
-                if (g->ys <= y) { g->InsertCells(-1, y, 0, 1); }
-                auto &t = g->C(0, y)->text;
-                t.SetText(s.Mid(col));
-                y++;
-            }
-        }
-        return static_cast<int>(as.size());
-    }
-
 
     // Waits for the background exports of all documents, see Document::ExportHTMLInBackground().
     void FinishHTMLExports() {

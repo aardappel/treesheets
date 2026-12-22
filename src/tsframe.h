@@ -2008,9 +2008,7 @@ struct TSFrame : wxFrame {
     }
 
     void OnSearch(wxCommandEvent &ce) {
-        auto searchstring = ce.GetString();
-        sys->darkennonmatchingcells = searchstring.Len() != 0;
-        sys->searchstring = sys->casesensitivesearch ? searchstring : searchstring.Lower();
+        sys->Search(ce.GetString());
         GetCurrentTab()->Refresh();
     }
 
