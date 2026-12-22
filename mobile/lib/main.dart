@@ -452,19 +452,27 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     final ctrl = _ctrl;
     final shift = HardwareKeyboard.instance.isShiftPressed;
+    // As in the names of the actions: Ctrl moves cells, or by words, Shift extends the selection.
+    final extend = shift ? (ctrl ? 'SC' : 'S') : (ctrl ? 'M' : '');
+    final jump = shift ? 'S' : (ctrl ? 'C' : '');
     final action = switch (event.logicalKey) {
-      LogicalKeyboardKey.arrowUp => 'A_UP',
-      LogicalKeyboardKey.arrowDown => 'A_DOWN',
-      LogicalKeyboardKey.arrowLeft => 'A_LEFT',
-      LogicalKeyboardKey.arrowRight => 'A_RIGHT',
+      LogicalKeyboardKey.arrowUp => 'A_${extend}UP',
+      LogicalKeyboardKey.arrowDown => 'A_${extend}DOWN',
+      LogicalKeyboardKey.arrowLeft => 'A_${extend}LEFT',
+      LogicalKeyboardKey.arrowRight => 'A_${extend}RIGHT',
+      LogicalKeyboardKey.home => 'A_${jump}HOME',
+      LogicalKeyboardKey.end => 'A_${jump}END',
       LogicalKeyboardKey.enter => 'A_ENTERCELL',
       LogicalKeyboardKey.escape => 'A_CANCELEDIT',
+      LogicalKeyboardKey.delete when ctrl => 'A_DELETE_WORD',
       LogicalKeyboardKey.delete => shift ? 'A_DELGRID' : 'A_DELETE',
-      LogicalKeyboardKey.backspace => 'A_BACKSPACE',
+      LogicalKeyboardKey.backspace => ctrl ? 'A_BACKSPACE_WORD' : 'A_BACKSPACE',
       LogicalKeyboardKey.keyZ when ctrl => shift ? 'wxID_REDO' : 'wxID_UNDO',
       LogicalKeyboardKey.keyY when ctrl => 'wxID_REDO',
       LogicalKeyboardKey.keyB when ctrl => 'wxID_BOLD',
       LogicalKeyboardKey.keyI when ctrl => 'wxID_ITALIC',
+      LogicalKeyboardKey.keyU when ctrl => 'wxID_UNDERLINE',
+      LogicalKeyboardKey.keyT when ctrl => 'wxID_STRIKETHROUGH',
       LogicalKeyboardKey.keyS when ctrl => 'save',
       _ => null,
     };
@@ -753,6 +761,101 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   void _new() => _show(Sheet.create(3, 3));
 
+  // The actions of the menu, by submenu.
+  static const _menu = [
+    (
+      'Style',
+      [
+        ('wxID_BOLD', 'Bold'),
+        ('wxID_ITALIC', 'Italic'),
+        ('wxID_UNDERLINE', 'Underlined'),
+        ('wxID_STRIKETHROUGH', 'Strikethrough'),
+        ('A_TT', 'Typewriter'),
+        ('A_TOGGLECHECK', 'Checkbox'),
+        ('A_MINISIZE', 'Shrink text of subgrids'),
+      ],
+    ),
+    (
+      'Align',
+      [
+        ('A_ALIGNAUTO', 'Automatically'),
+        ('A_ALIGNLEFT', 'Left'),
+        ('A_ALIGNCENTER', 'Center'),
+        ('A_ALIGNRIGHT', 'Right'),
+        ('A_VALIGNAUTO', 'Vertically automatically'),
+        ('A_ALIGNTOP', 'Top'),
+        ('A_ALIGNMIDDLE', 'Middle'),
+        ('A_ALIGNBOTTOM', 'Bottom'),
+      ],
+    ),
+    (
+      'Grid border',
+      [
+        ('A_BORD0', 'Border 0'),
+        ('A_BORD1', 'Border 1'),
+        ('A_BORD2', 'Border 2'),
+        ('A_BORD3', 'Border 3'),
+        ('A_BORD4', 'Border 4'),
+        ('A_BORD5', 'Border 5'),
+      ],
+    ),
+    (
+      'Grid',
+      [
+        ('A_ENTERGRID', 'Subgrid'),
+        ('A_DELGRID', 'Delete subgrid'),
+        ('A_FOLD', 'Fold'),
+        ('A_FOLDALL', 'Fold all'),
+        ('A_UNFOLDALL', 'Unfold all'),
+        ('A_SORT', 'Sort ascending'),
+        ('A_SORTD', 'Sort descending'),
+        ('A_TRANSPOSE', 'Transpose'),
+        ('A_HIFY', 'Hierarchify'),
+        ('A_FLATTEN', 'Flatten'),
+        ('A_HSWAP', 'Hierarchy swap'),
+      ],
+    ),
+    (
+      'Cells',
+      [
+        ('A_MUP', 'Move up'),
+        ('A_MDOWN', 'Move down'),
+        ('A_MLEFT', 'Move left'),
+        ('A_MRIGHT', 'Move right'),
+        ('A_WRAP', 'Wrap in new parent'),
+        ('A_COLLAPSE', 'Collapse'),
+        ('A_SPLITCELL', 'Split cell at cursor'),
+        ('A_IMAGER', 'Remove image'),
+        ('A_TAGADD', 'Add text as tag'),
+        ('A_TAGREMOVE', 'Remove text from tags'),
+      ],
+    ),
+    (
+      'Select',
+      [
+        ('A_SROWS', 'Full rows'),
+        ('A_SCOLS', 'Full columns'),
+        ('A_LINK', 'Next cell with this text'),
+        ('A_LINKREV', 'Previous cell with this text'),
+        ('A_LINKIMG', 'Next cell with this image'),
+        ('A_LINKIMGREV', 'Previous cell with this image'),
+      ],
+    ),
+    (
+      'Mark as',
+      [
+        ('A_MARKDATA', 'Data'),
+        ('A_MARKCODE', 'Operation'),
+        ('A_MARKVARD', 'Variable assign'),
+        ('A_MARKVARU', 'Variable read'),
+        ('A_MARKVIEWH', 'Horizontal view'),
+        ('A_MARKVIEWV', 'Vertical view'),
+        ('A_MARKFORMULA', 'Formula'),
+        ('A_CLRVIEW', 'Clear views'),
+      ],
+    ),
+  ];
+
   Widget _button(IconData icon, String tip, VoidCallback onPressed) =>
       IconButton(icon: Icon(icon), tooltip: tip, onPressed: onPressed);
 
@@ -801,28 +904,23 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
           _button(Icons.folder_open, 'Open', _open),
           _button(Icons.save, 'Save', _save),
           _button(Icons.save_as, 'Save as', () => _save(saveas: true)),
-          PopupMenuButton<String>(
-            onSelected: _action,
-            itemBuilder: (context) => [
-              for (final (name, label) in const [
-                ('wxID_BOLD', 'Bold'),
-                ('wxID_ITALIC', 'Italic'),
-                ('A_TT', 'Typewriter'),
-                ('A_TOGGLECHECK', 'Checkbox'),
-                ('A_ENTERGRID', 'Subgrid'),
-                ('A_DELGRID', 'Delete subgrid'),
-                ('A_FOLD', 'Fold'),
-                ('A_SORT', 'Sort ascending'),
-                ('A_SORTD', 'Sort descending'),
-                ('A_TRANSPOSE', 'Transpose'),
-                ('A_HIFY', 'Hierarchify'),
-                ('A_FLATTEN', 'Flatten'),
-                ('A_WRAP', 'Wrap in new parent'),
-                ('A_SPLITCELL', 'Split cell at cursor'),
-                ('wxID_EXECUTE', 'Run'),
-              ])
-                PopupMenuItem(value: name, child: Text(label)),
+          MenuAnchor(
+            menuChildren: [
+              for (final (group, actions) in _menu)
+                SubmenuButton(
+                  menuChildren: [
+                    for (final (name, label) in actions)
+                      MenuItemButton(onPressed: () => _action(name), child: Text(label)),
+                  ],
+                  child: Text(group),
+                ),
+              MenuItemButton(onPressed: () => _action('wxID_EXECUTE'), child: const Text('Run')),
             ],
+            builder: (context, menu, _) => _button(
+              Icons.more_vert,
+              'Show menu',
+              () => menu.isOpen ? menu.close() : menu.open(),
+            ),
           ),
         ],
       ),

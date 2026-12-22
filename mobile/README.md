@@ -30,6 +30,10 @@ the view is much smaller than the screen zooms out of it. A blue frame shows thi
 back a little takes it back, to just look closer or from further away. The buttons below do this as well. The path above
 the document shows where you are, and goes back.
 
+The menu has the other actions on the cells, by kind, such as marking them as operations and running these. A text that
+begins with `=` is a formula. With a keyboard, Shift and the arrows extend the selection, and Ctrl (Cmd on macOS and iOS)
+and the arrows move the selected cells.
+
 The title (or ☰) lists the open documents, to switch between them, and opens the tutorial, in the language of the device.
 
 ## Publishing
