@@ -152,6 +152,14 @@ struct Text {
         return str;
     }
 
+    // As the value of an attribute, which keeps its line breaks.
+    static wxString Attribute(const wxString &name, const wxString &value) {
+        auto s = htmlify(value);
+        s.Replace("\n", "&#10;");
+        s.Replace("\t", "&#9;");
+        return " " + name + "=\"" + s + "\"";
+    }
+
     static bool IsHTMLFormat(int format) {
         return format == A_EXPHTMLT || format == A_EXPHTMLTI || format == A_EXPHTMLTE ||
                format == A_EXPHTMLO || format == A_EXPHTMLB;

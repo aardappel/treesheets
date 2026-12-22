@@ -583,6 +583,7 @@ struct System : Shared {
             c->cellcolor = ParseColorAttribute(node, "colorbg", g_cellcolor_default);
             c->textcolor = ParseColorAttribute(node, "colorfg", g_textcolor_default);
             c->celltype = wxAtoi(node->GetAttribute("type", "0"));
+            c->note = node->GetAttribute("note");
             c->SyncFormula();
             auto align = wxAtoi(node->GetAttribute("align", "0"));
             c->textalign =

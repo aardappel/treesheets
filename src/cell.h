@@ -214,7 +214,9 @@ struct Cell {
         }
 
         if (ShowsNote(doc)) {
-            DrawNote(dc, NoteRect(bx + sx + mr, by - mt), LightColor(textcolor));
+            auto r = NoteRect(bx + sx + mr, by - mt);
+            DrawNote(dc, r, LightColor(textcolor));
+            if (doc->drawnlinks != nullptr) { doc->drawnlinks->push_back({r, this, nullptr}); }
         }
     }
 
@@ -367,6 +369,9 @@ struct Cell {
             return "\"" + str + "\"";
         }
         if (sel.cursor != sel.cursorend) { return str; }
+        if ((format == A_EXPHTMLB || format == A_EXPHTMLO) && !note.IsEmpty() && !str.IsEmpty()) {
+            str = "<span" + Text::Attribute("title", note) + ">" + str + "</span>";
+        }
         str.Append(LINE_SEPARATOR);
         if (grid && !flat) {
             str.Append(grid->ToText(indent, sel, format, doc, inheritstyle, root));
@@ -383,6 +388,7 @@ struct Cell {
             if (cellcolor != 0xFFFFFF) { attr("colorbg", cellcolor, "0x%06X"); }
             if (text.stylebits != 0) { attr("stylebits", text.stylebits); }
             if (text.relsize != 0) { attr("relsize", -text.relsize); }
+            if (!note.IsEmpty()) { tag += Text::Attribute("note", note); }
             str.Prepend(tag + ">");
             str.Append(' ', indent);
             str.Append("</cell>\n");
@@ -436,7 +442,8 @@ struct Cell {
             if (!inheritstyle || exporttextcolor != parenttextcolor) {
                 style += wxString::Format("color: #%06X;", SwapColor(exporttextcolor));
             }
-            str.Prepend("<td style=\"" + style + "\">");
+            auto title = note.IsEmpty() ? wxString() : Text::Attribute("title", note);
+            str.Prepend("<td" + title + " style=\"" + style + "\">");
             str.Append(' ', indent);
             str.Append("</td>\n");
         } else if (format == A_EXPHTMLB && (!text.t.IsEmpty() || grid) && this != root) {

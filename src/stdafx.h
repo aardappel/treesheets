@@ -87,6 +87,7 @@ extern "C" {
 
 #ifdef ENABLE_WXPDFDOC
     #include "wx/pdfdc.h"
+    #include "wx/pdfform.h"
     #include "wx/pdffontmanager.h"
     #include "wx/pdfprint.h"
 #endif

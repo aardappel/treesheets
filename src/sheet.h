@@ -207,7 +207,8 @@ struct Sheet {
     wxString filename;
     // While exporting to HTML, the anchors of the cells that internal links go to.
     std::map<const Cell *, int> htmlanchors;
-    // While exporting to PDF, the parts of links that were drawn.
+    // While exporting to PDF or SVG, the parts of links that were drawn, and the triangles of notes
+    // (without a link).
     struct DrawnLink {
         Rect rect;
         const Cell *cell;
@@ -1202,15 +1203,15 @@ struct Sheet {
             case A_SORT: return Sort(false);
 
             case A_SCOLS:
-                selected.y = 0;
                 selected.ExitEdit();
+                selected.y = 0;
                 selected.ys = selected.grid->ys;
                 Refresh();
                 return wxEmptyString;
 
             case A_SROWS:
-                selected.x = 0;
                 selected.ExitEdit();
+                selected.x = 0;
                 selected.xs = selected.grid->xs;
                 Refresh();
                 return wxEmptyString;

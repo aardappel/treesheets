@@ -1543,7 +1543,10 @@ struct Document : Sheet {
         wxSVGFileDC sdc(r.GetSize());
         sdc.SetBitmapHandler(new SVGImageHandler());
         sdc.SetDeviceOrigin(-r.x, -r.y);
+        vector<DrawnLink> links;
+        drawnlinks = &links;
         draw(sdc);
+        drawnlinks = nullptr;
         // wxSVGFileDC has each line stretched to the width measured here (textLength). Inkscape
         // does that by spacing the letters apart, which tears right-to-left text apart, so leave
         // it out there.
@@ -1560,7 +1563,16 @@ struct Document : Sheet {
             }
             pos = end;
         }
-        return svg;
+        // The notes as tooltips of their triangles.
+        wxString notes;
+        for (const auto &[n, c, k] : links) {
+            if (k != nullptr) { continue; }
+            notes << wxString::Format("<rect x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" ", n.x - r.x,
+                                      n.y - r.y, n.width, n.height)
+                  << "fill=\"none\" pointer-events=\"all\"><title>" << Text::htmlify(c->note)
+                  << "</title></rect>\n";
+        }
+        return svg.insert(svg.rfind("</svg>"), notes);
     }
 
     // Only the selected cells, on the color they show on, without the cells around them.
@@ -1590,6 +1602,40 @@ struct Document : Sheet {
     }
 
     #ifdef ENABLE_WXPDFDOC
+        // A PDF with the notes as annotations of their triangles. Those of wxPdfDocument::Annotate()
+        // show as an icon that covers the text around it.
+        struct NotesPDF : wxPdfDocument {
+            using wxPdfDocument::wxPdfDocument;
+            vector<pair<wxRect, wxString>> notes;
+            vector<unique_ptr<wxPdfAnnotationWidget>> annotations;
+
+            // The last call before wxPdfDocument writes the file, whose header is just a comment
+            // after this one.
+            void EndPage() override {
+                wxPdfDocument::EndPage();
+                if (notes.empty()) { return; }
+                Out("%PDF-1.4\n%\xE2\xE3\xCF\xD3");
+                auto look = GetNewObjId();  // nothing, as the triangle is drawn already
+                NewObj(look);
+                OutAscii("<</Type /XObject /Subtype /Form /BBox [0 0 1 1] /Length 0>>");
+                Out("stream\nendstream\nendobj");
+                auto now = wxDateTime::Now().Format("%Y%m%d%H%M%SZ", wxDateTime::UTC);
+                for (const auto &[r, note] : notes) {
+                    auto &annotation = annotations.emplace_back(
+                        make_unique<wxPdfAnnotationWidget>(GetNewObjId()));
+                    auto top = wxRound(GetPageHeight()) - r.y;
+                    NewObj(annotation->GetObjectId());
+                    OutAscii(wxString::Format(
+                        "<</Type /Annot /Subtype /Square /F 4 /Rect [%d %d %d %d] "
+                        "/AP <</N %d 0 R>> /M (D:%s) /Contents ",
+                        r.x, top - r.height, r.x + r.width, top, look, now));
+                    OutTextstring(note);
+                    Out(">>\nendobj");
+                    AddFormField(annotation.get(), false);  // adds it to the page only
+                }
+            }
+        };
+
         // Lays out and draws a copy of the document, so that the layout of the view stays as it is
         // and doesn't have to be redone afterwards. Returns the PDF, to write with WritePDF(), or
         // nothing.
@@ -1619,7 +1665,7 @@ struct Document : Sheet {
                     scrollx = scrolly = 0;
                 }
 
-                auto pdf = make_unique<wxPdfDocument>(wxPORTRAIT, maxx, maxy, wxT("pt"));
+                auto pdf = make_unique<NotesPDF>(wxPORTRAIT, maxx, maxy, wxT("pt"));
                 pdf->SetTitle(wxEmptyString);
                 pdf->AddPage();
 
@@ -1632,6 +1678,10 @@ struct Document : Sheet {
                     drawnlinks = nullptr;
                     // The page is in the points that the view was drawn in.
                     for (const auto &[r, c, k] : links) {
+                        if (k == nullptr) {
+                            pdf->notes.emplace_back(r, c->note);
+                            continue;
+                        }
                         if (!k->internal) {
                             pdf->Link(r.x, r.y, r.width, r.height, wxPdfLink(LinkURL(k->target)));
                             continue;
@@ -1812,6 +1862,10 @@ struct Document : Sheet {
                         << "<html>\n<head>\n<style>\n"
                         << "body { font-family: '" << sys->defaultfont << "', sans-serif; }\n"
                         << "td { padding: 3px; vertical-align: top; }\n"
+                        // Notes are tooltips, and marked like in TreeSheets.
+                        << "td[title] { background: linear-gradient(to bottom left, currentColor "
+                        << "50%, transparent 50%) top right / 7px 7px no-repeat; }\n"
+                        << "span[title] { border-bottom: 1px dotted; }\n"
                         << "@media (prefers-color-scheme: dark) {\n"
                         << "  html { filter: invert(1); }\n"
                         << "  img { filter: invert(1); }\n"
