@@ -461,10 +461,68 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   void _closeSearch() {
     _searching = _replacing = false;
     _search();
-    _desktop ? inputfocus.requestFocus() : _showKeyboard(sheet.editing);
+    _focusCells();
   }
 
+  // What is typed goes to the cells again.
+  void _focusCells() => _desktop ? inputfocus.requestFocus() : _showKeyboard(sheet.editing);
+
   void _replace(String name) => _redraw(sheet.replace(name, replacement.text));
+
+  // Colors the selection, as often as wanted, below the document, which shows it.
+  Future<void> _pickColor() async {
+    var which = 'A_CELLCOLOR';
+    await showModalBottomSheet<void>(
+      context: context,
+      barrierColor: Colors.transparent,
+      isScrollControlled: true, // as high as it needs, also in landscape
+      builder: (context) => StatefulBuilder(
+        builder: (context, update) {
+          final now = sheet.color(which);
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 12,
+                children: [
+                  SegmentedButton(
+                    segments: const [
+                      ButtonSegment(value: 'A_CELLCOLOR', label: Text('Cell')),
+                      ButtonSegment(value: 'A_TEXTCOLOR', label: Text('Text')),
+                      ButtonSegment(value: 'A_BORDCOLOR', label: Text('Border')),
+                    ],
+                    showSelectedIcon: false,
+                    selected: {which},
+                    onSelectionChanged: (s) => update(() => which = s.first),
+                  ),
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      for (final color in Sheet.colors)
+                        _Swatch(tsColor(color), color == now, () {
+                          _redraw(sheet.setColor(which, color));
+                          update(() {});
+                        }),
+                    ],
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      _action('A_RESETCOLOR');
+                      update(() {});
+                    },
+                    child: const Text('Reset colors'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    if (mounted) _focusCells();
+  }
 
   Widget _searchBar() {
     // Enter searches or replaces, and stays in the field to go on.
@@ -919,6 +977,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
         ('A_TT', 'Typewriter'),
         ('A_TOGGLECHECK', 'Checkbox'),
         ('A_MINISIZE', 'Shrink text of subgrids'),
+        ('A_RESETSTYLE', 'Reset styles'),
       ],
     ),
     (
@@ -1054,6 +1113,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
           MenuAnchor(
             menuChildren: [
               MenuItemButton(onPressed: _openSearch, child: const Text('Search')),
+              MenuItemButton(onPressed: _pickColor, child: const Text('Color')),
               SubmenuButton(
                 menuChildren: [
                   for (final (name, label) in const [
@@ -1255,6 +1315,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                 _button(Icons.cut, 'Cut', () => _action('wxID_CUT')),
                 _button(Icons.copy, 'Copy', () => _action('wxID_COPY')),
                 _button(Icons.paste, 'Paste', () => _paste('wxID_PASTE')),
+                _button(Icons.palette_outlined, 'Color', _pickColor),
                 _button(Icons.undo, 'Undo', () => _action('wxID_UNDO')),
                 _button(Icons.redo, 'Redo', () => _action('wxID_REDO')),
                 _button(Icons.center_focus_strong, 'Go to the selection', _fit),
@@ -1270,6 +1331,41 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       ),
     );
   }
+}
+
+// A color to choose, checked if it is the one now.
+class _Swatch extends StatelessWidget {
+  final Color color;
+  final bool checked;
+  final VoidCallback onTap;
+  const _Swatch(this.color, this.checked, this.onTap);
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: checked,
+    label: '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}',
+    child: Material(
+      color: color,
+      shape: RoundedRectangleBorder(
+        side: const BorderSide(color: Color(0xFFA0A0A0)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox.square(
+          dimension: 38,
+          child: checked
+              ? Icon(
+                  Icons.check,
+                  color: color.computeLuminance() > 0.4 ? Colors.black : Colors.white,
+                )
+              : null,
+        ),
+      ),
+    ),
+  );
 }
 
 // On phones and tablets, takes a drag that begins on the knob of the selection as soon as it moves,

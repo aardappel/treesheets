@@ -316,6 +316,16 @@ struct Core : Sheet {
         return wxEmptyString;
     }
 
+    // The color of the first selected cell that SetColor() changes, or -1.
+    int ColorOf(int which) {
+        if (selected.grid == nullptr || selected.Thin()) { return -1; }
+        if (which == A_BORDCOLOR) { return static_cast<int>(selected.grid->bordercolor); }
+        auto *c = selected.GetFirst();
+        auto [cellcolor, textcolor] =
+            c->IsTag(this) ? tags[c->text.t] : pair {c->cellcolor, c->textcolor};
+        return static_cast<int>(which == A_CELLCOLOR ? cellcolor : textcolor);
+    }
+
     wxString Save(const wxString &filename) {
         wxMemoryOutputStream head, body;
         Write(head, body);

@@ -162,6 +162,20 @@ final _replace = _lib
       Pointer<Utf8> Function(Pointer, Pointer<Utf8>, Pointer<Utf8>),
       Pointer<Utf8> Function(Pointer, Pointer<Utf8>, Pointer<Utf8>)
     >('ts_replace');
+final _colors = _lib
+    .lookupFunction<
+      Pointer<Uint32> Function(Pointer<Int32>),
+      Pointer<Uint32> Function(Pointer<Int32>)
+    >('ts_colors');
+final _setcolor = _lib
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>, Int32),
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>, int)
+    >('ts_setcolor');
+final _getcolor = _lib
+    .lookupFunction<Int32 Function(Pointer, Pointer<Utf8>), int Function(Pointer, Pointer<Utf8>)>(
+      'ts_getcolor',
+    );
 final _gridat = _lib
     .lookupFunction<
       Int32 Function(Pointer, Int32, Int32, Int32, Pointer<Int32>),
@@ -280,6 +294,15 @@ class Sheet {
       text.toNativeUtf8(allocator: arena),
     ).toDartString(),
   );
+  // The colors to choose from, see tsColor().
+  static final List<int> colors = using((arena) {
+    final n = arena<Int32>();
+    return List.of(_colors(n).asTypedList(n.value));
+  });
+  // Colors the selection, as the action name: A_CELLCOLOR, A_TEXTCOLOR or A_BORDCOLOR.
+  String setColor(String name, int color) => _call((s) => _setcolor(_doc, s, color), name);
+  // Which color of these the first selected cell has, or -1.
+  int color(String name) => using((arena) => _getcolor(_doc, name.toNativeUtf8(allocator: arena)));
   String type(String text) => _call((s) => _type(_doc, s), text);
   String tap(Offset p, {bool twice = false}) =>
       _tap(_doc, p.dx.round(), p.dy.round(), twice ? 1 : 0).toDartString();

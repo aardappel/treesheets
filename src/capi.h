@@ -159,10 +159,12 @@ static int ActionOf(const char *name) {
         TS_ACTION(A_ALIGNLEFT), TS_ACTION(A_ALIGNCENTER), TS_ACTION(A_ALIGNRIGHT),
         TS_ACTION(A_VALIGNAUTO), TS_ACTION(A_ALIGNTOP), TS_ACTION(A_ALIGNMIDDLE),
         TS_ACTION(A_ALIGNBOTTOM), TS_ACTION(A_BORD0), TS_ACTION(A_BORD1), TS_ACTION(A_BORD2),
-        TS_ACTION(A_BORD3), TS_ACTION(A_BORD4), TS_ACTION(A_BORD5), TS_ACTION(A_MINISIZE),
-        TS_ACTION(A_IMAGER), TS_ACTION(A_TAGADD), TS_ACTION(A_TAGREMOVE), TS_ACTION(A_LINK),
-        TS_ACTION(A_LINKREV), TS_ACTION(A_LINKIMG), TS_ACTION(A_LINKIMGREV), TS_ACTION(A_MARKDATA),
-        TS_ACTION(A_MARKCODE), TS_ACTION(A_MARKVARD), TS_ACTION(A_MARKVARU), TS_ACTION(A_MARKVIEWH),
+        TS_ACTION(A_BORD3), TS_ACTION(A_BORD4), TS_ACTION(A_BORD5), TS_ACTION(A_CELLCOLOR),
+        TS_ACTION(A_TEXTCOLOR), TS_ACTION(A_BORDCOLOR), TS_ACTION(A_RESETCOLOR),
+        TS_ACTION(A_RESETSTYLE), TS_ACTION(A_MINISIZE), TS_ACTION(A_IMAGER), TS_ACTION(A_TAGADD),
+        TS_ACTION(A_TAGREMOVE), TS_ACTION(A_LINK), TS_ACTION(A_LINKREV), TS_ACTION(A_LINKIMG),
+        TS_ACTION(A_LINKIMGREV), TS_ACTION(A_MARKDATA), TS_ACTION(A_MARKCODE),
+        TS_ACTION(A_MARKVARD), TS_ACTION(A_MARKVARU), TS_ACTION(A_MARKVIEWH),
         TS_ACTION(A_MARKVIEWV), TS_ACTION(A_MARKFORMULA), TS_ACTION(A_CLRVIEW),
     };
     #undef TS_ACTION
@@ -170,7 +172,8 @@ static int ActionOf(const char *name) {
     return it != actions.end() ? it->second : 0;
 }
 
-// Does the action of that name, apart from those that ts_paste() and ts_replace() do.
+// Does the action of that name, apart from those that ts_paste(), ts_replace() and ts_setcolor()
+// do.
 TS_API const char *ts_action(Core *doc, const char *name) {
     auto action = ActionOf(name);
     if (action == 0) { return Utf8(_("Internal error: unimplemented operation!")).c_str(); }
@@ -201,6 +204,20 @@ TS_API void ts_search(const char *text, int casesensitive) {
 TS_API const char *ts_replace(Core *doc, const char *name, const char *text) {
     return Utf8(doc->Replace(ActionOf(name), wxString::FromUTF8(text))).c_str();
 }
+
+// The n colors to choose from, 0xBBGGRR.
+TS_API const unsigned *ts_colors(int *n) {
+    *n = static_cast<int>(celltextcolors.size()) - 1;  // without the custom one
+    return celltextcolors.data() + 1;
+}
+
+// Colors the selection: A_CELLCOLOR, A_TEXTCOLOR or A_BORDCOLOR.
+TS_API const char *ts_setcolor(Core *doc, const char *name, int color) {
+    return Utf8(doc->SetColor(ActionOf(name), color)).c_str();
+}
+
+// Which color of these the first selected cell has, or -1.
+TS_API int ts_getcolor(Core *doc, const char *name) { return doc->ColorOf(ActionOf(name)); }
 
 static void CellRect(Core *doc, const treesheets::Cell *c, int *rect) {
     rect[0] = c->GetX(doc);

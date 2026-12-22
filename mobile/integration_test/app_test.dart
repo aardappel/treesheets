@@ -34,7 +34,7 @@ void main() {
     await step('type');
     await tester.tap(find.byIcon(Icons.undo));
     await step('undo');
-    // Copies a cell into a new row below it, and searches for a text and replaces it.
+    // Copies a cell into a new row below it, colors it, and searches for a text and replaces it.
     Future<void> copyAndSearch() async {
       Sheet sheet() => (tester.state(find.byType(SheetPage)) as dynamic).sheet as Sheet;
       if (sheet().editing) await tester.tap(find.byIcon(Icons.close));
@@ -46,6 +46,19 @@ void main() {
       }
       await step('paste');
       expect(sheet().size.height, greaterThan(before.height));
+      // Colors the text of the new cell red.
+      if (sheet().selection!.isEmpty) await tester.tap(find.byTooltip('Up'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Color'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Text'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('#ff0000'));
+      await step('color');
+      expect(sheet().color('A_TEXTCOLOR'), 0x0000FF);
+      await tester.tapAt(const Offset(200, 200)); // beside the sheet, which closes
+      await tester.pumpAndSettle();
+      expect(find.text('Reset colors'), findsNothing);
       await tester.tap(find.byTooltip('Show menu'));
       await step('menu');
       await tester.tap(find.text('Search'));
