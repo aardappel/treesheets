@@ -17,6 +17,12 @@ static std::string &Utf8(const wxString &s) {
 
 // Starts the cells with the frontend's measure functions.
 TS_API void ts_init(void (*font)(int, int, int *, int *), int (*textwidth)(const int *, int)) {
+    // Without a locale, as Flutter leaves it on some systems, only ASCII has letters and case.
+    if (towlower(0xC4) != 0xE4) {
+        for (auto *name : {"C.UTF-8", "UTF-8", ".UTF-8"}) {
+            if (setlocale(LC_CTYPE, name) != nullptr) { break; }
+        }
+    }
     if (!treesheets::sys) { treesheets::sys = make_unique<treesheets::Shared>(); }
     Core::measure = {font, textwidth};
 }
