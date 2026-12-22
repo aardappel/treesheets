@@ -202,7 +202,8 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   );
   double get _full {
     final v = View.of(context);
-    return viewport.height + v.viewInsets.bottom / v.devicePixelRatio;
+    // Less than 0 for a moment when the window of the browser changes.
+    return viewport.height + max(0, v.viewInsets.bottom / v.devicePixelRatio);
   }
 
   // Keeps the document in view whatever moves the view or changes a size, but not while pinching or
