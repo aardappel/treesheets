@@ -161,7 +161,10 @@ static int ActionOf(const char *name) {
         TS_ACTION(A_ALIGNBOTTOM), TS_ACTION(A_BORD0), TS_ACTION(A_BORD1), TS_ACTION(A_BORD2),
         TS_ACTION(A_BORD3), TS_ACTION(A_BORD4), TS_ACTION(A_BORD5), TS_ACTION(A_CELLCOLOR),
         TS_ACTION(A_TEXTCOLOR), TS_ACTION(A_BORDCOLOR), TS_ACTION(A_RESETCOLOR),
-        TS_ACTION(A_RESETSTYLE), TS_ACTION(A_MINISIZE), TS_ACTION(A_IMAGER), TS_ACTION(A_TAGADD),
+        TS_ACTION(A_RESETSTYLE), TS_ACTION(A_INCSIZE), TS_ACTION(A_DECSIZE), TS_ACTION(A_INCSIZENH),
+        TS_ACTION(A_DECSIZENH), TS_ACTION(A_RESETSIZE), TS_ACTION(A_INCWIDTH),
+        TS_ACTION(A_DECWIDTH), TS_ACTION(A_INCWIDTHNH), TS_ACTION(A_DECWIDTHNH),
+        TS_ACTION(A_RESETWIDTH), TS_ACTION(A_MINISIZE), TS_ACTION(A_IMAGER), TS_ACTION(A_TAGADD),
         TS_ACTION(A_TAGREMOVE), TS_ACTION(A_LINK), TS_ACTION(A_LINKREV), TS_ACTION(A_LINKIMG),
         TS_ACTION(A_LINKIMGREV), TS_ACTION(A_MARKDATA), TS_ACTION(A_MARKCODE),
         TS_ACTION(A_MARKVARD), TS_ACTION(A_MARKVARU), TS_ACTION(A_MARKVIEWH),
@@ -218,6 +221,16 @@ TS_API const char *ts_setcolor(Core *doc, const char *name, int color) {
 
 // Which color of these the first selected cell has, or -1.
 TS_API int ts_getcolor(Core *doc, const char *name) { return doc->ColorOf(ActionOf(name)); }
+
+// The text size of the first selected cell, relative to the default, and the width of its column,
+// if cells are selected.
+TS_API int ts_sizes(Core *doc, int *textsize, int *colwidth) {
+    auto &s = doc->selected;
+    if (s.grid == nullptr || s.Thin()) { return false; }
+    *textsize = -s.GetFirst()->text.relsize;
+    *colwidth = s.grid->colwidths[s.x];
+    return true;
+}
 
 static void CellRect(Core *doc, const treesheets::Cell *c, int *rect) {
     rect[0] = c->GetX(doc);

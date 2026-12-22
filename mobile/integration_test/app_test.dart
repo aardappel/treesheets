@@ -59,6 +59,17 @@ void main() {
       await tester.tapAt(const Offset(200, 200)); // beside the sheet, which closes
       await tester.pumpAndSettle();
       expect(find.text('Reset colors'), findsNothing);
+      // Makes its text larger, and its column wider.
+      final (textsize, colwidth) = sheet().sizes!;
+      await tester.ensureVisible(find.byTooltip('Size'));
+      await tester.tap(find.byTooltip('Size'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Text size: more'));
+      await tester.tap(find.byTooltip('Column width: more'));
+      await step('size');
+      expect(sheet().sizes, (textsize + 1, colwidth + 5));
+      await tester.tapAt(const Offset(200, 200));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Show menu'));
       await step('menu');
       await tester.tap(find.text('Search'));

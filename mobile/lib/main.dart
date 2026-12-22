@@ -469,59 +469,120 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   void _replace(String name) => _redraw(sheet.replace(name, replacement.text));
 
-  // Colors the selection, as often as wanted, below the document, which shows it.
-  Future<void> _pickColor() async {
-    var which = 'A_CELLCOLOR';
+  // Shows what build makes below the document, which shows what is done there, as often as wanted.
+  // It calls done after that.
+  Future<void> _showPanel(List<Widget> Function(VoidCallback done) build) async {
     await showModalBottomSheet<void>(
       context: context,
       barrierColor: Colors.transparent,
       isScrollControlled: true, // as high as it needs, also in landscape
       builder: (context) => StatefulBuilder(
-        builder: (context, update) {
-          final now = sheet.color(which);
-          return SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 12,
-                children: [
-                  SegmentedButton(
-                    segments: const [
-                      ButtonSegment(value: 'A_CELLCOLOR', label: Text('Cell')),
-                      ButtonSegment(value: 'A_TEXTCOLOR', label: Text('Text')),
-                      ButtonSegment(value: 'A_BORDCOLOR', label: Text('Border')),
-                    ],
-                    showSelectedIcon: false,
-                    selected: {which},
-                    onSelectionChanged: (s) => update(() => which = s.first),
-                  ),
-                  Wrap(
-                    spacing: 4,
-                    runSpacing: 4,
-                    children: [
-                      for (final color in Sheet.colors)
-                        _Swatch(tsColor(color), color == now, () {
-                          _redraw(sheet.setColor(which, color));
-                          update(() {});
-                        }),
-                    ],
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      _action('A_RESETCOLOR');
-                      update(() {});
-                    },
-                    child: const Text('Reset colors'),
-                  ),
-                ],
-              ),
+        builder: (context, update) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 12,
+              children: build(() => update(() {})),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
     if (mounted) _focusCells();
+  }
+
+  void _pickColor() {
+    var which = 'A_CELLCOLOR';
+    _showPanel((done) {
+      final now = sheet.color(which);
+      return [
+        SegmentedButton(
+          segments: const [
+            ButtonSegment(value: 'A_CELLCOLOR', label: Text('Cell')),
+            ButtonSegment(value: 'A_TEXTCOLOR', label: Text('Text')),
+            ButtonSegment(value: 'A_BORDCOLOR', label: Text('Border')),
+          ],
+          showSelectedIcon: false,
+          selected: {which},
+          onSelectionChanged: (s) {
+            which = s.first;
+            done();
+          },
+        ),
+        Wrap(
+          spacing: 4,
+          runSpacing: 4,
+          children: [
+            for (final color in Sheet.colors)
+              _Swatch(tsColor(color), color == now, () {
+                _redraw(sheet.setColor(which, color));
+                done();
+              }),
+          ],
+        ),
+        TextButton(
+          onPressed: () {
+            _action('A_RESETCOLOR');
+            done();
+          },
+          child: const Text('Reset colors'),
+        ),
+      ];
+    });
+  }
+
+  // Changes the text size of the selected cells, and the width of their columns.
+  void _pickSize() {
+    var subgrids = true;
+    _showPanel((done) {
+      final sizes = sheet.sizes;
+      void act(String name) {
+        sheet.action(name);
+        _redraw(); // the size shows, so without the status
+        done();
+      }
+
+      Widget row(String label, int? size, String name) {
+        final to = subgrids ? '' : 'NH';
+        VoidCallback? doing(String name) => size == null ? null : () => act(name);
+        return Row(
+          children: [
+            Expanded(child: Text(label)),
+            IconButton(
+              icon: const Icon(Icons.remove),
+              tooltip: '$label: less',
+              onPressed: doing('A_DEC$name$to'),
+            ),
+            SizedBox(width: 40, child: Text('${size ?? ''}', textAlign: TextAlign.center)),
+            IconButton(
+              icon: const Icon(Icons.add),
+              tooltip: '$label: more',
+              onPressed: doing('A_INC$name$to'),
+            ),
+            IconButton(
+              icon: const Icon(Icons.restart_alt),
+              tooltip: '$label: reset',
+              onPressed: doing('A_RESET$name'),
+            ),
+          ],
+        );
+      }
+
+      return [
+        row('Text size', sizes?.$1, 'SIZE'),
+        row('Column width', sizes?.$2, 'WIDTH'),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Also inside of subgrids'),
+          value: subgrids,
+          onChanged: (on) {
+            subgrids = on;
+            done();
+          },
+        ),
+      ];
+    });
   }
 
   Widget _searchBar() {
@@ -640,6 +701,9 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     // As in the names of the actions: Ctrl moves cells, or by words, Shift extends the selection.
     final extend = shift ? (ctrl ? 'SC' : 'S') : (ctrl ? 'M' : '');
     final jump = shift ? 'S' : (ctrl ? 'C' : '');
+    // Shift resizes text and Alt columns, and Ctrl as well not inside of subgrids.
+    final alt = HardwareKeyboard.instance.isAltPressed;
+    final resize = alt || shift ? '${alt ? 'WIDTH' : 'SIZE'}${ctrl ? 'NH' : ''}' : null;
     final action = switch (event.logicalKey) {
       LogicalKeyboardKey.arrowUp => 'A_${extend}UP',
       LogicalKeyboardKey.arrowDown => 'A_${extend}DOWN',
@@ -647,6 +711,8 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       LogicalKeyboardKey.arrowRight => 'A_${extend}RIGHT',
       LogicalKeyboardKey.home => 'A_${jump}HOME',
       LogicalKeyboardKey.end => 'A_${jump}END',
+      LogicalKeyboardKey.pageUp when resize != null => 'A_INC$resize',
+      LogicalKeyboardKey.pageDown when resize != null => 'A_DEC$resize',
       LogicalKeyboardKey.enter => 'A_ENTERCELL',
       LogicalKeyboardKey.escape => 'A_CANCELEDIT',
       LogicalKeyboardKey.delete when ctrl => 'A_DELETE_WORD',
@@ -1114,6 +1180,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
             menuChildren: [
               MenuItemButton(onPressed: _openSearch, child: const Text('Search')),
               MenuItemButton(onPressed: _pickColor, child: const Text('Color')),
+              MenuItemButton(onPressed: _pickSize, child: const Text('Size')),
               SubmenuButton(
                 menuChildren: [
                   for (final (name, label) in const [
@@ -1316,6 +1383,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                 _button(Icons.copy, 'Copy', () => _action('wxID_COPY')),
                 _button(Icons.paste, 'Paste', () => _paste('wxID_PASTE')),
                 _button(Icons.palette_outlined, 'Color', _pickColor),
+                _button(Icons.format_size, 'Size', _pickSize),
                 _button(Icons.undo, 'Undo', () => _action('wxID_UNDO')),
                 _button(Icons.redo, 'Redo', () => _action('wxID_REDO')),
                 _button(Icons.center_focus_strong, 'Go to the selection', _fit),
