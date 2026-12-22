@@ -21,7 +21,7 @@ edits them like this:
 | Select a cell | Tap it | Click it |
 | Edit its text | Tap it again | Click it again |
 | Select a word | Double tap while editing | Double click |
-| Extend the selection | Drag its knob | Drag |
+| Extend the selection | Drag its knob | Drag, or drag its knob |
 | Fold or unfold a grid | Hold a cell that has it, or that is in it | Fold in the menu |
 | Scroll | Drag | Mouse wheel (sideways with Shift), drag with the middle mouse button, or two fingers on the trackpad |
 | Zoom | Pinch | Ctrl (Cmd on macOS) and the mouse wheel, or pinch on the trackpad |

@@ -186,6 +186,20 @@ void main() {
       }
       await drag.up();
       expect(sheet().selection, selection);
+      // Dragging the knob down onto the next cell selects both, and a click on it changes nothing.
+      final corner = MatrixUtils.transformPoint(view().value, selection!.bottomRight) + viewAt();
+      final knob = await tester.startGesture(corner, kind: PointerDeviceKind.mouse);
+      expect(sheet().selection, selection);
+      for (var i = 0; i < 6; i++) {
+        await knob.moveBy(const Offset(-2, 5));
+        await tester.pump();
+      }
+      await knob.up();
+      expect(sheet().selection!.topLeft, selection.topLeft);
+      expect(sheet().selection!.height, greaterThan(selection.height));
+      await tester.tapAt(cell);
+      await tester.pumpAndSettle();
+      expect(sheet().selection, selection);
       // Shift and Enter put a grid into the cell, as the button does.
       final size = sheet().size;
       await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);

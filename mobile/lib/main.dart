@@ -1082,10 +1082,13 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   String? _directory() => sheet.filename.isEmpty ? null : File(sheet.filename).parent.path;
 
   // On the desktop, a click selects, or edits the text of the selected cell, at once, and a second
-  // one soon after at the same place is a double click. Dragging then extends the selection.
-  var _lastdown = (Duration.zero, Offset.zero);
+  // one soon after at the same place is a double click. Dragging then extends the selection, as
+  // dragging its knob does, which a click leaves as it is.
+  var _lastdown = (Duration.zero, Offset.zero), _onknob = false, _knobdrag = false;
   void _down(PointerDownEvent event) {
     if (event.buttons != kPrimaryMouseButton) return;
+    _knobdrag = _atKnob(event.localPosition) && sheet.grab(event.localPosition, 5 / _shrunk);
+    if (_knobdrag) return inputfocus.requestFocus();
     final (time, position) = _lastdown;
     final twice =
         event.timeStamp - time < kDoubleTapTimeout &&
@@ -1174,7 +1177,23 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   }
 
   void _move(PointerMoveEvent event) {
-    if (event.buttons == kPrimaryMouseButton && sheet.drag(event.localPosition)) _redraw();
+    if (event.buttons != kPrimaryMouseButton) return;
+    final p = event.localPosition;
+    if (_knobdrag ? sheet.dragKnob(p) : sheet.drag(p)) _redraw();
+  }
+
+  // Whether p is on the knob, for the mouse, which it isn't smaller for when zoomed out.
+  double get _shrunk => min(1, view.value.getMaxScaleOnAxis());
+  bool _atKnob(Offset p) {
+    final r = sheet.selection;
+    return r != null &&
+        !r.isEmpty &&
+        Rect.fromCircle(center: r.bottomRight, radius: 5 / _shrunk).contains(p);
+  }
+
+  void _hover(PointerHoverEvent event) {
+    final on = _atKnob(event.localPosition);
+    if (on != _onknob) setState(() => _onknob = on);
   }
 
   // The key of the shortcuts.
@@ -1710,12 +1729,18 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                             ),
                         },
                         // Moving the view doesn't paint again.
-                        child: RepaintBoundary(
-                          child: CustomPaint(
-                            size: size,
-                            painter: SheetPainter(
-                              ops,
-                              drawnscale * MediaQuery.devicePixelRatioOf(context),
+                        child: MouseRegion(
+                          cursor: _onknob
+                              ? SystemMouseCursors.resizeUpLeftDownRight
+                              : MouseCursor.defer,
+                          onHover: _desktop ? _hover : null,
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              size: size,
+                              painter: SheetPainter(
+                                ops,
+                                drawnscale * MediaQuery.devicePixelRatioOf(context),
+                              ),
                             ),
                           ),
                         ),
