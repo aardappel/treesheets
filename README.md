@@ -383,3 +383,8 @@ probably not be in the master branch. Needless to say, performance is important 
 
 Try to keep your pull requests small (don't bundle unrelated changes) and make sure you've done extensive testing
 before you submit, preferrably on multiple platforms.
+
+If you add, remove or change a `uses:` line in `.github/workflows/build.yml`, update
+`.github/workflows/actions.lock` as well, since every action the workflow uses must be listed there. Install the
+GitHub CLI extension once with `gh extension install github/gh-actions-lock`, then run `gh actions-lock` at the root
+of the repository and commit both files.
