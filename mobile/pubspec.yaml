@@ -39,6 +39,9 @@ dependencies:
   ffi: ^2.2.0
   file_selector: ^1.1.0
   url_launcher: ^6.3.3
+  image_picker: ^1.2.4
+  pasteboard: ^0.6.2
+  image: ^4.13.1
 
 dev_dependencies:
   flutter_test:

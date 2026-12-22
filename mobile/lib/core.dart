@@ -178,9 +178,18 @@ final _getcolor = _lib
     );
 final _sizes = _lib
     .lookupFunction<
-      Int32 Function(Pointer, Pointer<Int32>, Pointer<Int32>),
-      int Function(Pointer, Pointer<Int32>, Pointer<Int32>)
+      Int32 Function(Pointer, Pointer<Int32>, Pointer<Int32>, Pointer<Int32>),
+      int Function(Pointer, Pointer<Int32>, Pointer<Int32>, Pointer<Int32>)
     >('ts_sizes');
+final _setimage = _lib
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer, Pointer<Uint8>, Int32, Int32),
+      Pointer<Utf8> Function(Pointer, Pointer<Uint8>, int, int)
+    >('ts_setimage');
+final _scaleimages = _lib
+    .lookupFunction<Pointer<Utf8> Function(Pointer, Int32), Pointer<Utf8> Function(Pointer, int)>(
+      'ts_scaleimages',
+    );
 final _launched = _lib
     .lookupFunction<Pointer<Utf8> Function(Pointer), Pointer<Utf8> Function(Pointer)>(
       'ts_launched',
@@ -358,12 +367,21 @@ class Sheet {
   String setColor(String name, int color) => _call((s) => _setcolor(_doc, s, color), name);
   // Which color of these the first selected cell has, or -1.
   int color(String name) => using((arena) => _getcolor(_doc, name.toNativeUtf8(allocator: arena)));
-  // The text size of the first selected cell, relative to the default, and the width of its column,
-  // if cells are selected.
-  (int, int)? get sizes => using((arena) {
-    final text = arena<Int32>(), width = arena<Int32>();
-    return _sizes(_doc, text, width) == 0 ? null : (text.value, width.value);
+  // The text size of the first selected cell, relative to the default, the width of its column, and
+  // the percentage its image is shown at, if it has one, if cells are selected.
+  (int, int, int?)? get sizes => using((arena) {
+    final text = arena<Int32>(), width = arena<Int32>(), image = arena<Int32>();
+    if (_sizes(_doc, text, width, image) == 0) return null;
+    return (text.value, width.value, image.value < 0 ? null : image.value);
   });
+  // Puts a PNG or JPEG into the selected cell, shown at most maxwidth wide.
+  String setImage(Uint8List data, int maxwidth) => using((arena) {
+    final copy = arena<Uint8>(data.length);
+    copy.asTypedList(data.length).setAll(0, data);
+    return _setimage(_doc, copy, data.length, maxwidth).toDartString();
+  });
+  // Shows the images in the selection at percent of the size they are shown at now.
+  String scaleImages(int percent) => _scaleimages(_doc, percent).toDartString();
   String type(String text) => _call((s) => _type(_doc, s), text);
   String tap(Offset p, {bool twice = false}) =>
       _tap(_doc, p.dx.round(), p.dy.round(), twice ? 1 : 0).toDartString();

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
 import 'package:treesheets/core.dart';
 import 'package:treesheets/main.dart';
@@ -65,12 +66,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Reset colors'), findsNothing);
       // Makes its text larger, and its column wider.
-      final (textsize, colwidth) = sheet().sizes!;
+      final (textsize, colwidth, image) = sheet().sizes!;
       await press('Size');
       await tester.tap(find.byTooltip('Text size: more'));
       await tester.tap(find.byTooltip('Column width: more'));
       await step('size');
-      expect(sheet().sizes, (textsize + 1, colwidth + 5));
+      expect(sheet().sizes, (textsize + 1, colwidth + 5, image));
       await tester.tapAt(const Offset(200, 200));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Show menu'));
@@ -118,6 +119,19 @@ void main() {
       final linked = sheet().selection;
       await press('Open link');
       expect(sheet().selection, isNot(linked));
+      // Puts an image into that, which shows smaller than its pixels.
+      final wide = img.encodePng(img.Image(width: 800, height: 200));
+      expect(sheet().setImage(wide, 400), '');
+      await press('Size');
+      expect(find.text('50%'), findsOneWidget);
+      await tester.tap(find.byTooltip('Image: more'));
+      await step('image');
+      expect(sheet().sizes!.$3, 63);
+      // A photo is turned upright and made smaller, what is fine already stays the same.
+      final photo = img.Image(width: 400, height: 200)..exif.imageIfd.orientation = 6;
+      final upright = img.decodeJpg(await embeddable(img.encodeJpg(photo), 100))!;
+      expect((upright.width, upright.height), (50, 100));
+      expect(await embeddable(wide, 800), same(wide));
     }
 
     if (!Platform.isAndroid && !Platform.isIOS) return copyAndSearch(); // the rest is for touch

@@ -45,6 +45,10 @@ A triangle in the corner of a cell marks a note, which opens with a tap on it. N
 that of the selected cell, and Link (Ctrl+K) what its text, or the selected part, links to: a web page, a file, or the
 nearest cell with a text. Open link (F5), or on the desktop Ctrl and a click on it (Cmd on macOS), goes there.
 
+Image puts a picture into the selected cell, from a file, or on phones and tablets also a photo from the library or the
+camera, and Paste one from the clipboard. It shows at most 400 wide at first, which Size changes. Photos larger than 3000
+pixels are made smaller on phones and tablets.
+
 The title (or ☰) lists the open documents, to switch between them, and opens the tutorial, in the language of the device.
 
 ## Publishing

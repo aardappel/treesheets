@@ -1,6 +1,7 @@
 // TreeSheets for phones and tablets: shows and edits a document of the cells of TreeSheets, which
 // lay it out and draw it (see core.dart).
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -8,7 +9,10 @@ import 'dart:ui' as ui;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pasteboard/pasteboard.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -456,7 +460,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   Future<void> _editNote() async {
     final note = sheet.note;
-    final edited = note == null && !(sheet.selection?.isEmpty ?? false)
+    final edited = !_onecell
         ? '' // for the status
         : await _ask('Note', 'Empty to remove the note', text: note ?? '', multiline: true);
     if (!mounted) return;
@@ -515,8 +519,67 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   Future<void> _paste(String name) async {
     final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
-    if (mounted) _redraw(text.isEmpty ? 'No text to paste' : sheet.paste(name, text));
+    if (text.isEmpty && name == 'wxID_PASTE') {
+      Uint8List? image;
+      try {
+        image = await Pasteboard.image;
+      } on PlatformException catch (_) {}
+      if (image != null && image.isNotEmpty) return _setImage(image);
+    }
+    if (mounted) _redraw(text.isEmpty ? 'Nothing to paste' : sheet.paste(name, text));
   }
+
+  // Asks for an image for the selected cell: on the desktop, a file, and on phones and tablets also
+  // a photo.
+  Future<void> _addImage() async {
+    if (!_onecell) return _redraw(sheet.setImage(Uint8List(0), 0)); // for the status
+    final from = _desktop
+        ? 'File'
+        : await showModalBottomSheet<String>(
+            context: context,
+            builder: (context) => SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (icon, label) in const [
+                    (Icons.photo_library_outlined, 'Photos'),
+                    (Icons.photo_camera_outlined, 'Camera'),
+                    (Icons.folder_open, 'File'),
+                  ])
+                    ListTile(
+                      leading: Icon(icon),
+                      title: Text(label),
+                      onTap: () => Navigator.pop(context, label),
+                    ),
+                ],
+              ),
+            ),
+          );
+    if (from == null) return;
+    try {
+      final file = from == 'File'
+          ? await openFile(acceptedTypeGroups: [_pictures])
+          : await ImagePicker().pickImage(
+              source: from == 'Camera' ? ImageSource.camera : ImageSource.gallery,
+            );
+      if (file != null) await _setImage(await file.readAsBytes());
+    } on PlatformException catch (e) {
+      if (mounted) _redraw(e.message ?? e.code);
+    }
+  }
+
+  Future<void> _setImage(Uint8List data) async {
+    Uint8List? image;
+    try {
+      image = await embeddable(data, _desktop ? null : 3000);
+    } on Exception catch (_) {}
+    if (!mounted) return;
+    _redraw(image == null ? 'This image cannot be read.' : sheet.setImage(image, 400));
+    _focusCells();
+  }
+
+  // Whether what is selected can be one cell, also a new one between cells.
+  bool get _onecell => sheet.note != null || (sheet.selection?.isEmpty ?? false);
 
   // Highlights what is searched for, which A_SEARCHNEXT and A_SEARCHPREV then select.
   void _search() {
@@ -611,41 +674,63 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     var subgrids = true;
     _showPanel((done) {
       final sizes = sheet.sizes;
-      void act(String name) {
-        sheet.action(name);
+      VoidCallback act(String Function() change) => () {
+        change();
         _redraw(); // the size shows, so without the status
         done();
-      }
+      };
 
-      Widget row(String label, int? size, String name) {
-        final to = subgrids ? '' : 'NH';
-        VoidCallback? doing(String name) => size == null ? null : () => act(name);
+      Widget row(
+        String label,
+        String? size,
+        String Function() less,
+        String Function() more,
+        String Function() reset,
+      ) {
+        VoidCallback? doing(String Function() change) => size == null ? null : act(change);
         return Row(
           children: [
             Expanded(child: Text(label)),
             IconButton(
               icon: const Icon(Icons.remove),
               tooltip: '$label: less',
-              onPressed: doing('A_DEC$name$to'),
+              onPressed: doing(less),
             ),
-            SizedBox(width: 40, child: Text('${size ?? ''}', textAlign: TextAlign.center)),
+            SizedBox(width: 48, child: Text(size ?? '', textAlign: TextAlign.center)),
             IconButton(
               icon: const Icon(Icons.add),
               tooltip: '$label: more',
-              onPressed: doing('A_INC$name$to'),
+              onPressed: doing(more),
             ),
             IconButton(
               icon: const Icon(Icons.restart_alt),
               tooltip: '$label: reset',
-              onPressed: doing('A_RESET$name'),
+              onPressed: doing(reset),
             ),
           ],
         );
       }
 
       return [
-        row('Text size', sizes?.$1, 'SIZE'),
-        row('Column width', sizes?.$2, 'WIDTH'),
+        for (final (label, size, name) in [
+          ('Text size', sizes?.$1, 'SIZE'),
+          ('Column width', sizes?.$2, 'WIDTH'),
+        ])
+          row(
+            label,
+            size?.toString(),
+            () => sheet.action('A_DEC$name${subgrids ? '' : 'NH'}'),
+            () => sheet.action('A_INC$name${subgrids ? '' : 'NH'}'),
+            () => sheet.action('A_RESET$name'),
+          ),
+        if (sizes?.$3 case final scale?)
+          row(
+            'Image',
+            '$scale%',
+            () => sheet.scaleImages(80),
+            () => sheet.scaleImages(125),
+            () => sheet.action('A_IMAGESCN'),
+          ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Also inside of subgrids'),
@@ -840,6 +925,12 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   static final _desktop = Platform.isLinux || Platform.isWindows || Platform.isMacOS;
   static const _cts = XTypeGroup(label: 'TreeSheets', extensions: ['cts']);
+  static const _pictures = XTypeGroup(
+    label: 'Images',
+    extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'],
+    mimeTypes: ['image/*'],
+    uniformTypeIdentifiers: ['public.image'],
+  );
 
   // The folder of the document, to start the file dialogs in.
   String? _directory() => sheet.filename.isEmpty ? null : File(sheet.filename).parent.path;
@@ -1486,6 +1577,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                   'Note',
                   _editNote,
                 ),
+                _button(Icons.image_outlined, 'Image', _addImage),
                 _button(Icons.link, 'Link', _editLink),
                 _button(Icons.open_in_new, 'Open link', () => _action('A_BROWSE')),
                 _button(Icons.center_focus_strong, 'Go to the selection', _fit),
@@ -1501,6 +1593,35 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       ),
     );
   }
+}
+
+// The image as a document can have it: an upright PNG or JPEG, on phones and tablets not wider or
+// higher than limit, as photos are.
+Future<Uint8List> embeddable(Uint8List data, int? limit) async {
+  final buffer = await ui.ImmutableBuffer.fromUint8List(data);
+  final source = await ui.ImageDescriptor.encoded(buffer);
+  final longest = max(source.width, source.height);
+  final shrink = limit != null && longest > limit ? limit / longest : 1.0;
+  final png = data[0] == 0x89, jpeg = data[0] == 0xFF;
+  final turned = jpeg && (img.decodeJpgExif(data)?.imageIfd.orientation ?? 1) != 1;
+  if ((png || jpeg) && !turned && shrink == 1) return data;
+  final codec = await source.instantiateCodec(targetWidth: (source.width * shrink).round());
+  final image = (await codec.getNextFrame()).image;
+  final pixels = (await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba))!;
+  final (width, height) = (image.width, image.height);
+  var opaque = true;
+  for (var i = 3; i < pixels.lengthInBytes && opaque; i += 4) {
+    opaque = pixels.getUint8(i) == 255;
+  }
+  if (!opaque || !jpeg && longest <= 1000) {
+    return (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+  }
+  return Isolate.run(
+    () => img.encodeJpg(
+      img.Image.fromBytes(width: width, height: height, bytes: pixels.buffer, numChannels: 4),
+      quality: 90,
+    ),
+  );
 }
 
 // A color to choose, checked if it is the one now.

@@ -127,7 +127,11 @@ struct Core : Sheet {
             PictureSize(image, foldsize, w, h);
             int index = -1;
             if (foldsize == 0) {
-                loopv(i, sys->imagelist) if (sys->imagelist[i].get() == image) index = i;
+                // The first with this data, for the frontend to decode it once for all scales.
+                loopvrev(i, sys->imagelist) {
+                    auto &other = *sys->imagelist[i];
+                    if (other.hash == image->hash && other.type == image->type) { index = i; }
+                }
             }
             Op({OP_PICTURE, index, foldsize, x, y, w, h});
         }
@@ -337,6 +341,27 @@ struct Core : Sheet {
         auto [cellcolor, textcolor] =
             c->IsTag(this) ? tags[c->text.t] : pair {c->cellcolor, c->textcolor};
         return static_cast<int>(which == A_CELLCOLOR ? cellcolor : textcolor);
+    }
+
+    // Puts a PNG or JPEG into the selected cell, shown at most maxwidth wide.
+    wxString SetImage(vector<uint8_t> &&data, int maxwidth) {
+        if (selected.grid == nullptr) { return NoSel(); }
+        auto *c = selected.GetCell();
+        if (c == nullptr && !selected.Thin()) { return OneCell(); }
+        Image image(0, 1, std::move(data), data.size() > 1 && data[0] == 0xFF ? 'J' : 'I');
+        auto w = PixelSize(image).first;
+        if (w == 0) { return _("Cannot open file."); }
+        if (c == nullptr) {
+            c = selected.ThinExpand(this);
+        } else {
+            c->AddUndo(this);
+        }
+        SetImageBM(c, std::move(image.data), image.type,
+                   std::max(1.0, static_cast<double>(w) / maxwidth));
+        c->Reset();
+        UpdateLayout();
+        ScrollIfSelectionOutOfView();
+        return wxEmptyString;
     }
 
     wxString Save(const wxString &name) {

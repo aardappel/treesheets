@@ -177,10 +177,10 @@ static int ActionOf(const char *name) {
         TS_ACTION(A_RESETSTYLE), TS_ACTION(A_INCSIZE), TS_ACTION(A_DECSIZE), TS_ACTION(A_INCSIZENH),
         TS_ACTION(A_DECSIZENH), TS_ACTION(A_RESETSIZE), TS_ACTION(A_INCWIDTH),
         TS_ACTION(A_DECWIDTH), TS_ACTION(A_INCWIDTHNH), TS_ACTION(A_DECWIDTHNH),
-        TS_ACTION(A_RESETWIDTH), TS_ACTION(A_MINISIZE), TS_ACTION(A_IMAGER), TS_ACTION(A_TAGADD),
-        TS_ACTION(A_TAGREMOVE), TS_ACTION(A_LINK), TS_ACTION(A_LINKREV), TS_ACTION(A_LINKIMG),
-        TS_ACTION(A_LINKIMGREV), TS_ACTION(A_BROWSE), TS_ACTION(A_MARKDATA), TS_ACTION(A_MARKCODE),
-        TS_ACTION(A_MARKVARD), TS_ACTION(A_MARKVARU), TS_ACTION(A_MARKVIEWH),
+        TS_ACTION(A_RESETWIDTH), TS_ACTION(A_MINISIZE), TS_ACTION(A_IMAGER), TS_ACTION(A_IMAGESCN),
+        TS_ACTION(A_TAGADD), TS_ACTION(A_TAGREMOVE), TS_ACTION(A_LINK), TS_ACTION(A_LINKREV),
+        TS_ACTION(A_LINKIMG), TS_ACTION(A_LINKIMGREV), TS_ACTION(A_BROWSE), TS_ACTION(A_MARKDATA),
+        TS_ACTION(A_MARKCODE), TS_ACTION(A_MARKVARD), TS_ACTION(A_MARKVARU), TS_ACTION(A_MARKVIEWH),
         TS_ACTION(A_MARKVIEWV), TS_ACTION(A_MARKFORMULA), TS_ACTION(A_CLRVIEW),
     };
     #undef TS_ACTION
@@ -269,13 +269,25 @@ TS_API const char *ts_setcolor(Core *doc, const char *name, int color) {
 // Which color of these the first selected cell has, or -1.
 TS_API int ts_getcolor(Core *doc, const char *name) { return doc->ColorOf(ActionOf(name)); }
 
-// The text size of the first selected cell, relative to the default, and the width of its column,
-// if cells are selected.
-TS_API int ts_sizes(Core *doc, int *textsize, int *colwidth) {
+// Puts the PNG or JPEG in data into the selected cell, shown at most maxwidth wide.
+TS_API const char *ts_setimage(Core *doc, const uint8_t *data, int size, int maxwidth) {
+    return Utf8(doc->SetImage(vector<uint8_t>(data, data + size), maxwidth)).c_str();
+}
+
+// Shows the images in the selection at percent of the size they are shown at now.
+TS_API const char *ts_scaleimages(Core *doc, int percent) {
+    return Utf8(doc->ScaleImages(percent / 100.0)).c_str();
+}
+
+// The text size of the first selected cell, relative to the default, the width of its column, and
+// the percentage its image is shown at, or -1 without one, if cells are selected.
+TS_API int ts_sizes(Core *doc, int *textsize, int *colwidth, int *imagescale) {
     auto &s = doc->selected;
     if (s.grid == nullptr || s.Thin()) { return false; }
     *textsize = -s.GetFirst()->text.relsize;
     *colwidth = s.grid->colwidths[s.x];
+    auto *image = s.GetFirst()->text.image;
+    *imagescale = image != nullptr ? static_cast<int>(round(100 / image->display_scale)) : -1;
     return true;
 }
 
