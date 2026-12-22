@@ -1912,6 +1912,7 @@ struct Sheet {
             UpdateLayout();
             Refresh();
         }
+        SelectionChanged();
         UpdateFileName();
     }
 
