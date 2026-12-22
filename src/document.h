@@ -2715,11 +2715,8 @@ struct Document : Sheet {
                         _("Image Resize"), 50, 5, 400, sys->frame);
                 }
                 if (v < 0) { return wxEmptyString; }
+                if (action == A_IMAGESCF) { return ScaleImages(v / 100.0); }
                 ReplaceSelectedImages([&](const Image &image) -> Image * {
-                    if (action == A_IMAGESCF) {
-                        return NewImage(image.display_scale / (v / 100.0),
-                                        vector<uint8_t>(image.data), image.type);
-                    }
                     if (action == A_IMAGESCW && image.pixel_width == 0) { return nullptr; }
                     auto scale = action == A_IMAGESCW
                                      ? static_cast<double>(v) / image.pixel_width
@@ -2729,16 +2726,6 @@ struct Document : Sheet {
                     im.Rescale(std::max(1, static_cast<int>(im.GetWidth() * scale)),
                                std::max(1, static_cast<int>(im.GetHeight() * scale)));
                     return NewImage(image.display_scale, ConvertWxImageToBuffer(im, it),
-                                    image.type);
-                });
-                UpdateLayout();
-                canvas->Refresh();
-                return wxEmptyString;
-            }
-
-            case A_IMAGESCN: {
-                ReplaceSelectedImages([](const Image &image) {
-                    return NewImage(sys->frame->FromDIP(1.0), vector<uint8_t>(image.data),
                                     image.type);
                 });
                 UpdateLayout();
@@ -3020,10 +3007,6 @@ struct Document : Sheet {
         ForEachSelection([&] { SetColor(which, col, recursive); });
     }
 
-    static Image *NewImage(double scale, vector<uint8_t> &&data, char type) {
-        return sys->imagelist[sys->AddImageToList(scale, std::move(data), type)].get();
-    }
-
     // Whether all the text a style command would change has the style: the selected range while
     // editing text, otherwise the text of all selected cells.
     bool SelectionHasStyle(int bit) {
@@ -3060,33 +3043,6 @@ struct Document : Sheet {
     bool SelectionHasCellType(int celltype) {
         if (selected.grid == nullptr || selected.Thin()) { return false; }
         return selected.grid->AllHaveCellType(selected, celltype);
-    }
-
-    bool AnyImagesInSelection() {
-        loopallcellssel(c, true) if (c->text.image != nullptr) { return true; }
-        return false;
-    }
-
-    // An image is shared by every cell holding the same picture, in this document and in any
-    // other open one, so changing one means handing the cells it applies to a new image.
-    void ReplaceSelectedImages(const std::function<Image *(const Image &)> &transform) {
-        if (!AnyImagesInSelection()) { return; }
-        selected.grid->cell->AddUndo(this, selected, true);
-        std::map<Image *, Image *> replacements;
-        loopallcellssel(c, true) {
-            auto *image = c->text.image;
-            if (image == nullptr) { continue; }
-            auto [it, inserted] = replacements.try_emplace(image, nullptr);
-            if (inserted) { it->second = transform(*image); }
-            if (it->second != nullptr) {
-                c->text.image = it->second;
-                c->ResetLayout();
-            }
-        }
-    }
-
-    static void SetImageBM(Cell *c, vector<uint8_t> &&data, char type, double scale) {
-        c->text.image = sys->lastimage = NewImage(scale, std::move(data), type);
     }
 
     static bool LoadImageIntoCell(const wxString &filename, Cell *c, double scale) {

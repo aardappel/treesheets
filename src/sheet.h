@@ -1081,6 +1081,16 @@ struct Sheet {
                 Refresh();
                 return wxEmptyString;
 
+            case A_IMAGESCN: {
+                ReplaceSelectedImages([](const Image &image) {
+                    return NewImage(sys->dipscale, vector<uint8_t>(image.data),
+                                    image.type);
+                });
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+            }
+
             // Like picking the color from the dropdown: the selected cells, not the ones inside.
             case A_LASTCELLCOLOR: return SetColor(A_CELLCOLOR, sys->lastcellcolor);
             case A_LASTTEXTCOLOR: return SetColor(A_TEXTCOLOR, sys->lasttextcolor);
@@ -1858,6 +1868,47 @@ struct Sheet {
             c->AddUndo(this);
         }
         c->note = note;
+        UpdateLayout();
+        Refresh();
+        return wxEmptyString;
+    }
+
+    static Image *NewImage(double scale, vector<uint8_t> &&data, char type) {
+        return sys->imagelist[sys->AddImageToList(scale, std::move(data), type)].get();
+    }
+
+    bool AnyImagesInSelection() {
+        loopallcellssel(c, true) if (c->text.image != nullptr) { return true; }
+        return false;
+    }
+
+    // An image is shared by every cell holding the same picture, in this document and in any
+    // other open one, so changing one means handing the cells it applies to a new image.
+    void ReplaceSelectedImages(const std::function<Image *(const Image &)> &transform) {
+        if (!AnyImagesInSelection()) { return; }
+        selected.grid->cell->AddUndo(this, selected, true);
+        std::map<Image *, Image *> replacements;
+        loopallcellssel(c, true) {
+            auto *image = c->text.image;
+            if (image == nullptr) { continue; }
+            auto [it, inserted] = replacements.try_emplace(image, nullptr);
+            if (inserted) { it->second = transform(*image); }
+            if (it->second != nullptr) {
+                c->text.image = it->second;
+                c->ResetLayout();
+            }
+        }
+    }
+
+    static void SetImageBM(Cell *c, vector<uint8_t> &&data, char type, double scale) {
+        c->text.image = sys->lastimage = NewImage(scale, std::move(data), type);
+    }
+
+    // Shows the images in the selection larger or smaller, with the pixels they have.
+    wxString ScaleImages(double factor) {
+        ReplaceSelectedImages([&](const Image &image) {
+            return NewImage(image.display_scale / factor, vector<uint8_t>(image.data), image.type);
+        });
         UpdateLayout();
         Refresh();
         return wxEmptyString;
