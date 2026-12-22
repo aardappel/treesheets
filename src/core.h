@@ -364,11 +364,16 @@ struct Core : Sheet {
         return wxEmptyString;
     }
 
-    wxString Save(const wxString &name) {
-        filename = name;
+    using Sheet::Write;
+    wxString Write(const wxString &name) {
         wxMemoryOutputStream head, body;
         Write(head, body);
-        auto error = WriteSave(filename, false, true, encryption.get(), Bytes(head), Bytes(body));
+        return WriteSave(name, false, true, encryption.get(), Bytes(head), Bytes(body));
+    }
+
+    wxString Save(const wxString &name) {
+        filename = name;
+        auto error = Write(name);
         if (error.IsEmpty()) {
             undolistsizeatfullsave = undolist.size();
             modified = false;

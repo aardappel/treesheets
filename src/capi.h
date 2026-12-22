@@ -4,7 +4,7 @@
 #ifdef _WIN32
     #define TS_API extern "C" __declspec(dllexport)
 #else
-    #define TS_API extern "C" __attribute__((visibility("default")))
+    #define TS_API extern "C" __attribute__((used, visibility("default")))
 #endif
 
 using Core = treesheets::Core;
@@ -79,6 +79,18 @@ TS_API Core *ts_tutorial(const char *language) {
 
 TS_API const char *ts_save(Core *doc, const char *filename) {
     return Utf8(doc->Save(wxString::FromUTF8(filename))).c_str();
+}
+
+// Writes a copy of doc, which still counts as modified.
+TS_API const char *ts_backup(Core *doc, const char *filename) {
+    return Utf8(doc->Write(wxString::FromUTF8(filename))).c_str();
+}
+
+// Measures all text again, after the fonts of the frontend changed.
+TS_API void ts_fontschanged(Core *doc) {
+    doc->root->ResetChildren();
+    doc->cursorposcache = {};
+    doc->UpdateLayout();
 }
 
 TS_API void ts_close(Core *doc) { delete doc; }

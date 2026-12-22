@@ -129,6 +129,13 @@ if(TREESHEETS_CORE_ONLY)
         set(wxUSE_SYS_LIBS OFF CACHE BOOL "" FORCE)
         set(wxUSE_LIBICONV OFF CACHE BOOL "" FORCE)
     endif()
+    # What the browser has no equivalent of.
+    if(EMSCRIPTEN)
+        foreach(option FSWATCHER SOCKETS THREADS URL FS_INET PROTOCOL PROTOCOL_HTTP PROTOCOL_FTP
+                       PROTOCOL_FILE)
+            set(wxUSE_${option} OFF CACHE BOOL "" FORCE)
+        endforeach()
+    endif()
 endif()
 
 include(FetchContent)
@@ -150,7 +157,15 @@ include(cmake/Unibreak.cmake)
 
 # The cells without the GUI (wxUSE_GUI=0), as a library for other frontends (see src/main.cpp).
 # Otherwise only compiled when asked for, to check that they do without the GUI.
-if(TREESHEETS_CORE_ONLY)
+if(EMSCRIPTEN)
+    # TreeSheetsCore.js, which loads TreeSheetsCore.wasm, see mobile/lib/web/ffi.dart. The stack is
+    # that of the desktop, as grids in grids take more than the 64 KB it has by default.
+    add_executable(TreeSheetsCore src/main.cpp)
+    target_link_options(TreeSheetsCore PRIVATE -sMODULARIZE -sEXPORT_NAME=TreeSheetsCore
+        -sENVIRONMENT=web -sALLOW_MEMORY_GROWTH -sALLOW_TABLE_GROWTH -sSTACK_SIZE=8MB
+        -sEXPORTED_FUNCTIONS=_malloc,_free
+        -sEXPORTED_RUNTIME_METHODS=addFunction,HEAP32,HEAPU8,FS)
+elseif(TREESHEETS_CORE_ONLY)
     add_library(TreeSheetsCore SHARED src/main.cpp)
 else()
     add_library(TreeSheetsCore OBJECT EXCLUDE_FROM_ALL src/main.cpp)
@@ -176,7 +191,7 @@ endif()
 set_target_properties(TreeSheetsCore PROPERTIES CXX_VISIBILITY_PRESET hidden)
 if(TREESHEETS_CORE_ONLY)
     # Only the functions of src/capi.h, not those of the static libraries.
-    if(NOT APPLE AND NOT MSVC)
+    if(NOT APPLE AND NOT MSVC AND NOT EMSCRIPTEN)
         target_link_options(TreeSheetsCore PRIVATE -Wl,--exclude-libs,ALL)
     endif()
     return()
