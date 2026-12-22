@@ -339,9 +339,17 @@ jobs:
       run: |
         mkdir app
         Set-Content app/index.html served
-        $server = Start-Process cmd -ArgumentList '/c', 'start.bat' -PassThru
-        $page = Invoke-WebRequest http://localhost:8123/ -MaximumRetryCount 20 -RetryIntervalSec 1
+        # As from the Explorer, without the modules of this newer PowerShell
+        $env:PSModulePath = [Environment]::GetEnvironmentVariable('PSModulePath', 'Machine')
+        $server = Start-Process cmd -ArgumentList '/c', 'start.bat' -PassThru `
+          -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+        # Retries by itself only after an answer, not while the connection is refused
+        for ($i = 0; !$page -and $i -lt 60; $i++) {
+          Start-Sleep 1
+          try { $page = Invoke-WebRequest http://localhost:8123/ } catch { "$_" }
+        }
         taskkill /T /F /PID $server.Id
+        Get-Content out.txt, err.txt
         if ($page.Content.Trim() -ne 'served') { throw "Got: $($page.Content)" }
 
   # The same with Xcode for macOS. Not released.
