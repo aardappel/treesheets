@@ -38,8 +38,8 @@ struct Shared {
     int lastbordcolor {0xA0A0A0};
     Image *lastimage {nullptr};
     int cursorcolor {0};
-    int linkcolor {0};
     // The defaults of System::ColorSettings().
+    int linkcolor {0xCC6600};
     int searchcolor {0x0000FF};
     int operationcolor {0x8080FF};
     int varassigncolor {0xFF8080};
@@ -204,6 +204,7 @@ struct Sheet {
     Selection pendingundoscope;
     bool pendingundorecursive {false};
     bool pendingundowidth {false};
+    wxString filename;
     // While exporting to HTML, the anchors of the cells that internal links go to.
     std::map<const Cell *, int> htmlanchors;
     // While exporting to PDF, the parts of links that were drawn.
@@ -238,6 +239,8 @@ struct Sheet {
     virtual void Undone() {}
     virtual void Copy(int action) {}  // puts CopyCells() into the clipboard of the system
     virtual void SelectionChanged() {}
+    // Opens the URL, or else file, in the application for it.
+    virtual bool Launch(const wxString &target, bool file) { return false; }
     virtual void Cursor(int action, bool ctrl, bool shift, bool exitedit = false) {
         selected.Cursor(this, action, ctrl, shift, exitedit);
         UpdateLayout();
@@ -1083,6 +1086,49 @@ struct Sheet {
             case A_LASTTEXTCOLOR: return SetColor(A_TEXTCOLOR, sys->lasttextcolor);
             case A_LASTBORDCOLOR: return SetColor(A_BORDCOLOR, sys->lastbordcolor);
 
+            case A_BROWSE: {
+                // The link at the cursor, or the first one of the selected cell, if any.
+                if (auto *c = selected.GetCell(); c != nullptr && !c->text.links.empty()) {
+                    auto *k = selected.TextEdit() ? c->text.links.At(selected.cursor)
+                                                  : &c->text.links.v[0];
+                    if (k == nullptr && selected.cursor > 0) {
+                        k = c->text.links.At(selected.cursor - 1);
+                    }
+                    if (k != nullptr) { return FollowLink(c, *k); }
+                }
+                wxString returnmessage = "";
+                int counter = 0;
+                loopallcellssel(c, false) {
+                    if (counter >= g_max_launches) {
+                        returnmessage = _("Maximum number of launches reached.");
+                        break;
+                    }
+                    if (!Launch(c->text.ToText(0, selected, A_EXPTEXT), false)) {
+                        returnmessage = _("The browser could not open at least one link.");
+                    } else {
+                        counter++;
+                    }
+                }
+                return returnmessage;
+            }
+
+            case A_BROWSEF: {
+                wxString returnmessage = "";
+                int counter = 0;
+                loopallcellssel(c, false) {
+                    if (counter >= g_max_launches) {
+                        returnmessage = _("Maximum number of launches reached.");
+                        break;
+                    }
+                    if (!OpenFile(c->text.ToText(0, selected, A_EXPTEXT))) {
+                        returnmessage = _("At least one file could not be opened.");
+                    } else {
+                        counter++;
+                    }
+                }
+                return returnmessage;
+            }
+
             case A_TOGGLECHECK: return ToggleCheck(false);
 
             case A_ALIGNAUTO:
@@ -1722,6 +1768,99 @@ struct Sheet {
         Refresh();
         SelectionChanged();
         return dir > 0 ? _("Column width increased.") : _("Column width decreased.");
+    }
+
+    // Opens file f, relative to the document, in the application for its type.
+    bool OpenFile(const wxString &f) {
+        wxFileName fn(f);
+        if (fn.IsRelative()) { fn.MakeAbsolute(wxFileName(filename).GetPath()); }
+        return Launch(fn.GetFullPath(), true);
+    }
+
+    // Goes to the cell that internal link k in cell c goes to, or opens the URL or file of an
+    // external one.
+    wxString FollowLink(Cell *c, const TextLink<wxString> &k) {
+        if (k.internal) {
+            auto *target = FormulaEvaluator::LinkTarget(c, k.target);
+            if (target == nullptr) { return _("No matching cell found!"); }
+            SetSelect(target->parent->grid->FindCell(target));
+            ScrollOrZoom(true);
+            return wxEmptyString;
+        }
+        auto opened =
+            Text::HasURLScheme(k.target) ? Launch(k.target, false) : OpenFile(k.target);
+        return opened ? wxString() : _("The link could not be opened.");
+    }
+
+    // The text that the link dialog links in cell c, the selected cell: the selected text, all of
+    // it, or the link at the cursor. Returns the first link in it, if any.
+    const TextLink<wxString> *SelectedLink(Cell *c, int &from, int &to) const {
+        auto &links = c->text.links;
+        from = selected.TextEdit() ? selected.cursor : 0;
+        to = selected.TextEdit() ? selected.cursorend : static_cast<int>(c->text.t.Len());
+        if (from == to) {
+            auto *k = links.At(from);
+            if (k == nullptr && from > 0) { k = links.At(from - 1); }
+            if (k != nullptr) {
+                from = k->start;
+                to = k->end();
+            }
+        }
+        for (const auto &k : links.v) {
+            if (k.end() > from && k.start < to) { return &k; }
+        }
+        return nullptr;
+    }
+
+    // What the link dialog shows for cell c: what its text links to already, or else the text
+    // itself, as a URL or as the text of the nearest cell with it. False without text.
+    bool ProposeLink(Cell *c, bool &internal, wxString &target) const {
+        auto from = 0;
+        auto to = 0;
+        auto *old = SelectedLink(c, from, to);
+        if (from >= to) { return false; }
+        target = old ? old->target : c->text.t.Mid(from, to - from);
+        internal = old ? old->internal
+                       : !Text::HasURLScheme(target) &&
+                             FormulaEvaluator::LinkTarget(c, target) != nullptr;
+        if (!old && !internal && !Text::HasURLScheme(target)) { target.Clear(); }
+        return true;
+    }
+
+    // Links that text to target, or unlinks it if that is empty.
+    wxString SetLink(bool internal, wxString target) {
+        auto *c = selected.GetCell();
+        if (c == nullptr) { return OneCell(); }
+        auto from = 0;
+        auto to = 0;
+        SelectedLink(c, from, to);
+        if (from >= to) { return _("No text in this cell."); }
+        target.Trim(true).Trim(false);
+        c->AddUndo(this);
+        c->text.links.Set(from, to, static_cast<int>(c->text.t.Len()), internal, target);
+        c->text.CheckRuns();
+        c->ResetLayout();
+        UpdateLayout();
+        Refresh();
+        return !internal || target.IsEmpty() || FormulaEvaluator::LinkTarget(c, target)
+                   ? wxString()
+                   : _("No matching cell found!");
+    }
+
+    // A thin selection gets its new cell only for a note that isn't empty.
+    wxString SetNote(const wxString &note) {
+        auto *c = selected.GetCell();
+        if (c == nullptr && !selected.Thin()) { return OneCell(); }
+        if (c ? c->note == note : note.IsEmpty()) { return wxEmptyString; }
+        if (c == nullptr) {
+            c = selected.ThinExpand(this);
+        } else {
+            c->AddUndo(this);
+        }
+        c->note = note;
+        UpdateLayout();
+        Refresh();
+        return wxEmptyString;
     }
 
     // Selects the first cell of the grid of cell, which gets one of columns x rows if it has none.
