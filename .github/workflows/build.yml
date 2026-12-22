@@ -36,7 +36,7 @@ jobs:
       env:
         PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
         APPSTORE: ${{ secrets.APPSTORE_KEY }}
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
         fetch-depth: 0
@@ -101,7 +101,7 @@ jobs:
           - arch: arm64
             os: ubuntu-22.04-arm
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
     - name: compiler version
@@ -110,7 +110,7 @@ jobs:
       # cached build out of date, which is never saved again, so every image gets its own cache.
       run: echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}-$(c++ -dumpfullversion 2>/dev/null || c++ -dumpversion)" >> "$GITHUB_OUTPUT"
     - name: cache build
-      uses: actions/cache@v6
+      uses: actions/cache@v6.1.0
       with:
         path: _build
         key: ${{ runner.os }}-${{ matrix.arch }}-${{ steps.compiler.outputs.id }}-cmake-04-build-${{ hashFiles('CMakeLists.txt', 'cmake/**') }}
@@ -166,7 +166,7 @@ jobs:
           --icon-file AppDir/usr/share/icons/hicolor/scalable/apps/com.strlen.TreeSheets.svg
         mv TreeSheets-*.AppImage TreeSheets-*.AppImage.zsync ../_build/
     - name: Upload artifacts
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: linux-builds-${{ matrix.arch }}
         path: |
@@ -191,7 +191,7 @@ jobs:
             os: windows-11-vs2026-arm
             extra_flags: "-A ARM64 -DENABLE_LOBSTER=OFF" # tinycc currently does not fully support Windows on ARM
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
     - name: compiler version
@@ -206,13 +206,13 @@ jobs:
         $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationVersion
         "id=$env:ImageOS-$env:ImageVersion-vs$vs-$($env:GITHUB_WORKSPACE[0])" >> $env:GITHUB_OUTPUT
     - name: cache build
-      uses: actions/cache@v6
+      uses: actions/cache@v6.1.0
       with:
         path: _build
         key: ${{ runner.os }}-${{ matrix.arch }}-${{ steps.compiler.outputs.id }}-cmake-04-build-${{ hashFiles('CMakeLists.txt', 'cmake/**') }}
         restore-keys: ${{ runner.os }}-${{ matrix.arch }}-${{ steps.compiler.outputs.id }}-cmake-04-build-
     - name: Add msbuild to PATH
-      uses: microsoft/setup-msbuild@v3
+      uses: microsoft/setup-msbuild@v3.0.0
     - name: cmake
       run: >
         cmake -S . -B _build
@@ -224,7 +224,7 @@ jobs:
     - name: build and package
       run: cmake --build _build --config Release --target package -j
     - name: Upload artifacts
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: windows-builds-${{ matrix.arch }}
         path: |
@@ -245,7 +245,7 @@ jobs:
     env:
       minmac: 10.15
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
     - name: compiler version
@@ -254,7 +254,7 @@ jobs:
       # anew, which rebuilds everything, so every image gets its own cache.
       run: echo "id=${ImageOS:-unknown}-${ImageVersion:-unknown}-$(c++ -dumpfullversion 2>/dev/null || c++ -dumpversion)" >> "$GITHUB_OUTPUT"
     - name: cache build
-      uses: actions/cache@v6
+      uses: actions/cache@v6.1.0
       with:
         path: _build
         key: ${{ runner.os }}-${{ steps.compiler.outputs.id }}-cmake-04-build-${{ hashFiles('CMakeLists.txt', 'cmake/**') }}
@@ -266,7 +266,7 @@ jobs:
     - name: Build and package TreeSheets
       run: cmake --build _build --target package -j4
     - name: Upload artifacts
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: macos-disk-image
         path: _build/TreeSheets-*.dmg
@@ -279,14 +279,14 @@ jobs:
     if: needs.version.outputs.build == 'true'
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
-    - uses: actions/setup-java@v5
+    - uses: actions/setup-java@v5.7.0
       with:
         distribution: temurin
         java-version: 21
-    - uses: subosito/flutter-action@v2
+    - uses: subosito/flutter-action@v2.24.0
       with:
         flutter-version: 3.50.3
         channel: stable
@@ -312,13 +312,13 @@ jobs:
             --build-number=${{ github.run_number }}
         fi
     - name: Upload artifacts
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: android-apk
         path: TreeSheets-*.apk
     - name: Upload the bundle for Google Play
       if: needs.version.outputs.play == 'true'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: android-bundle
         path: mobile/build/app/outputs/bundle/release/app-release.aab
@@ -330,10 +330,10 @@ jobs:
     if: needs.version.outputs.build == 'true'
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
-    - uses: subosito/flutter-action@v2
+    - uses: subosito/flutter-action@v2.24.0
       with:
         flutter-version: 3.50.3
         channel: stable
@@ -344,7 +344,7 @@ jobs:
         "--build-name=${{ needs.version.outputs.version }}"
         "--build-number=${{ github.run_number }}"
     - name: Upload artifacts
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: flutter-windows-x64
         path: mobile/build/windows/x64/runner/Release
@@ -366,10 +366,10 @@ jobs:
     if: needs.version.outputs.build == 'true'
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
-    - uses: subosito/flutter-action@v2
+    - uses: subosito/flutter-action@v2.24.0
       with:
         flutter-version: 3.50.3
         channel: stable
@@ -385,10 +385,10 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
-    - uses: subosito/flutter-action@v2
+    - uses: subosito/flutter-action@v2.24.0
       with:
         flutter-version: 3.50.3
         channel: stable
@@ -400,7 +400,7 @@ jobs:
         # Or else Xcode rebuilds everything, as restored files have other inodes.
         defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
     - name: cache build of the cells
-      uses: actions/cache@v6
+      uses: actions/cache@v6.1.0
       with:
         path: mobile/build/ios/core-iphonesimulator
         key: iOS-simulator-${{ steps.compiler.outputs.id }}-core-${{ hashFiles('CMakeLists.txt', 'cmake/**', 'mobile/ios/build_core.sh') }}
@@ -418,7 +418,7 @@ jobs:
           "--dart-define=TS_FILE=$GITHUB_WORKSPACE/TS/examples/tutorial.cts"
     - name: Upload screenshots
       if: always()
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: ios-simulator-screenshots
         path: mobile/build/screenshots
@@ -433,10 +433,10 @@ jobs:
     env:
       EMSDK_VERSION: 7.0.5
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
-    - uses: subosito/flutter-action@v2
+    - uses: subosito/flutter-action@v2.24.0
       with:
         flutter-version: 3.50.3
         channel: stable
@@ -447,7 +447,7 @@ jobs:
         "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
         echo "$RUNNER_TEMP/emsdk/upstream/emscripten" >> "$GITHUB_PATH"
     - name: cache build of the cells
-      uses: actions/cache@v6
+      uses: actions/cache@v6.1.0
       with:
         path: mobile/build/core-web
         key: web-emscripten-${{ env.EMSDK_VERSION }}-core-${{ hashFiles('CMakeLists.txt', 'cmake/**') }}
@@ -464,7 +464,7 @@ jobs:
           --browser-dimension=402x874@1 --debug
     - name: Upload screenshots
       if: always()
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: web-screenshots
         path: mobile/build/screenshots
@@ -475,7 +475,7 @@ jobs:
         "--build-number=${{ github.run_number }}"
         && ./package_web.sh "${{ needs.version.outputs.version }}"
     - name: Upload artifacts
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: web-app
         path: mobile/build/TreeSheets-*-web.zip
@@ -513,7 +513,7 @@ jobs:
       contents: write
     steps:
     - name: Download artifacts
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0.2
       with:
         path: dist
         pattern: "{linux-builds-*,windows-builds-*,macos-disk-image,android-apk,web-app}"
@@ -541,7 +541,7 @@ jobs:
     needs: [version, release]
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/download-artifact@v8
+    - uses: actions/download-artifact@v8.0.2
       with:
         name: android-bundle
     - uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
@@ -559,11 +559,11 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
         ref: ${{ github.sha }} # the release has deleted its marker tag
-    - uses: subosito/flutter-action@v2
+    - uses: subosito/flutter-action@v2.24.0
       with:
         flutter-version: 3.50.3
         channel: stable
