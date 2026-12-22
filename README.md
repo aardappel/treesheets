@@ -85,7 +85,8 @@ TreeSheets comes in two forms, built from the same cells:
 - **The desktop app** for Windows, macOS and Linux, made with [wxWidgets](https://www.wxwidgets.org). This is
   TreeSheets as you know it, with all its features.
 - **The Flutter app** in `mobile`, for phones and tablets with Android or iOS. It is new, and does less so far: it
-  opens, shows, edits and saves documents. It also runs on Linux, Windows and macOS, to try it out on a desktop.
+  opens, shows, edits and saves documents. It also runs on Linux, Windows and macOS, to try it out on a desktop, and in
+  the browser.
 
 ### The desktop app (wxWidgets)
 
@@ -158,7 +159,7 @@ cmake -S . -B _build -DFETCHCONTENT_FULLY_DISCONNECTED=OFF
 This persists in `_build/CMakeCache.txt`; you do not need to repeat it for each build. Use `ON` only
 when intentionally reusing already populated dependencies whose versions have not changed.
 
-### The Flutter app (Android, iOS, and the Linux, Windows and macOS desktop)
+### The Flutter app (Android, iOS, the Linux, Windows and macOS desktop, and the browser)
 
 You don't need to build the desktop app first: the build of the Flutter app also builds the cells, as a library
 (CMake with `-DTREESHEETS_CORE_ONLY=ON`, and the base library of wxWidgets, without its GUI, from source). This makes
@@ -175,6 +176,7 @@ the first build take a few minutes, on Android once for each processor type.
    | Linux | Linux | `clang`, `cmake`, `ninja`, `pkg-config` and the GTK 3 development files |
    | Windows | Windows | Visual Studio with the "Desktop development with C++" workload |
    | macOS | macOS | Xcode and CMake (`brew install cmake`) |
+   | The browser | Linux or macOS | CMake and Emscripten, see [below](#the-browser) |
 
 3. Change the working directory to the app
 
@@ -187,6 +189,7 @@ cd mobile
 ```sh
 flutter run                           # on the connected phone, or the emulator or simulator that runs
 flutter run -d linux                  # or on the desktop: linux, windows or macos
+./build_web.sh --core-only && flutter run -d chrome   # or in the browser
 ```
 
 5. Or build it for use
@@ -198,6 +201,7 @@ flutter run -d linux                  # or on the desktop: linux, windows or mac
    | Linux | `flutter build linux --release` | The folder `linux/x64/release/bundle` |
    | Windows | `flutter build windows --release` | The folder `windows/x64/runner/Release` |
    | macOS | `flutter build macos --release` | `macos/Build/Products/Release/treesheets.app` |
+   | The browser | `./build_web.sh` | The folder `web`, see [below](#the-browser) |
 
    On the desktop, the folder (or the `.app`) is the whole app. Its executable takes a `.cts` file to open, or else
    starts with a new document:
@@ -238,6 +242,44 @@ The app opens documents with the document picker of iOS, also from iCloud Drive 
 as it does with what other apps open in it. Save as chooses where a document goes, and the Files app shows the folder of
 the app under On My iPhone > TreeSheets.
 
+#### The browser
+
+The cells are built as WebAssembly, with [Emscripten](https://emscripten.org/docs/getting_started/downloads.html).
+Install it once, in a folder of your choice (CI uses this version):
+
+```sh
+git clone https://github.com/emscripten-core/emsdk
+cd emsdk
+./emsdk install 7.0.5
+./emsdk activate 7.0.5
+```
+
+Then, in each new terminal, put it into the `PATH`, and build the app in `mobile`:
+
+```sh
+. <path of emsdk>/emsdk_env.sh
+./build_web.sh
+```
+
+`build_web.sh` builds the cells and then runs `flutter build web`, which gets its arguments. With `--core-only`, it only
+builds the cells, for `flutter run`: do this again after changing the C++ code.
+
+The result in `build/web` is the whole app, but it needs a web server, also to try it out:
+
+```sh
+python3 -m http.server 8000 -d build/web     # then open http://localhost:8000
+```
+
+To publish it, copy the folder to any web server for static files. It has to use HTTPS, or else the browser gives no
+access to the clipboard and keeps no unsaved changes. If the app isn't at the root of the server, build it for its path,
+which begins and ends with a slash:
+
+```sh
+./build_web.sh --base-href=/treesheets/
+```
+
+Which browsers save files in place, and what is kept in them, is in [mobile/README.md](mobile/README.md#the-browser).
+
 #### Testing
 
 The test in `integration_test` opens a document and edits it, on any of the platforms (choose one with `-d`). On phones
@@ -246,6 +288,16 @@ and tablets, it also tries the gestures, and leaves a screenshot after each step
 ```sh
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart \
   --dart-define=TS_FILE=$PWD/../TS/examples/tutorial.cts
+```
+
+In the browser, it opens the tutorial from the menu, and needs Chrome and a
+[ChromeDriver](https://googlechromelabs.github.io/chrome-for-testing/) of the same version:
+
+```sh
+./build_web.sh --core-only
+chromedriver --port=4444 &
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d web-server \
+  --browser-name=chrome --headless --browser-dimension=402x874@1 --debug
 ```
 
 How to use the app, and how it gets into the app stores, is in `mobile/README.md`.

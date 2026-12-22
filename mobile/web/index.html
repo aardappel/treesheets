@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Set by the --base-href argument of flutter build. -->
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="description" content="A free-form data organizer: a hierarchical spreadsheet for notes, lists and plans">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TreeSheets">
+  <link rel="apple-touch-icon" href="icons/Icon-maskable-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>TreeSheets</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body { font-family: sans-serif; color: #444 }
+    #loading { position: fixed; inset: 0; display: grid; place-content: center }
+  </style>
+</head>
+<body>
+  <!-- What the app covers once it has loaded. -->
+  <div id="loading">Loading TreeSheets…</div>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

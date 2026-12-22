@@ -8,6 +8,7 @@ flutter run -d linux                      # try it out on Linux, optionally with
 flutter run -d windows                    # or on Windows, with Visual Studio
 flutter run -d macos                      # or on a Mac, with Xcode and CMake
 flutter run                               # or on an iPhone or its simulator, on a Mac with Xcode
+./build_web.sh --core-only && flutter run -d chrome   # or in the browser, with Emscripten
 flutter build apk                         # Android, with the NDK and the CMake of the Android SDK
 ```
 
@@ -50,6 +51,21 @@ camera, and Paste one from the clipboard. It shows at most 400 wide at first, wh
 pixels are made smaller on phones and tablets.
 
 The title (or ☰) lists the open documents, to switch between them, and opens the tutorial, in the language of the device.
+
+## The browser
+
+Documents stay on the device, they are not sent to the server:
+
+- Chrome and Edge open files and save them in place, after they asked for it once. The other browsers download a file each
+  time it is saved.
+- Unsaved changes are kept in the storage of the browser, a few seconds after they were made. If the tab was closed, the
+  app restores them when it is opened the next time. Those of a document with a password are encrypted there too.
+- The browser keeps some keys for itself, such as Ctrl+N and Ctrl+W.
+- For scripts that its own font doesn't have, such as Chinese or Arabic, and for emoji, the app loads fonts from Google
+  Fonts, which learns the scripts and the address of the device from that, but not the text.
+
+The cells are WebAssembly there (`TreeSheetsCore.wasm`), which `lib/web/ffi.dart` calls in place of `dart:ffi`.
+`lib/web/files.dart` has the files.
 
 ## Publishing
 

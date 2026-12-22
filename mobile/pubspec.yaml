@@ -42,6 +42,7 @@ dependencies:
   image_picker: ^1.2.4
   pasteboard: ^0.6.2
   image: ^4.13.1
+  web: ^1.1.1
 
 dev_dependencies:
   flutter_test:

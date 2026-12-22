@@ -44,5 +44,8 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# The cells as WebAssembly, see build_web.sh
+/web/TreeSheetsCore.*
+
 # Widget Preview related
 .widget_preview/

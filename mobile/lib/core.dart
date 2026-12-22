@@ -1,9 +1,10 @@
-// The cells of TreeSheets, in libTreeSheetsCore (see src/core.h and src/capi.h).
-import 'dart:ffi' hide Size;
-import 'dart:io';
+// The cells of TreeSheets, in libTreeSheetsCore (see src/core.h and src/capi.h), or in the browser as
+// WebAssembly.
+import 'dart:ffi' if (dart.library.js_interop) 'web/ffi.dart' hide Size;
+import 'dart:io' if (dart.library.js_interop) 'web/io.dart';
 import 'dart:typed_data';
 
-import 'package:ffi/ffi.dart';
+import 'package:ffi/ffi.dart' if (dart.library.js_interop) 'web/ffi.dart';
 import 'package:material_ui/material_ui.dart';
 
 const styleBold = 1, styleItalic = 2, styleFixed = 4, styleUnderline = 8, styleStrikethru = 16;
@@ -102,6 +103,14 @@ final _save = _lib
       Pointer<Utf8> Function(Pointer, Pointer<Utf8>),
       Pointer<Utf8> Function(Pointer, Pointer<Utf8>)
     >('ts_save');
+final _backup = _lib
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>),
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>)
+    >('ts_backup');
+final _fontschanged = _lib.lookupFunction<Void Function(Pointer), void Function(Pointer)>(
+  'ts_fontschanged',
+);
 final _close = _lib.lookupFunction<Void Function(Pointer), void Function(Pointer)>('ts_close');
 final _size = _lib
     .lookupFunction<
@@ -267,6 +276,9 @@ class Sheet {
   String filename;
   // What it is called when it has no file.
   final String untitled;
+  // Whether it has changes that are not in its file, although it was saved.
+  var unsaved = false;
+  var closed = false;
 
   Sheet._(this._doc, this.filename, [this.untitled = 'Untitled']);
 
@@ -307,10 +319,27 @@ class Sheet {
 
   String save([String? to]) {
     if (to != null) filename = to;
-    return _call((s) => _save(_doc, s), filename);
+    final status = _call((s) => _save(_doc, s), filename);
+    if (status.isEmpty) unsaved = false;
+    return status;
   }
 
-  void close() => _close(_doc);
+  // Writes a copy, which doesn't count as saved.
+  String backup(String to) => _call((s) => _backup(_doc, s), to);
+
+  void close() {
+    closed = true;
+    _close(_doc);
+  }
+
+  // Measures all text again, after fonts were loaded.
+  static void fontsChanged(Iterable<Sheet> sheets) {
+    _widths.clear();
+    for (final s in sheets) {
+      _fontschanged(s._doc);
+    }
+  }
+
   String action(String name) => _call((s) => _action(_doc, s), name);
   // The text to put into the clipboard, if an action copied anything.
   String? get copied => _text(_copied(_doc));
@@ -408,7 +437,7 @@ class Sheet {
   Rect? leave(int levels) => _rect((r) => _leave(_doc, levels, r));
   // The texts of the cells from the root (without it) to the one the view shows.
   List<String> get path => _path(_doc).toDartString().split('\n')..removeLast();
-  bool get modified => _modified(_doc) != 0;
+  bool get modified => unsaved || _modified(_doc) != 0;
   // Whether text is edited, rather than cells selected.
   bool get editing => _editing(_doc) != 0;
 

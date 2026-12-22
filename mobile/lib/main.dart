@@ -1,12 +1,11 @@
 // TreeSheets for phones and tablets: shows and edits a document of the cells of TreeSheets, which
 // lay it out and draw it (see core.dart).
-import 'dart:io';
-import 'dart:isolate';
+import 'dart:io' if (dart.library.js_interop) 'web/io.dart';
 import 'dart:math';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
@@ -17,8 +16,16 @@ import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'core.dart';
+import 'files.dart' if (dart.library.js_interop) 'web/files.dart';
 
-void main(List<String> args) => runApp(TreeSheetsApp(args.isEmpty ? null : args.first));
+Future<void> main(List<String> args) async {
+  try {
+    await loadCore();
+  } catch (e) {
+    return runApp(Center(child: Text('TreeSheets could not be loaded: $e', textDirection: .ltr)));
+  }
+  runApp(TreeSheetsApp(args.isEmpty ? null : args.first));
+}
 
 class TreeSheetsApp extends StatelessWidget {
   final String? filename;
@@ -74,7 +81,9 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     // Once the page is built, which the password dialog and the status need.
     final filename = widget.filename;
     if (filename != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openFile(filename));
-    if (Platform.isIOS) {
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+    if (kIsWeb) WidgetsBinding.instance.addPostFrameCallback((_) => _restore());
+    if (_ios) {
       _documents.setMethodCallHandler((_) => _takeOpened());
       _takeOpened();
     }
@@ -82,9 +91,33 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     _moving.dispose();
     _holding.dispose();
     super.dispose();
+  }
+
+  // The browser loads fonts for other scripts once a text needs them.
+  void _fontsChanged() {
+    Sheet.fontsChanged(sheets);
+    SheetPainter.fontsChanged();
+    setState(() => _draw());
+  }
+
+  // Opens the documents whose changes were not saved when their tab was closed.
+  Future<void> _restore() async {
+    final lost = await startFiles(
+      modified: () => sheets.any((s) => s.modified),
+      failed: () {
+        if (mounted) _redraw('This browser does not keep unsaved changes. Save them to a file.');
+      },
+    );
+    for (final l in lost) {
+      final restored = await _openFile(l.path);
+      if (restored == null) continue;
+      restoredFile(l, restored);
+      _redraw('Restored unsaved changes');
+    }
   }
 
   // Opens what other apps opened in this one on iOS, see AppDelegate.swift.
@@ -115,6 +148,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   }
 
   void _forget(Sheet s) {
+    if (kIsWeb) closedFile(s);
     views.remove(s);
     s.close();
     sheets.remove(s);
@@ -419,6 +453,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   void _redraw([String status = '']) {
     if (sheet.follow()) _follow();
     setState(() => _draw());
+    if (kIsWeb) changedFile(sheet);
     _settle();
     _fitted = null;
     final finding = searchfocus.hasFocus || replacefocus.hasFocus; // which keep the keyboard
@@ -435,14 +470,28 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   void _showKeyboard(bool show) {
     _keyboard = show;
     (show ? inputfocus : keyfocus).requestFocus();
-    if (show) SystemChannels.textInput.invokeMethod('TextInput.show');
+    // The browser shows it by itself.
+    if (show && !kIsWeb) SystemChannels.textInput.invokeMethod('TextInput.show');
   }
 
   void _action(String name) {
     _redraw(sheet.action(name));
     final copied = sheet.copied;
-    if (copied != null) Clipboard.setData(ClipboardData(text: copied));
+    if (copied != null) _copy(copied);
     _launch();
+  }
+
+  // What was copied last, to paste it if the browser doesn't allow to use its clipboard.
+  var _copied = '', _refused = false;
+  Future<void> _copy(String text) async {
+    _copied = text;
+    _refused = false;
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+    } on PlatformException catch (_) {
+      _refused = true;
+      if (mounted) _redraw('Copied within TreeSheets only');
+    }
   }
 
   // Opens the links that were followed, in the browser or the app for them.
@@ -518,7 +567,10 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   }
 
   Future<void> _paste(String name) async {
-    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+    var text = _copied;
+    try {
+      if (!_refused) text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+    } on PlatformException catch (_) {}
     if (text.isEmpty && name == 'wxID_PASTE') {
       Uint8List? image;
       try {
@@ -1033,6 +1085,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   // The key of the shortcuts.
   static final _apple = Platform.isMacOS || Platform.isIOS;
+  static final _ios = Platform.isIOS && !kIsWeb;
   static bool get _ctrl =>
       _apple ? HardwareKeyboard.instance.isMetaPressed : HardwareKeyboard.instance.isControlPressed;
 
@@ -1112,10 +1165,11 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   // its document picker gives, on Android, of the documents in the folder of the app, which can
   // save to them, unlike to what its file dialogs give.
   Future<String?> _fileToOpen() async {
+    if (kIsWeb) return pickFile();
     if (_desktop) {
       return (await openFile(acceptedTypeGroups: [_cts], initialDirectory: _directory()))?.path;
     }
-    if (Platform.isIOS) return _documents.invokeMethod<String>('open');
+    if (_ios) return _documents.invokeMethod<String>('open');
     final folder = await _folder();
     final files = Directory(folder).existsSync()
         ? Directory(folder).listSync().whereType<File>().where((f) => f.path.endsWith('.cts'))
@@ -1152,10 +1206,13 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     if (filename != null && filename.isNotEmpty) await _openFile(filename);
   }
 
-  // Shows the document of filename, opened unless it is already.
-  Future<void> _openFile(String filename) async {
+  // Shows the document of filename, opened unless it is already, and gives it if it could.
+  Future<Sheet?> _openFile(String filename) async {
     final open = sheets.where((s) => s.filename == filename).firstOrNull;
-    if (open != null) return _show(open);
+    if (open != null) {
+      _show(open);
+      return open;
+    }
     var (opened, status) = Sheet.open(filename);
     for (var again = false; opened == null && status.isEmpty && mounted; again = true) {
       final name = filename.split(Platform.pathSeparator).last;
@@ -1164,14 +1221,21 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
         'Password of $name',
         secret: true,
       );
-      if (password == null) return;
+      if (password == null) break;
       (opened, status) = Sheet.open(filename, password);
     }
+    if (kIsWeb) openedFile(filename, opened);
     opened != null ? _show(opened, status) : _redraw(status);
+    return opened;
   }
 
   Future<void> _save({bool saveas = false}) async {
-    if (Platform.isIOS && (sheet.filename.isEmpty || saveas)) return _exportIOS();
+    if (kIsWeb) {
+      final status = await saveFile(sheet, saveas, () => _ask('Save', 'Name of the document'));
+      if (mounted && status != null) _redraw(status);
+      return;
+    }
+    if (_ios && (sheet.filename.isEmpty || saveas)) return _exportIOS();
     if (sheet.filename.isEmpty || saveas) {
       String? filename;
       if (_desktop) {
@@ -1188,7 +1252,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       sheet.filename = filename.endsWith('.cts') ? filename : '$filename.cts';
     }
     var status = sheet.save();
-    if (Platform.isIOS && status.isEmpty) {
+    if (_ios && status.isEmpty) {
       status = await _documents.invokeMethod<String>('save', sheet.filename) ?? '';
     }
     _redraw(status.isEmpty ? 'Saved ${sheet.name}' : status);
@@ -1599,13 +1663,18 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 // higher than limit, as photos are.
 Future<Uint8List> embeddable(Uint8List data, int? limit) async {
   final buffer = await ui.ImmutableBuffer.fromUint8List(data);
-  final source = await ui.ImageDescriptor.encoded(buffer);
-  final longest = max(source.width, source.height);
-  final shrink = limit != null && longest > limit ? limit / longest : 1.0;
+  var longest = 0, shrink = 1.0;
+  final codec = await ui.instantiateImageCodecWithSize(
+    buffer,
+    getTargetSize: (width, height) {
+      longest = max(width, height);
+      if (limit != null && longest > limit) shrink = limit / longest;
+      return ui.TargetImageSize(width: (width * shrink).round());
+    },
+  );
   final png = data[0] == 0x89, jpeg = data[0] == 0xFF;
   final turned = jpeg && (img.decodeJpgExif(data)?.imageIfd.orientation ?? 1) != 1;
   if ((png || jpeg) && !turned && shrink == 1) return data;
-  final codec = await source.instantiateCodec(targetWidth: (source.width * shrink).round());
   final image = (await codec.getNextFrame()).image;
   final pixels = (await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba))!;
   final (width, height) = (image.width, image.height);
@@ -1616,11 +1685,12 @@ Future<Uint8List> embeddable(Uint8List data, int? limit) async {
   if (!opaque || !jpeg && longest <= 1000) {
     return (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
   }
-  return Isolate.run(
-    () => img.encodeJpg(
+  return compute(
+    (_) => img.encodeJpg(
       img.Image.fromBytes(width: width, height: height, bytes: pixels.buffer, numChannels: 4),
       quality: 90,
     ),
+    null,
   );
 }
 
@@ -1776,6 +1846,8 @@ class SheetPainter extends CustomPainter {
   static final _loaded = ValueNotifier(0); // counts the images decoded, to paint them
   static final _images = <int, ui.Image?>{};
   static final _texts = <(String, int, int, int), TextPainter>{};
+
+  static void fontsChanged() => _texts.clear();
 
   ui.Image? _image(int i) {
     if (_images.containsKey(i)) return _images[i];

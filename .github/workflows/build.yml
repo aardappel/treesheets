@@ -394,6 +394,60 @@ jobs:
         name: ios-simulator-screenshots
         path: mobile/build/screenshots
 
+  # The Flutter app for the browser, tested in Chrome as on a phone. Not published.
+  build-web:
+    name: Build and test web app
+    needs: version
+    if: needs.version.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EMSDK_VERSION: 7.0.5
+    steps:
+    - uses: actions/checkout@v7
+    - uses: subosito/flutter-action@v2
+      with:
+        flutter-version: 3.50.3
+        channel: stable
+    - name: Install Emscripten
+      run: |
+        git clone --depth 1 https://github.com/emscripten-core/emsdk "$RUNNER_TEMP/emsdk"
+        "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+        "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+        echo "$RUNNER_TEMP/emsdk/upstream/emscripten" >> "$GITHUB_PATH"
+    - name: cache build of the cells
+      uses: actions/cache@v6
+      with:
+        path: mobile/build/core-web
+        key: web-emscripten-${{ env.EMSDK_VERSION }}-core-${{ hashFiles('CMakeLists.txt', 'cmake/**') }}
+        restore-keys: web-emscripten-${{ env.EMSDK_VERSION }}-core-
+    - name: Test in Chrome
+      working-directory: mobile
+      run: |
+        ./build_web.sh --core-only
+        "$CHROMEWEBDRIVER/chromedriver" --port=4444 &
+        # In debug mode, without which text can't be entered. The test taps at places of this size of
+        # screen.
+        flutter drive --driver=test_driver/integration_test.dart \
+          --target=integration_test/app_test.dart -d web-server --browser-name=chrome --headless \
+          --browser-dimension=402x874@1 --debug
+    - name: Upload screenshots
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: web-screenshots
+        path: mobile/build/screenshots
+    - name: Build
+      working-directory: mobile
+      run: >
+        ./build_web.sh "--build-name=${{ needs.version.outputs.version }}"
+        "--build-number=${{ github.run_number }}"
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: flutter-web
+        path: mobile/build/web
+
   purge-caches:
     name: Purge old caches
     if: github.event_name == 'push'

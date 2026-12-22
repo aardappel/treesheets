@@ -1,21 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'dart:io';
+import 'dart:io' if (dart.library.js_interop) 'package:treesheets/web/io.dart';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
 import 'package:treesheets/core.dart';
+import 'package:treesheets/files.dart'
+    if (dart.library.js_interop) 'package:treesheets/web/files.dart';
 import 'package:treesheets/main.dart';
 
 // Opens the document that --dart-define=TS_FILE=<path> names (the tutorial), and edits it as a
-// user would, with a screenshot after each step on phones and tablets (the desktop has none).
+// user would, with a screenshot after each step on phones and tablets (the desktop has none). The
+// browser has no such file, and opens the tutorial from the menu.
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('edit the tutorial', (tester) async {
     const file = String.fromEnvironment('TS_FILE');
-    await tester.pumpWidget(TreeSheetsApp(file.isEmpty ? null : file));
+    await loadCore();
+    if (kIsWeb) tester.testTextInput.register(); // or else the browser takes back what is entered
+    // The browser has no status bar, for which the places tapped at below leave room.
+    const app = TreeSheetsApp(file == '' ? null : file);
+    await tester.pumpWidget(
+      kIsWeb ? const Padding(padding: EdgeInsets.only(top: 60), child: app) : app,
+    );
     await tester.pumpAndSettle();
+    Sheet sheet() => (tester.state(find.byType(SheetPage)) as dynamic).sheet as Sheet;
     var n = 0;
     Future<void> step(String name) async {
       await tester.pumpAndSettle(const Duration(milliseconds: 500));
@@ -25,12 +36,20 @@ void main() {
 
     // Scrolls to the button below the document, which has more than fit on a phone.
     Future<void> press(String tip) async {
+      while (find.byType(SnackBar).evaluate().isNotEmpty) {
+        await tester.pump(const Duration(milliseconds: 100)); // which covers the buttons
+      }
       await tester.ensureVisible(find.byTooltip(tip));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip(tip));
       await tester.pumpAndSettle();
     }
 
+    if (kIsWeb) {
+      await tester.tap(find.byTooltip('Open navigation menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tutorial'));
+    }
     await step('open');
     if (file.isNotEmpty) expect(find.text(file.split('/').last), findsOneWidget);
     const cell = Offset(220, 420); // the cell of step (2) of the tutorial
@@ -45,7 +64,6 @@ void main() {
     await step('undo');
     // Copies a cell into a new row below it, changes that, and searches for a text and replaces it.
     Future<void> copyAndSearch() async {
-      Sheet sheet() => (tester.state(find.byType(SheetPage)) as dynamic).sheet as Sheet;
       if (sheet().editing) await press('Stop editing (Escape)');
       await tester.pumpAndSettle();
       final before = sheet().size;
@@ -137,34 +155,47 @@ void main() {
     if (!Platform.isAndroid && !Platform.isIOS) return copyAndSearch(); // the rest is for touch
     // The keyboard shows only while editing: not after a tap on another cell, and again after a
     // second tap in that, wherever: also near its border, and on the knob at its bottom right.
-    bool keyboard() => tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus;
-    expect(keyboard(), true);
+    // In the browser, the field takes the focus back after a simulated tap, unlike after a real one,
+    // so this isn't checked there.
+    void keyboard(bool shows, [String? reason]) {
+      final focus = tester.widget<TextField>(find.byType(TextField)).focusNode!;
+      if (!kIsWeb) expect(focus.hasFocus, shows, reason: reason);
+    }
+
+    keyboard(true);
     const other = Offset(220, 510); // the cell of step (3)
-    const edges = Rect.fromLTRB(56, 398, 382, 451); // of the cell of step (2)
+    // Of the cell of step (2), which is selected.
+    final edges = MatrixUtils.transformRect(
+      tester
+          .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+          .transformationController!
+          .value,
+      sheet().selection!,
+    ).shift(tester.getTopLeft(find.byType(InteractiveViewer)));
     for (final p in [cell, edges.topLeft, edges.bottomRight, edges.bottomLeft]) {
       await tester.tapAt(other);
       await tester.pump(const Duration(milliseconds: 500));
-      expect(keyboard(), false, reason: 'other cell, before $p');
+      keyboard(false, 'other cell, before $p');
       await tester.tapAt(cell);
       await tester.pump();
-      expect(keyboard(), false, reason: 'selected, before $p');
+      keyboard(false, 'selected, before $p');
       await tester.tapAt(p);
       await tester.pump();
-      expect(keyboard(), true, reason: 'tapped again at $p');
+      keyboard(true, 'tapped again at $p');
     }
     await step('again');
     await press('Stop editing (Escape)'); // stops editing, the cell stays selected
     // Drags the knob of the selection down onto the cell of step (3), which selects both.
-    final knob = await tester.startGesture(const Offset(385, 454));
+    final knob = await tester.startGesture(edges.bottomRight + const Offset(3, 3));
     for (var y = 460.0; y <= 520; y += 10) {
-      await knob.moveTo(Offset(385, y));
+      await knob.moveTo(Offset(edges.right + 3, y));
       await tester.pump();
     }
     await knob.up();
     await step('knob');
     await tester.tap(find.byTooltip('Open navigation menu'));
     await step('drawer');
-    await tester.tap(find.text('Tutorial'));
+    await tester.tap(find.text('Tutorial').last);
     await step('tutorial');
     await tester.tap(find.byTooltip('Open navigation menu'));
     await step('documents');
