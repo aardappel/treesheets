@@ -12,6 +12,10 @@ on:
     branches:
       - master
 
+# The builds only read the repository. The jobs that write (the release, the cache purge) say so.
+permissions:
+  contents: read
+
 jobs:
   version:
     name: Determine version
