@@ -23,7 +23,7 @@ edits them like this:
 | Select a word | Double tap while editing | Double click |
 | Extend the selection | Drag its knob | Drag |
 | Fold or unfold a grid | Hold a cell that has it, or that is in it | Fold in the menu |
-| Scroll | Drag | Mouse wheel (sideways with Shift), or two fingers on the trackpad |
+| Scroll | Drag | Mouse wheel (sideways with Shift), drag with the middle mouse button, or two fingers on the trackpad |
 | Zoom | Pinch | Ctrl (Cmd on macOS) and the mouse wheel, or pinch on the trackpad |
 
 Spreading two fingers until a grid outgrows the screen zooms into it, as Zoom In does in the wx app, and pinching until

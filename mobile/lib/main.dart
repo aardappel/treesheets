@@ -1195,8 +1195,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       if (_ctrl) {
         (_desktop ? _wheelPinch : _zoom)(event.localPosition, exp(-d.dy / 300));
       } else {
-        if (_desktop) _pinchEnd();
-        _stop();
+        _halt();
         _scroll(HardwareKeyboard.instance.isShiftPressed && d.dx == 0 ? Offset(d.dy, 0) : d);
       }
     });
@@ -1235,6 +1234,19 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   }
 
   // The listener of the view keeps the document in it.
+  // On the desktop, dragging with the middle mouse button scrolls.
+  void _pan(PointerMoveEvent event) {
+    if (event.buttons != kMiddleMouseButton) return;
+    _halt();
+    _scroll(-event.delta);
+  }
+
+  // Ends what still zooms or moves the view.
+  void _halt() {
+    if (_desktop) _pinchEnd();
+    _stop();
+  }
+
   void _scroll(Offset d) {
     view.value = Matrix4.translationValues(-d.dx, -d.dy, 0) * view.value;
   }
@@ -1718,6 +1730,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                         onPointerPanZoomEnd: _desktop ? (_) => _pinchEnd() : null,
                         child: viewer,
                       ),
+                        onPointerMove: _desktop ? _pan : null,
                     ),
                     Positioned.fill(
                       child: IgnorePointer(child: CustomPaint(painter: _AimPainter(_aim, view))),

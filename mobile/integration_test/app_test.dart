@@ -172,6 +172,21 @@ void main() {
         await tester.pump();
       }
 
+      // Dragging with the middle button scrolls, and doesn't select.
+      final selection = sheet().selection, y = view().value.getTranslation().y;
+      final drag = await tester.startGesture(
+        cell,
+        kind: PointerDeviceKind.mouse,
+        buttons: kMiddleMouseButton,
+      );
+      for (final d in [-60.0, 60.0]) {
+        await drag.moveBy(Offset(0, d));
+        await tester.pumpAndSettle();
+        expect(view().value.getTranslation().y, moreOrLessEquals(d < 0 ? y - 60 : y));
+      }
+      await drag.up();
+      expect(sheet().selection, selection);
+
       // Ctrl and the wheel zoom through the levels, in and out.
       final before = view().value.clone();
       await tester.sendKeyDownEvent(ctrl);
