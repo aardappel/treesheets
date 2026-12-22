@@ -22,6 +22,10 @@ struct TSCanvas : public wxScrolledCanvas {
         // Without this, canvas does its own scrolling upon mousewheel events, which
         // interferes with our own.
         EnableScrolling(false, false);
+        #if defined(__WXGTK3__) && defined(TREESHEETS_USE_PANGO)
+            // Overlay scrollbars fade in and out as the mouse moves, repainting for each frame.
+            gtk_scrolled_window_set_overlay_scrolling(GTK_SCROLLED_WINDOW(m_widget), FALSE);
+        #endif
         // Enable pinch-to-zoom (magnify) gestures where the platform supports them
         // (macOS trackpads, touch screens). A harmless no-op elsewhere.
         EnableTouchEvents(wxTOUCH_ZOOM_GESTURE);
