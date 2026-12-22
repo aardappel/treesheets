@@ -38,6 +38,7 @@ jobs:
         APPSTORE: ${{ secrets.APPSTORE_KEY }}
     - uses: actions/checkout@v7
       with:
+        persist-credentials: false
         fetch-depth: 0
     - name: Determine version and release notes
       id: version
@@ -101,6 +102,8 @@ jobs:
             os: ubuntu-22.04-arm
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - name: compiler version
       id: compiler
       # Like on Windows, a new runner image can keep the compiler version but make part of the
@@ -189,6 +192,8 @@ jobs:
             extra_flags: "-A ARM64 -DENABLE_LOBSTER=OFF" # tinycc currently does not fully support Windows on ARM
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - name: compiler version
       id: compiler
       shell: pwsh
@@ -241,6 +246,8 @@ jobs:
       minmac: 10.15
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - name: compiler version
       id: compiler
       # Like on Windows, a new runner image can keep the compiler version but install the SDK
@@ -273,6 +280,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - uses: actions/setup-java@v5
       with:
         distribution: temurin
@@ -322,6 +331,8 @@ jobs:
     runs-on: windows-latest
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - uses: subosito/flutter-action@v2
       with:
         flutter-version: 3.50.3
@@ -364,6 +375,8 @@ jobs:
     runs-on: macos-latest
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - uses: subosito/flutter-action@v2
       with:
         flutter-version: 3.50.3
@@ -381,6 +394,8 @@ jobs:
     timeout-minutes: 30
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - uses: subosito/flutter-action@v2
       with:
         flutter-version: 3.50.3
@@ -427,6 +442,8 @@ jobs:
       EMSDK_VERSION: 7.0.5
     steps:
     - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
     - uses: subosito/flutter-action@v2
       with:
         flutter-version: 3.50.3
@@ -552,6 +569,7 @@ jobs:
     steps:
     - uses: actions/checkout@v7
       with:
+        persist-credentials: false
         ref: ${{ github.sha }} # the release has deleted its marker tag
     - uses: subosito/flutter-action@v2
       with:
