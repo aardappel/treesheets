@@ -2,8 +2,8 @@ Welcome to the TreeSheets productivity tool!
 ============================================
 
 <p align="center">
- <img width="72%" alt="TreeSheets on macOS showing a calendar, todo list, projects and research notes as nested grids" src=".github/screenshot-macos.png" />
- <img width="26%" alt="The TreeSheets app on a phone showing the calendar and projects of the same document" src=".github/screenshot-phone.png" />
+ <img width="72%" align="middle" alt="TreeSheets on macOS showing a calendar, todo list, projects and research notes as nested grids" src=".github/screenshot-macos.png" />
+ <img width="26%" align="middle" alt="The TreeSheets app on a phone showing the calendar and projects of the same document" src=".github/screenshot-phone.png" />
 </p>
 
 
