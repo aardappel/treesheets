@@ -419,7 +419,9 @@ struct Grid {
                     hit.foldicon = r;
                 }
                 if (c->HasText()) {
-                    c->text.FindCursor(doc, bx, by - c->ycenteroff, dc, hit.sel, colwidths[x]);
+                    if (hit.cursor || !c->text.links.empty()) {
+                        c->text.FindCursor(doc, bx, by - c->ycenteroff, dc, hit.sel, colwidths[x]);
+                    }
                     if (auto *k = c->text.LinkAt(doc, dc, bx + c->GetX(doc), by + c->GetY(doc),
                                                  hit.sel.cursor, colwidths[x], hit.link)) {
                         hit.linkstart = k->start;

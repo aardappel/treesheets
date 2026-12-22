@@ -86,7 +86,9 @@ struct TSCanvas : public wxScrolledCanvas {
     void OnMotion(wxMouseEvent &me) {
         auto beyondedge = DragsBeyondEdge(me);
         wxInfoDC dc(this);
-        if (!beyondedge) { doc->UpdateHover(dc, me.GetX(), me.GetY()); }
+        if (!beyondedge) {
+            doc->UpdateHover(dc, me.GetX(), me.GetY(), true, me.LeftIsDown() || me.RightIsDown());
+        }
         if (me.LeftIsDown() || me.RightIsDown()) {
             AltWithMouse(me);
             if (me.AltDown() && me.ShiftDown()) {

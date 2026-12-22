@@ -265,13 +265,15 @@ struct Document : Sheet {
     }
 
     // Without highlight, only the pointer changes, for what a modifier key means over the cell.
-    template<typename DC> void UpdateHover(DC &dc, int mx, int my, bool highlight = true) {
+    // Without cursor, hover has no position in the text, which only clicks and drags need.
+    template<typename DC>
+    void UpdateHover(DC &dc, int mx, int my, bool highlight = true, bool cursor = true) {
         ResetFont(dc);
         int x = 0;
         int y = 0;
         canvas->CalcUnscrolledPosition(mx, my, &x, &y);
         prev = hover;
-        Hit hit;
+        Hit hit {cursor};
         auto px = x / currentviewscale - centerx / currentviewscale;
         auto py = y / currentviewscale - centery / currentviewscale;
         auto *drawroot = WalkPath(drawpath);

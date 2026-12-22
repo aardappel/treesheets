@@ -408,6 +408,8 @@ struct Selection {
 // the note triangle, fold icon, todo checkbox and part of a link, in document coordinates, or
 // empty, and where that link starts in its text.
 struct Hit {
+    // Whether sel needs the cursor in the text at the point, for which the text is measured.
+    bool cursor {true};
     Selection sel;
     Rect note;
     Rect foldicon;
