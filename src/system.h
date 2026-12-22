@@ -40,10 +40,6 @@ struct System : Shared {
             sys->cfg->Flush();
         }
     } every_second_timer;
-    int lastcellcolor {0xFFFFFF};
-    int lasttextcolor {0};
-    int lastbordcolor {0xA0A0A0};
-    Image *lastimage {nullptr};
     int customcolor {0};
     int hovershadowcolor {0};
 

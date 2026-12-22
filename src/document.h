@@ -2777,62 +2777,8 @@ struct Document : Sheet {
             case A_RESETSTYLE:
             case A_RESETCOLOR:
             case A_LASTIMAGE:
-                selected.grid->cell->AddUndo(this, selected, true);
-                loopallcellssel(c, true) switch (action) {
-                    case A_RESETSIZE: c->text.relsize = 0; break;
-                    case A_RESETWIDTH:
-                        for (int x = selected.x; x < selected.x + selected.xs; x++) {
-                            selected.grid->colwidths[x] = sys->defaultmaxcolwidth;
-                        }
-                        selected.grid->cell->ResetLayout();
-                        break;
-                    case A_RESETSTYLE:
-                        c->text.ResetStyle();
-                        c->textalign = TEXTALIGN_AUTO;
-                        c->vertalign = VERTALIGN_AUTO;
-                        break;
-                    case A_RESETCOLOR:
-                        if (c->IsTag(this)) {
-                            tags[c->text.t] = {g_cellcolor_default, g_tagtextcolor_default};
-                        } else {
-                            c->textcolor = g_textcolor_default;
-                            c->text.ClearRunColors();
-                        }
-                        c->cellcolor = g_cellcolor_default;
-                        if (c->grid) { c->grid->bordercolor = g_bordercolor_default; }
-                        break;
-                    case A_LASTIMAGE:
-                        if (sys->lastimage != nullptr) { c->text.image = sys->lastimage; }
-                        break;
-                }
-                // A width applies to all cells of the column.
-                if (action == A_RESETWIDTH) {
-                    selected.grid->ResetResized(
-                        Selection(selected.grid, selected.x, 0, selected.xs, selected.grid->ys),
-                        false);
-                } else {
-                    loopallcellssel(c, false) c->ResetChildren();
-                }
-                UpdateLayout();
-                canvas->Refresh();
+                Sheet::Action(action, recursive);
                 sys->frame->UpdateStatus(selected, false);
-                return wxEmptyString;
-
-            // Like picking the color from the dropdown: the selected cells, not the ones inside.
-            case A_LASTCELLCOLOR:
-                selected.grid->ColorChange(this, A_CELLCOLOR, sys->lastcellcolor, selected, false);
-                UpdateLayout();
-                canvas->Refresh();
-                return wxEmptyString;
-            case A_LASTTEXTCOLOR:
-                selected.grid->ColorChange(this, A_TEXTCOLOR, sys->lasttextcolor, selected, false);
-                UpdateLayout();
-                canvas->Refresh();
-                return wxEmptyString;
-            case A_LASTBORDCOLOR:
-                selected.grid->ColorChange(this, A_BORDCOLOR, sys->lastbordcolor, selected, false);
-                UpdateLayout();
-                canvas->Refresh();
                 return wxEmptyString;
 
             case A_IMAGESCP:
@@ -3216,17 +3162,9 @@ struct Document : Sheet {
         if (selected.grid == nullptr) { return; }
         if (idx < 0 || idx >= static_cast<int>(celltextcolors.size())) { return; }
         auto col = idx == CUSTOMCOLORIDX ? sys->customcolor : celltextcolors[idx];
-        switch (which) {
-            case A_CELLCOLOR: sys->lastcellcolor = col; break;
-            case A_TEXTCOLOR: sys->lasttextcolor = col; break;
-            case A_BORDCOLOR: sys->lastbordcolor = col; break;
-        }
         // With Shift held, also color everything inside the selected cells.
         auto recursive = wxGetKeyState(WXK_SHIFT);
-        ForEachSelection(
-            [&] { selected.grid->ColorChange(this, which, col, selected, recursive); });
-        UpdateLayout();
-        canvas->Refresh();
+        ForEachSelection([&] { SetColor(which, col, recursive); });
     }
 
     static Image *NewImage(double scale, vector<uint8_t> &&data, char type) {

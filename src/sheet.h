@@ -33,6 +33,10 @@ struct Shared {
     bool shrinktext {true};
     bool innerbordercolor {false};
     uint colormask {0};
+    int lastcellcolor {0xFFFFFF};
+    int lasttextcolor {0};
+    int lastbordcolor {0xA0A0A0};
+    Image *lastimage {nullptr};
     int cursorcolor {0};
     int linkcolor {0};
     // The defaults of System::ColorSettings().
@@ -1010,6 +1014,56 @@ struct Sheet {
                 Refresh();
                 return wxEmptyString;
 
+            case A_RESETSIZE:
+            case A_RESETWIDTH:
+            case A_RESETSTYLE:
+            case A_RESETCOLOR:
+            case A_LASTIMAGE:
+                selected.grid->cell->AddUndo(this, selected, true);
+                loopallcellssel(c, true) switch (action) {
+                    case A_RESETSIZE: c->text.relsize = 0; break;
+                    case A_RESETWIDTH:
+                        for (int x = selected.x; x < selected.x + selected.xs; x++) {
+                            selected.grid->colwidths[x] = sys->defaultmaxcolwidth;
+                        }
+                        selected.grid->cell->ResetLayout();
+                        break;
+                    case A_RESETSTYLE:
+                        c->text.ResetStyle();
+                        c->textalign = TEXTALIGN_AUTO;
+                        c->vertalign = VERTALIGN_AUTO;
+                        break;
+                    case A_RESETCOLOR:
+                        if (c->IsTag(this)) {
+                            tags[c->text.t] = {g_cellcolor_default, g_tagtextcolor_default};
+                        } else {
+                            c->textcolor = g_textcolor_default;
+                            c->text.ClearRunColors();
+                        }
+                        c->cellcolor = g_cellcolor_default;
+                        if (c->grid) { c->grid->bordercolor = g_bordercolor_default; }
+                        break;
+                    case A_LASTIMAGE:
+                        if (sys->lastimage != nullptr) { c->text.image = sys->lastimage; }
+                        break;
+                }
+                // A width applies to all cells of the column.
+                if (action == A_RESETWIDTH) {
+                    selected.grid->ResetResized(
+                        Selection(selected.grid, selected.x, 0, selected.xs, selected.grid->ys),
+                        false);
+                } else {
+                    loopallcellssel(c, false) c->ResetChildren();
+                }
+                UpdateLayout();
+                Refresh();
+                return wxEmptyString;
+
+            // Like picking the color from the dropdown: the selected cells, not the ones inside.
+            case A_LASTCELLCOLOR: return SetColor(A_CELLCOLOR, sys->lastcellcolor);
+            case A_LASTTEXTCOLOR: return SetColor(A_TEXTCOLOR, sys->lasttextcolor);
+            case A_LASTBORDCOLOR: return SetColor(A_BORDCOLOR, sys->lastbordcolor);
+
             case A_TOGGLECHECK: return ToggleCheck(false);
 
             case A_ALIGNAUTO:
@@ -1587,6 +1641,22 @@ struct Sheet {
             if (action == A_REPLACEONCEJ) { return SearchNext(true, false); }
         }
         return _("Text has been replaced.");
+    }
+
+    // Colors the selected cells, or text, or the border of their grid: A_CELLCOLOR, A_TEXTCOLOR or
+    // A_BORDCOLOR.
+    wxString SetColor(int which, uint color, bool recursive = false) {
+        switch (which) {
+            case A_CELLCOLOR: sys->lastcellcolor = color; break;
+            case A_TEXTCOLOR: sys->lasttextcolor = color; break;
+            case A_BORDCOLOR: sys->lastbordcolor = color; break;
+        }
+        if (selected.grid == nullptr) { return NoSel(); }
+        if (selected.Thin()) { return NoThin(); }
+        selected.grid->ColorChange(this, which, color, selected, recursive);
+        UpdateLayout();
+        Refresh();
+        return wxEmptyString;
     }
 
     // Selects the first cell of the grid of cell, which gets one of columns x rows if it has none.
