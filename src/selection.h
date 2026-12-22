@@ -382,14 +382,13 @@ struct Selection {
             if (xs != 0) {
                 grid->cell->AddUndo(doc, Selection(), false);
                 grid->InsertCells(-1, y, 0, 1);
-                ys = 1;
                 if (jumptofirst) { x = 0; }
             } else {
                 grid->cell->AddUndo(doc, Selection(), false);
                 grid->InsertCells(x, -1, 1, 0);
-                xs = 1;
                 if (jumptofirst) { y = 0; }
             }
+            xs = ys = 1;  // the first of the new cells
         }
         return GetCell();
     }

@@ -754,8 +754,17 @@ struct Sheet {
 
             case A_CLRVIEW: {
                 root->AddUndo(this);
-                loopallcells(c) {
-                    if (c->celltype == CT_VIEWH || c->celltype == CT_VIEWV) { c->Clear(); }
+                CollectCells(root.get());
+                // Views in views first, as clearing the outer ones deletes them.
+                loopvrev(i, itercells) {
+                    auto *c = itercells[i];
+                    if (c->celltype != CT_VIEWH && c->celltype != CT_VIEWV) { continue; }
+                    if (selected.grid && c->parent != nullptr &&
+                        (selected.GetCell() == c || selected.grid->cell == c ||
+                         c->IsParentOf(selected.grid->cell))) {
+                        SetSelect(c->parent->grid->FindCell(c));
+                    }
+                    c->Clear();
                 }
                 root->ResetChildren();
                 UpdateLayout();
@@ -1194,12 +1203,14 @@ struct Sheet {
 
             case A_SCOLS:
                 selected.y = 0;
+                selected.ExitEdit();
                 selected.ys = selected.grid->ys;
                 Refresh();
                 return wxEmptyString;
 
             case A_SROWS:
                 selected.x = 0;
+                selected.ExitEdit();
                 selected.xs = selected.grid->xs;
                 Refresh();
                 return wxEmptyString;

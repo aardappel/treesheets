@@ -282,18 +282,10 @@ struct Text {
                       g_deftextsize - g_maxtextsize() - zoomdepth);
     }
 
-    static auto IsWord(wxChar c) {
-        return wxIsalnum(c) || wxStrchr(L"_\"\'()", c) != nullptr || wxIspunct(c);
-    }
-
     auto GetLinePart(int &currentpos, int breakpos, int limitpos) const {
         auto startpos = currentpos;
         currentpos = breakpos;
 
-        for (auto j = t.begin() + startpos; (j != t.end()) && !wxIsspace(*j) && !IsWord(*j); j++) {
-            currentpos++;
-            breakpos++;
-        }
         // gobble up any trailing punctuation
         if (currentpos != startpos && currentpos < limitpos &&
             (t[currentpos] == '\"' || t[currentpos] == '\'')) {
