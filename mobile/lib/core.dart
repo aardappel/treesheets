@@ -146,6 +146,22 @@ final _action = _lib
       Pointer<Utf8> Function(Pointer, Pointer<Utf8>),
       Pointer<Utf8> Function(Pointer, Pointer<Utf8>)
     >('ts_action');
+final _copied = _lib
+    .lookupFunction<Pointer<Utf8> Function(Pointer), Pointer<Utf8> Function(Pointer)>('ts_copied');
+final _paste = _lib
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>, Pointer<Utf8>),
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>, Pointer<Utf8>)
+    >('ts_paste');
+final _search = _lib
+    .lookupFunction<Void Function(Pointer<Utf8>, Int32), void Function(Pointer<Utf8>, int)>(
+      'ts_search',
+    );
+final _replace = _lib
+    .lookupFunction<
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>, Pointer<Utf8>),
+      Pointer<Utf8> Function(Pointer, Pointer<Utf8>, Pointer<Utf8>)
+    >('ts_replace');
 final _gridat = _lib
     .lookupFunction<
       Int32 Function(Pointer, Int32, Int32, Int32, Pointer<Int32>),
@@ -237,6 +253,33 @@ class Sheet {
 
   void close() => _close(_doc);
   String action(String name) => _call((s) => _action(_doc, s), name);
+  // The text to put into the clipboard, if an action copied anything.
+  String? get copied {
+    final s = _copied(_doc);
+    return s == nullptr ? null : s.toDartString();
+  }
+
+  // Pastes the text of the clipboard, or the cells if these were copied last, as the action name.
+  String paste(String name, String text) => using(
+    (arena) => _paste(
+      _doc,
+      name.toNativeUtf8(allocator: arena),
+      text.toNativeUtf8(allocator: arena),
+    ).toDartString(),
+  );
+  // Highlights the cells with text in all documents, until this is called without text.
+  static void search(String text, bool casesensitive) => using((arena) {
+    _start();
+    _search(text.toNativeUtf8(allocator: arena), casesensitive ? 1 : 0);
+  });
+  // Replaces that text, as the action name.
+  String replace(String name, String text) => using(
+    (arena) => _replace(
+      _doc,
+      name.toNativeUtf8(allocator: arena),
+      text.toNativeUtf8(allocator: arena),
+    ).toDartString(),
+  );
   String type(String text) => _call((s) => _type(_doc, s), text);
   String tap(Offset p, {bool twice = false}) =>
       _tap(_doc, p.dx.round(), p.dy.round(), twice ? 1 : 0).toDartString();

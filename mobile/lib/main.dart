@@ -49,6 +49,10 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   var drawn = Rect.zero, drawnscale = 1.0;
   final input = TextEditingController(text: _sentinel);
   final inputfocus = FocusNode(), keyfocus = FocusNode();
+  // The search, whose bar shows above the document, and what to replace it with.
+  final search = TextEditingController(), replacement = TextEditingController();
+  final searchfocus = FocusNode(), replacefocus = FocusNode();
+  var _searching = false, _replacing = false, _matchcase = false;
   var _keyboard = false;
   final view = TransformationController();
   var viewport = Size.zero;
@@ -412,7 +416,8 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     setState(() => _draw());
     _settle();
     _fitted = null;
-    if (!_desktop && sheet.editing != _keyboard) _showKeyboard(sheet.editing);
+    final finding = searchfocus.hasFocus || replacefocus.hasFocus; // which keep the keyboard
+    if (!_desktop && !finding && sheet.editing != _keyboard) _showKeyboard(sheet.editing);
     if (status.isNotEmpty) {
       ScaffoldMessenger.maybeOf(context)
         ?..hideCurrentSnackBar()
@@ -428,7 +433,129 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     if (show) SystemChannels.textInput.invokeMethod('TextInput.show');
   }
 
-  void _action(String name) => _redraw(sheet.action(name));
+  void _action(String name) {
+    _redraw(sheet.action(name));
+    final copied = sheet.copied;
+    if (copied != null) Clipboard.setData(ClipboardData(text: copied));
+  }
+
+  Future<void> _paste(String name) async {
+    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+    if (mounted) _redraw(text.isEmpty ? 'No text to paste' : sheet.paste(name, text));
+  }
+
+  // Highlights what is searched for, which A_SEARCHNEXT and A_SEARCHPREV then select.
+  void _search() {
+    Sheet.search(_searching ? search.text : '', _matchcase);
+    setState(() => _draw());
+  }
+
+  void _openSearch({bool replace = false}) {
+    _searching = true;
+    _replacing |= replace;
+    _search();
+    search.selection = TextSelection(baseOffset: 0, extentOffset: search.text.length);
+    searchfocus.requestFocus();
+  }
+
+  void _closeSearch() {
+    _searching = _replacing = false;
+    _search();
+    _desktop ? inputfocus.requestFocus() : _showKeyboard(sheet.editing);
+  }
+
+  void _replace(String name) => _redraw(sheet.replace(name, replacement.text));
+
+  Widget _searchBar() {
+    // Enter searches or replaces, and stays in the field to go on.
+    Widget field(
+      TextEditingController text,
+      FocusNode focus,
+      String hint,
+      VoidCallback onEnter,
+    ) => Expanded(
+      child: TextField(
+        controller: text,
+        focusNode: focus,
+        autocorrect: false,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(hintText: hint, border: InputBorder.none),
+        onChanged: focus == searchfocus ? (_) => _search() : null,
+        // A click elsewhere takes the focus on the desktop, where typing goes to the cells then.
+        onTapOutside: (_) {
+          if (_desktop) inputfocus.requestFocus();
+        },
+        onSubmitted: (_) {
+          onEnter();
+          focus.requestFocus();
+        },
+      ),
+    );
+    void next() => _action('A_SEARCHNEXT');
+    void previous() => _action('A_SEARCHPREV');
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): _closeSearch,
+        SingleActivator(LogicalKeyboardKey.keyH, control: !_apple, meta: _apple): () =>
+            _openSearch(replace: true),
+        const SingleActivator(LogicalKeyboardKey.f3): next,
+        const SingleActivator(LogicalKeyboardKey.f3, shift: true): previous,
+      },
+      child: TextFieldTapRegion(
+        child: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  field(
+                    search,
+                    searchfocus,
+                    'Search',
+                    () => HardwareKeyboard.instance.isShiftPressed ? previous() : next(),
+                  ),
+                  _button(Icons.keyboard_arrow_up, 'Previous match', previous),
+                  _button(Icons.keyboard_arrow_down, 'Next match', next),
+                  IconButton(
+                    icon: const Text('Aa'),
+                    tooltip: 'Match case',
+                    isSelected: _matchcase,
+                    onPressed: () {
+                      _matchcase = !_matchcase;
+                      _search();
+                    },
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.find_replace),
+                    tooltip: 'Replace',
+                    isSelected: _replacing,
+                    onPressed: () => setState(() => _replacing = !_replacing),
+                  ),
+                  _button(Icons.close, 'Close search', _closeSearch),
+                ],
+              ),
+              if (_replacing)
+                Row(
+                  children: [
+                    field(
+                      replacement,
+                      replacefocus,
+                      'Replace with',
+                      () => _replace('A_REPLACEONCEJ'),
+                    ),
+                    TextButton(
+                      onPressed: () => _replace('A_REPLACEONCEJ'),
+                      child: const Text('Replace'),
+                    ),
+                    TextButton(onPressed: () => _replace('A_REPLACEALL'), child: const Text('All')),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   void _typed(String text) {
     if (text == _sentinel) return;
@@ -473,6 +600,14 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       LogicalKeyboardKey.keyI when ctrl => 'wxID_ITALIC',
       LogicalKeyboardKey.keyU when ctrl => 'wxID_UNDERLINE',
       LogicalKeyboardKey.keyT when ctrl => 'wxID_STRIKETHROUGH',
+      LogicalKeyboardKey.keyC when ctrl => 'wxID_COPY',
+      LogicalKeyboardKey.keyX when ctrl => 'wxID_CUT',
+      LogicalKeyboardKey.keyV when ctrl => shift ? 'A_PASTESTYLE' : 'wxID_PASTE',
+      LogicalKeyboardKey.keyA when ctrl => 'wxID_SELECTALL',
+      LogicalKeyboardKey.f3 when _searching => shift ? 'A_SEARCHPREV' : 'A_SEARCHNEXT',
+      LogicalKeyboardKey.f3 => 'find',
+      LogicalKeyboardKey.keyF when ctrl => 'find',
+      LogicalKeyboardKey.keyH when ctrl => 'replace',
       LogicalKeyboardKey.keyS when ctrl => 'save',
       _ => null,
     };
@@ -483,7 +618,18 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       _redraw(sheet.type(typed));
       return KeyEventResult.handled;
     }
-    action == 'save' ? _save() : _action(action);
+    switch (action) {
+      case 'save':
+        _save();
+      case 'find':
+        _openSearch();
+      case 'replace':
+        _openSearch(replace: true);
+      case 'wxID_PASTE':
+        _paste(action);
+      default:
+        _action(action);
+    }
     return KeyEventResult.handled;
   }
 
@@ -581,9 +727,9 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   }
 
   // The key of the shortcuts.
-  static bool get _ctrl => Platform.isMacOS || Platform.isIOS
-      ? HardwareKeyboard.instance.isMetaPressed
-      : HardwareKeyboard.instance.isControlPressed;
+  static final _apple = Platform.isMacOS || Platform.isIOS;
+  static bool get _ctrl =>
+      _apple ? HardwareKeyboard.instance.isMetaPressed : HardwareKeyboard.instance.isControlPressed;
 
   // On the desktop, the mouse wheel scrolls (sideways with Shift), and zooms with Ctrl, around the
   // pointer. Handled here, inside InteractiveViewer, so before it, which would zoom.
@@ -833,6 +979,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     (
       'Select',
       [
+        ('wxID_SELECTALL', 'All'),
         ('A_SROWS', 'Full rows'),
         ('A_SCOLS', 'Full columns'),
         ('A_LINK', 'Next cell with this text'),
@@ -906,6 +1053,22 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
           _button(Icons.save_as, 'Save as', () => _save(saveas: true)),
           MenuAnchor(
             menuChildren: [
+              MenuItemButton(onPressed: _openSearch, child: const Text('Search')),
+              SubmenuButton(
+                menuChildren: [
+                  for (final (name, label) in const [
+                    ('A_PASTENOSTYLE', 'Without styles'),
+                    ('A_PASTETEXT', 'As text'),
+                    ('A_PASTETSV', 'As tab-separated grid'),
+                  ])
+                    MenuItemButton(onPressed: () => _paste(name), child: Text(label)),
+                  MenuItemButton(
+                    onPressed: () => _action('A_PASTESTYLE'),
+                    child: const Text('Style only'),
+                  ),
+                ],
+                child: const Text('Paste'),
+              ),
               for (final (group, actions) in _menu)
                 SubmenuButton(
                   menuChildren: [
@@ -968,6 +1131,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       ),
       body: Column(
         children: [
+          if (_searching) _searchBar(),
           if (sheet.path case final path when path.isNotEmpty) _pathBar(path),
           Expanded(
             child: LayoutBuilder(
@@ -1088,6 +1252,9 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                 _button(Icons.edit, 'Edit cell (Enter)', () => _action('A_ENTERCELL')),
                 _button(Icons.close, 'Stop editing (Escape)', () => _action('A_CANCELEDIT')),
                 _button(Icons.backspace_outlined, 'Delete', () => _action('A_DELETE')),
+                _button(Icons.cut, 'Cut', () => _action('wxID_CUT')),
+                _button(Icons.copy, 'Copy', () => _action('wxID_COPY')),
+                _button(Icons.paste, 'Paste', () => _paste('wxID_PASTE')),
                 _button(Icons.undo, 'Undo', () => _action('wxID_UNDO')),
                 _button(Icons.redo, 'Redo', () => _action('wxID_REDO')),
                 _button(Icons.center_focus_strong, 'Go to the selection', _fit),

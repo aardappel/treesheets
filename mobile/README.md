@@ -34,6 +34,10 @@ The menu has the other actions on the cells, by kind, such as marking them as op
 begins with `=` is a formula. With a keyboard, Shift and the arrows extend the selection, and Ctrl (Cmd on macOS and iOS)
 and the arrows move the selected cells.
 
+Cut, copy and paste keep the styles and grids of cells within the app, and are tab-separated or indented text for other
+apps. Search in the menu (Ctrl+F) highlights the cells with a text in all open documents, goes from one to the next, and
+replaces it (Ctrl+H).
+
 The title (or ☰) lists the open documents, to switch between them, and opens the tutorial, in the language of the device.
 
 ## Publishing

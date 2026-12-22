@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:treesheets/core.dart';
 import 'package:treesheets/main.dart';
 
 // Opens the document that --dart-define=TS_FILE=<path> names (the tutorial), and edits it as a
@@ -33,7 +34,41 @@ void main() {
     await step('type');
     await tester.tap(find.byIcon(Icons.undo));
     await step('undo');
-    if (!Platform.isAndroid && !Platform.isIOS) return; // the rest is for touch
+    // Copies a cell into a new row below it, and searches for a text and replaces it.
+    Future<void> copyAndSearch() async {
+      Sheet sheet() => (tester.state(find.byType(SheetPage)) as dynamic).sheet as Sheet;
+      if (sheet().editing) await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      final before = sheet().size;
+      for (final button in ['Copy', 'Down', 'Paste']) {
+        await tester.tap(find.byTooltip(button));
+        await tester.pumpAndSettle();
+      }
+      await step('paste');
+      expect(sheet().size.height, greaterThan(before.height));
+      await tester.tap(find.byTooltip('Show menu'));
+      await step('menu');
+      await tester.tap(find.text('Search'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Search'), 'grid');
+      await tester.tap(find.byTooltip('Next match'));
+      await step('search');
+      final match = sheet().selection;
+      await tester.tap(find.byTooltip('Next match'));
+      await tester.pumpAndSettle();
+      expect(sheet().selection, isNot(match));
+      await tester.tap(find.byTooltip('Replace'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Replace with'), 'table');
+      await tester.tap(find.text('All'));
+      await step('replace');
+      expect(sheet().action('A_SEARCHNEXT'), 'No matches for search.');
+      await tester.tap(find.byTooltip('Close search'));
+      await step('close');
+      expect(find.byTooltip('Next match'), findsNothing);
+    }
+
+    if (!Platform.isAndroid && !Platform.isIOS) return copyAndSearch(); // the rest is for touch
     // The keyboard shows only while editing: not after a tap on another cell, and again after a
     // second tap in that, wherever: also near its border, and on the knob at its bottom right.
     bool keyboard() => tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus;
@@ -127,5 +162,6 @@ void main() {
     await tester.tap(find.byIcon(Icons.undo));
     await step('unfolded');
     expect(size(), unfolded);
+    await copyAndSearch();
   });
 }

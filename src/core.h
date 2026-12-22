@@ -193,6 +193,10 @@ struct Core : Sheet {
     bool follow {false};
     void ScrollIfSelectionOutOfView() override { follow = true; }
 
+    // The text for the clipboard of the frontend, after wxID_COPY or wxID_CUT, see ts_copied().
+    std::optional<wxString> copied;
+    void Copy(int action) override { copied = CopyCells(); }
+
     // Records the drawing of the part of the document from left, top to right, bottom.
     void Render(int left, int top, int right, int bottom) {
         ops.clear();

@@ -134,13 +134,17 @@ TS_API const char *ts_type(Core *doc, const char *text) {
     return Utf8(doc->Type(wxString::FromUTF8(text))).c_str();
 }
 
-// Does the action of the name of its A_* or wxID_* constant, such as "A_DELETE".
-TS_API const char *ts_action(Core *doc, const char *name) {
+// The action of the name of its A_* or wxID_* constant, such as "A_DELETE", or else 0.
+static int ActionOf(const char *name) {
     #define TS_ACTION(a) {#a, a}
     static const std::map<std::string, int> actions = {
-        TS_ACTION(wxID_UNDO), TS_ACTION(wxID_REDO), TS_ACTION(wxID_EXECUTE), TS_ACTION(wxID_BOLD),
-        TS_ACTION(wxID_ITALIC), TS_ACTION(wxID_UNDERLINE), TS_ACTION(wxID_STRIKETHROUGH),
-        TS_ACTION(A_TT), TS_ACTION(A_DELETE), TS_ACTION(A_BACKSPACE), TS_ACTION(A_DELETE_WORD),
+        TS_ACTION(wxID_CUT), TS_ACTION(wxID_COPY), TS_ACTION(wxID_PASTE), TS_ACTION(A_PASTENOSTYLE),
+        TS_ACTION(A_PASTETEXT), TS_ACTION(A_PASTETSV), TS_ACTION(A_PASTESTYLE),
+        TS_ACTION(wxID_SELECTALL), TS_ACTION(A_SEARCHNEXT), TS_ACTION(A_SEARCHPREV),
+        TS_ACTION(A_REPLACEONCEJ), TS_ACTION(A_REPLACEALL), TS_ACTION(wxID_UNDO),
+        TS_ACTION(wxID_REDO), TS_ACTION(wxID_EXECUTE), TS_ACTION(wxID_BOLD), TS_ACTION(wxID_ITALIC),
+        TS_ACTION(wxID_UNDERLINE), TS_ACTION(wxID_STRIKETHROUGH), TS_ACTION(A_TT),
+        TS_ACTION(A_DELETE), TS_ACTION(A_BACKSPACE), TS_ACTION(A_DELETE_WORD),
         TS_ACTION(A_BACKSPACE_WORD), TS_ACTION(A_DELGRID), TS_ACTION(A_ENTERCELL),
         TS_ACTION(A_ENTERGRID), TS_ACTION(A_CANCELEDIT), TS_ACTION(A_UP), TS_ACTION(A_DOWN),
         TS_ACTION(A_LEFT), TS_ACTION(A_RIGHT), TS_ACTION(A_MUP), TS_ACTION(A_MDOWN),
@@ -163,8 +167,39 @@ TS_API const char *ts_action(Core *doc, const char *name) {
     };
     #undef TS_ACTION
     auto it = actions.find(name);
-    if (it == actions.end()) { return Utf8(_("Internal error: unimplemented operation!")).c_str(); }
-    return Utf8(doc->Action(it->second)).c_str();
+    return it != actions.end() ? it->second : 0;
+}
+
+// Does the action of that name, apart from those that ts_paste() and ts_replace() do.
+TS_API const char *ts_action(Core *doc, const char *name) {
+    auto action = ActionOf(name);
+    if (action == 0) { return Utf8(_("Internal error: unimplemented operation!")).c_str(); }
+    return Utf8(doc->Action(action)).c_str();
+}
+
+// The text to put into the clipboard, if anything was copied since the last call, or nullptr.
+TS_API const char *ts_copied(Core *doc) {
+    auto copied = std::exchange(doc->copied, std::nullopt);
+    return copied ? Utf8(*copied).c_str() : nullptr;
+}
+
+// Pastes the text of the clipboard, or the cells if these were copied last: wxID_PASTE,
+// A_PASTENOSTYLE, A_PASTETEXT or A_PASTETSV.
+TS_API const char *ts_paste(Core *doc, const char *name, const char *text) {
+    return Utf8(doc->Paste(ActionOf(name), wxString::FromUTF8(text))).c_str();
+}
+
+// Highlights the cells with text in all documents, for A_SEARCHNEXT and A_SEARCHPREV to select,
+// until this is called without text.
+TS_API void ts_search(const char *text, int casesensitive) {
+    treesheets::sys->casesensitivesearch = casesensitive != 0;
+    treesheets::sys->Search(wxString::FromUTF8(text));
+}
+
+// Replaces that text: with A_REPLACEONCEJ in the selection, which then goes to the next match, or
+// with A_REPLACEALL in all cells.
+TS_API const char *ts_replace(Core *doc, const char *name, const char *text) {
+    return Utf8(doc->Replace(ActionOf(name), wxString::FromUTF8(text))).c_str();
 }
 
 static void CellRect(Core *doc, const treesheets::Cell *c, int *rect) {
