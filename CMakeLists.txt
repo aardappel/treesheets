@@ -171,11 +171,10 @@ else()
     add_library(TreeSheetsCore OBJECT EXCLUDE_FROM_ALL src/main.cpp)
 endif()
 target_compile_definitions(TreeSheetsCore PRIVATE wxUSE_GUI=0)
-# The tutorials and operation references, of which the apps open the tutorials (see
-# ts_tutorial() in src/capi.h, and src/wxtools.h)
+# The tutorials of the app, see ts_tutorial() in src/capi.h
 include(cmake/EmbedFiles.cmake)
-treesheets_embed_files(TreeSheetsCore examples "${CMAKE_CURRENT_SOURCE_DIR}/TS"
-    examples/tutorial*.cts examples/operation-reference*.cts)
+treesheets_embed_files(TreeSheetsCore tutorials "${CMAKE_CURRENT_SOURCE_DIR}/TS"
+    examples/app-tutorial*.cts)
 target_link_libraries(TreeSheetsCore PRIVATE wx::base monocypher unibreak)
 if(IOS)
     # Apps on iOS hold their libraries as frameworks, which the App Store takes only with a version
@@ -357,7 +356,8 @@ install(DIRECTORY TS/docs DESTINATION ${TREESHEETS_DOCDIR})
 file(GLOB treesheets_readme_files "TS/readme*.html")
 install(FILES ${treesheets_readme_files} DESTINATION ${TREESHEETS_DOCDIR})
 install(DIRECTORY TS/examples DESTINATION ${TREESHEETS_DOCDIR}
-        PATTERN "tutorial*.cts" EXCLUDE PATTERN "operation-reference*.cts" EXCLUDE)
+        PATTERN "tutorial*.cts" EXCLUDE PATTERN "operation-reference*.cts" EXCLUDE
+        PATTERN "app-tutorial*.cts" EXCLUDE)
 # The images themselves are compiled into the executable, only their licenses are installed
 install(FILES TS/images/material/LICENSE.material DESTINATION ${TREESHEETS_DOCDIR}/images/material)
 install(FILES TS/images/nuvola/author TS/images/nuvola/license.txt TS/images/nuvola/readme.txt

@@ -63,12 +63,12 @@ TS_API Core *ts_open(const char *filename, const char *password, const char **st
     return doc;
 }
 
-// The tutorial in language (such as pt_BR, or else pt), or else in English.
+// The tutorial of the app in language (such as pt_BR, or else pt), or else in English.
 TS_API Core *ts_tutorial(const char *language) {
     auto lang = wxString::FromUTF8(language);
     for (auto suffix : {"-" + lang, "-" + lang.BeforeFirst('_'), wxString()}) {
-        for (const auto &file : embedded_examples) {
-            if ("examples/tutorial" + suffix + ".cts" != file.name) { continue; }
+        for (const auto &file : embedded_tutorials) {
+            if ("examples/app-tutorial" + suffix + ".cts" != file.name) { continue; }
             wxMemoryInputStream mis(file.data, file.size);
             const char *status;
             return Open(mis, nullptr, &status);

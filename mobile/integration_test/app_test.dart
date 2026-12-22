@@ -54,7 +54,10 @@ void main() {
     }
     await step('open');
     if (file.isNotEmpty) expect(find.text(file.split('/').last), findsOneWidget);
-    const cell = Offset(220, 420); // the cell of step (2) of the tutorial
+    // A cell of the basics in the tutorial, which is larger on the desktop.
+    final cell = kIsWeb || Platform.isAndroid || Platform.isIOS
+        ? const Offset(220, 420)
+        : const Offset(400, 560);
     await tester.tapAt(cell);
     await step('select');
     await tester.tapAt(cell);
@@ -287,10 +290,10 @@ void main() {
     await step('documents');
     await tester.tapAt(const Offset(390, 500)); // beside the drawer, which closes
     await tester.pumpAndSettle();
-    // Spreading two fingers zooms into the grid between them, here two levels, which the path above
+    // Spreading two fingers zooms into the table between them, here two levels, which the path above
     // shows, and pinching them out of it, one level. The path goes back to the root.
     Future<void> pinch(double from, double to) async {
-      const middle = Offset(200, 450);
+      const middle = Offset(200, 620);
       final a = await tester.startGesture(middle - Offset(0, from / 2), pointer: 7);
       final b = await tester.startGesture(middle + Offset(0, from / 2), pointer: 8);
       for (var i = 1; i <= 20; i++) {
@@ -304,10 +307,10 @@ void main() {
     }
 
     expect(path, findsNothing);
-    await pinch(100, 300);
+    await pinch(80, 340);
     await step('inside');
     expect(path, findsNWidgets(2));
-    await pinch(400, 60);
+    await pinch(340, 60);
     await step('outside');
     expect(path, findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Tutorial'));
@@ -332,9 +335,9 @@ void main() {
       await finger.up();
     }
 
-    // In the highest grid, which makes the document as high as it is.
+    // In the grid of the basics, near the top.
     final shown = tester.getRect(document), unfolded = size();
-    final inside = shown.topLeft + Offset(shown.width * 0.7, shown.height * 0.75);
+    final inside = shown.topLeft + Offset(shown.width * 0.35, shown.height * 0.11);
     await hold(inside, 600);
     await step('held');
     expect(size(), unfolded);

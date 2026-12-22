@@ -396,7 +396,7 @@ jobs:
         xcrun simctl bootstatus "$device" -b
         flutter drive --driver=test_driver/integration_test.dart \
           --target=integration_test/app_test.dart -d "$device" \
-          "--dart-define=TS_FILE=$GITHUB_WORKSPACE/TS/examples/tutorial.cts"
+          "--dart-define=TS_FILE=$GITHUB_WORKSPACE/TS/examples/app-tutorial.cts"
     - name: Upload screenshots
       if: always()
       uses: actions/upload-artifact@v7

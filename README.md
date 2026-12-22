@@ -243,8 +243,8 @@ flutter run -d linux                  # or on the desktop: linux, windows or mac
    starts with a new document:
 
 ```sh
-build/linux/x64/release/bundle/treesheets ../TS/examples/tutorial.cts
-build/macos/Build/Products/Release/treesheets.app/Contents/MacOS/treesheets ../TS/examples/tutorial.cts
+build/linux/x64/release/bundle/treesheets ../TS/examples/app-tutorial.cts
+build/macos/Build/Products/Release/treesheets.app/Contents/MacOS/treesheets ../TS/examples/app-tutorial.cts
 ```
 
 #### Android
@@ -330,7 +330,7 @@ and tablets, it also tries the gestures, and leaves a screenshot after each step
 
 ```sh
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart \
-  --dart-define=TS_FILE=$PWD/../TS/examples/tutorial.cts
+  --dart-define=TS_FILE=$PWD/../TS/examples/app-tutorial.cts
 ```
 
 In the browser, it opens the tutorial from the menu, and needs Chrome and a
