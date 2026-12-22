@@ -2,6 +2,7 @@
 // WebAssembly.
 import 'dart:ffi' if (dart.library.js_interop) 'web/ffi.dart' hide Size;
 import 'dart:io' if (dart.library.js_interop) 'web/io.dart';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart' if (dart.library.js_interop) 'web/ffi.dart';
@@ -249,6 +250,17 @@ final _enter = _lib
       Void Function(Pointer, Int32, Int32, Int32),
       void Function(Pointer, int, int, int)
     >('ts_enter');
+final _anchor = _lib
+    .lookupFunction<Void Function(Pointer, Int32, Int32), void Function(Pointer, int, int)>(
+      'ts_anchor',
+    );
+final _anchored = _lib
+    .lookupFunction<
+      Int32 Function(Pointer, Int32, Pointer<Int32>),
+      int Function(Pointer, int, Pointer<Int32>)
+    >('ts_anchored');
+final _enteranchored = _lib
+    .lookupFunction<Void Function(Pointer, Int32), void Function(Pointer, int)>('ts_enteranchored');
 final _leave = _lib
     .lookupFunction<
       Int32 Function(Pointer, Int32, Pointer<Int32>),
@@ -433,6 +445,27 @@ class Sheet {
       _rect((r) => _gridat(_doc, p.dx.round(), p.dy.round(), level, r));
   // Zooms the view into it.
   void enter(Offset p, int level) => _enter(_doc, p.dx.round(), p.dy.round(), level);
+
+  // Remembers what is at p, to find it again when the view shows another grid: the innermost cell
+  // there, and where in it. Unless what is remembered is within slack of p.
+  void anchorAt(Offset p, double slack) {
+    if (anchor case final a? when (a - p).distance <= slack) return;
+    _anchor(_doc, p.dx.floor(), p.dy.floor());
+    final r = anchored(0)!;
+    _inanchor = Offset((p.dx - r.left) / max(1, r.width), (p.dy - r.top) / max(1, r.height));
+  }
+
+  Offset? _inanchor;
+  // Where that is now, if it shows.
+  Offset? get anchor {
+    final r = _inanchor == null ? null : anchored(0);
+    return r == null ? null : r.topLeft + _inanchor!.scale(r.width, r.height);
+  }
+
+  // That cell, or with a level, as gridAt().
+  Rect? anchored(int level) => _rect((r) => _anchored(_doc, level, r));
+  void enterAnchored(int level) => _enteranchored(_doc, level);
+
   // Zooms the view out, and gives where the cell is then that it showed, unless it is the root.
   Rect? leave(int levels) => _rect((r) => _leave(_doc, levels, r));
   // The texts of the cells from the root (without it) to the one the view shows.

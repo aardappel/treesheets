@@ -339,6 +339,25 @@ TS_API void ts_enter(Core *doc, int x, int y, int level) {
     if (auto *c = doc->GridAt(x, y, level)) { doc->Enter(c); }
 }
 
+// Remembers the innermost cell at x, y, see Core::Anchor().
+TS_API void ts_anchor(Core *doc, int x, int y) { doc->Anchor(x, y); }
+
+// The left, top, width and height of that cell, or with a level, of the cell with a grid that is
+// level levels inside of the view and has it, if there is one.
+TS_API int ts_anchored(Core *doc, int level, int *rect) {
+    auto *c = doc->Anchored();
+    if (c != nullptr && level > 0) { c = doc->GridAround(c, level); }
+    if (c != nullptr) { CellRect(doc, c, rect); }
+    return c != nullptr;
+}
+
+// Zooms the view into the grid of ts_anchored().
+TS_API void ts_enteranchored(Core *doc, int level) {
+    if (auto *c = doc->Anchored()) {
+        if (auto *g = doc->GridAround(c, level)) { doc->Enter(g); }
+    }
+}
+
 // Zooms the view out by levels, and gives where the cell is then that it showed. False if it
 // already shows the root.
 TS_API int ts_leave(Core *doc, int levels, int *rect) {

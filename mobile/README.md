@@ -28,7 +28,9 @@ edits them like this:
 
 Spreading two fingers until a grid outgrows the screen zooms into it, as Zoom In does in the wx app, and pinching until
 the view is much smaller than the screen zooms out of it. A blue frame shows this before you lift the fingers: moving them
-back a little takes it back, to just look closer or from further away. The buttons below do this as well. The path above
+back a little takes it back, to just look closer or from further away. Ctrl and the mouse wheel do the same once Ctrl is
+released, and a pinch on the trackpad when it ends. They also do it when you go on zooming against the blue frame, so
+that you get through many levels at once. The buttons below do this as well. The path above
 the document shows where you are, and goes back.
 
 The menu has the other actions on the cells, by kind, such as marking them as operations and running these. A text that

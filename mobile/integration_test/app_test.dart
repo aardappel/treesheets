@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'dart:io' if (dart.library.js_interop) 'package:treesheets/web/io.dart';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:integration_test/integration_test.dart';
@@ -152,7 +154,91 @@ void main() {
       expect(await embeddable(wide, 800), same(wide));
     }
 
-    if (!Platform.isAndroid && !Platform.isIOS) return copyAndSearch(); // the rest is for touch
+    final path = find.byIcon(Icons.chevron_right);
+    TransformationController view() =>
+        tester.widget<InteractiveViewer>(find.byType(InteractiveViewer)).transformationController!;
+
+    Offset viewAt() => tester.getTopLeft(find.byType(InteractiveViewer));
+
+    if (!Platform.isAndroid && !Platform.isIOS) {
+      await press('Stop editing (Escape)');
+      final ctrl = Platform.isMacOS ? LogicalKeyboardKey.metaLeft : LogicalKeyboardKey.controlLeft;
+      final mouse = TestPointer(9, PointerDeviceKind.mouse)..hover(cell);
+      Future<void> wheel(double step) async {
+        await tester.sendEventToBinding(mouse.scroll(Offset(0, step)));
+        await tester.pump();
+      }
+
+      // Ctrl and the wheel zoom through the levels, in and out.
+      final before = view().value.clone();
+      await tester.sendKeyDownEvent(ctrl);
+      var steps = 0;
+      for (; path.evaluate().isEmpty && steps < 40; steps++) {
+        await wheel(-53);
+      }
+      expect(path, findsWidgets);
+      for (var i = 0; path.evaluate().isNotEmpty && i < 80; i++) {
+        await wheel(53);
+      }
+      expect(path, findsNothing);
+      await tester.sendKeyUpEvent(ctrl);
+      await tester.pumpAndSettle();
+      // A step before, releasing Ctrl does it, unless the wheel is turned back: then the view stays.
+      for (final back in [true, false]) {
+        view().value = before.clone();
+        await tester.pump();
+        await tester.sendKeyDownEvent(ctrl);
+        for (var i = 1; i < steps; i++) {
+          await wheel(-53);
+        }
+        if (back) await wheel(53);
+        expect(path, findsNothing);
+        final zoomed = view().value.clone();
+        await tester.sendKeyUpEvent(ctrl);
+        await tester.pumpAndSettle();
+        expect(path, back ? findsNothing : findsWidgets);
+        if (back) expect(view().value, zoomed);
+      }
+      // Zooming all the way out and in again leads back to what is under the pointer, also with a
+      // pause between.
+      Future<void> through(double step) async {
+        await tester.sendKeyDownEvent(ctrl);
+        for (var i = 0; i < 80; i++) {
+          await wheel(step);
+        }
+        await tester.sendKeyUpEvent(ctrl);
+        await tester.pumpAndSettle();
+      }
+
+      await through(-53);
+      final inside = sheet().path, there = view().toScene(cell - viewAt());
+      expect(inside, isNotEmpty);
+      await through(53);
+      expect(path, findsNothing);
+      await through(-53);
+      expect(sheet().path, inside);
+      expect((view().toScene(cell - viewAt()) - there).distance, lessThan(2));
+      // Without a pause, it takes no longer to get in after going on at the limit.
+      await tester.sendKeyDownEvent(ctrl);
+      for (var i = 0; i < 160; i++) {
+        await wheel(i < 80 ? 53 : -53);
+      }
+      await tester.sendKeyUpEvent(ctrl);
+      await tester.pumpAndSettle();
+      expect(sheet().path, inside);
+      expect((view().toScene(cell - viewAt()) - there).distance, lessThan(2));
+      // The button shows the selection.
+      await press('Zoom out');
+      final selected = MatrixUtils.transformRect(view().value, sheet().selection!);
+      expect(
+        (Offset.zero & tester.getSize(find.byType(InteractiveViewer))).contains(selected.center),
+        true,
+      );
+      while (path.evaluate().isNotEmpty) {
+        await press('Zoom out');
+      }
+      return copyAndSearch(); // the rest is for touch
+    }
     // The keyboard shows only while editing: not after a tap on another cell, and again after a
     // second tap in that, wherever: also near its border, and on the knob at its bottom right.
     // In the browser, the field takes the focus back after a simulated tap, unlike after a real one,
@@ -217,7 +303,6 @@ void main() {
       await b.up();
     }
 
-    final path = find.byIcon(Icons.chevron_right);
     expect(path, findsNothing);
     await pinch(100, 300);
     await step('inside');
@@ -229,31 +314,31 @@ void main() {
     await step('root');
     expect(path, findsNothing);
     // The whole document shows centered, and stays there when a finger moves a bit.
-    final viewer = tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
-    final view = viewer.transformationController!, before = view.value.clone();
+    final before = view().value.clone();
     final finger = await tester.startGesture(const Offset(200, 450));
     await finger.moveBy(const Offset(25, 0));
     await tester.pump();
     await finger.moveBy(const Offset(-25, 0));
     await finger.up();
     await step('still');
-    expect(view.value, before);
+    expect(view().value, before);
     // Holding a finger on a cell folds the grid it is in, so that the document gets smaller, and
     // again unfolds it, but lifting it before doesn't.
-    Size size() => tester.getSize(
-      find.byWidgetPredicate((w) => w is CustomPaint && w.painter is SheetPainter),
-    );
+    final document = find.byWidgetPredicate((w) => w is CustomPaint && w.painter is SheetPainter);
+    Size size() => tester.getSize(document);
     Future<void> hold(Offset p, int ms) async {
       final finger = await tester.startGesture(p);
       await tester.pump(Duration(milliseconds: ms));
       await finger.up();
     }
 
-    final unfolded = size();
-    await hold(const Offset(200, 450), 600);
+    // In the highest grid, which makes the document as high as it is.
+    final shown = tester.getRect(document), unfolded = size();
+    final inside = shown.topLeft + Offset(shown.width * 0.7, shown.height * 0.75);
+    await hold(inside, 600);
     await step('held');
     expect(size(), unfolded);
-    await hold(const Offset(200, 450), 1100);
+    await hold(inside, 1100);
     await step('folded');
     expect(size().height, lessThan(unfolded.height));
     await press('Undo');

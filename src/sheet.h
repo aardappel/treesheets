@@ -2143,7 +2143,11 @@ struct Sheet {
     }
 
     void ZoomTiny() {
-        if (auto *c = selected.GetCell(); c != nullptr && c->tiny) {
+        auto smallest = [&](Cell *c) {
+            int depth = c->Depth() - static_cast<int>(drawpath.size());
+            return c->HasText() && TextSize(depth, c->text.relsize) == g_mintextsize();
+        };
+        if (auto *c = selected.GetCell(); c != nullptr && (c->tiny || smallest(c))) {
             Zoom(1);  // seems to leave selection box in a weird location?
             if (selected.GetCell() != c) { ZoomTiny(); }
         }

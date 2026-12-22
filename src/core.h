@@ -54,7 +54,7 @@ struct Core : Sheet {
                 measure.font(size, stylebits, &doc->fontmetrics.first, &doc->fontmetrics.second);
                 Op({OP_FONT, size, stylebits});
             }
-            return size == g_mintextsize();
+            return false;  // never tiny: the frontend enlarges the smallest text as well
         }
         int CharHeight() const { return doc->fontmetrics.first; }
         int Ascent() const { return doc->fontmetrics.second; }
@@ -255,9 +255,49 @@ struct Core : Sheet {
         auto hit = HitAt(x, y).sel;
         if (hit.grid == nullptr) { return nullptr; }
         auto *c = hit.GetCell();
-        if (c == nullptr || !c->GridShown(this)) { c = hit.grid->cell; }
+        return GridAround(c != nullptr ? c : hit.grid->cell, level);
+    }
+
+    // The same for the grid of c, or else the one it is in.
+    Cell *GridAround(Cell *c, int level) {
+        if (!c->GridShown(this) && c != currentdrawroot) { c = c->parent; }
         int inside = c->Depth() - static_cast<int>(drawpath.size());
         return level >= 1 && level <= inside ? c->Parent(inside - level) : nullptr;
+    }
+
+    // The innermost cell at x, y of the layout, for the frontend to find again once the view shows
+    // another grid and the layout differs.
+    vector<Selection> anchorpath;
+    void Anchor(int x, int y) {
+        auto *c = currentdrawroot;
+        for (Cell *in = c; in != nullptr;) {
+            c = in;
+            in = nullptr;
+            if (!c->GridShown(this)) { break; }
+            for (auto &cell : c->grid->cells) {
+                int cx = cell->GetX(this);
+                int cy = cell->GetY(this);
+                if (x >= cx && x < cx + cell->sx && y >= cy && y < cy + cell->sy) {
+                    in = cell.get();
+                    break;
+                }
+            }
+        }
+        CreatePath(c, anchorpath);
+    }
+
+    // That cell, if it still exists and shows.
+    Cell *Anchored() {
+        auto *c = root.get();
+        bool shown = c == currentdrawroot;
+        loopvrev(i, anchorpath) {
+            auto &s = anchorpath[i];
+            if (!c->grid || s.x >= c->grid->xs || s.y >= c->grid->ys) { return nullptr; }
+            if (shown && !c->GridShown(this)) { return nullptr; }
+            c = c->grid->C(s.x, s.y).get();
+            if (c == currentdrawroot) { shown = true; }
+        }
+        return shown ? c : nullptr;
     }
 
     // Zooms the view into the grid of c, wherever the selection is, which moves there.

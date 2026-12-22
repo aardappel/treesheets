@@ -1,5 +1,6 @@
 // TreeSheets for phones and tablets: shows and edits a document of the cells of TreeSheets, which
 // lay it out and draw it (see core.dart).
+import 'dart:async';
 import 'dart:io' if (dart.library.js_interop) 'web/io.dart';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -82,6 +83,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     final filename = widget.filename;
     if (filename != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openFile(filename));
     PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+    HardwareKeyboard.instance.addHandler(_released);
     if (kIsWeb) WidgetsBinding.instance.addPostFrameCallback((_) => _restore());
     if (_ios) {
       _documents.setMethodCallHandler((_) => _takeOpened());
@@ -92,6 +94,8 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   @override
   void dispose() {
     PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
+    HardwareKeyboard.instance.removeHandler(_released);
+    _pause?.cancel();
     _moving.dispose();
     _holding.dispose();
     super.dispose();
@@ -143,8 +147,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       current = sheets.indexOf(s);
     }
     _redraw(status);
-    final m = views[s];
-    m != null ? view.value = m : _fit();
+    _showAgain();
   }
 
   void _forget(Sheet s) {
@@ -178,8 +181,16 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     current = next == null ? 0 : sheets.indexOf(next);
     if (!shown) return _redraw();
     _redraw();
+    _showAgain();
+  }
+
+  // Shows the document as it was shown before, or else fitted.
+  void _showAgain() {
     final m = views[sheet];
-    m != null ? view.value = m : _fit();
+    if (m == null) return _fit();
+    _stop();
+    _last = null;
+    view.value = m;
   }
 
   // The translation of the document that keeps it in view (on the axis of the sizes given):
@@ -194,20 +205,48 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     return viewport.height + v.viewInsets.bottom / v.devicePixelRatio;
   }
 
-  // Keeps the document in view whatever moves the view or changes a size, see _keep(), so that no
-  // later touch makes it jump there: but not while pinching or moving the view to where it is.
+  // Keeps the document in view whatever moves the view or changes a size, but not while pinching or
+  // moving the view to where it is.
   var _free = false;
+  Matrix4? _last; // the view before
+  var _lastsize = Size.zero; // and that of the document
   void _settle() {
-    if (_free || _pinch != null || viewport.isEmpty) return;
-    final m = _settled(view.value);
-    if (m != view.value) view.value = m;
+    if (!_free && _pinch == null && !viewport.isEmpty) {
+      final m = _settled(view.value);
+      if (m != view.value) view.value = m;
+    }
+    _last = view.value.clone();
+    _lastsize = sheet.size;
   }
 
+  // Zooming leaves the document where it is around the fingers or the pointer, rather than to rock
+  // it back to its place each time, as long as a quarter of it, or of the view, still shows. Scrolling
+  // doesn't move it further out than it is, see _keep(). When it grows, as with typing, its end stays
+  // in view while there is room before it.
   Matrix4 _settled(Matrix4 m) {
-    final t = m.getTranslation(), size = sheet.size * m.getMaxScaleOnAxis();
+    final scale = m.getMaxScaleOnAxis(), size = sheet.size * scale;
+    final same = _last?.getMaxScaleOnAxis() == scale, last = same ? _last! : m;
+    final before = same ? _lastsize * scale : size;
+    double keep(
+      double t,
+      double last,
+      double viewsize,
+      double size,
+      double before, [
+      double? full,
+    ]) {
+      final room = max(0.0, viewsize - size);
+      if (size > before && t > room) t = last = max(room, t - (size - before));
+      final slack = min(viewsize, size) * 0.75;
+      last = last.clamp(min(0, viewsize - size) - slack, max(0, viewsize - size) + slack);
+      final kept = _keep(t, viewsize, size, full);
+      return t < kept ? max(t, min(kept, last)) : min(t, max(kept, last));
+    }
+
+    final t = m.getTranslation(), l = last.getTranslation();
     return m.clone()..setTranslationRaw(
-      _keep(t.x, viewport.width, size.width),
-      _keep(t.y, viewport.height, size.height, _full),
+      keep(t.x, l.x, viewport.width, size.width, before.width),
+      keep(t.y, l.y, viewport.height, size.height, before.height, _full),
       0,
     );
   }
@@ -246,11 +285,11 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   late final AnimationController _moving =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 300))
         ..addListener(() {
-          if (_moving.isCompleted) _free = false;
           final t = Curves.easeInOutCubic.transform(_moving.value);
           view.value = Matrix4.fromList([
             for (var i = 0; i < 16; i++) ui.lerpDouble(_from[i], _to[i], t)!,
           ]);
+          if (_moving.isCompleted) _free = false;
         });
   var _from = Matrix4.identity(), _to = Matrix4.identity();
   void _moveTo(Matrix4 to) {
@@ -267,7 +306,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   // Zooms into the grid at p that is level levels inside of the view: from where it shows, it
   // grows or shrinks to fill the view.
-  void _enter(Offset p, int level) {
+  void _enter(Offset p, int level, {bool follow = false}) {
     final r = sheet.gridAt(p, level);
     if (r == null) return;
     final shown = MatrixUtils.transformRect(view.value, r);
@@ -277,11 +316,11 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       // Whole, or if it is much higher than the view, by its width.
       final wide = min(viewport.width / all.width * 0.95, 1.0);
       return _viewOf(all, min(max(_fill(all.size) * 0.9, wide), 3.0));
-    });
+    }, follow);
   }
 
   // Zooms out by levels: what the view showed shrinks to where it is in what is around it.
-  void _leave(int levels) {
+  void _leave(int levels, {bool follow = false}) {
     final shown = MatrixUtils.transformRect(view.value, Offset.zero & sheet.size);
     final r = sheet.leave(levels);
     if (r == null) return;
@@ -289,12 +328,13 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       // Whole if that is large enough to read, as in _fit(), or else r with some of what is around.
       final whole = min(_fill(sheet.size) * 0.9, 3.0);
       return _viewOf(r, whole >= 0.7 ? whole : max(whole, min(_fill(r.size) * 0.6, 1.0)));
-    });
+    }, follow);
   }
 
   // After the view zoomed in or out, shows r of what it shows now where shown was, and moves from
-  // there to the view that to gives, once the path above has its place.
-  void _continue(Rect shown, Rect r, Matrix4 Function() to) {
+  // there to the view that to gives, once the path above has its place: with follow, to the
+  // selection, if that doesn't show it.
+  void _continue(Rect shown, Rect r, Matrix4 Function() to, bool follow) {
     sheet.follow(); // this does
     _free = true;
     final scale = shown.width / max(1, r.width);
@@ -304,16 +344,22 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       0,
     ).multiplied(Matrix4.diagonal3Values(scale, scale, scale));
     _redraw();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _moveTo(to()));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final m = to(), selected = sheet.selection;
+      final hidden =
+          selected != null &&
+          !_covers(Offset.zero & viewport, MatrixUtils.transformRect(m, selected));
+      _moveTo(follow && hidden ? _viewOf(selected, m.getMaxScaleOnAxis()) : m);
+    });
   }
 
-  // On phones and tablets, pinching zooms the picture, and when it ends, the view into the grid
-  // that has grown beyond the view, or out of one that has shrunk to a part of it. _aim is what it
-  // would do: how many levels, and where that is. Pinching back a little takes that back, to just
-  // zoom the picture, and going on again brings it back.
+  // Pinching, or on the desktop Ctrl and the wheel, zooms the picture, and when it ends, the view
+  // into the grid that has grown beyond the view, or out of one that has shrunk to a part of it.
+  // _aim is what it would do: how many levels, and where that is. Pinching back a little takes that
+  // back, to just zoom the picture, and going on again brings it back. On the desktop, going on by
+  // _push does it at once, for one pinch to go through many levels.
   double? _pinch; // the scale it began with
   var _onward = true, _turn = 1.0; // as it began, and how far the fingers were at the last turn
-  var _aimed = false; // during this pinch
   var _fingers = 0; // down on the view
   final _aim = ValueNotifier<(int, Rect)?>(null);
   var _focus = Offset.zero;
@@ -327,30 +373,33 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   double get _smallest => max(0.01, min(0.25, _outside / 2));
 
   static const _back = 1.08; // how much to pinch back, more than fingers do when lifted
+  static const _push = 1.5;
+  var _most = 1.0; // how far the fingers were at most
+  var _aimed = 1.0; // how far the fingers were when _aim began to show
   static const _more = 1.3; // how much to pinch if it began beyond _inside() or _outside
 
-  void _pinchStart(ScaleStartDetails d) {
+  void _pinchStart() {
     _stop();
-    if (d.pointerCount < 2) return;
     setState(() => _pinch = view.value.getMaxScaleOnAxis());
     _onward = true;
-    _turn = 1;
-    _aimed = false;
+    _turn = _most = 1;
   }
 
-  void _pinchUpdate(ScaleUpdateDetails d) {
+  // After the picture was zoomed around p of the view, by zoomed since the pinch began.
+  void _pinchUpdate(Offset p, double zoomed) {
     final began = _pinch;
     if (began == null) return;
     final scale = view.value.getMaxScaleOnAxis();
-    _focus = view.toScene(d.localFocalPoint);
+    _focus = view.toScene(p);
+    if (_desktop) sheet.anchorAt(_focus, 1.5 / scale);
     (int, Rect)? aim;
     // How far the fingers went, also where the scale is at its limit.
-    final far = max(d.scale, 1 / d.scale), more = far >= _more;
-    if (d.scale < 1 && scale < _outside && (more || began >= _outside) && sheet.path.isNotEmpty) {
+    final far = max(zoomed, 1 / zoomed), more = far >= _more;
+    if (zoomed < 1 && scale < _outside && (more || began >= _outside) && sheet.path.isNotEmpty) {
       aim = (-1, Offset.zero & sheet.size);
     }
-    for (var level = 1; d.scale > 1; level++) {
-      final r = sheet.gridAt(_focus, level);
+    for (var level = 1; zoomed > 1; level++) {
+      final r = _desktop ? sheet.anchored(level) : sheet.gridAt(_focus, level);
       if (r == null || scale < _inside(r.size)) break;
       if (more || began < _inside(r.size)) aim = (level, r);
     }
@@ -360,14 +409,47 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       _turn = far;
     }
     if (!_onward) aim = null;
-    if (aim != null) _aimed = true;
     if (aim != _aim.value) {
       if (aim != null && aim.$1 != _aim.value?.$1) HapticFeedback.mediumImpact();
+      if (_aim.value == null) _aimed = far;
       _aim.value = aim;
     }
+    if (!_desktop) return;
+    _most = max(_most, far);
+    if (far * _more < _most) {
+      _pinchStart(); // the other way, however far it went beyond the limit of the scale
+      _zoomed = 1;
+    }
+    if (aim == null || far < _aimed * _push) return;
+    _pinch = _aim.value = null;
+    _pass(aim.$1);
+    _pinchStart();
+    _zoomed = 1;
   }
 
-  void _pinchEnd(ScaleEndDetails d) {
+  // Zooms in or out by levels, on the desktop, where what is under the pointer stays there, and as
+  // large as it is, so that zooming all the way out and in again leads back to it.
+  void _pass(int levels) {
+    final was = sheet.anchored(0), at = sheet.anchor, had = sheet.path.isNotEmpty;
+    levels > 0 ? sheet.enterAnchored(levels) : sheet.leave(-levels);
+    sheet.follow(); // this does
+    final now = sheet.anchored(0), to = sheet.anchor;
+    if (was == null || at == null || now == null || to == null) return _redraw();
+    _free = true;
+    final scale = view.value.getMaxScaleOnAxis() * was.width / max(1, now.width);
+    // The path above takes or gives back its place.
+    final moved = (had ? _pathheight : 0.0) - (sheet.path.isNotEmpty ? _pathheight : 0.0);
+    final p = MatrixUtils.transformPoint(view.value, at) + Offset(0, moved) - to * scale;
+    view.value = Matrix4.translationValues(
+      p.dx,
+      p.dy,
+      0,
+    ).multiplied(Matrix4.diagonal3Values(scale, scale, scale));
+    _redraw();
+  }
+
+  void _pinchEnd() {
+    _pause?.cancel();
     if (_pinch == null) return;
     final aim = _aim.value;
     _aim.value = null;
@@ -375,19 +457,25 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       _pinch = null;
       _viewer++;
     });
-    if (aim != null) return aim.$1 > 0 ? _enter(_focus, aim.$1) : _leave(-aim.$1);
-    // Not beyond the edges of the view, nor smaller than it, unless zooming out was taken back: then
-    // just large enough for the next pinch to zoom out.
-    final scale = view.value.getMaxScaleOnAxis(), t = view.value.getTranslation();
-    final size = sheet.size, least = _aimed ? _outside * 1.01 : min(_fill(size) * 0.9, 1.0);
-    if (scale < least) return _moveTo(_viewOf(Offset.zero & size, least));
-    _moveTo(
-      view.value.clone()..setTranslationRaw(
-        _keep(t.x, viewport.width, size.width * scale),
-        _keep(t.y, viewport.height, size.height * scale),
-        0,
-      ),
-    );
+    if (!_desktop) {
+      if (aim != null) return aim.$1 > 0 ? _enter(_focus, aim.$1) : _leave(-aim.$1);
+      return _rest(MatrixUtils.transformPoint(view.value, _focus));
+    }
+    if (aim != null) _pass(aim.$1);
+    // Once the path above has its place.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_pinch != null) return; // again
+      _free = false;
+      _rest(MatrixUtils.transformPoint(view.value, sheet.anchor ?? _focus));
+    });
+    setState(() {});
+  }
+
+  // After pinching at p of the view: large enough for the next pinch to zoom out, and in the view.
+  void _rest(Offset p) {
+    final least = _outside * 1.01 / view.value.getMaxScaleOnAxis();
+    final to = _settled(least > 1 ? _zoomedBy(p, least) : view.value);
+    if (to != view.value) _moveTo(to);
   }
 
   // Scrolls as little as it takes to show the selection, or to fill the view with it if it is
@@ -451,6 +539,10 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   }
 
   void _redraw([String status = '']) {
+    if (_desktop && _pinch != null) {
+      _pinch = _aim.value = null; // something else was done before Ctrl was released
+      _pause?.cancel();
+    }
     if (sheet.follow()) _follow();
     setState(() => _draw());
     if (kIsWeb) changedFile(sheet);
@@ -1090,24 +1182,54 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       _apple ? HardwareKeyboard.instance.isMetaPressed : HardwareKeyboard.instance.isControlPressed;
 
   // On the desktop, the mouse wheel scrolls (sideways with Shift), and zooms with Ctrl, around the
-  // pointer. Handled here, inside InteractiveViewer, so before it, which would zoom.
+  // pointer. The browser gives the latter as a scale, as it does for a pinch on the trackpad, whose
+  // steps are smaller than those of the wheel.
   void _wheel(PointerSignalEvent event) {
+    if (event is PointerScaleEvent && _desktop) {
+      return _wheelPinch(event.localPosition, event.scale.clamp(1 / 1.2, 1.2));
+    }
     if (event is! PointerScrollEvent) return;
     GestureBinding.instance.pointerSignalResolver.register(event, (_) {
       final d = event.scrollDelta;
       if (_ctrl) {
-        _zoom(MatrixUtils.transformPoint(view.value, event.localPosition), exp(-d.dy / 300));
+        (_desktop ? _wheelPinch : _zoom)(event.localPosition, exp(-d.dy / 300));
       } else {
+        if (_desktop) _pinchEnd();
+        _stop();
         _scroll(HardwareKeyboard.instance.isShiftPressed && d.dx == 0 ? Offset(d.dy, 0) : d);
       }
     });
+  }
+
+  // Zooms by f around p, as a part of a pinch until Ctrl is released, or without it, as for a pinch
+  // on the trackpad in the browser, until there is a pause.
+  Timer? _pause;
+  void _wheelPinch(Offset p, double f) {
+    _pinchBy(p, f);
+    _pause?.cancel();
+    if (!_ctrl) _pause = Timer(const Duration(milliseconds: 300), _pinchEnd);
+  }
+
+  bool _released(KeyEvent _) {
+    if (_desktop && !_ctrl) _pinchEnd();
+    return false;
+  }
+
+  var _zoomed = 1.0; // since the pinch began
+  void _pinchBy(Offset p, double f) {
+    if (_pinch == null) {
+      _pinchStart();
+      _zoomed = 1;
+    }
+    _zoom(p, f);
+    _pinchUpdate(p, _zoomed *= f);
   }
 
   // Two fingers on a trackpad scroll and zoom.
   var _trackscale = 1.0;
   void _trackpad(PointerPanZoomUpdateEvent event) {
     _scroll(-event.panDelta);
-    _zoom(event.localPosition, event.scale / _trackscale);
+    if (event.scale != _trackscale) _pinchBy(event.localPosition, event.scale / _trackscale);
     _trackscale = event.scale;
   }
 
@@ -1120,12 +1242,14 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   void _zoom(Offset p, double f) {
     final s = view.value.getMaxScaleOnAxis();
     f = (s * f).clamp(min(s, _smallest), max(s, 4.0)) / s;
-    view.value =
-        Matrix4.translationValues(p.dx, p.dy, 0) *
-        Matrix4.diagonal3Values(f, f, f) *
-        Matrix4.translationValues(-p.dx, -p.dy, 0) *
-        view.value;
+    view.value = _zoomedBy(p, f);
   }
+
+  Matrix4 _zoomedBy(Offset p, double f) =>
+      Matrix4.translationValues(p.dx, p.dy, 0) *
+      Matrix4.diagonal3Values(f, f, f) *
+      Matrix4.translationValues(-p.dx, -p.dy, 0) *
+      view.value;
 
   Future<String> _folder() async => (await getApplicationDocumentsDirectory()).path;
 
@@ -1381,8 +1505,9 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       IconButton(icon: Icon(icon), tooltip: tip, onPressed: onPressed);
 
   // Where the view is, inside of which cells, to go back to them.
+  static const _pathheight = 40.0;
   Widget _pathBar(List<String> path) => SizedBox(
-    height: 40,
+    height: _pathheight,
     child: SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       reverse: true, // the end shows
@@ -1520,15 +1645,18 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                   constrained: false,
                   minScale: _smallest,
                   maxScale: 4,
-                  onInteractionStart: _pinchStart,
-                  onInteractionUpdate: _pinchUpdate,
-                  onInteractionEnd: _pinchEnd,
+                  onInteractionStart: _desktop
+                      ? null
+                      : (d) => d.pointerCount < 2 ? _stop() : _pinchStart(),
+                  onInteractionUpdate: _desktop
+                      ? null
+                      : (d) => _pinchUpdate(d.localFocalPoint, d.scale),
+                  onInteractionEnd: _desktop ? null : (_) => _pinchEnd(),
                   boundaryMargin: const EdgeInsets.all(double.infinity), // see _settle()
                   // On the desktop, dragging selects, see _wheel() for scrolling and zooming.
                   panEnabled: !_desktop,
                   scaleEnabled: !_desktop,
                   child: Listener(
-                    onPointerSignal: _wheel,
                     onPointerDown: _desktop ? _down : null,
                     onPointerMove: _desktop ? _move : null,
                     // On the desktop, _down() and _move() take the mouse at once, without the
@@ -1559,7 +1687,13 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                         },
                         // Moving the view doesn't paint again.
                         child: RepaintBoundary(
-                          child: CustomPaint(size: size, painter: SheetPainter(ops, drawnscale)),
+                          child: CustomPaint(
+                            size: size,
+                            painter: SheetPainter(
+                              ops,
+                              drawnscale * MediaQuery.devicePixelRatioOf(context),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -1574,8 +1708,13 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                         },
                         onPointerUp: (_) => _fingers--,
                         onPointerCancel: (_) => _fingers--,
-                        onPointerPanZoomStart: (_) => _trackscale = 1,
+                        onPointerSignal: _wheel,
+                        onPointerPanZoomStart: (_) {
+                          _stop();
+                          _trackscale = 1;
+                        },
                         onPointerPanZoomUpdate: _desktop ? _trackpad : null,
+                        onPointerPanZoomEnd: _desktop ? (_) => _pinchEnd() : null,
                         child: viewer,
                       ),
                     ),
@@ -1647,9 +1786,9 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                 _button(Icons.center_focus_strong, 'Go to the selection', _fit),
                 _button(Icons.zoom_in, 'Zoom into the grid', () {
                   final r = sheet.selection;
-                  if (r != null) _enter(r.center, 1);
+                  if (r != null) _enter(r.center, 1, follow: true);
                 }),
-                _button(Icons.zoom_out, 'Zoom out', () => _leave(1)),
+                _button(Icons.zoom_out, 'Zoom out', () => _leave(1, follow: true)),
               ],
             ),
           ),
@@ -1840,7 +1979,7 @@ class _HoldPainter extends CustomPainter {
 // Draws the ops of Sheet.render().
 class SheetPainter extends CustomPainter {
   final Int32List ops;
-  final double scale; // about how much it is enlarged
+  final double scale; // about how many pixels of the screen one of the layout takes
   SheetPainter(this.ops, this.scale) : super(repaint: _loaded);
 
   static final _loaded = ValueNotifier(0); // counts the images decoded, to paint them
@@ -1906,7 +2045,7 @@ class SheetPainter extends CustomPainter {
         case Op.text:
           final x = next(), y = next(), n = next();
           final height = fontsize * 4 / 3;
-          if (height * scale < 3) {
+          if (height * scale < 1.5) {
             // Too small to read, and there can be very many: a bar.
             canvas.drawRect(
               Rect.fromLTWH(x + 0.0, y + height * 0.3, n * height * 0.5, height * 0.5),
