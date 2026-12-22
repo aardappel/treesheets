@@ -223,6 +223,28 @@ template<typename DC> static void DrawText(DC &dc, const wxString &text, int x, 
     }
 }
 
+// What a paint event has to repaint. wxGTK 3 only tells the box around it, but the clipping of the
+// cairo context it paints with still has the rectangles.
+template<typename DC> static wxRegion UpdateRegion(DC &dc, const wxWindow *window) {
+    #if defined(__WXGTK3__) && defined(TREESHEETS_USE_PANGO)
+        wxRegion region;
+        if (auto *gc = dc.GetGraphicsContext(); gc != nullptr) {
+            auto *rects =
+                cairo_copy_clip_rectangle_list(static_cast<cairo_t *>(gc->GetNativeContext()));
+            if (rects->status == CAIRO_STATUS_SUCCESS) {
+                for (auto &r : span(rects->rectangles, rects->num_rectangles)) {
+                    const wxPoint topleft(floor(r.x), floor(r.y));
+                    region.Union(wxRect(topleft, wxPoint(ceil(r.x + r.width) - 1,
+                                                         ceil(r.y + r.height) - 1)));
+                }
+            }
+            cairo_rectangle_list_destroy(rects);
+        }
+        if (!region.IsEmpty()) { return region; }
+    #endif
+    return window->GetUpdateRegion();
+}
+
 // What the cells (Cell, Grid, Text) draw and measure with, in their own terms rather than wx's:
 // colors as drawn (LightColor() already applied), and int coordinates. Lines, shapes and text use
 // the pen, brush, text color and font set last. It wraps a wx DC of the type D, so what depends

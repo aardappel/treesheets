@@ -1292,6 +1292,7 @@ struct Document : Sheet {
     template<typename DC> void Draw(DC &dc) {
         if (!root) return;
         if (layoutxs <= 0 || layoutys <= 0) return;
+        auto region = UpdateRegion(dc, canvas);
         if (currentviewscale <= 1.0) { canvas->PrepareDC(dc); }
         int oldcenterx = centerx;
         int oldcentery = centery;
@@ -1299,48 +1300,46 @@ struct Document : Sheet {
         // The centering offset can change without a full repaint. What is already on screen
         // was then drawn at the old offset, and repainting just part of it (the hover shadow,
         // a partial expose) would leave that part shifted against the rest.
-        if ((centerx != oldcenterx || centery != oldcentery) &&
-            !canvas->GetUpdateRegion().GetBox().Contains(canvas->GetClientRect())) {
-            canvas->Refresh();
-        }
+        const auto client = canvas->GetClientRect();
+        if (region.IsEmpty()) { region = wxRegion(client); }
+        const auto full = region.Contains(client) == wxInRegion;
+        if ((centerx != oldcenterx || centery != oldcentery) && !full) { canvas->Refresh(); }
 
-        // Restrict actual drawing to the area wx says needs repainting (which reflects
-        // both an explicit RefreshRect() and a real, WM-driven partial expose), instead
-        // of always redoing the entire visible viewport. Grid::Render already culls
-        // cells against scrollx/scrolly/maxx/maxy, so narrowing those means cells
-        // outside the dirty area skip their (Pango-backed, and measured to be the
-        // dominant per-paint cost) DrawText call entirely, rather than being drawn and
-        // then clipped away. This is always safe: callers that still invalidate the
-        // whole window (the vast majority today) get an update region that already
-        // covers the full viewport, so nothing narrows and behaviour is unchanged.
-        // The clipping region is set before ShiftToCenter(), in window coordinates plus the
-        // scroll position, while Render() culls in document coordinates, which are offset by
-        // the centering on top. Scaled, maxx/maxy are in document units, and the whole viewport
-        // is redrawn anyway.
-        auto partial = false;
-        if (currentviewscale == 1.0) {
-            wxRect clip(scrollx, scrolly, maxx - scrollx, maxy - scrolly);
-            wxRect updatebox = canvas->GetUpdateRegion().GetBox();
-            if (!updatebox.IsEmpty()) {
-                partial = !updatebox.Contains(canvas->GetClientRect());
-                int ux0 = 0, uy0 = 0, ux1 = 0, uy1 = 0;
-                canvas->CalcUnscrolledPosition(updatebox.GetLeft(), updatebox.GetTop(), &ux0,
-                                                &uy0);
-                canvas->CalcUnscrolledPosition(updatebox.GetRight() + 1, updatebox.GetBottom() + 1,
-                                                &ux1, &uy1);
-                clip.Intersect(wxRect(ux0, uy0, ux1 - ux0, uy1 - uy0));
-                scrollx = max(scrollx, ux0 - centerx);
-                scrolly = max(scrolly, uy0 - centery);
-                maxx = min(maxx, ux1 - centerx);
-                maxy = min(maxy, uy1 - centery);
-            }
-            dc.SetClippingRegion(clip);
-        }
         dc.SetBackground(wxBrush(LightColor(Background())));
         dc.Clear();
-
         ShiftToCenter(dc);
         dc.SetUserScale(currentviewscale, currentviewscale);
+        // Scaled, maxx/maxy are in document units, and the whole viewport is redrawn anyway.
+        if (currentviewscale != 1.0) {
+            DrawPart(dc, false);
+            dc.SetUserScale(1.0, 1.0);
+            return;
+        }
+        // Restrict actual drawing to the area wx says needs repainting (which reflects both an
+        // explicit RefreshRect() and a real, WM-driven partial expose), instead of always redoing
+        // the entire visible viewport. Grid::Render already culls cells against
+        // scrollx/scrolly/maxx/maxy, so narrowing those means cells outside the dirty area skip
+        // their (Pango-backed, and measured to be the dominant per-paint cost) DrawText call
+        // entirely, rather than being drawn and then clipped away. Each rectangle of the region is
+        // drawn by itself, as the box around them can be the whole window: GTK's overlay
+        // scrollbars repaint a strip at the bottom and one at the right as they fade.
+        const wxRect view(wxPoint(scrollx, scrolly), wxPoint(maxx - 1, maxy - 1));
+        for (wxRegionIterator it(region); it; ++it) {
+            auto r = it.GetRect();
+            canvas->CalcUnscrolledPosition(r.x, r.y, &r.x, &r.y);
+            r.Offset(-centerx, -centery);
+            scrollx = max(view.x, r.x);
+            scrolly = max(view.y, r.y);
+            maxx = min(view.GetRight(), r.GetRight()) + 1;
+            maxy = min(view.GetBottom(), r.GetBottom()) + 1;
+            dc.SetClippingRegion(r);
+            DrawPart(dc, !full);
+            dc.DestroyClippingRegion();
+        }
+    }
+
+    // Draws the document from scrollx/scrolly to maxx/maxy, with what is shown on top of it.
+    template<typename DC> void DrawPart(DC &dc, bool partial) {
         Render(dc, partial);
         if (sys->hovershadow && !hovershade.IsEmpty()) {
             const wxColour base(LightColor(sys->hovershadowcolor));
@@ -1366,9 +1365,6 @@ struct Document : Sheet {
         if (MultiSelFor(ctrlheld ? ctrlclickfrom : selected)) {
             for (auto &s : multisel) { DrawSelect(dc, s, false); }
         }
-
-        if (currentviewscale != 1.0) { dc.SetUserScale(1.0, 1.0); }
-        dc.DestroyClippingRegion();
     }
 
     void Print(wxDC &dc, wxPrintout &po) {
