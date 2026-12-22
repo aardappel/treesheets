@@ -267,7 +267,8 @@ class Sheet {
   // Whether text is edited, rather than cells selected.
   bool get editing => _editing(_doc) != 0;
 
-  // Whether the view should scroll to the selection, after what was done since the last call.
+  // Whether the view should scroll to the selection, after what was done since the last call. This
+  // also updates the formulas, so call it before showing what was done.
   bool follow() => _follow(_doc) != 0;
 
   // Where the selection is, if there is one.

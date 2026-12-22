@@ -98,8 +98,11 @@ TS_API int ts_selection(Core *doc, int *rect) {
 }
 
 // Whether the view should scroll to the selection if it is outside of it, after what was done since
-// the last call.
-TS_API int ts_follow(Core *doc) { return std::exchange(doc->follow, false); }
+// the last call. This also updates the formulas, so call it before showing what was done.
+TS_API int ts_follow(Core *doc) {
+    doc->UpdateFormulas();
+    return std::exchange(doc->follow, false);
+}
 
 // What is drawn from left, top to right, bottom, see Core::ops.
 TS_API const int *ts_render(Core *doc, int left, int top, int right, int bottom, int *n) {

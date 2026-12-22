@@ -30,10 +30,11 @@ struct Shared {
     int cursorcolor {0};
     int searchcolor {0};
     int linkcolor {0};
-    int operationcolor {0};
-    int varassigncolor {0};
-    int varreadcolor {0};
-    int viewcolor {0};
+    // The defaults of System::ColorSettings().
+    int operationcolor {0x8080FF};
+    int varassigncolor {0xFF8080};
+    int varreadcolor {0xFFA0A0};
+    int viewcolor {0x80FF80};
     // The global autoexport settings from before they became per document (file version 30),
     // for documents loaded from older files.
     int autohtmlexport {0};
@@ -136,7 +137,11 @@ struct Sheet {
     vector<Cell *> itercells;
     // The variables that the last run assigned, for formulas (see Evaluator).
     std::unordered_map<wxString, unique_ptr<Cell>> vars;
-    bool formulasdirty {true};  // see Document::OnIdle()
+    bool formulasdirty {true};  // see UpdateFormulas()
+    // The cell whose text was being edited at the last UpdateFormulas(), and the cell that was
+    // typed in last. Either may have been deleted since.
+    Cell *editcell {nullptr};
+    const Cell *textedited {nullptr};
     // While exporting to HTML, the anchors of the cells that internal links go to.
     std::map<const Cell *, int> htmlanchors;
     // While exporting to PDF, the parts of links that were drawn.
@@ -168,7 +173,7 @@ struct Sheet {
         selected = sel;
         begindrag = sel;
     }
-    virtual void Undone(Cell *c, bool textedit) {}
+    virtual void Undone() {}
     virtual void SelectionChanged() {}
     virtual void Cursor(int action, bool ctrl, bool shift, bool exitedit = false) {
         selected.Cursor(this, action, ctrl, shift, exitedit);
@@ -253,6 +258,7 @@ struct Sheet {
                  const Selection *scope = nullptr, bool recursive = false) {
         FinishUndo();
         formulasdirty = true;
+        if (textedit) { textedited = c; }
         Changing(c, textedit);
         redolist.clear();
         modified = true;
@@ -1246,6 +1252,69 @@ struct Sheet {
         }
     }
 
+    // Once what the user did is done: a cell whose editing ended becomes a formula if its text is
+    // one now, and data if not anymore, a formula cell shows its formula while it's edited, and
+    // the formulas are recalculated after changes.
+    void UpdateFormulas() {
+        auto *c = selected.TextEdit() ? selected.GetCell() : nullptr;
+        if (c != editcell) {
+            if (editcell != nullptr && editcell == textedited) {
+                CollectCells(root.get());
+                if (std::ranges::find(itercells, editcell) != itercells.end()) {
+                    EndFormulaEdit(editcell);
+                }
+                textedited = nullptr;
+            } else if (editcell != nullptr) {
+                formulasdirty = true;  // an edited formula shows its result again
+            }
+            editcell = c;
+            if (c != nullptr) { BeginFormulaEdit(c); }
+        }
+        if (formulasdirty) { RecalcFormulas(); }
+    }
+
+    // Shows the formula instead of the result, unless undo brought back a formula being typed.
+    void BeginFormulaEdit(Cell *c) {
+        if (c->celltype != CT_FORMULA || !c->formula || c->text.t.StartsWith("=")) { return; }
+        c->text.SetText(*c->formula);
+        int len = c->text.t.Len();
+        selected.cursor = selected.cursor != selected.cursorend ? 0 : len;
+        selected.cursorend = len;
+        c->ResetLayout();
+        UpdateLayout();
+        Refresh();
+    }
+
+    void EndFormulaEdit(Cell *c, bool undo = true) {
+        if (c->celltype != CT_DATA && c->celltype != CT_FORMULA) { return; }
+        bool isformula = Cell::IsFormulaText(c->text.t);
+        if (isformula ? c->formula && *c->formula == c->text.t : c->celltype == CT_DATA) {
+            formulasdirty = true;  // unchanged, a formula shows its result again
+            return;
+        }
+        if (undo) { AddUndo(c, false); }  // undone together with the typing
+        c->celltype = isformula ? CT_FORMULA : CT_DATA;
+        c->formula = nullptr;
+        c->SyncFormula();
+    }
+
+    // Recalculates the results of all formulas, and lays out those that changed.
+    void RecalcFormulas() {
+        formulasdirty = false;
+        if (!sys->formulasseen) { return; }
+        FormulaEvaluator fe {editcell, vars};
+        loopallcells(c) {
+            if (c->celltype == CT_FORMULA) {
+                c->SyncFormula();
+                fe.Update(c);
+            }
+        }
+        if (fe.changed.empty()) { return; }
+        for (auto *c : fe.changed) { c->ResetLayout(); }
+        UpdateLayout();
+        Refresh();
+    }
+
     // Selects the first cell of the grid of cell, which gets one of columns x rows if it has none.
     wxString EnterGrid(Cell *cell, int columns = 1, int rows = 1) {
         if (cell->grid) {
@@ -1541,7 +1610,8 @@ struct Sheet {
         SetSelect(ui->sel);
         if (selected.grid != nullptr) { selected.grid = WalkPath(ui->selpath)->grid; }
 
-        Undone(c, ui->textedit);
+        if (ui->textedit) { textedited = c; }  // as if typed, also when its editing ends
+        Undone();
         ui->sel = beforesel;
         ui->selpath = std::move(beforepath);
         tolist.push_back(std::move(ui));

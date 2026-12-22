@@ -136,8 +136,6 @@ struct System : Shared {
     }
 
     void Init(const wxString &filename) {
-        evaluator.Init();
-
         auto numfiles = static_cast<int>(cfg->Read("numopenfiles", static_cast<long>(0)));
         lastopenfile = cfg->Read("lastopenfile", "");
         int selection = -1;

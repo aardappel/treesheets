@@ -50,7 +50,7 @@ struct Evaluator {
     #define OPL(_n, _c) OP(_n, _c, "l", unique_ptr<Cell> runl(const shared_ptr<Grid> &a))
     #define OPG(_n, _c) OP(_n, _c, "g", void rung(const shared_ptr<Grid> &a))
 
-    void Init() {
+    Evaluator() {
         OPNN(+, a + b);
         OPNN(-, a - b);
         OPNN(*, a * b);

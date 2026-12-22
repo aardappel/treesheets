@@ -135,10 +135,6 @@ struct Document : Sheet {
     double currentviewscale {1.0};
     int editfilter {0};
     bool editcursor {false};    // whether the pointer is the one for text editing, see OnIdle()
-    // The cell whose text was being edited at the last OnIdle(), and the cell that was typed in
-    // last. Either may have been deleted since.
-    Cell *editcell {nullptr};
-    const Cell *textedited {nullptr};
     wxDateTime lastmodificationtime;
     set<wxString> filtertags;
 
@@ -3243,71 +3239,13 @@ struct Document : Sheet {
         return wxEmptyString;
     }
 
-    // Once the events are processed: a cell whose editing ended becomes a formula if its text
-    // is one now, and data if not anymore, a formula cell shows its formula while it's edited,
-    // and the formulas are recalculated after changes.
+    // Once the events are processed.
     void OnIdle() {
         if (selected.TextEdit() != editcursor) {
             editcursor = selected.TextEdit();
             SetEditCursor(editcursor);
         }
-        auto *c = selected.TextEdit() ? selected.GetCell() : nullptr;
-        if (c != editcell) {
-            if (editcell != nullptr && editcell == textedited) {
-                CollectCells(root.get());
-                if (std::ranges::find(itercells, editcell) != itercells.end()) {
-                    EndFormulaEdit(editcell);
-                }
-                textedited = nullptr;
-            } else if (editcell != nullptr) {
-                formulasdirty = true;  // an edited formula shows its result again
-            }
-            editcell = c;
-            if (c != nullptr) { BeginFormulaEdit(c); }
-        }
-        if (formulasdirty) { RecalcFormulas(); }
-    }
-
-    // Shows the formula instead of the result, unless undo brought back a formula being typed.
-    void BeginFormulaEdit(Cell *c) {
-        if (c->celltype != CT_FORMULA || !c->formula || c->text.t.StartsWith("=")) { return; }
-        c->text.SetText(*c->formula);
-        int len = c->text.t.Len();
-        selected.cursor = selected.cursor != selected.cursorend ? 0 : len;
-        selected.cursorend = len;
-        c->ResetLayout();
-        UpdateLayout();
-        canvas->Refresh();
-    }
-
-    void EndFormulaEdit(Cell *c, bool undo = true) {
-        if (c->celltype != CT_DATA && c->celltype != CT_FORMULA) { return; }
-        bool isformula = Cell::IsFormulaText(c->text.t);
-        if (isformula ? c->formula && *c->formula == c->text.t : c->celltype == CT_DATA) {
-            formulasdirty = true;  // unchanged, a formula shows its result again
-            return;
-        }
-        if (undo) { AddUndo(c, false); }  // undone together with the typing
-        c->celltype = isformula ? CT_FORMULA : CT_DATA;
-        c->formula = nullptr;
-        c->SyncFormula();
-    }
-
-    // Recalculates the results of all formulas, and lays out those that changed.
-    void RecalcFormulas() {
-        formulasdirty = false;
-        if (!sys->formulasseen) { return; }
-        FormulaEvaluator fe {editcell, vars};
-        loopallcells(c) {
-            if (c->celltype == CT_FORMULA) {
-                c->SyncFormula();
-                fe.Update(c);
-            }
-        }
-        if (fe.changed.empty()) { return; }
-        for (auto *c : fe.changed) { c->ResetLayout(); }
-        UpdateLayout();
-        canvas->Refresh();
+        UpdateFormulas();
     }
 
     // From the formula bar: makes the selected cell a formula if s starts with "=", and data with
@@ -3487,15 +3425,11 @@ struct Document : Sheet {
     void Refresh() override { canvas->Refresh(); }
     void SelectionChanged() override { sys->frame->UpdateStatus(selected, true); }
 
-    void Undone(Cell *c, bool textedit) override {
-        if (textedit) { textedited = c; }  // as if typed, also when its editing ends
-        begindrag = selected;
-    }
+    void Undone() override { begindrag = selected; }
 
     void Changing(Cell *c, bool textedit) override {
         EndFoldPeek();
         pendingundoitem = nullptr;  // it may be freed, see AddResizeUndo()
-        if (textedit) { textedited = c; }
         lastmodsinceautosave = wxGetLocalTime();
         if (!modified) {
             modified = true;

@@ -486,7 +486,7 @@ struct Cell {
     static bool IsFormulaText(const wxString &s) { return s.Len() > 1 && s[0] == '='; }
 
     // Makes the formula match the cell type: a cell that became a formula gets its text as
-    // formula, until its result replaces it (see Document::RecalcFormulas()).
+    // formula, until its result replaces it (see Sheet::RecalcFormulas()).
     void SyncFormula() {
         if (celltype != CT_FORMULA) {
             formula = nullptr;
