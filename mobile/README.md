@@ -35,7 +35,7 @@ the document shows where you are, and goes back.
 
 The menu has the other actions on the cells, by kind, such as marking them as operations and running these. A text that
 begins with `=` is a formula. With a keyboard, Shift and the arrows extend the selection, and Ctrl (Cmd on macOS and iOS)
-and the arrows move the selected cells.
+and the arrows move the selected cells. Shift+Enter (or the grid button below the document) puts a grid into the cell.
 
 Cut, copy and paste keep the styles and grids of cells within the app, and are tab-separated or indented text for other
 apps. Search in the menu (Ctrl+F) highlights the cells with a text in all open documents, goes from one to the next, and

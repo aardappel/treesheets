@@ -1017,7 +1017,8 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       LogicalKeyboardKey.end => 'A_${jump}END',
       LogicalKeyboardKey.pageUp when resize != null => 'A_INC$resize',
       LogicalKeyboardKey.pageDown when resize != null => 'A_DEC$resize',
-      LogicalKeyboardKey.enter => 'A_ENTERCELL',
+      LogicalKeyboardKey.enter => shift ? 'A_ENTERGRID' : 'A_ENTERCELL',
+      LogicalKeyboardKey.insert => 'A_ENTERGRID',
       LogicalKeyboardKey.escape => 'A_CANCELEDIT',
       LogicalKeyboardKey.delete when ctrl => 'A_DELETE_WORD',
       LogicalKeyboardKey.delete => shift ? 'A_DELGRID' : 'A_DELETE',
@@ -1233,7 +1234,6 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     _trackscale = event.scale;
   }
 
-  // The listener of the view keeps the document in it.
   // On the desktop, dragging with the middle mouse button scrolls.
   void _pan(PointerMoveEvent event) {
     if (event.buttons != kMiddleMouseButton) return;
@@ -1247,6 +1247,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     _stop();
   }
 
+  // The listener of the view keeps the document in it.
   void _scroll(Offset d) {
     view.value = Matrix4.translationValues(-d.dx, -d.dy, 0) * view.value;
   }
@@ -1514,8 +1515,18 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     ),
   ];
 
-  Widget _button(IconData icon, String tip, VoidCallback onPressed) =>
-      IconButton(icon: Icon(icon), tooltip: tip, onPressed: onPressed);
+  // On phones, a bit narrower than usual, so that undo, the ninth, shows without scrolling.
+  Widget _button(IconData icon, String tip, VoidCallback onPressed) => IconButton(
+    icon: Icon(icon),
+    tooltip: tip,
+    style: _desktop
+        ? null
+        : IconButton.styleFrom(
+            minimumSize: Size((MediaQuery.widthOf(context) / 9).clamp(40, 48), 48),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+    onPressed: onPressed,
+  );
 
   // Where the view is, inside of which cells, to go back to them.
   static const _pathheight = 40.0;
@@ -1719,6 +1730,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                         onPointerDown: (_) {
                           if (++_fingers > 1) _holdCancel();
                         },
+                        onPointerMove: _desktop ? _pan : null,
                         onPointerUp: (_) => _fingers--,
                         onPointerCancel: (_) => _fingers--,
                         onPointerSignal: _wheel,
@@ -1730,7 +1742,6 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                         onPointerPanZoomEnd: _desktop ? (_) => _pinchEnd() : null,
                         child: viewer,
                       ),
-                        onPointerMove: _desktop ? _pan : null,
                     ),
                     Positioned.fill(
                       child: IgnorePointer(child: CustomPaint(painter: _AimPainter(_aim, view))),
@@ -1780,6 +1791,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                 _button(Icons.arrow_downward, 'Down', () => _action('A_DOWN')),
                 _button(Icons.arrow_forward, 'Right', () => _action('A_RIGHT')),
                 _button(Icons.edit, 'Edit cell (Enter)', () => _action('A_ENTERCELL')),
+                _button(Icons.grid_on, 'Subgrid (Shift+Enter)', () => _action('A_ENTERGRID')),
                 _button(Icons.close, 'Stop editing (Escape)', () => _action('A_CANCELEDIT')),
                 _button(Icons.backspace_outlined, 'Delete', () => _action('A_DELETE')),
                 _button(Icons.undo, 'Undo', () => _action('wxID_UNDO')),

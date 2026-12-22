@@ -186,6 +186,19 @@ void main() {
       }
       await drag.up();
       expect(sheet().selection, selection);
+      // Shift and Enter put a grid into the cell, as the button does.
+      final size = sheet().size;
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pumpAndSettle();
+      final grid = sheet().size;
+      expect(grid.height, greaterThan(size.height));
+      await press('Undo');
+      expect(sheet().size, size);
+      await press('Subgrid (Shift+Enter)');
+      expect(sheet().size, grid);
+      await press('Undo');
 
       // Ctrl and the wheel zoom through the levels, in and out.
       final before = view().value.clone();
