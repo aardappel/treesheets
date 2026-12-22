@@ -366,6 +366,7 @@ jobs:
         taskkill /T /F /PID $server.Id
         Get-Content out.txt, err.txt
         if ($page.Content.Trim() -ne 'served') { throw "Got: $($page.Content)" }
+        exit 0 # also if taskkill missed a process of the browser that start.bat opened
 
   # The same with Xcode for macOS. Not released.
   build-flutter-mac:
