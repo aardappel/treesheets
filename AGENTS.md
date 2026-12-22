@@ -13,7 +13,7 @@ overview; this file covers what you need to change the code safely.
 | `TS/` | User-facing data: `docs/`, `examples/*.cts`, `images/`, `scripts/*.lobster`, `translations/`, `readme*.html` |
 | `cmake/` | CMake modules: `Lobster.cmake`, `WxPdfDoc.cmake`, `Monocypher.cmake`, `Unibreak.cmake`, `EmbedFiles.cmake`, `Localization.cmake`, `Packaging.cmake`, `AdHocSign.cmake` (ad-hoc signs the macOS bundle before the .dmg is made), `UpdateScriptReference.cmake` |
 | `platform/` | Per-OS files: Linux desktop/metainfo/MIME, `lsan.supp`, `toolchain-mingw64.cmake`; macOS `Info.plist`/icon, `toolchain-mingw64.cmake`; Windows `.rc`/icon |
-| `.github/workflows/build.yml` | CI: Linux (x64, arm64; .deb and AppImage), Windows MSVC (x64, arm64), macOS (universal), the Android APK, the Flutter app on Windows, on macOS, on iOS (in the simulator, with `mobile/integration_test`) and for the browser (in Chrome, with the same test), then a release per release marker tag |
+| `.github/workflows/build.yml` | CI: Linux (x64, arm64; .deb and AppImage), Windows MSVC (x64, arm64), macOS (universal), the Android APK, the Flutter app on Windows, on macOS, on iOS (in the simulator, with `mobile/integration_test`) and for the browser (in Chrome, with the same test, packed as a ZIP file), then a release per release marker tag |
 | `.claude/skills/treesheets-agent/` | Skill and wire protocol for driving a running TreeSheets over its agent socket |
 | `.claude-plugin/` | `marketplace.json` and `plugin.json` that publish that skill as the Claude Code plugin `treesheets` |
 
@@ -83,7 +83,11 @@ code of the run number. It is signed with the key in the repository secrets `AND
 `ANDROID_KEY_ALIAS`, or, without them, with the debug key of the runner, which differs from build
 to build, so that an APK then doesn't install over the last one. The Flutter app on Windows and macOS is
 built to check it, and the one on iOS is tested in the simulator (`flutter drive` with
-`mobile/integration_test`, screenshots as artifact); neither is released on GitHub.
+`mobile/integration_test`, screenshots as artifact); neither is released on GitHub. The one for the
+browser is released as `TreeSheets-X.Y.Z-web.zip`, which `mobile/package_web.sh` makes, with the
+scripts of `mobile/web_package` that serve it on the user's computer (the Windows job tries
+`start.bat`). When the files of a release change, change the table under "Installation" in
+`README.md`.
 
 A release also goes to the testers of the app stores (`publish-android`, `publish-ios`), once the
 repository has the secrets for them: see "Publishing" in `mobile/README.md`.
@@ -241,7 +245,7 @@ into the binary, so rebuild after `update-mo`.
   marker builds.
 - The `version` job in `build.yml` bumps the newest `vX.Y.Z` tag (2.3.6 becomes 2.3.7, 2.4.0 or
   3.0.0), and all builds use that version. The release is made only when all Linux, Windows and
-  macOS builds succeed. It is tagged `vX.Y.Z` on the marked commit
+  macOS builds, the APK and the web app succeed. It is tagged `vX.Y.Z` on the marked commit
   (which must be on `master`) and becomes the latest release. Its notes list the commits since the
   last release of the same level: any `v*` for bugfix, `v*.*.0` for minor, `v*.0.0` for major.
   Then the marker is deleted. If the run fails, fix it and re-push the marker with `-f`.

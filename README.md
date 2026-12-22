@@ -23,23 +23,59 @@ the [Google group](https://groups.google.com/group/treesheets) for discussion. T
 Installation
 ------------
 
-Pre-built binaries for Windows, macOS and Linux are available at the
-[Release section](https://github.com/aardappel/treesheets/releases). 
+Get the file for your system from the [latest release](https://github.com/aardappel/treesheets/releases/latest).
+The names there also contain the version, shown as `…` here:
 
-On macOS, drag TreeSheets from the disk image into your Applications folder. The app is not signed
-with an Apple Developer ID, so macOS blocks it when you first open it. On macOS 15 and later,
-try to open it once, then go to System Settings > Privacy & Security and click "Open Anyway". On older
-versions, right-click the app, choose Open, and confirm. Alternatively, run
-`xattr -dr com.apple.quarantine /Applications/TreeSheets.app` in Terminal. You only need to do this once.
+| Your system | File to download | How to install it |
+| ----------- | ---------------- | ----------------- |
+| **Windows** | `TreeSheets-…-winx64.exe` | Open it and follow the installer |
+| **macOS** (any Mac) | `TreeSheets-…-macOS.dmg` | Open it and drag TreeSheets into Applications, then see [below](#first-start-on-macos) |
+| **Linux** | `TreeSheets-…-x86_64.AppImage` | Nothing to install, see [below](#linux) |
+| **Android** 9 or newer | `TreeSheets-….apk` | Open it on the phone or tablet, and allow the installation when asked |
+| **Browser** | `TreeSheets-…-web.zip` | Unpack it and start it, see [below](#in-the-browser) |
 
-For Linux, there are packages for Debian-based distributions and AppImages (x86_64 and aarch64) that run on
-most other distributions. To use an AppImage, download it, make it executable
-(`chmod +x TreeSheets-*.AppImage`) and start it.
+If you aren't sure, these are the right ones for nearly all computers. The other files are for special cases:
 
-Both are built on Ubuntu 22.04, so they need a distribution of about the same age or newer. The Debian packages could also be
-installed on other Debian-based distributions, depending on whether the required dependency packages are available.
+- Windows on ARM (such as Snapdragon laptops): the files with `winarm64` rather than `winx64`.
+- Windows without an installation, such as on a USB stick: the `.zip` rather than the `.exe`. Unpack it, and start
+  `TreeSheets.exe`.
+- Linux on ARM (such as a Raspberry Pi with a 64-bit system): the files with `aarch64` or `arm64`.
+- You don't need the `.zsync` files (AppImage tools update with them) and the source code.
 
-If you use Flatpak, you can install [TreeSheets from Flathub](https://flathub.org/apps/com.strlen.TreeSheets).
+The Android and browser apps are new and do less than TreeSheets for Windows, macOS and Linux so far.
+
+### First start on macOS
+
+The app is not signed with an Apple Developer ID, so macOS blocks it when you first open it. You only need to allow it
+once:
+
+- On macOS 15 and later, try to open it, then go to System Settings > Privacy & Security and click "Open Anyway".
+- On older versions, right-click the app, choose Open, and confirm.
+- Or run `xattr -dr com.apple.quarantine /Applications/TreeSheets.app` in Terminal.
+
+### Linux
+
+Choose what suits you best:
+
+- **AppImage**, for most distributions: make the file executable, in its properties in the file manager or with
+  `chmod +x TreeSheets-*.AppImage`, and open it.
+- **Debian, Ubuntu, Linux Mint** and others based on them: download `treesheets_…_amd64.deb` instead, and install it with
+  `sudo apt install ./treesheets_*_amd64.deb`.
+- **Flatpak**: install [TreeSheets from Flathub](https://flathub.org/apps/com.strlen.TreeSheets), which also updates it.
+
+The AppImage and the Debian package need a distribution from 2022 or newer (they are built on Ubuntu 22.04).
+
+### In the browser
+
+Unpack the ZIP file and open the folder in it:
+
+- On Windows, double-click `start.bat`. If Windows warns about it, choose "More info" and "Run anyway".
+- On Linux and macOS, run `sh start.sh` in a terminal in that folder. This needs Python 3.
+
+TreeSheets then opens in your browser, at `http://localhost:8123`. Keep the window of the script open while you use it.
+Your documents stay on your computer.
+
+To offer it to others, copy the folder `app` to any web server with HTTPS.
 
 Source Code
 -----------
@@ -273,8 +309,12 @@ The result in `build/web` is the whole app, but it needs a web server, also to t
 python3 -m http.server 8000 -d build/web     # then open http://localhost:8000
 ```
 
+Each release has it as `TreeSheets-X.Y.Z-web.zip`, which `./package_web.sh X.Y.Z` makes of `build/web`, with scripts that
+start such a server.
+
 To publish it, copy the folder to any web server for static files. It has to use HTTPS, or else the browser gives no
-access to the clipboard and keeps no unsaved changes. If the app isn't at the root of the server, build it for its path,
+access to the clipboard and keeps no unsaved changes. The app from the ZIP file
+runs at any path of the server. If yours isn't at the root, build it for its path,
 which begins and ends with a slash:
 
 ```sh

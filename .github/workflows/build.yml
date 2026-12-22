@@ -333,6 +333,16 @@ jobs:
       with:
         name: flutter-windows-x64
         path: mobile/build/windows/x64/runner/Release
+    # Of the web app, for which a page will do.
+    - name: Try start.bat
+      working-directory: mobile/web_package
+      run: |
+        mkdir app
+        Set-Content app/index.html served
+        $server = Start-Process cmd -ArgumentList '/c', 'start.bat' -PassThru
+        $page = Invoke-WebRequest http://localhost:8123/ -MaximumRetryCount 20 -RetryIntervalSec 1
+        taskkill /T /F /PID $server.Id
+        if ($page.Content.Trim() -ne 'served') { throw "Got: $($page.Content)" }
 
   # The same with Xcode for macOS. Not released.
   build-flutter-mac:
@@ -442,11 +452,12 @@ jobs:
       run: >
         ./build_web.sh "--build-name=${{ needs.version.outputs.version }}"
         "--build-number=${{ github.run_number }}"
+        && ./package_web.sh "${{ needs.version.outputs.version }}"
     - name: Upload artifacts
       uses: actions/upload-artifact@v7
       with:
-        name: flutter-web
-        path: mobile/build/web
+        name: web-app
+        path: mobile/build/TreeSheets-*-web.zip
 
   purge-caches:
     name: Purge old caches
@@ -475,7 +486,7 @@ jobs:
   release:
     name: Create release
     if: github.ref_type == 'tag'
-    needs: [version, build-linux, build-windows, build-mac, build-android]
+    needs: [version, build-linux, build-windows, build-mac, build-android, build-web]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -484,15 +495,18 @@ jobs:
       uses: actions/download-artifact@v8
       with:
         path: dist
-        pattern: "{linux-builds-*,windows-builds-*,macos-disk-image,android-apk}"
+        pattern: "{linux-builds-*,windows-builds-*,macos-disk-image,android-apk,web-app}"
         merge-multiple: true
     - name: Create release
       run: >
         gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
-        --title "v$VERSION" --notes "$NOTES" --latest
+        --title "v$VERSION" --notes "$WHICH$NOTES" --latest
       env:
         GH_TOKEN: ${{ github.token }}
         VERSION: ${{ needs.version.outputs.version }}
+        WHICH: |+
+          [Which file do I need?](https://github.com/${{ github.repository }}#installation)
+
         NOTES: ${{ needs.version.outputs.notes }}
     - name: Remove release marker tag
       run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$GITHUB_REF_NAME"
