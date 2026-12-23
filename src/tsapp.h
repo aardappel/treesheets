@@ -28,6 +28,8 @@ struct TSApp : wxApp {
     bool initiateventloop {false};
     wxString exename;
     wxString exepath;
+    wxStopWatch sinceidle;
+    wxTimer idletimer;
     unique_ptr<wxSingleInstanceChecker> instance_checker {nullptr};
     #ifdef TS_AGENT_SERVER
         unique_ptr<AgentServer> agent_server {nullptr};
@@ -129,6 +131,19 @@ struct TSApp : wxApp {
         SetTopWindow(frame);
         serv->Create(service);
         return true;
+    }
+
+    // Updates all menu items and toolbar buttons, which takes longer than hovering a cell does. So
+    // while the mouse moves over the document, do it only every 100 ms, the last time by the timer.
+    bool ProcessIdle() override {
+        auto wait = 100 - static_cast<int>(sinceidle.Time());
+        if (TSCanvas::hovered && wait > 0) {
+            if (!idletimer.IsRunning()) { idletimer.StartOnce(wait); }
+            return false;
+        }
+        TSCanvas::hovered = false;
+        sinceidle.Start();
+        return wxApp::ProcessIdle();
     }
 
     void OnEventLoopEnter(wxEventLoopBase *WXUNUSED(loop)) override {

@@ -10,6 +10,8 @@ struct TSCanvas : public wxScrolledCanvas {
     wxTimer autoscrolltimer;
     // Only a drag started on the canvas autoscrolls, not one that resizes the window.
     bool pressedoncanvas {false};
+    // Whether the mouse moved over the document since the last idle processing, see TSApp.
+    inline static bool hovered {false};
 
     TSCanvas(TSFrame *fr, wxWindow *parent, const wxSize &size = wxDefaultSize)
         : wxScrolledCanvas(parent, wxID_ANY, wxDefaultPosition, size,
@@ -108,6 +110,7 @@ struct TSCanvas : public wxScrolledCanvas {
             wxPoint p = me.GetPosition() - lastmousepos;
             CursorScroll(-p.x, -p.y);
         } else {
+            hovered = true;
             pressedoncanvas = false;
             doc->EndFoldPeek();  // Released outside of the canvas.
             if (doc->hover != doc->prev && !doc->hover.Thin()) {
