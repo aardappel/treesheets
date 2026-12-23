@@ -926,6 +926,10 @@ struct TSFrame : wxFrame {
                               wxAUI_NB_TAB_MOVE | wxAUI_NB_TAB_SPLIT | wxAUI_NB_SCROLL_BUTTONS |
                                   wxAUI_NB_WINDOWLIST_BUTTON | wxAUI_NB_CLOSE_ON_ALL_TABS |
                                   GetTabPosition());
+        #ifdef __WXGTK3__
+            SkipHiddenPaints<wxAuiNotebook>(this);
+            SkipHiddenPaints<TSCanvas>(notebook);
+        #endif
 
         // Where the window was, on the display that showed its middle, made to fit that display.
         // If that display is gone (or nothing was saved), a default place on the primary one.
@@ -2431,6 +2435,22 @@ struct TSFrame : wxFrame {
                                                     : c->text.t;
         if (formulabar->GetValue() != s) { formulabar->ChangeValue(s); }
     }
+
+    #ifdef __WXGTK3__
+        // GTK repaints a window along with each part of its children. For a child of type T, which
+        // is opaque, spare wxAUI from drawing all its panes and borders behind it, and wx from
+        // preparing to erase the background, which wxAUI paints itself.
+        template<typename T> static void SkipHiddenPaints(wxWindow *window) {
+            window->SetBackgroundStyle(wxBG_STYLE_PAINT);
+            window->Bind(wxEVT_PAINT, [window](wxPaintEvent &pe) {
+                auto box = window->GetUpdateRegion().GetBox();
+                pe.Skip(ranges::none_of(window->GetChildren(), [&](wxWindow *child) {
+                    return dynamic_cast<T *>(child) != nullptr && child->IsShown() &&
+                           child->GetRect().Contains(box);
+                }));
+            });
+        }
+    #endif
 
     void UpdateStatus(const Selection &s, bool updateamount) {
         if (GetStatusBar() != nullptr && s.grid != nullptr) {

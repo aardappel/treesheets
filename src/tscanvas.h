@@ -34,6 +34,11 @@ struct TSCanvas : public wxScrolledCanvas {
         Bind(wxEVT_GESTURE_ZOOM, &TSCanvas::OnZoomGesture, this, wxID_ANY);
         Bind(wxEVT_PAINT, &TSCanvas::OnPaint, this);
         Bind(wxEVT_MOTION, &TSCanvas::OnMotion, this);
+        #ifdef __WXGTK3__
+            // Without a cursor of its own, wx asks the parents for one, taking two round trips to
+            // the X server on each mouse move to tell them where the pointer is.
+            Bind(wxEVT_SET_CURSOR, [this](wxSetCursorEvent &ce) { ce.Skip(GetCursor().IsOk()); });
+        #endif
         Bind(wxEVT_LEAVE_WINDOW, [this](wxMouseEvent &me) {
             if (DragsBeyondEdge(me)) {
                 StartAutoScroll();

@@ -268,7 +268,7 @@ struct Document : Sheet {
     // Without cursor, hover has no position in the text, which only clicks and drags need.
     template<typename DC>
     void UpdateHover(DC &dc, int mx, int my, bool highlight = true, bool cursor = true) {
-        ResetFont(dc);
+        ResetFont(dc, false);
         int x = 0;
         int y = 0;
         canvas->CalcUnscrolledPosition(mx, my, &x, &y);
@@ -290,8 +290,9 @@ struct Document : Sheet {
             knob = wxRect(g.x + g.width - 4, g.y + g.height - 4, 9, 9).Contains(px, py);
         }
         hoverknob = knob;
-        // Not while dragging a selection over it, only when it can be grabbed.
-        auto ms = wxGetMouseState();
+        // Not while dragging a selection over it, only when it can be grabbed. Asking for the state
+        // takes round trips to the X server.
+        auto ms = knob || !hoverlink.IsEmpty() ? wxGetMouseState() : wxMouseState();
         SetHoverCursor(knobdrag || (knob && !ms.LeftIsDown() && !ms.RightIsDown())
                            ? wxCURSOR_SIZENWSE
                        : !hoverlink.IsEmpty() && ms.CmdDown() ? wxCURSOR_HAND
@@ -1441,10 +1442,12 @@ struct Document : Sheet {
         lastfontcacheheight = nullptr;
     }
 
-    template<typename DC> void ResetFont(DC &dc) {
+    // Without checkdpi, relies on the last paint having noticed a change of the DPI, as asking for
+    // it takes a round trip to the X server.
+    template<typename DC> void ResetFont(DC &dc, bool checkdpi = true) {
         ResetFont();
         usescreenfonts = dc.GetWindow() == canvas && canvas != nullptr && !while_printing;
-        if (!usescreenfonts) { return; }
+        if (!usescreenfonts || !checkdpi) { return; }
         auto dpi = canvas->GetDPI();
         auto scale = dc.GetContentScaleFactor();
         if (fontcachedpi != dpi || fontcachescale != scale ||

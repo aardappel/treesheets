@@ -527,6 +527,10 @@ struct Grid {
 
     // Draws it dashed, only where it's in view, as it may run far beyond it.
     template<typename DC> static void DrawInsertLine(DC &dc, const Rect &r) {
+        if (r.x >= dc.right || r.y >= dc.bottom || r.x + r.width <= dc.left ||
+            r.y + r.height <= dc.top) {
+            return;
+        }
         dc.Pen(0xC0C0C0, 1, LINES_DASHED);
         if (r.height > r.width) {
             loop(line, r.width)
