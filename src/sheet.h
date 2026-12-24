@@ -2240,7 +2240,8 @@ struct Sheet {
         SetSelect(ui->sel);
         if (selected.grid != nullptr) { selected.grid = WalkPath(ui->selpath)->grid; }
 
-        if (ui->textedit) { textedited = c; }  // as if typed, also when its editing ends
+        // As if typed, also when its editing ends, unless a formula shows its result again.
+        if (ui->textedit) { textedited = selected.TextEdit() ? c : nullptr; }
         Undone();
         ui->sel = beforesel;
         ui->selpath = std::move(beforepath);
