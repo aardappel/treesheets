@@ -1344,12 +1344,20 @@ struct Sheet {
                 case A_FLATTEN: {
                     if (!ac->grid) { return NoGrid(); }
                     ac->AddUndo(this);
-                    int maxdepth = 0;
-                    int leaves = 0;
-                    ac->MaxDepthLeaves(0, maxdepth, leaves);
-                    auto g = make_shared<Grid>(maxdepth, leaves);
+                    auto rows = ac->grid->Flatten();
+                    size_t width = 0;
+                    for (auto &row : rows) { width = max(width, row.size()); }
+                    auto g =
+                        make_shared<Grid>(static_cast<int>(width), static_cast<int>(rows.size()));
                     g->InitCells();
-                    ac->grid->Flatten(0, 0, g.get());
+                    loopv(y, rows) loopv(x, rows[y]) if (auto *from = rows[y][x]) {
+                        auto *c = g->C(x, y).get();
+                        c->CloneStyleFrom(from);
+                        c->drawstyle = DS_GRID;
+                        c->text = from->text;
+                        c->text.cell = c;
+                        c->note = from->note;
+                    }
                     ac->grid = g;
                     g->ReParent(ac);
                     ac->ResetChildren();

@@ -779,15 +779,6 @@ struct Cell {
     }
 
     bool IsTag(Sheet *doc) { return doc->tags.contains(text.t); }
-    void MaxDepthLeaves(int curdepth, int &maxdepth, int &leaves) {
-        maxdepth = std::max(curdepth, maxdepth);
-        if (grid) {
-            grid->MaxDepthLeaves(curdepth + 1, maxdepth, leaves);
-        } else {
-            leaves++;
-        }
-    }
-
     int ColWidth() {
         return parent != nullptr ? parent->grid->colwidths[parent->grid->FindCell(this).x]
                                  : sys->defaultmaxcolwidth;

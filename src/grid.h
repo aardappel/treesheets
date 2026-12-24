@@ -1476,26 +1476,45 @@ struct Grid {
         }
     }
 
-    void MaxDepthLeaves(int curdepth, int &maxdepth, int &leaves) {
-        foreachcell(c) c->MaxDepthLeaves(curdepth, maxdepth, leaves);
-    }
-
-    int Flatten(int curdepth, int cury, Grid *g) {
+    // The rows of a table with the cells of this grid and, in the columns after theirs, of their
+    // sub-grids. Cells next to a sub-grid with several rows are repeated in each of them.
+    vector<vector<const Cell *>> Flatten() {
+        vector<vector<const Cell *>> rows;
+        vector<vector<vector<const Cell *>>> parts;  // of each cell
+        vector<size_t> widths(xs, 0);
+        auto numgrids = 0;
         foreachcell(c) {
-            if (c->grid) {
-                cury = c->grid->Flatten(curdepth + 1, cury, g);
-            } else {
-                Cell *ic = c.get();
-                for (int i = curdepth; i >= 0; i--) {
-                    Cell *dest = g->C(i, cury).get();
-                    dest->text = ic->text;
-                    dest->text.cell = dest;
-                    ic = ic->parent;
+            auto part = c->grid ? c->grid->Flatten() : vector<vector<const Cell *>>(1);
+            for (auto &row : part) {
+                row.insert(row.begin(), c.get());
+                widths[x] = std::max(widths[x], row.size());
+            }
+            parts.push_back(std::move(part));
+            numgrids += static_cast<int>(c->grid != nullptr);
+        }
+        // A hierarchy laid out horizontally rather than a row of a table.
+        if (ys == 1 && numgrids > 1) {
+            for (auto &part : parts) { rows.insert(rows.end(), part.begin(), part.end()); }
+            return rows;
+        }
+        loop(y, ys) {
+            auto first = rows.size();
+            loop(x, xs) { rows.resize(std::max(rows.size(), first + parts[x + y * xs].size())); }
+            for (auto i = first; i < rows.size(); i++) {
+                size_t width = 0;
+                loop(x, xs) {
+                    auto &part = parts[x + y * xs];
+                    if (i - first < part.size()) {
+                        rows[i].insert(rows[i].end(), part[i - first].begin(),
+                                       part[i - first].end());
+                    } else {
+                        rows[i].push_back(C(x, y).get());
+                    }
+                    rows[i].resize(width += widths[x]);
                 }
-                cury++;
             }
         }
-        return cury;
+        return rows;
     }
 
     void ResizeColWidths(int dir, const Selection &sel, bool hierarchical) {
