@@ -382,7 +382,12 @@ struct Document : Sheet {
     // checkbox under the pointer.
     template<typename DC>
     void DrawShade(DC &dc, const wxRect &r, const wxColour &color, bool circle = false) {
-        if (auto *gc = dc.GetGraphicsContext(); gc != nullptr) {
+        auto *gc = dc.GetGraphicsContext();
+        #ifdef __WXMSW__
+            const auto gdiplus = GDIPlusContext(dc);
+            if (gc == nullptr) { gc = gdiplus.get(); }
+        #endif
+        if (gc != nullptr) {
             gc->SetPen(*wxTRANSPARENT_PEN);
             gc->SetBrush(wxBrush(color));
             if (circle) {
@@ -392,26 +397,6 @@ struct Document : Sheet {
             }
             return;
         }
-        #ifdef __WXMSW__
-            // A GDI DC can't blend. Draw with GDI+ on its HDC instead, in device coordinates:
-            // wx keeps the DC's origin and scale to itself rather than in the HDC.
-            if (unique_ptr<wxGraphicsContext> gc(
-                    wxGraphicsContext::CreateFromNativeHDC(dc.GetHDC()));
-                gc) {
-                auto x0 = dc.LogicalToDeviceX(r.x);
-                auto y0 = dc.LogicalToDeviceY(r.y);
-                gc->SetPen(*wxTRANSPARENT_PEN);
-                gc->SetBrush(wxBrush(color));
-                auto w = dc.LogicalToDeviceX(r.x + r.width) - x0;
-                auto h = dc.LogicalToDeviceY(r.y + r.height) - y0;
-                if (circle) {
-                    gc->DrawEllipse(x0, y0, w, h);
-                } else {
-                    gc->DrawRectangle(x0, y0, w, h);
-                }
-                return;
-            }
-        #endif
         // No alpha at all: XOR a dark gray, like TreeSheets used to.
         dc.SetLogicalFunction(wxXOR);
         dc.SetPen(*wxTRANSPARENT_PEN);

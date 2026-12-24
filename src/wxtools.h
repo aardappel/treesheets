@@ -1,3 +1,20 @@
+#ifdef __WXMSW__
+// Draws on dc with GDI+, which blends and smooths, unlike GDI. It takes the scale from the HDC, but
+// not the origin, which wx adds itself, in whole units. Null if dc has no HDC (PDF, SVG).
+static unique_ptr<wxGraphicsContext> GDIPlusContext(const wxDC &dc) {
+    auto hdc = dc.GetHDC();
+    unique_ptr<wxGraphicsContext> gc(
+        hdc != nullptr ? wxGraphicsContext::CreateFromNativeHDC(hdc) : nullptr);
+    if (gc) {
+        const auto origin = dc.GetDeviceOrigin();
+        double sx, sy;
+        dc.GetUserScale(&sx, &sy);
+        gc->Translate(floor(origin.x / sx), floor(origin.y / sy));
+    }
+    return gc;
+}
+#endif
+
 template<typename DC>
 static void DrawRectangle(DC &dc, uint color, int x, int y, int xs, int ys, bool outline = false) {
     const wxColour col(color);
