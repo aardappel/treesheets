@@ -14,6 +14,13 @@ enum { CT_DATA = 0, CT_CODE, CT_VARD, CT_VIEWH, CT_VARU, CT_VIEWV, CT_FORMULA };
 */
 enum { DS_GRID, DS_BLOBSHIER, DS_BLOBLINE };
 
+// The smallest values among the texts of a cell, see Cell::ScaleBias().
+struct TextSizes {
+    int content {INT_MAX};  // relsize, without the titles of grids
+    int largest {INT_MAX};  // relsize + depth
+    int depth {INT_MAX};
+};
+
 /**
     The Cell structure represents the editable cells in the sheet.
 
@@ -86,17 +93,24 @@ struct Cell {
     bool GridShown(Sheet *doc) const {
         return grid && (!grid->folded || this == doc->currentdrawroot);
     }
-    int MinRelsize()  // the smallest relsize is actually the biggest text
-    {
-        int rs = INT_MAX;
-        if (grid) {
-            rs = grid->MinRelsize(rs);
-        } else if (HasText()) {
-            // the "else" causes oversized titles but a readable grid when you zoom, if only
-            // the grid has been shrunk
-            rs = text.MinRelsize(rs);
+    // How much larger to show the texts when zoomed in on this cell, if all of them were shrunk.
+    int ScaleBias() {
+        TextSizes sizes;
+        CollectTextSizes(sizes, 0);
+        // If only the grids were shrunk, make them readable, even if that makes their titles
+        // oversized. But don't shrink the view for a text that isn't the largest one shown.
+        return sizes.content == INT_MAX ? 0
+                                        : max({0, sizes.content, sizes.largest - sizes.depth});
+    }
+
+    void CollectTextSizes(TextSizes &sizes, int depth) {
+        if (HasText()) {
+            // The smallest relsize is actually the biggest text, and each level shrinks it by one.
+            sizes.largest = min(sizes.largest, text.relsize + depth);
+            sizes.depth = min(sizes.depth, depth);
+            if (!grid) { sizes.content = min(sizes.content, text.relsize); }
         }
-        return rs;
+        if (grid) { grid->CollectTextSizes(sizes, depth + static_cast<int>(sys->shrinktext)); }
     }
 
     size_t EstimatedMemoryUse() {

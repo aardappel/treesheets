@@ -1097,8 +1097,7 @@ struct Document : Sheet {
         ResetFont(dc);
         dc.SetUserScale(1, 1);
         currentdrawroot = WalkPath(drawpath);
-        int psb = currentdrawroot == root.get() ? 0 : currentdrawroot->MinRelsize();
-        if (psb < 0 || psb == INT_MAX) { psb = 0; }
+        int psb = currentdrawroot == root.get() ? 0 : currentdrawroot->ScaleBias();
         if (psb != pathscalebias) { currentdrawroot->ResetChildren(); }
         pathscalebias = psb;
         if (currentdrawroot->sx == 0) { layouts++; }

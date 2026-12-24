@@ -284,7 +284,6 @@ struct Text {
         return str;
     };
 
-    auto MinRelsize(int rs) const { return min(relsize, rs); }
     auto RelSize(int dir, int zoomdepth) {
         relsize = max(min(relsize + dir, g_deftextsize - g_mintextsize() + zoomdepth),
                       g_deftextsize - g_maxtextsize() - zoomdepth);

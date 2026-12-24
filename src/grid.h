@@ -864,12 +864,8 @@ struct Grid {
         user_grid_outer_spacing = width;
     }
 
-    int MinRelsize(int rs) {
-        foreachcell(c) {
-            int crs = c->MinRelsize();
-            rs = min(rs, crs);
-        }
-        return rs;
+    void CollectTextSizes(TextSizes &sizes, int depth) {
+        foreachcell(c) c->CollectTextSizes(sizes, depth);
     }
 
     void ResetChildren() {
