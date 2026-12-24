@@ -589,6 +589,10 @@ struct TSFrame : wxFrame {
                      _("Deletes the grids of the selected cells, keeping their text"));
             MyAppend(editmenu, A_WRAP, _("&Wrap in new parent") + "\tF9",
                      _("Creates a new level of hierarchy around the current selection"));
+            MyAppend(editmenu, A_INDENT, _("Indent") + "\tSHIFT+ALT+RIGHT",
+                     _("Moves the selected cells into the cell before them"));
+            MyAppend(editmenu, A_OUTDENT, _("Outdent") + "\tSHIFT+ALT+LEFT",
+                     _("Moves the selected cells after their parent, taking along those that follow"));
             editmenu->AppendSeparator();
             // F10 is tied to the OS on both Ubuntu and OS X, and SHIFT+F10 is now right
             // click on all platforms?

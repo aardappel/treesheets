@@ -322,6 +322,8 @@ enum {
     A_ADDTEMPLATE,
     A_ADDCURTEMPLATE,
     A_DETTEMPLATE,
+    A_INDENT,
+    A_OUTDENT,
     A_NOP,
     A_TAGSET = 1000,  // and all values from here on
     #ifdef ENABLE_LOBSTER

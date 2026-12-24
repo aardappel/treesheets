@@ -1258,6 +1258,9 @@ struct Sheet {
                 Refresh();
                 return wxEmptyString;
 
+            case A_INDENT: return Indent(false);
+            case A_OUTDENT: return Indent(true);
+
             case A_MINISIZE: {
                 selected.grid->cell->AddUndo(this, selected, true);
                 CollectCellsSel(false);
@@ -2034,6 +2037,55 @@ struct Sheet {
         vector<uint8_t> v(mos.GetLength());
         mos.CopyTo(v.data(), v.size());
         return v;
+    }
+
+    // Moves the selected cells to the end of the grid of the cell before them, or with out to after
+    // the cell they are in, with the cells that follow them moving into the last of them.
+    wxString Indent(bool out) {
+        if (selected.Thin()) { return NoThin(); }
+        auto g = selected.grid;
+        auto *parent = g->cell;
+        if (!g->IsList()) { return _("Can only move this cell from a Nx1 or 1xN grid."); }
+        // One of the two is 0 (or 1) in such a grid.
+        int first = selected.x + selected.y;
+        int num = selected.xs * selected.ys;
+        int follow = static_cast<int>(g->cells.size()) - first - num;
+        if (out && parent->parent == nullptr) {
+            return _("Cannot move this cell up in the hierarchy.");
+        }
+        if (!out && first == 0) { return _("There is no cell before the selection."); }
+        auto *to = out ? parent->parent : g->cells[first - 1].get();
+        auto *last = g->cells[first + num - 1].get();
+        auto takes = [](const Cell *c) { return !c->grid || c->grid->IsList(); };
+        if (!takes(to) || (out && follow > 0 && !takes(last))) {
+            return _("Can only move this cell into a Nx1 or 1xN grid.");
+        }
+        auto *changed = out ? to : parent;
+        changed->AddUndo(this);
+        auto move = [&, horiz = g->horiz](int from, int n, Cell *into, int at) {
+            loop(i, n) {
+                auto c = g->Take(from);
+                if (into->grid) {
+                    into->grid->Insert(at + i, std::move(c));
+                } else {
+                    into->AddGrid()->horiz = horiz;
+                    into->grid->cells[0].reset(c.release()->SetParent(into));
+                }
+            }
+        };
+        auto end = [](const Cell *c) {
+            return c->grid ? static_cast<int>(c->grid->cells.size()) : 0;
+        };
+        if (out && follow > 0) { move(first + num, follow, last, end(last)); }
+        auto s = out ? to->grid->FindCell(parent) : Selection();
+        int at = out ? s.x + s.y + 1 : end(to);
+        move(first, num, to, at);
+        if (g->cells.empty()) { parent->grid = nullptr; }
+        SetSelect(to->grid->horiz ? Selection(to->grid, at, 0, num, 1)
+                                  : Selection(to->grid, 0, at, 1, num));
+        changed->ResetChildren();
+        ScrollOrZoom();
+        return wxEmptyString;
     }
 
     // Extends the selection from begindrag to hover, where the pointer is dragged to. True if it

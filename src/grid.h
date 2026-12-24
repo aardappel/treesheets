@@ -881,14 +881,29 @@ struct Grid {
         }
     }
 
-    void Add(unique_ptr<Cell> c) {
+    void Add(unique_ptr<Cell> c) { Insert(static_cast<int>(cells.size()), std::move(c)); }
+
+    // These two and IsList() are for Nx1 and 1xN grids, with i along the cells.
+    void Insert(int i, unique_ptr<Cell> c) {
         c->parent = cell;
         if (horiz) {
-            InsertCells(xs, -1, 1, 0, std::move(c));
+            InsertCells(i, -1, 1, 0, std::move(c));
         } else {
-            InsertCells(-1, ys, 0, 1, std::move(c));
+            InsertCells(-1, i, 0, 1, std::move(c));
         }
     }
+
+    unique_ptr<Cell> Take(int i) {
+        auto c = std::move(cells[i]);
+        if (horiz) {
+            DeleteCells(i, -1, -1, 0);
+        } else {
+            DeleteCells(-1, i, 0, -1);
+        }
+        return c;
+    }
+
+    bool IsList() const { return xs == 1 || ys == 1; }
 
     // Pastes this grid into the parent at sel, never overwriting content. With PASTE_INSERTROWS
     // (or PASTE_INSERTCOLUMNS), sel is the row (column) just inserted at a thin selection, and the
