@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:48+0100\n"
+"POT-Creation-Date: 2026-12-24 18:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1147,6 +1147,9 @@ msgstr ""
 msgid "Increase text size (no sub grids, CTRL+SHIFT+mousewheel)"
 msgstr ""
 
+msgid "Indent"
+msgstr ""
+
 msgid "Indented &Text..."
 msgstr ""
 
@@ -1305,6 +1308,13 @@ msgstr ""
 msgid "Move to previous cell (SHIFT+TAB)"
 msgstr ""
 
+msgid ""
+"Moves the selected cells after their parent, taking along those that follow"
+msgstr ""
+
+msgid "Moves the selected cells into the cell before them"
+msgstr ""
+
 msgid "NOTE: key binding will take effect next run of TreeSheets."
 msgstr ""
 
@@ -1445,6 +1455,9 @@ msgid "Operation reference"
 msgstr ""
 
 msgid "Operations"
+msgstr ""
+
+msgid "Outdent"
 msgstr ""
 
 msgid "PNG"
@@ -2044,6 +2057,9 @@ msgid "There are no images in the selection."
 msgstr ""
 
 msgid "There are no tags in this document."
+msgstr ""
+
+msgid "There is no cell before the selection."
 msgstr ""
 
 msgid "There is no content to collapse."

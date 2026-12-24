@@ -1185,6 +1185,9 @@ msgstr "Tăng chiều rộng cột (không có lưới con, CTRL+ALT+lăn chuộ
 msgid "Increase text size (no sub grids, CTRL+SHIFT+mousewheel)"
 msgstr "Tăng kích thước chữ (không có lưới con, CTRL+SHIFT+lăn chuột)"
 
+msgid "Indent"
+msgstr "Tăng thụt lề"
+
 msgid "Indented &Text..."
 msgstr "Văn bản thụt đầu dòng... (&T)"
 
@@ -1352,6 +1355,12 @@ msgstr "Di chuyển về ô trước đó"
 msgid "Move to previous cell (SHIFT+TAB)"
 msgstr "Di chuyển về ô trước đó (SHIFT+TAB)"
 
+msgid "Moves the selected cells after their parent, taking along those that follow"
+msgstr "Di chuyển các ô đã chọn ra sau ô cha của chúng, kèm theo các ô phía sau"
+
+msgid "Moves the selected cells into the cell before them"
+msgstr "Di chuyển các ô đã chọn vào ô đứng trước chúng"
+
 msgid "NOTE: key binding will take effect next run of TreeSheets."
 msgstr ""
 "LƯU Ý: phím tắt sẽ có hiệu lực trong lần chạy tiếp theo của TreeSheets."
@@ -1495,6 +1504,9 @@ msgstr "Tham chiếu thao tác"
 
 msgid "Operations"
 msgstr "Thao tác"
+
+msgid "Outdent"
+msgstr "Giảm thụt lề"
 
 msgid "PNG"
 msgstr "PNG"
@@ -2114,6 +2126,9 @@ msgstr "Không có hình ảnh nào trong vùng chọn."
 
 msgid "There are no tags in this document."
 msgstr "Tài liệu này không có thẻ nào."
+
+msgid "There is no cell before the selection."
+msgstr "Không có ô nào trước vùng chọn."
 
 msgid "There is no content to collapse."
 msgstr "Không có nội dung nào để thu gọn."

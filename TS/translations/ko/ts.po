@@ -1177,6 +1177,9 @@ msgstr "열 너비 늘이기 (하위 격자 없음, Ctrl+ALT+마우스 휠)"
 msgid "Increase text size (no sub grids, CTRL+SHIFT+mousewheel)"
 msgstr "텍스트 크기 늘이기 (하위 격자 없음, Ctrl+SHIFT+마우스 휠)"
 
+msgid "Indent"
+msgstr "들여쓰기"
+
 msgid "Indented &Text..."
 msgstr "텍스트 들여쓰기(&T)..."
 
@@ -1337,6 +1340,12 @@ msgstr "이전 셀로 이동"
 msgid "Move to previous cell (SHIFT+TAB)"
 msgstr "이전 셀로 이동이전 셀로 이동"
 
+msgid "Moves the selected cells after their parent, taking along those that follow"
+msgstr "선택한 셀을 뒤따르는 셀과 함께 부모 셀 뒤로 이동합니다"
+
+msgid "Moves the selected cells into the cell before them"
+msgstr "선택한 셀을 바로 앞의 셀 안으로 이동합니다"
+
 msgid "NOTE: key binding will take effect next run of TreeSheets."
 msgstr "참고: 키 바인딩은 다음 TreeSheets 실행 시 적용됩니다."
 
@@ -1479,6 +1488,9 @@ msgstr "작동 참조"
 
 msgid "Operations"
 msgstr "작동"
+
+msgid "Outdent"
+msgstr "내어쓰기"
 
 msgid "PNG"
 msgstr "PNG"
@@ -2092,6 +2104,9 @@ msgstr "선택 항목에 이미지가 없습니다."
 
 msgid "There are no tags in this document."
 msgstr "이 문서에는 태그가 없습니다."
+
+msgid "There is no cell before the selection."
+msgstr "선택 항목 앞에 셀이 없습니다."
 
 msgid "There is no content to collapse."
 msgstr "축소할 내용이 없습니다."

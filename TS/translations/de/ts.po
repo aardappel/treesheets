@@ -1222,6 +1222,9 @@ msgstr "Spaltenbreite vergrößern (keine untergeordneten Tabellen, STRG+ALT+Mau
 msgid "Increase text size (no sub grids, CTRL+SHIFT+mousewheel)"
 msgstr "Textgröße vergrößern (keine untergeordneten Tabellen, STRG+UMSCHALT+Mausrad)"
 
+msgid "Indent"
+msgstr "Einrücken"
+
 msgid "Indented &Text..."
 msgstr "Eingerückter &Text"
 
@@ -1392,6 +1395,12 @@ msgstr "Zur vorherigen Zelle wechseln"
 msgid "Move to previous cell (SHIFT+TAB)"
 msgstr "Zur vorherigen Zelle wechseln (UMSCHALT+TAB)"
 
+msgid "Moves the selected cells after their parent, taking along those that follow"
+msgstr "Verschiebt die ausgewählten Zellen hinter ihre übergeordnete Zelle und nimmt die nachfolgenden mit"
+
+msgid "Moves the selected cells into the cell before them"
+msgstr "Verschiebt die ausgewählten Zellen in die Zelle davor"
+
 msgid "NOTE: key binding will take effect next run of TreeSheets."
 msgstr ""
 "HINWEIS: Neuzuweisung von Tastenkombinationen wird erst bei einem Neustart "
@@ -1539,6 +1548,9 @@ msgstr "Programmierreferenz"
 
 msgid "Operations"
 msgstr "Operationen"
+
+msgid "Outdent"
+msgstr "Ausrücken"
 
 msgid "PNG"
 msgstr "PNG"
@@ -2180,6 +2192,9 @@ msgstr "Es befinden sich keine Bilder in der Auswahl."
 
 msgid "There are no tags in this document."
 msgstr "Dieses Dokument enthält keine Schlagwörter."
+
+msgid "There is no cell before the selection."
+msgstr "Vor der Auswahl gibt es keine Zelle."
 
 msgid "There is no content to collapse."
 msgstr "Es gibt keinen Inhalt zum Zusammenlegen."

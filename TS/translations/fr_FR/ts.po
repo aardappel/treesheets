@@ -1223,6 +1223,9 @@ msgstr "Augmenter la largeur de la colonne (sous-grilles exclues, CTRL+ALT+molet
 msgid "Increase text size (no sub grids, CTRL+SHIFT+mousewheel)"
 msgstr "Augmenter la taille du texte (sous-grilles exclues, CTRL+SHIFT+molette)"
 
+msgid "Indent"
+msgstr "Augmenter le retrait"
+
 msgid "Indented &Text..."
 msgstr "&Texte indenté..."
 
@@ -1394,6 +1397,12 @@ msgstr "Aller à la cellule précédente"
 msgid "Move to previous cell (SHIFT+TAB)"
 msgstr "Aller à la cellule précédente (SHIFT+TAB)"
 
+msgid "Moves the selected cells after their parent, taking along those that follow"
+msgstr "Déplace les cellules sélectionnées après leur cellule parente, avec celles qui les suivent"
+
+msgid "Moves the selected cells into the cell before them"
+msgstr "Déplace les cellules sélectionnées dans la cellule qui les précède"
+
 msgid "NOTE: key binding will take effect next run of TreeSheets."
 msgstr ""
 "NOTE: Le mappage des touches prendra effet à la prochaine execution de "
@@ -1541,6 +1550,9 @@ msgstr "Référence des opérations"
 
 msgid "Operations"
 msgstr "Opérations"
+
+msgid "Outdent"
+msgstr "Diminuer le retrait"
 
 msgid "PNG"
 msgstr "PNG"
@@ -2177,6 +2189,9 @@ msgstr "Il n'y a aucune image dans la sélection."
 
 msgid "There are no tags in this document."
 msgstr "Ce document ne contient aucune étiquette."
+
+msgid "There is no cell before the selection."
+msgstr "Il n'y a pas de cellule avant la sélection."
 
 msgid "There is no content to collapse."
 msgstr "Il n'y a pas de contenu à replier."
