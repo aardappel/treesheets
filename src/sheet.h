@@ -518,6 +518,19 @@ struct Sheet {
         dos.WriteString(wxEmptyString);
     }
 
+    // A program that syncs files, such as that of Google Drive, or scans them for viruses may keep
+    // a file from being written or renamed on Windows, but usually only for a moment.
+    static bool RetryWhileLocked(const std::function<bool()> &action) {
+        loop(i, 10) {
+            {
+                wxLogNull nolog;
+                if (action()) { return true; }
+            }
+            wxMilliSleep(100);
+        }
+        return action();
+    }
+
     // Writes what Write() put into memory, next to the file first, so that a write that is
     // cut short leaves the file as it was. Calls nothing of the GUI. Returns an error, or nothing.
     static wxString WriteSave(const wxString &filename, bool istempfile, bool makebak,
@@ -527,8 +540,10 @@ struct Sheet {
         auto savefilename = Shared::NewName(targetfilename);
         auto written = false;
         {
-            wxFFileOutputStream fos(savefilename);
-            if (!fos.IsOk()) { return _("Error writing to file."); }
+            wxFFile file;
+            RetryWhileLocked([&] { return file.Open(savefilename, "wb"); });
+            wxFFileOutputStream fos(file);
+            if (!file.IsOpened()) { return _("Error writing to file."); }
             fos.Write("TSFF", 4);
             char vers = TS_VERSION;
             fos.Write(&vers, 1);
@@ -561,10 +576,11 @@ struct Sheet {
                 ::wxRemoveFile(Shared::BakName(filename));
             } else if (makebak) {
                 ::wxRemoveFile(Shared::BakName(filename));
-                ::wxRenameFile(filename, Shared::BakName(filename));
+                RetryWhileLocked(
+                    [&] { return ::wxRenameFile(filename, Shared::BakName(filename)); });
             }
         }
-        if (!::wxRenameFile(savefilename, targetfilename, true)) {
+        if (!RetryWhileLocked([&] { return ::wxRenameFile(savefilename, targetfilename, true); })) {
             return _("Error renaming temporary file.");
         }
         if (!istempfile && ::wxFileExists(Shared::TmpName(filename))) {
