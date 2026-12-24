@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 12:21+0100\n"
+"POT-Creation-Date: 2026-12-24 12:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1132,6 +1132,9 @@ msgstr ""
 msgid "Images in selected cells have been converted to PNG format."
 msgstr ""
 
+msgid "Import file"
+msgstr ""
+
 msgid "Import from"
 msgstr ""
 
@@ -1169,11 +1172,6 @@ msgid "Invert in dark mode"
 msgstr ""
 
 msgid "Invert the document in dark mode"
-msgstr ""
-
-msgid ""
-"It seems that you are about to paste or drop a TreeSheets file. What would "
-"you like to do?"
 msgstr ""
 
 msgid "Italic (CTRL+i)"
@@ -2202,6 +2200,9 @@ msgid "What size grid would you like to start with?"
 msgstr ""
 
 msgid "What subgrid size would you like to start with?"
+msgstr ""
+
+msgid "What would you like to do with this file?"
 msgstr ""
 
 msgid ""

@@ -1282,6 +1282,9 @@ msgstr "Изображения в выделенных ячейках были �
 msgid "Images in selected cells have been converted to PNG format."
 msgstr "Изображения в выделенных ячейках были преобразованы в формат PNG."
 
+msgid "Import file"
+msgstr "Импортировать файл"
+
 msgid "Import from"
 msgstr "&Импортировать из"
 
@@ -1326,10 +1329,6 @@ msgstr "Переключить в тёмный режим"
 # комментарий к п. Меню
 msgid "Invert the document in dark mode"
 msgstr "Инвертировать документ в темном режиме"
-
-# Сообщение (после действия или события)
-msgid "It seems that you are about to paste or drop a TreeSheets file. What would you like to do?"
-msgstr "Похоже, вы собираетесь вставить или перетащить файл TreeSheets. Что вы хотите сделать?"
 
 # комментарий к эл-ту Главного Окна
 msgid "Italic (CTRL+i)"
@@ -2554,6 +2553,9 @@ msgstr "С какой размерности сетки вы хотели бы �
 # Сообщение в Окне (выбор п. Меню)
 msgid "What subgrid size would you like to start with?"
 msgstr "С какого размера подсетки вы хотели бы начать?"
+
+msgid "What would you like to do with this file?"
+msgstr "Что вы хотите сделать с этим файлом?"
 
 # комментарий к п. Меню
 msgid "When a cell in a row matches the current filter, show the whole row normally instead of only the matching cell"

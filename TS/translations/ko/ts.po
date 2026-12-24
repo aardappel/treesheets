@@ -1153,6 +1153,9 @@ msgstr "선택된 셀의 이미지가 JPEG 형식으로 변환되었습니다."
 msgid "Images in selected cells have been converted to PNG format."
 msgstr "선택한 셀의 이미지가 PNG 형식으로 변환되었습니다."
 
+msgid "Import file"
+msgstr "파일 가져오기"
+
 msgid "Import from"
 msgstr "가져오기"
 
@@ -1191,13 +1194,6 @@ msgstr "어두운 모드로 반전"
 
 msgid "Invert the document in dark mode"
 msgstr "문서를 어두운 모드로 반전"
-
-msgid ""
-"It seems that you are about to paste or drop a TreeSheets file. What would "
-"you like to do?"
-msgstr ""
-"TreeSheets 파일을 붙여넣거나 삭제하려고 하는 것 같습니다. 어떻게 하시겠습니"
-"까?"
 
 msgid "Italic (CTRL+i)"
 msgstr "기울임꼴 (CTRL+i)"
@@ -2242,6 +2238,9 @@ msgstr "어떤 크기의 격자로 시작하시겠습니까?"
 
 msgid "What subgrid size would you like to start with?"
 msgstr "어떤 하위 격자 크기로 시작하시겠습니까?"
+
+msgid "What would you like to do with this file?"
+msgstr "이 파일로 무엇을 하시겠습니까?"
 
 msgid ""
 "When a cell in a row matches the current filter, show the whole row normally "

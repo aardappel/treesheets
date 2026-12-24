@@ -1167,6 +1167,9 @@ msgstr "選択したセルの画像は JPEG 形式に変換されました。"
 msgid "Images in selected cells have been converted to PNG format."
 msgstr "選択したセルの画像は PNG 形式に変換されました。"
 
+msgid "Import file"
+msgstr "ファイルをインポート"
+
 msgid "Import from"
 msgstr "インポート元"
 
@@ -1205,12 +1208,6 @@ msgstr "ダークモードで反転"
 
 msgid "Invert the document in dark mode"
 msgstr "ダークモードでドキュメントを反転"
-
-msgid ""
-"It seems that you are about to paste or drop a TreeSheets file. What would "
-"you like to do?"
-msgstr ""
-"TreeSheets ファイルを貼り付けまたはドロップしようとしています。どうしますか？"
 
 msgid "Italic (CTRL+i)"
 msgstr "斜体 (Ctrl+I)"
@@ -2269,6 +2266,9 @@ msgstr "どのサイズのグリッドで開始しますか？"
 
 msgid "What subgrid size would you like to start with?"
 msgstr "どのサイズのサブグリッドで開始しますか？"
+
+msgid "What would you like to do with this file?"
+msgstr "このファイルをどうしますか?"
 
 msgid ""
 "When a cell in a row matches the current filter, show the whole row normally "

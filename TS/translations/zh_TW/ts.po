@@ -1136,6 +1136,9 @@ msgstr "選取儲存格中的圖片已轉換為 JPEG 格式。"
 msgid "Images in selected cells have been converted to PNG format."
 msgstr "選取儲存格中的圖片已轉換為 PNG 格式。"
 
+msgid "Import file"
+msgstr "匯入檔案"
+
 msgid "Import from"
 msgstr "匯入來源"
 
@@ -1174,11 +1177,6 @@ msgstr "在深色模式中反轉"
 
 msgid "Invert the document in dark mode"
 msgstr "在深色模式中反轉文件色彩"
-
-msgid ""
-"It seems that you are about to paste or drop a TreeSheets file. What would "
-"you like to do?"
-msgstr "偵測到即將貼上或拖放 TreeSheets 檔案。請問要如何處理？"
 
 msgid "Italic (CTRL+i)"
 msgstr "斜體（Ctrl + I）"
@@ -2210,6 +2208,9 @@ msgstr "要以多大的網格開始？"
 
 msgid "What subgrid size would you like to start with?"
 msgstr "要以多大的子網格開始？"
+
+msgid "What would you like to do with this file?"
+msgstr "您想如何處理這個檔案？"
 
 msgid ""
 "When a cell in a row matches the current filter, show the whole row normally "

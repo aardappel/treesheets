@@ -1161,6 +1161,9 @@ msgstr "Hình ảnh trong các ô được chọn đã được chuyển sang đ
 msgid "Images in selected cells have been converted to PNG format."
 msgstr "Hình ảnh trong các ô được chọn đã được chuyển sang định dạng PNG."
 
+msgid "Import file"
+msgstr "Nhập tệp"
+
 msgid "Import from"
 msgstr "Nhập từ"
 
@@ -1199,11 +1202,6 @@ msgstr "Đảo màu trong chế độ tối"
 
 msgid "Invert the document in dark mode"
 msgstr "Đảo màu tài liệu trong chế độ tối"
-
-msgid ""
-"It seems that you are about to paste or drop a TreeSheets file. What would "
-"you like to do?"
-msgstr "Có vẻ như bạn sắp dán hoặc thả một tệp TreeSheets. Bạn muốn làm gì?"
 
 msgid "Italic (CTRL+i)"
 msgstr "In nghiêng (CTRL+i)"
@@ -2264,6 +2262,9 @@ msgstr "Bạn muốn bắt đầu với lưới kích thước bao nhiêu?"
 
 msgid "What subgrid size would you like to start with?"
 msgstr "Bạn muốn bắt đầu với kích thước lưới phụ nào?"
+
+msgid "What would you like to do with this file?"
+msgstr "Bạn muốn làm gì với tệp này?"
 
 msgid ""
 "When a cell in a row matches the current filter, show the whole row normally "

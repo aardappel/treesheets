@@ -1198,6 +1198,9 @@ msgstr ""
 msgid "Images in selected cells have been converted to PNG format."
 msgstr "Bilder in den ausgewählten Zellen wurden in das PNG-Format konvertiert"
 
+msgid "Import file"
+msgstr "Datei importieren"
+
 msgid "Import from"
 msgstr "Import von"
 
@@ -1237,13 +1240,6 @@ msgstr "Im dunklen Modus invertieren"
 
 msgid "Invert the document in dark mode"
 msgstr "Im dunklen Modus die Farben des Dokuments invertieren"
-
-msgid ""
-"It seems that you are about to paste or drop a TreeSheets file. What would "
-"you like to do?"
-msgstr ""
-"Es scheint, dass Sie gerade eine TreeSheets-Datei einfügen oder in das "
-"Fenster ziehen. Was möchten Sie gerne tun?"
 
 msgid "Italic (CTRL+i)"
 msgstr "Kursiv (STRG+i)"
@@ -2345,6 +2341,9 @@ msgstr "Mit welcher Tabellengröße möchten Sie beginnen?"
 
 msgid "What subgrid size would you like to start with?"
 msgstr "Mit welcher Größe für die Untertabelle möchten Sie beginnen?"
+
+msgid "What would you like to do with this file?"
+msgstr "Was möchten Sie mit dieser Datei tun?"
 
 msgid ""
 "When a cell in a row matches the current filter, show the whole row normally "

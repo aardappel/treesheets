@@ -511,6 +511,21 @@ struct System : Shared {
         }
     }
 
+    // How to import a file with this extension (and separator in its first line), or 0.
+    static int ImportAction(const wxString &filename) {
+        auto ext = wxFileName(filename).GetExt().Lower();
+        if (ext == "csv") {
+            wxFFileInputStream file(filename);
+            auto line = wxTextInputStream(file).ReadLine();
+            return line.Freq(';') > line.Freq(',') ? A_IMPTXTS : A_IMPTXTC;
+        }
+        return ext == "xml"    ? A_IMPXML
+               : ext == "opml" ? A_IMPXMLA
+               : ext == "txt"  ? A_IMPTXTI
+               : ext == "tsv"  ? A_IMPTXTT
+                               : 0;
+    }
+
     wxString Import(const wxString &filename, int action) {
         if (!filename.empty()) {
             wxBusyCursor wait;

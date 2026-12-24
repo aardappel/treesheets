@@ -1135,6 +1135,9 @@ msgstr "Gambar pada sel terpilih telah dikonversi ke format JPEG."
 msgid "Images in selected cells have been converted to PNG format."
 msgstr "Gambar pada sel terpilih telah dikonversi ke format PNG."
 
+msgid "Import file"
+msgstr "Impor file"
+
 msgid "Import from"
 msgstr "Impor dari"
 
@@ -1173,11 +1176,6 @@ msgstr "Balikkan warna dalam mode gelap"
 
 msgid "Invert the document in dark mode"
 msgstr "Balikkan warna dokumen dalam mode gelap"
-
-msgid ""
-"It seems that you are about to paste or drop a TreeSheets file. What would "
-"you like to do?"
-msgstr "Tampaknya Anda akan menempel atau menjatuhkan file TreeSheets. Apa yang ingin Anda lakukan?"
 
 msgid "Italic (CTRL+i)"
 msgstr "Miring (CTRL+i)"
@@ -2210,6 +2208,9 @@ msgstr "Ukuran grid berapa yang ingin Anda gunakan untuk memulai?"
 
 msgid "What subgrid size would you like to start with?"
 msgstr "Ukuran subgrid berapa yang ingin Anda gunakan untuk memulai?"
+
+msgid "What would you like to do with this file?"
+msgstr "Apa yang ingin Anda lakukan dengan file ini?"
 
 msgid ""
 "When a cell in a row matches the current filter, show the whole row normally "

@@ -3004,26 +3004,25 @@ struct Document : Sheet {
             sys->frame->SetStatus(_("Can paste or drop only exactly one file."));
             return;
         }
-        Cell *cell = selected.ThinExpand(this);
         const wxString &filename = filenames[0];
-        wxFFileInputStream fileinputstream(filename);
-        if (fileinputstream.IsOk()) {
-            char buffer[4] {};
-            fileinputstream.Read(buffer, 4);
-            if (strncmp(buffer, "TSFF", 4) == 0) {
-                ThreeChoiceDialog askuser(
-                    sys->frame, filename,
-                    _("It seems that you are about to paste or drop a TreeSheets file. "
-                      "What would you like to do?"),
-                    _("Open TreeSheets file"), _("Paste file path"), _("Cancel"));
-                switch (askuser.Run()) {
-                    case 0: sys->frame->SetStatus(sys->LoadDB(filename));
-                    case 2: return;
-                    default:
-                    case 1:;
-                }
+        auto import = treesheets::System::ImportAction(filename);
+        char buffer[4] {};
+        if (wxFFileInputStream file(filename); file.IsOk()) { file.Read(buffer, 4); }
+        if (auto cts = strncmp(buffer, "TSFF", 4) == 0; cts || import != 0) {
+            ThreeChoiceDialog askuser(sys->frame, filename,
+                                      _("What would you like to do with this file?"),
+                                      cts ? _("Open TreeSheets file") : _("Import file"),
+                                      _("Paste file path"), _("Cancel"));
+            switch (askuser.Run()) {
+                case 0:
+                    sys->frame->SetStatus(cts ? sys->LoadDB(filename)
+                                              : sys->Import(filename, import));
+                case 2: return;
+                default:
+                case 1:;
             }
         }
+        Cell *cell = selected.ThinExpand(this);
         if (cell == nullptr) { return; }
         cell->AddUndo(this);
         if (!LoadImageIntoCell(filename, cell, sys->frame->FromDIP(1.0))) {
