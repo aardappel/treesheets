@@ -570,6 +570,24 @@ struct Document : Sheet {
         return start;
     }
 
+    // Shows as many of the cells around the selection as fit in the window whole.
+    void ScrollToParents() {
+        if (selected.grid == nullptr) { return; }
+        int cw = 0;
+        int ch = 0;
+        canvas->GetClientSize(&cw, &ch);
+        int sx = 0;
+        int sy = 0;
+        canvas->GetViewStart(&sx, &sy);
+        for (auto *c = selected.grid->cell; c != nullptr; c = c->parent) {
+            auto r = CellRect(c);
+            if (r.width > cw || r.height > ch) { break; }
+            sx = ScrollPosToShow(r.x, r.width, sx, cw);
+            sy = ScrollPosToShow(r.y, r.height, sy, ch);
+        }
+        canvas->Scroll(sx, sy);
+    }
+
     // Converts a rectangle from document (unscrolled content) coordinates -- the space
     // Cell::ox/oy and Grid::GetRect() use -- into window coordinates, and refreshes just
     // that area instead of the whole visible viewport. Centering is just a constant
@@ -966,6 +984,7 @@ struct Document : Sheet {
         if (!ZoomSetDrawPath(dir, fromroot)) { return false; }
         ResetAnchor();
         DrawPathChanged();
+        if (dir < 0 && hoverpointer) { ScrollToParents(); }
         // The new layout is centered differently, so don't wait for the paint to know where.
         UpdateViewport();
         if (hoverpointer) { HoverUnderPointer(); }
