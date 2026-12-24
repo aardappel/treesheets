@@ -467,6 +467,9 @@ msgstr "Só é possível mover essa célula a partir de uma grade Nx1 ou 1xN."
 msgid "Can only move this cell into a Nx1 or 1xN grid."
 msgstr "Só é possível mover essa célula para dentro de uma grade Nx1 ou 1xN."
 
+msgid "Can only swap a cell that has text."
+msgstr "Só é possível trocar uma célula que tenha texto."
+
 msgid "Can paste or drop only exactly one file."
 msgstr "Você pode colar ou soltar exatamente um único arquivo."
 
@@ -715,6 +718,9 @@ msgstr "Formato padrão de imagem"
 msgid "Delete Before"
 msgstr "Excluir antes"
 
+msgid "Delete Grid"
+msgstr "Excluir grade"
+
 msgid "Delete Word After"
 msgstr "Excluir palavra seguinte"
 
@@ -732,6 +738,9 @@ msgstr "Exclui toda a palavra depois do cursor"
 
 msgid "Deletes the entire word before the cursor"
 msgstr "Exclui toda a palavra antes do cursor"
+
+msgid "Deletes the grids of the selected cells, keeping their text"
+msgstr "Exclui as grades das células selecionadas, mantendo o texto"
 
 msgid "Discard Changes"
 msgstr "Descartar mudanças"
@@ -1861,6 +1870,12 @@ msgstr "Classificar em ordem &ascendente"
 
 msgid "Sort &Descending"
 msgstr "Classificar em ordem &descendente"
+
+msgid "Split cell at the cursor"
+msgstr "Dividir a célula no cursor"
+
+msgid "Splits the text into two cells side by side in a subgrid"
+msgstr "Divide o texto em duas células lado a lado em uma subgrade"
 
 msgid "Start date and time"
 msgstr "Data/hora inicial"

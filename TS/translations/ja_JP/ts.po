@@ -474,6 +474,9 @@ msgstr "このセルは Nx1 または 1xN グリッドからのみ移動でき�
 msgid "Can only move this cell into a Nx1 or 1xN grid."
 msgstr "このセルは Nx1 または 1xN グリッドにのみ移動できます。"
 
+msgid "Can only swap a cell that has text."
+msgstr "入れ替えできるのはテキストのあるセルだけです。"
+
 msgid "Can paste or drop only exactly one file."
 msgstr "貼り付けまたはドロップできるファイルは正確に 1つだけです。"
 
@@ -742,6 +745,9 @@ msgstr "デフォルトの画像フォーマット"
 msgid "Delete Before"
 msgstr "前方を削除"
 
+msgid "Delete Grid"
+msgstr "グリッドを削除"
+
 msgid "Delete Word After"
 msgstr "後方の単語を削除"
 
@@ -761,6 +767,9 @@ msgstr "カーソル位置より後ろの単語全体を削除します"
 
 msgid "Deletes the entire word before the cursor"
 msgstr "カーソル位置より前の単語全体を削除します"
+
+msgid "Deletes the grids of the selected cells, keeping their text"
+msgstr "選択したセルのグリッドを削除し、テキストは残します"
 
 msgid "Discard Changes"
 msgstr "変更を破棄"
@@ -1995,6 +2004,12 @@ msgstr "昇順ソート(&A)"
 
 msgid "Sort &Descending"
 msgstr "降順ソート(&D)"
+
+msgid "Split cell at the cursor"
+msgstr "カーソル位置でセルを分割"
+
+msgid "Splits the text into two cells side by side in a subgrid"
+msgstr "テキストをサブグリッド内の左右に並んだ 2 つのセルに分割します"
 
 msgid "Start date and time"
 msgstr "開始日時"

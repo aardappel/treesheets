@@ -481,6 +481,9 @@ msgid "Can only move this cell into a Nx1 or 1xN grid."
 msgstr ""
 "Vous pouvez déplacer cette cellule seulement dans une grille Nx1 ou 1xN."
 
+msgid "Can only swap a cell that has text."
+msgstr "Seule une cellule contenant du texte peut être permutée."
+
 msgid "Can paste or drop only exactly one file."
 msgstr "Vous ne pouvez coller ou déposer qu'un seul fichier à la fois."
 
@@ -756,6 +759,9 @@ msgstr "Format d'image par défaut"
 msgid "Delete Before"
 msgstr "Retour arrière"
 
+msgid "Delete Grid"
+msgstr "Supprimer la grille"
+
 msgid "Delete Word After"
 msgstr "Supprimer Mot suivant"
 
@@ -779,6 +785,9 @@ msgstr "Supprime le mot situé après le curseur"
 
 msgid "Deletes the entire word before the cursor"
 msgstr "Supprime le mot situé avant le curseur"
+
+msgid "Deletes the grids of the selected cells, keeping their text"
+msgstr "Supprime les grilles des cellules sélectionnées en conservant leur texte"
 
 msgid "Discard Changes"
 msgstr "Supprimer les modifications"
@@ -2052,6 +2061,12 @@ msgstr "Tri Croiss&ant"
 
 msgid "Sort &Descending"
 msgstr "Tri &Décroissant"
+
+msgid "Split cell at the cursor"
+msgstr "Scinder la cellule au curseur"
+
+msgid "Splits the text into two cells side by side in a subgrid"
+msgstr "Répartit le texte dans deux cellules côte à côte d'une sous-grille"
 
 msgid "Start date and time"
 msgstr "Date et heure de début"

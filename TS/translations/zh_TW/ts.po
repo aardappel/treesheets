@@ -470,6 +470,9 @@ msgstr "只能從 Nx1 或 1xN 網格中移動此儲存格。"
 msgid "Can only move this cell into a Nx1 or 1xN grid."
 msgstr "只能將此儲存格移入 Nx1 或 1xN 網格中。"
 
+msgid "Can only swap a cell that has text."
+msgstr "只能交換含有文字的儲存格。"
+
 msgid "Can paste or drop only exactly one file."
 msgstr "只能貼上或拖放一個檔案。"
 
@@ -732,6 +735,9 @@ msgstr "預設圖片格式"
 msgid "Delete Before"
 msgstr "刪除前方內容"
 
+msgid "Delete Grid"
+msgstr "刪除網格"
+
 msgid "Delete Word After"
 msgstr "刪除後方字詞"
 
@@ -751,6 +757,9 @@ msgstr "刪除游標後方的整個字詞"
 
 msgid "Deletes the entire word before the cursor"
 msgstr "刪除游標前方的整個字詞"
+
+msgid "Deletes the grids of the selected cells, keeping their text"
+msgstr "刪除選取儲存格的網格，保留其文字"
 
 msgid "Discard Changes"
 msgstr "捨棄變更"
@@ -1940,6 +1949,12 @@ msgstr "遞增排序(&A)"
 
 msgid "Sort &Descending"
 msgstr "遞減排序(&D)"
+
+msgid "Split cell at the cursor"
+msgstr "在游標處分割儲存格"
+
+msgid "Splits the text into two cells side by side in a subgrid"
+msgstr "將文字分割為子網格中並排的兩個儲存格"
 
 msgid "Start date and time"
 msgstr "開始日期與時間"

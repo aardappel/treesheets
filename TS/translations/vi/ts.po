@@ -469,6 +469,9 @@ msgstr "Chỉ có thể di chuyển ô này từ lưới Nx1 hoặc 1xN."
 msgid "Can only move this cell into a Nx1 or 1xN grid."
 msgstr "Chỉ có thể di chuyển ô này vào lưới Nx1 hoặc 1xN."
 
+msgid "Can only swap a cell that has text."
+msgstr "Chỉ có thể hoán đổi ô có văn bản."
+
 msgid "Can paste or drop only exactly one file."
 msgstr "Chỉ có thể dán hoặc thả chính xác một tệp."
 
@@ -736,6 +739,9 @@ msgstr "Định dạng hình ảnh mặc định"
 msgid "Delete Before"
 msgstr "Xóa phần trước"
 
+msgid "Delete Grid"
+msgstr "Xóa lưới"
+
 msgid "Delete Word After"
 msgstr "Xóa từ phía sau"
 
@@ -755,6 +761,9 @@ msgstr "Xóa toàn bộ từ sau con trỏ"
 
 msgid "Deletes the entire word before the cursor"
 msgstr "Xóa toàn bộ từ trước con trỏ"
+
+msgid "Deletes the grids of the selected cells, keeping their text"
+msgstr "Xóa lưới của các ô được chọn, giữ lại văn bản"
 
 msgid "Discard Changes"
 msgstr "Hủy bỏ thay đổi"
@@ -1990,6 +1999,12 @@ msgstr "Sắp xếp tăng dần (&A)"
 
 msgid "Sort &Descending"
 msgstr "Sắp xếp giảm dần (&D)"
+
+msgid "Split cell at the cursor"
+msgstr "Tách ô tại con trỏ"
+
+msgid "Splits the text into two cells side by side in a subgrid"
+msgstr "Tách văn bản thành hai ô cạnh nhau trong một lưới con"
 
 msgid "Start date and time"
 msgstr "Ngày và giờ bắt đầu"

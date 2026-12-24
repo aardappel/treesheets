@@ -519,6 +519,9 @@ msgstr "Переместить эту ячейку можно только из 
 msgid "Can only move this cell into a Nx1 or 1xN grid."
 msgstr "Переместить эту ячейку можно только в сетку Nx1 или 1xN."
 
+msgid "Can only swap a cell that has text."
+msgstr "Поменять местами можно только ячейку с текстом."
+
 # Сообщение (после действия или события)
 msgid "Can paste or drop only exactly one file."
 msgstr "Можно вставить или отбросить только один файл."
@@ -832,6 +835,9 @@ msgstr "Формат изображения по умолчанию"
 msgid "Delete Before"
 msgstr "Удалить До"
 
+msgid "Delete Grid"
+msgstr "Удалить сетку"
+
 # п. Меню (нет & в исходном тексте)
 msgid "Delete Word After"
 msgstr "&Удалить Слово После"
@@ -853,6 +859,9 @@ msgstr "Удаляет слово после курсора"
 # комментарий к п. Меню
 msgid "Deletes the entire word before the cursor"
 msgstr "Удаляет все слово перед курсором"
+
+msgid "Deletes the grids of the selected cells, keeping their text"
+msgstr "Удаляет сетки выбранных ячеек, сохраняя их текст"
 
 # в Окне (выбор п. Меню) - Кнопка
 msgid "Discard Changes"
@@ -2228,6 +2237,12 @@ msgstr "Сортировать по &Возрастанию"
 
 msgid "Sort &Descending"
 msgstr ".. по &Убыванию"
+
+msgid "Split cell at the cursor"
+msgstr "Разделить ячейку в позиции курсора"
+
+msgid "Splits the text into two cells side by side in a subgrid"
+msgstr "Разделяет текст на две соседние ячейки в подсетке"
 
 # Окно: Вид / Фильтр / .. в Диапазоне Дат
 msgid "Start date and time"

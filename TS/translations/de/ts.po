@@ -478,6 +478,9 @@ msgid "Can only move this cell into a Nx1 or 1xN grid."
 msgstr ""
 "Es kann nur diese Zelle in eine Nx1- oder 1xN-Tabelle verschoben werden."
 
+msgid "Can only swap a cell that has text."
+msgstr "Es können nur Zellen mit Text getauscht werden."
+
 msgid "Can paste or drop only exactly one file."
 msgstr ""
 "Es kann nur genau eine Datei eingefügt oder in das Fenster gezogen werden."
@@ -757,6 +760,9 @@ msgstr "Standardbildformat"
 msgid "Delete Before"
 msgstr "Vorhergehendes Element löschen"
 
+msgid "Delete Grid"
+msgstr "Tabelle löschen"
+
 msgid "Delete Word After"
 msgstr "&Nachfolgendes Wort löschen"
 
@@ -780,6 +786,9 @@ msgstr "Löscht das gesamte Wort nach dem Cursor"
 
 msgid "Deletes the entire word before the cursor"
 msgstr "Löscht das gesamte Wort vor dem Cursor"
+
+msgid "Deletes the grids of the selected cells, keeping their text"
+msgstr "Löscht die Tabellen der ausgewählten Zellen und behält deren Text"
 
 msgid "Discard Changes"
 msgstr "Änderungen verwerfen"
@@ -2055,6 +2064,12 @@ msgstr "&Aufsteigend sortieren"
 
 msgid "Sort &Descending"
 msgstr "Absteigen&d sortieren"
+
+msgid "Split cell at the cursor"
+msgstr "Zelle am Cursor teilen"
+
+msgid "Splits the text into two cells side by side in a subgrid"
+msgstr "Teilt den Text auf zwei nebeneinanderliegende Zellen in einer Untertabelle auf"
 
 msgid "Start date and time"
 msgstr "Startdatum und -zeit"
