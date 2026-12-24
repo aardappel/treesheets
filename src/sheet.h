@@ -195,6 +195,9 @@ struct Sheet {
     // typed in last. Either may have been deleted since.
     Cell *editcell {nullptr};
     const Cell *textedited {nullptr};
+    // How many undo items there were when the editing of editcell began, or at the last
+    // UpdateFormulas() if there is none: those since are of the text typed, for A_CANCELEDIT.
+    long undolistsizeatedit {0};
     // Identifies the last undo item added by AddResizeUndo(), so that further steps of a deferred
     // burst of Document::Wheel() (which the user can't see individually), or of column width
     // changes, don't each add another one, unless they change cells outside of its scope. While it
@@ -306,12 +309,15 @@ struct Sheet {
         return c;
     }
 
+    // Whether the last undo item is of the current editing of a cell, not from before it.
+    bool EditedSinceUndo() const { return static_cast<long>(undolist.size()) > undolistsizeatedit; }
+
     bool LastUndoSameCellTextEdit(Cell *c) {
         // hacky way to detect word boundaries to stop coalescing, but works, and
         // not a big deal if selected is not actually related to this cell
         return !undolist.empty() && undolist.back()->textedit &&
                undolist.back()->cloned_from == (uintptr_t)c && c->parent != nullptr &&
-               undolist.size() != undolistsizeatfullsave &&
+               undolist.size() != undolistsizeatfullsave && EditedSinceUndo() &&
                undolist.back()->sel.EqLoc(c->parent->grid->FindCell(c)) &&
                (!c->text.t.EndsWith(" ") || c->text.t.Len() != selected.cursor);
     }
@@ -391,6 +397,7 @@ struct Sheet {
         }
         size_t items_culled = old_list_size - undolist.size();
         undolistsizeatfullsave -= items_culled;  // Allowed to go < 0
+        undolistsizeatedit -= items_culled;
     }
 
     // The partial snapshots whose left out cells are still those of their document, see
@@ -1463,13 +1470,15 @@ struct Sheet {
             }
 
             case A_CANCELEDIT:
-                if (LastUndoSameCellTextEdit(cell)) {
+                // Undoes all changes to the cell since its editing began, or since the last save.
+                while (!undolist.empty() && EditedSinceUndo() &&
+                       undolist.size() != undolistsizeatfullsave &&
+                       WalkPath(undolist.back()->path) == selected.GetCell()) {
                     Undo(undolist, redolist);
-                } else {
-                    UpdateLayout();
-                    Refresh();
                 }
                 selected.ExitEdit();
+                UpdateLayout();
+                Refresh();
                 return wxEmptyString;
 
             case A_BACKSPACE_WORD:
@@ -1499,9 +1508,13 @@ struct Sheet {
             } else if (editcell != nullptr) {
                 formulasdirty = true;  // an edited formula shows its result again
             }
+            // Typing over a cell began its editing with an undo item already.
+            if (editcell != nullptr) { undolistsizeatedit = undolist.size(); }
             editcell = c;
             if (c != nullptr) { BeginFormulaEdit(c); }
         }
+        // Undo may have gone back to before the editing began.
+        if (c == nullptr || !EditedSinceUndo()) { undolistsizeatedit = undolist.size(); }
         if (formulasdirty) { RecalcFormulas(); }
     }
 
