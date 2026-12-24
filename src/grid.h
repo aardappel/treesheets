@@ -796,6 +796,14 @@ struct Grid {
         const int grid_border_width =
             cell == doc->root.get() ? root_grid_spacing : user_grid_outer_spacing - 1;
 
+        vector<bool> tinycols(sel.xs, flat), tinyrows(sel.ys, flat);
+        if (flat) {
+            foreachcellinsel(c, sel) {
+                tinycols[x - sel.x] = tinycols[x - sel.x] && c->TinyOrFiltered();
+                tinyrows[y - sel.y] = tinyrows[y - sel.y] && c->TinyOrFiltered();
+            }
+        }
+
         wxString xmlstr("<grid");
         if (folded) { xmlstr.Append(wxString::Format(" folded=\"%d\"", folded)); }
         if (bordercolor != g_bordercolor_default) {
@@ -804,6 +812,13 @@ struct Grid {
         if (user_grid_outer_spacing != g_usergridouterspacing_default) {
             xmlstr.Append(wxString::Format(" outerspacing=\"%d\"", user_grid_outer_spacing));
         }
+        if (cell->drawstyle != DS_GRID) {
+            xmlstr.Append(wxString::Format(" drawstyle=\"%d\"", cell->drawstyle));
+        }
+        if (!cell->verticaltextandgrid) { xmlstr.Append(" vertical=\"0\""); }
+        wxString widths;
+        loop(x, sel.xs) if (!tinycols[x]) { widths << " " << colwidths[sel.x + x]; }
+        xmlstr.Append(" colwidths=\"" + widths.Mid(1) + "\"");
         xmlstr.Append(">\n");
 
         Formatter(r, format, indent, xmlstr,
@@ -812,13 +827,6 @@ struct Grid {
                       "font-size: %dpt;\">\n",
                       grid_border_width, SwapColor(bordercolor), font_size),
                   wxString::Format("<ul style=\"font-size: %dpt;\">\n", font_size));
-        vector<bool> tinycols(sel.xs, flat), tinyrows(sel.ys, flat);
-        if (flat) {
-            foreachcellinsel(c, sel) {
-                tinycols[x - sel.x] = tinycols[x - sel.x] && c->TinyOrFiltered();
-                tinyrows[y - sel.y] = tinyrows[y - sel.y] && c->TinyOrFiltered();
-            }
-        }
         foreachcellinsel(c, sel) {
             bool tinyrow = tinyrows[y - sel.y];
             if (x == sel.x && !tinyrow) { Formatter(r, format, indent, "<row>\n", "<tr>\n", ""); }

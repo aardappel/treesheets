@@ -641,6 +641,13 @@ struct System : Shared {
         c->grid->user_grid_outer_spacing = std::clamp(
             wxAtoi(node->GetAttribute("outerspacing", wxString() << g_usergridouterspacing_default)),
             0, g_max_grid_outer_spacing);
+        auto style = wxAtoi(node->GetAttribute("drawstyle", "0"));
+        c->SetGridTextLayout(style >= DS_GRID && style <= DS_BLOBLINE ? style : DS_GRID,
+                             wxAtoi(node->GetAttribute("vertical", "1")) != 0, false, true);
+        const auto &widths = wxStringTokenize(node->GetAttribute("colwidths"));
+        loop(x, min(c->grid->xs, static_cast<int>(widths.size()))) {
+            c->grid->colwidths[x] = std::max(wxAtoi(widths[x]), g_min_colwidth);
+        }
     }
 
     // Waits for the background exports of all documents, see Document::ExportHTMLInBackground().
