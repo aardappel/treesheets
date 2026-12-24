@@ -136,9 +136,10 @@ struct TSApp : wxApp {
     // Updates all menu items and toolbar buttons, which takes longer than hovering a cell does. So
     // while the mouse moves over the document, do it only every 100 ms, the last time by the timer.
     bool ProcessIdle() override {
-        auto wait = 100 - static_cast<int>(sinceidle.Time());
-        if (TSCanvas::hovered && wait > 0) {
-            if (!idletimer.IsRunning()) { idletimer.StartOnce(wait); }
+        // Out of range if the system clock was set back, or it overflowed in a standby of days.
+        auto elapsed = sinceidle.Time();
+        if (TSCanvas::hovered && elapsed >= 0 && elapsed < 100) {
+            if (!idletimer.IsRunning()) { idletimer.StartOnce(100 - static_cast<int>(elapsed)); }
             return false;
         }
         TSCanvas::hovered = false;
