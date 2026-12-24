@@ -339,6 +339,10 @@ template<typename D> struct Painter {
     void HintIME(int x, int y, int h, int stylebits) { HintIMELocation(doc, x, y, h, stylebits); }
     // The bend at x, y where the line from a cell goes up (or down) and turns right to a child.
     void Bend(int x, int y, bool up) {
+        if (doc->while_printing) {  // Some printers show the transparent part of a bitmap in black.
+            dc.DrawSpline(x, up ? y + 8 : y, x, up ? y : y + 7, x + 8, up ? y : y + 7);
+            return;
+        }
         dc.DrawBitmap(up ? sys->frame->line_nw : sys->frame->line_sw, x, y, true);
     }
 
