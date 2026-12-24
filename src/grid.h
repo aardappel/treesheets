@@ -881,26 +881,35 @@ struct Grid {
         }
     }
 
-    void Add(unique_ptr<Cell> c) { Insert(static_cast<int>(cells.size()), std::move(c)); }
-
-    // These two and IsList() are for Nx1 and 1xN grids, with i along the cells.
-    void Insert(int i, unique_ptr<Cell> c) {
+    void Add(unique_ptr<Cell> c) {
         c->parent = cell;
         if (horiz) {
-            InsertCells(i, -1, 1, 0, std::move(c));
+            InsertCells(xs, -1, 1, 0, std::move(c));
         } else {
-            InsertCells(-1, i, 0, 1, std::move(c));
+            InsertCells(-1, ys, 0, 1, std::move(c));
         }
     }
 
-    unique_ptr<Cell> Take(int i) {
-        auto c = std::move(cells[i]);
-        if (horiz) {
-            DeleteCells(i, -1, -1, 0);
-        } else {
-            DeleteCells(-1, i, 0, -1);
-        }
-        return c;
+    // These two and IsList() are for Nx1 and 1xN grids, with i along the cells.
+    void Insert(int i, vector<unique_ptr<Cell>> v) {
+        auto n = static_cast<int>(v.size());
+        for (auto &c : v) { c->parent = cell; }
+        cells.insert(cells.begin() + i, std::make_move_iterator(v.begin()),
+                     std::make_move_iterator(v.end()));
+        if (horiz) { colwidths.insert(colwidths.begin() + i, n, cell->ColWidth()); }
+        (horiz ? xs : ys) += n;
+        SetOrient();
+    }
+
+    vector<unique_ptr<Cell>> Take(int i, int n) {
+        auto from = cells.begin() + i;
+        vector<unique_ptr<Cell>> v(std::make_move_iterator(from),
+                                   std::make_move_iterator(from + n));
+        cells.erase(from, from + n);
+        if (horiz) { colwidths.erase(colwidths.begin() + i, colwidths.begin() + i + n); }
+        (horiz ? xs : ys) -= n;
+        SetOrient();
+        return v;
     }
 
     bool IsList() const { return xs == 1 || ys == 1; }

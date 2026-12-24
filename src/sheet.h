@@ -2063,15 +2063,10 @@ struct Sheet {
         auto *changed = out ? to : parent;
         changed->AddUndo(this);
         auto move = [&, horiz = g->horiz](int from, int n, Cell *into, int at) {
-            loop(i, n) {
-                auto c = g->Take(from);
-                if (into->grid) {
-                    into->grid->Insert(at + i, std::move(c));
-                } else {
-                    into->AddGrid()->horiz = horiz;
-                    into->grid->cells[0].reset(c.release()->SetParent(into));
-                }
-            }
+            auto added = !into->grid;
+            if (added) { into->AddGrid()->horiz = horiz; }
+            into->grid->Insert(at, g->Take(from, n));
+            if (added) { into->grid->Take(n, 1); }  // the empty cell of the new grid
         };
         auto end = [](const Cell *c) {
             return c->grid ? static_cast<int>(c->grid->cells.size()) : 0;
