@@ -2171,17 +2171,13 @@ class SheetPainter extends CustomPainter {
           }
         case Op.bend:
           // Where the line from a cell turns towards a child.
-          final x = next() + 0.5, y = next() + 0.5, up = next() != 0;
-          final p = Paint()
-            ..color = const Color(0xFF808080)
-            ..style = PaintingStyle.stroke;
-          canvas.drawPath(
-            Path()
-              ..moveTo(x, up ? y + 8 : y)
-              ..quadraticBezierTo(x, up ? y + 4 : y + 4, x + 4, y + 4)
-              ..lineTo(x + 8, y + 4),
-            p,
-          );
+          final a = point(), up = next() != 0;
+          final from = up ? a + const Offset(0, 8) : a;
+          final to = a + Offset(8, up ? 0 : 7);
+          final path = Path()
+            ..moveTo(from.dx, from.dy)
+            ..arcToPoint(to, radius: Radius.elliptical(8, up ? 8 : 7), clockwise: up);
+          if (pen != null) canvas.drawPath(path, pen);
         case Op.scale:
           canvas.restore();
           canvas.save();
