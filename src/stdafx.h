@@ -30,6 +30,8 @@
     #include <wx/msw/dc.h>
     #include <wx/msw/regconf.h>
 #else
+    #include <fcntl.h>
+    #include <sys/file.h>
     #include <sys/socket.h>
     #include <unistd.h>
 #endif

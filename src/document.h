@@ -126,6 +126,7 @@ struct Document : Sheet {
     int editfilter {0};
     bool editcursor {false};    // whether the pointer is the one for text editing, see OnIdle()
     wxDateTime lastmodificationtime;
+    wxString unsavedname;  // that AutoSave() uses while there is no filename
     set<wxString> filtertags;
 
     Document() : pageSetupData(printData) {
@@ -169,7 +170,12 @@ struct Document : Sheet {
     // wait for that and the document can be changed meanwhile. With success, it waits for the
     // write, as the caller needs to know whether it worked.
     wxString SaveDB(bool *success, bool istempfile = false, int page = -1) {
-        if (filename.empty()) { return _("Save cancelled."); }
+        auto filename = this->filename;
+        if (filename.empty()) {
+            if (!istempfile) { return _("Save cancelled."); }
+            if (unsavedname.empty()) { unsavedname = sys->NewUnsavedName(); }
+            filename = unsavedname;
+        }
         FinishSave();
         auto start_saving_time = wxGetLocalTimeMillis();
         wxMemoryOutputStream head, body;
@@ -179,11 +185,10 @@ struct Document : Sheet {
         }
         savewrite.filename = filename;
         savewrite.tempfile = istempfile;
-        savewrite.thread =
-            std::thread([this, filename = filename, istempfile, makebak = sys->makebaks,
-                         wait = success != nullptr,
-                         encryption = encryption ? make_unique<Encryption>(*encryption) : nullptr,
-                         head = Bytes(head), body = Bytes(body)] {
+        savewrite.thread = std::thread(
+            [this, filename, istempfile, makebak = sys->makebaks, wait = success != nullptr,
+             encryption = encryption ? make_unique<Encryption>(*encryption) : nullptr,
+             head = Bytes(head), body = Bytes(body)] {
                 savewrite.error =
                     WriteSave(filename, istempfile, makebak, encryption.get(), head, body);
                 if (!wait) {
@@ -212,7 +217,7 @@ struct Document : Sheet {
             // Or the result of saving somewhere else instead.
             if (auto error = FinishSave(success); !error.empty() || !*success) { return error; }
         }
-        if (autohtmlexport != 0) {
+        if (autohtmlexport != 0 && filename != unsavedname) {
             ExportHTMLInBackground(
                 treesheets::System::ExtName(filename, ".html"),
                 autohtmlexport == A_AUTOEXPORT_HTML_WITH_IMAGES - A_AUTOEXPORT_HTML_NONE
@@ -220,7 +225,7 @@ struct Document : Sheet {
                     : A_EXPHTMLT);
         }
         #ifdef ENABLE_WXPDFDOC
-            if (autopdfexport) {
+            if (autopdfexport && filename != unsavedname) {
                 ExportPDFInBackground(treesheets::System::ExtName(filename, ".pdf"));
                 canvas->Refresh();
             }
@@ -238,7 +243,10 @@ struct Document : Sheet {
         auto [file, error, tempfile] =
             tuple(savewrite.filename, savewrite.error, savewrite.tempfile);
         if (error.empty()) {
-            if (!tempfile) { sys->FileUsed(file, this); }
+            if (!tempfile) {
+                sys->FileUsed(file, this);
+                RemoveUnsaved();
+            }
             if (success != nullptr) { *success = true; }
             return {};
         }
@@ -1483,7 +1491,16 @@ struct Document : Sheet {
         return false;
     }
 
-    void RemoveTmpFile() const {
+    // What AutoSave() wrote while there was no filename.
+    void RemoveUnsaved() {
+        if (unsavedname.empty()) { return; }
+        ::wxRemoveFile(treesheets::System::TmpName(unsavedname));
+        unsavedname.clear();
+    }
+
+    void RemoveTmpFile() {
+        FinishSave();  // which may be writing it
+        RemoveUnsaved();
         if (!filename.empty() && ::wxFileExists(treesheets::System::TmpName(filename))) {
             ::wxRemoveFile(treesheets::System::TmpName(filename));
         }
@@ -1941,7 +1958,7 @@ struct Document : Sheet {
     }
 
     void AutoSave(bool minimized, int page) {
-        if (sys->autosave && tmpsavesuccess && !filename.empty() && lastmodsinceautosave != 0 &&
+        if (sys->autosave && tmpsavesuccess && lastmodsinceautosave != 0 &&
             (lastmodsinceautosave + 60 < wxGetLocalTime() || lastsave + 300 < wxGetLocalTime() ||
              minimized)) {
             SaveDB(nullptr, true, page);

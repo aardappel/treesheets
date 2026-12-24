@@ -34,6 +34,35 @@ struct System : Shared {
     int notesizex {300};
     int notesizey {255};
     std::set<wxString> watchedpaths;
+    wxString unsaveddir;  // for the autosaves of documents without a filename
+    // Held by the instance that uses a slot, see NewUnsavedName(). The operating system releases it
+    // when the process ends, also by a crash.
+    struct FileLock {
+        #ifdef _WIN32
+            HANDLE file {INVALID_HANDLE_VALUE};
+            ~FileLock() {
+                if (file != INVALID_HANDLE_VALUE) { CloseHandle(file); }
+            }
+            // False if another process has it, but not if there can't be a lock.
+            bool Lock(const wxString &name) {
+                file = CreateFileW(name.wc_str(), GENERIC_WRITE, 0, nullptr, OPEN_ALWAYS,
+                                   FILE_ATTRIBUTE_NORMAL, nullptr);
+                return file != INVALID_HANDLE_VALUE || GetLastError() != ERROR_SHARING_VIOLATION;
+            }
+        #else
+            int file {-1};
+            ~FileLock() {
+                if (file >= 0) { close(file); }
+            }
+            // False if another process has it, but not if there can't be a lock.
+            bool Lock(const wxString &name) {
+                if (file >= 0) { close(file); }
+                file = open(name.fn_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+                return file < 0 || flock(file, LOCK_EX | LOCK_NB) == 0 || errno != EWOULDBLOCK;
+            }
+        #endif
+    } unsavedlock;
+    long unsavedslot {-1};
     struct TimerStruct : wxTimer {
         void Notify() override {
             sys->SaveCheck();
@@ -62,9 +91,22 @@ struct System : Shared {
                 {"customcolor", &System::customcolor, 0xFFFFFF, _("Custom dropdown color")}};
     }
 
+    static wxString UserDataDir() {
+        #ifdef __WXGTK__  // where wx has a directory in the home directory
+            wxString dir;
+            if (!wxGetEnv("XDG_DATA_HOME", &dir) || dir.empty()) {
+                dir = wxGetHomeDir() + "/.local/share";
+            }
+            return dir + "/TreeSheets";
+        #else
+            return wxStandardPaths::Get().GetUserLocalDataDir();
+        #endif
+    }
+
     System(bool portable)
         : cfg(portable ? new wxFileConfig("", "", wxGetCwd() + "/TreeSheets.ini", "", 0)
-                       : new wxFileConfig("TreeSheets")) {
+                       : new wxFileConfig("TreeSheets")),
+          unsaveddir(portable ? wxGetCwd() : UserDataDir()) {
         roundness = static_cast<int>(cfg->Read("roundness", roundness));
         autohtmlexport = static_cast<int>(cfg->Read("autohtmlexport", autohtmlexport));
         cfg->Read("autopdfexport", &autopdfexport, autopdfexport);
@@ -182,11 +224,51 @@ struct System : Shared {
         // LoadLayout() activates the saved tab without a page changed event.
         if (auto *canvas = frame->GetCurrentTab()) { frame->ActivateTab(canvas); }
 
+        LoadUnsaved();
+
         if (frame->notebook->GetPageCount() == 0U) { LoadTutorial(); }
 
         if (frame->notebook->GetPageCount() == 0U) { InitDB(10); }
 
         every_second_timer.Start(1000);
+    }
+
+    wxString UnsavedLockName(long slot) const {
+        return wxString::Format("%s/unsaved_%ld.lock", unsaveddir, slot);
+    }
+
+    // The slot of this instance, the first that no other one has, is part of the name.
+    wxString NewUnsavedName() {
+        static int count = 0;
+        if (unsavedslot < 0) {
+            wxFileName::Mkdir(unsaveddir, wxS_IRUSR | wxS_IWUSR | wxS_IXUSR, wxPATH_MKDIR_FULL);
+            while (!unsavedlock.Lock(UnsavedLockName(++unsavedslot))) {}
+        }
+        wxString name;
+        do {
+            name = wxString::Format("%s/unsaved_%ld_%d.cts", unsaveddir, unsavedslot, ++count);
+        } while (::wxFileExists(TmpName(name)));
+        return name;
+    }
+
+    // Opens the documents without a filename that were autosaved by an instance that was ended
+    // before they were saved or discarded.
+    void LoadUnsaved() {
+        wxArrayString files;
+        if (wxDirExists(unsaveddir)) {
+            wxDir::GetAllFiles(unsaveddir, &files, "unsaved_*.tmp", wxDIR_FILES);
+        }
+        for (auto &file : files) {
+            auto name = NewUnsavedName();
+            auto slot = wxAtol(wxFileName(file).GetName().AfterFirst('_'));
+            FileLock lock;
+            if (slot != unsavedslot && !lock.Lock(UnsavedLockName(slot))) { continue; }
+            if (!::wxFileExists(file) || !::wxRenameFile(file, TmpName(name))) { continue; }
+            if (!LoadDB(TmpName(name), false, -1, nullptr, true).IsEmpty()) { continue; }
+            auto *doc = frame->GetCurrentTab()->doc.get();
+            doc->unsavedname = name;
+            doc->ModifiedWithoutUndo();
+        }
     }
 
     // The tutorial in the language of the interface (such as pt_BR, or else pt), or else English.
