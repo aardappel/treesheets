@@ -1500,6 +1500,8 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
         ('A_MLEFT', 'Move left'),
         ('A_MRIGHT', 'Move right'),
         ('A_WRAP', 'Wrap in new parent'),
+        ('A_INDENT', 'Indent'),
+        ('A_OUTDENT', 'Outdent'),
         ('A_COLLAPSE', 'Collapse'),
         ('A_SPLITCELL', 'Split cell at cursor'),
         ('A_IMAGER', 'Remove image'),
