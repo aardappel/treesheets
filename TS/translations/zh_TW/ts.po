@@ -1160,6 +1160,9 @@ msgstr "增加欄寬（無子網格，Ctrl + Alt + 滑鼠滾輪）"
 msgid "Increase text size (no sub grids, CTRL+SHIFT+mousewheel)"
 msgstr "放大文字大小（無子網格，Ctrl + Shift + 滑鼠滾輪）"
 
+msgid "Indent"
+msgstr "增加縮排"
+
 msgid "Indented &Text..."
 msgstr "縮排文字(&T)..."
 
@@ -1319,6 +1322,12 @@ msgstr "移至上一個儲存格"
 msgid "Move to previous cell (SHIFT+TAB)"
 msgstr "移至上一個儲存格（Shift + Tab）"
 
+msgid "Moves the selected cells after their parent, taking along those that follow"
+msgstr "將選取的儲存格移到其父儲存格之後，並帶上後面的儲存格"
+
+msgid "Moves the selected cells into the cell before them"
+msgstr "將選取的儲存格移入其前面的儲存格"
+
 msgid "NOTE: key binding will take effect next run of TreeSheets."
 msgstr "注意：快速鍵組合將在下次啟動 TreeSheets 時生效。"
 
@@ -1460,6 +1469,9 @@ msgstr "操作參考"
 
 msgid "Operations"
 msgstr "操作"
+
+msgid "Outdent"
+msgstr "減少縮排"
 
 msgid "PNG"
 msgstr "PNG"
@@ -2062,6 +2074,9 @@ msgstr "選取範圍中沒有圖片。"
 
 msgid "There are no tags in this document."
 msgstr "此文件中沒有標籤。"
+
+msgid "There is no cell before the selection."
+msgstr "選取範圍之前沒有儲存格。"
 
 msgid "There is no content to collapse."
 msgstr "沒有可摺疊的內容。"

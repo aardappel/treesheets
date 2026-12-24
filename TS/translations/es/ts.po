@@ -1209,6 +1209,9 @@ msgstr "Aumentar ancho de columna (sin subcuadrículas, Ctrl+Alt+rueda)"
 msgid "Increase text size (no sub grids, CTRL+SHIFT+mousewheel)"
 msgstr "Aumentar tamaño de texto (sin subcuadrículas, Ctrl+Mayús+rueda)"
 
+msgid "Indent"
+msgstr "Aumentar nivel de sangría"
+
 msgid "Indented &Text..."
 msgstr "&Texto con sangría..."
 
@@ -1376,6 +1379,12 @@ msgstr "Ir a la celda anterior"
 msgid "Move to previous cell (SHIFT+TAB)"
 msgstr "Ir a la celda anterior (Mayús+Tab)"
 
+msgid "Moves the selected cells after their parent, taking along those that follow"
+msgstr "Mueve las celdas seleccionadas detrás de su celda padre, junto con las que les siguen"
+
+msgid "Moves the selected cells into the cell before them"
+msgstr "Mueve las celdas seleccionadas a la celda anterior"
+
 msgid "NOTE: key binding will take effect next run of TreeSheets."
 msgstr "El atajo de teclado se aplicará al reiniciar TreeSheets."
 
@@ -1521,6 +1530,9 @@ msgstr "Referencia de operaciones"
 
 msgid "Operations"
 msgstr "Operaciones"
+
+msgid "Outdent"
+msgstr "Reducir nivel de sangría"
 
 msgid "PNG"
 msgstr "PNG"
@@ -2159,6 +2171,9 @@ msgstr "No hay imágenes en la selección."
 
 msgid "There are no tags in this document."
 msgstr "No hay etiquetas en este documento."
+
+msgid "There is no cell before the selection."
+msgstr "No hay ninguna celda antes de la selección."
 
 msgid "There is no content to collapse."
 msgstr "No hay contenido que unir."

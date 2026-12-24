@@ -1191,6 +1191,9 @@ msgstr "列幅を広くする (サブグリッドなし、Ctrl+ALT+マウスホ�
 msgid "Increase text size (no sub grids, CTRL+SHIFT+mousewheel)"
 msgstr "テキストサイズを拡大 (サブグリッドなし、Ctrl+SHIFT+マウスホイール)"
 
+msgid "Indent"
+msgstr "インデント"
+
 msgid "Indented &Text..."
 msgstr "インデントされたテキスト(&T)..."
 
@@ -1352,6 +1355,12 @@ msgstr "前のセルへ移動"
 msgid "Move to previous cell (SHIFT+TAB)"
 msgstr "前のセルへ移動 (Shift+Tab)"
 
+msgid "Moves the selected cells after their parent, taking along those that follow"
+msgstr "選択したセルを、後に続くセルとともに親セルの後ろに移動します"
+
+msgid "Moves the selected cells into the cell before them"
+msgstr "選択したセルを直前のセルの中に移動します"
+
 msgid "NOTE: key binding will take effect next run of TreeSheets."
 msgstr "注意：キーバインドは次回の TreeSheets 起動時に有効になります。"
 
@@ -1497,6 +1506,9 @@ msgstr "操作リファレンス"
 
 msgid "Operations"
 msgstr "操作"
+
+msgid "Outdent"
+msgstr "インデント解除"
 
 msgid "PNG"
 msgstr "PNG"
@@ -2119,6 +2131,9 @@ msgstr "選択範囲内に画像がありません。"
 
 msgid "There are no tags in this document."
 msgstr "このドキュメントにはタグがありません。"
+
+msgid "There is no cell before the selection."
+msgstr "選択範囲の前にセルがありません。"
 
 msgid "There is no content to collapse."
 msgstr "折りたたむ内容がありません。"

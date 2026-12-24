@@ -1306,6 +1306,9 @@ msgstr "У&величить Ширину Столбца (без подсеток
 msgid "Increase text size (no sub grids, CTRL+SHIFT+mousewheel)"
 msgstr "У&величить размер текста, без подсеток (CTRL+SHIFT+КМ)"
 
+msgid "Indent"
+msgstr "Увеличить отступ"
+
 # & - не в том месте!..
 msgid "Indented &Text..."
 msgstr "&Текст с Отступами..."
@@ -1485,6 +1488,12 @@ msgstr "Перейти к предыдущей ячейке"
 msgid "Move to previous cell (SHIFT+TAB)"
 msgstr ".. к Предыдущей.. (SHIFT+TAB)"
 
+msgid "Moves the selected cells after their parent, taking along those that follow"
+msgstr "Перемещает выделенные ячейки за их родительскую ячейку вместе со следующими за ними"
+
+msgid "Moves the selected cells into the cell before them"
+msgstr "Перемещает выделенные ячейки в предыдущую ячейку"
+
 # Сообщение (после действия или события)
 msgid "NOTE: key binding will take effect next run of TreeSheets."
 msgstr "ПРИМЕЧАНИЕ: привязка клавиш вступит в силу при следующем запуске TreeSheets."
@@ -1655,6 +1664,9 @@ msgstr "Справочник по Программе"
 # Текст в Окне (выбор п. Меню) - Цвета...
 msgid "Operations"
 msgstr "Операции"
+
+msgid "Outdent"
+msgstr "Уменьшить отступ"
 
 # п.п. Меню (нет & в исходном тексте)
 msgid "PNG"
@@ -2374,6 +2386,9 @@ msgstr "В выборе нет изображений."
 # Сообщение (после действия или события)
 msgid "There are no tags in this document."
 msgstr "В этом документе нет тегов."
+
+msgid "There is no cell before the selection."
+msgstr "Перед выделением нет ячейки."
 
 # Сообщение (после действия или события)
 msgid "There is no content to collapse."
