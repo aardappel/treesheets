@@ -1,0 +1,2302 @@
+# Indonesian translation for TreeSheets
+# Copyright (C) The TreeSheets Authors
+# Faturahman Alfareza <alfareza.my.id>, 2026.
+# This file is distributed under the same license as the TreeSheets package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: treesheets git\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 12:21+0100\n"
+"PO-Revision-Date: 2026-12-24 15:30+0700\n"
+"Last-Translator: Faturahman Alfareza <alfareza.my.id>\n"
+"Language-Team: Indonesian\n"
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#, c-format
+msgid "%d cell(s)"
+msgstr "%d sel"
+
+#, c-format
+msgid "%d character(s)"
+msgstr "%d karakter"
+
+#, c-format
+msgid ""
+"%s\n"
+"has been modified on disk by another program / computer:\n"
+"Would you like to discard your changes and re-load from disk?"
+msgstr ""
+"%s\n"
+"telah diubah di disk oleh program / komputer lain:\n"
+"Apakah Anda ingin membuang perubahan Anda dan memuat ulang dari disk?"
+
+#, c-format
+msgid "%s shows TreeSheets or minimizes it, wherever the focus is"
+msgstr "%s menampilkan atau meminimalkan TreeSheets, di mana pun fokus berada"
+
+msgid "&About..."
+msgstr "&Tentang..."
+
+msgid "&Add Cell Text as Tag"
+msgstr "&Tambahkan teks sel sebagai tag"
+
+msgid "&Add Files as Templates..."
+msgstr "&Tambahkan file sebagai template..."
+
+msgid "&Add to Menu..."
+msgstr "&Tambahkan ke menu..."
+
+msgid "&Add..."
+msgstr "&Tambah..."
+
+msgid "&Browsing"
+msgstr "&Penjelajahan"
+
+msgid "&Clear Views"
+msgstr "&Bersihkan tampilan"
+
+msgid "&Close"
+msgstr "&Tutup"
+
+msgid "&Colors..."
+msgstr "&Warna..."
+
+msgid "&Comma delimited text (CSV, flat)..."
+msgstr "Teks dipisahkan &koma (CSV, datar)..."
+
+msgid "&Copy"
+msgstr "&Salin"
+
+msgid "&Copy as Bitmap"
+msgstr "Salin sebagai &bitmap"
+
+msgid "&Copy to clipboard"
+msgstr "&Salin ke clipboard"
+
+msgid "&Data"
+msgstr "&Data"
+
+msgid "&Decrease font size (CTRL+ALT+SHIFT+mousewheel)"
+msgstr "&Perkecil ukuran font (CTRL+ALT+SHIFT+roda mouse)"
+
+msgid "&Decrease text size (SHIFT+mousewheel)"
+msgstr "&Perkecil ukuran teks (SHIFT+roda mouse)"
+
+msgid "&Defaults"
+msgstr "&Bawaan"
+
+msgid "&Delete After"
+msgstr "&Hapus setelahnya"
+
+msgid "&Edit"
+msgstr "&Edit"
+
+msgid "&Exit"
+msgstr "&Keluar"
+
+msgid "&File"
+msgstr "&File"
+
+msgid "&Flatten"
+msgstr "&Ratakan"
+
+msgid "&Formula"
+msgstr "&Formula"
+
+msgid "&Grid Reorganization"
+msgstr "&Penataan ulang grid"
+
+msgid "&HTML (Tables+Styling)..."
+msgstr "&HTML (tabel+gaya)..."
+
+msgid "&HTML (Tables+Styling+Images)..."
+msgstr "&HTML (tabel+gaya+gambar)..."
+
+msgid "&Help"
+msgstr "&Bantuan"
+
+msgid "&Hierarchify"
+msgstr "&Jadikan hierarki"
+
+msgid "&Horizontal View"
+msgstr "Tampilan &horizontal"
+
+msgid "&Image..."
+msgstr "&Gambar..."
+
+msgid "&Images"
+msgstr "&Gambar"
+
+msgid "&Increase font size (CTRL+ALT+SHIFT+mousewheel)"
+msgstr "&Perbesar ukuran font (CTRL+ALT+SHIFT+roda mouse)"
+
+msgid "&Increase text size (SHIFT+mousewheel)"
+msgstr "&Perbesar ukuran teks (SHIFT+roda mouse)"
+
+msgid "&Insert New Grid"
+msgstr "&Sisipkan grid baru"
+
+msgid "&Layout && Render Style"
+msgstr "&Tata letak && gaya render"
+
+msgid "&Link..."
+msgstr "&Tautan..."
+
+msgid "&Mark as"
+msgstr "&Tandai sebagai"
+
+msgid "&New"
+msgstr "&Baru"
+
+msgid "&Next Match"
+msgstr "Kecocokan &berikutnya"
+
+msgid "&Next tab"
+msgstr "&Tab berikutnya"
+
+msgid "&Open File as Template..."
+msgstr "&Buka file sebagai template..."
+
+msgid "&Open..."
+msgstr "&Buka..."
+
+msgid "&Operation"
+msgstr "&Operasi"
+
+msgid "&Options"
+msgstr "&Opsi"
+
+msgid "&PDF..."
+msgstr "&PDF..."
+
+msgid "&Paste"
+msgstr "&Tempel"
+
+msgid "&Previous Match"
+msgstr "Kecocokan &sebelumnya"
+
+msgid "&Print..."
+msgstr "&Cetak..."
+
+msgid "&Program"
+msgstr "&Program"
+
+msgid "&Recent files"
+msgstr "File &terkini"
+
+msgid "&Redo"
+msgstr "&Ulangi"
+
+msgid "&Remove Cell Text from Tags"
+msgstr "&Hapus teks sel dari tag"
+
+msgid "&Remove Template..."
+msgstr "&Hapus template..."
+
+msgid "&Replace"
+msgstr "&Ganti"
+
+msgid "&Reset Scale (display only)"
+msgstr "&Atur ulang skala (hanya tampilan)"
+
+msgid "&Reset font size"
+msgstr "&Atur ulang ukuran font"
+
+msgid "&Reset text sizes"
+msgstr "&Atur ulang ukuran teks"
+
+msgid "&Reset text styles"
+msgstr "&Atur ulang gaya teks"
+
+msgid "&Roundness of grid borders"
+msgstr "&Kelengkungan garis tepi grid"
+
+msgid "&Run"
+msgstr "&Jalankan"
+
+msgid "&Run File..."
+msgstr "&Jalankan file..."
+
+msgid "&Save"
+msgstr "&Simpan"
+
+msgid "&Save as..."
+msgstr "Simpan &sebagai..."
+
+msgid "&Scaled Presentation View"
+msgstr "Tampilan &presentasi berskala"
+
+msgid "&Script reference"
+msgstr "&Referensi skrip"
+
+msgid "&Search"
+msgstr "&Cari"
+
+msgid "&Selection"
+msgstr "&Pilihan"
+
+msgid "&Set Cell Text to tag (use CTRL+RMB)"
+msgstr "&Atur teks sel menjadi tag (gunakan CTRL+RMB)"
+
+msgid "&Set custom color from cell background"
+msgstr "&Atur warna kustom dari latar belakang sel"
+
+msgid "&Shrink text of all sub-grids"
+msgstr "&Kecilkan teks semua subgrid"
+
+msgid "&Transpose"
+msgstr "&Transpos"
+
+msgid "&Undo"
+msgstr "&Urungkan"
+
+msgid "&Vector graphics..."
+msgstr "Grafis &vektor..."
+
+msgid "&Vertical View"
+msgstr "Tampilan &vertikal"
+
+msgid "&View"
+msgstr "&Tampilan"
+
+msgid "&Wrap in new parent"
+msgstr "&Bungkus dalam induk baru"
+
+msgid "&XML..."
+msgstr "&XML..."
+
+msgid "*.*"
+msgstr "*.*"
+
+msgid "...and jump to the end of the text"
+msgstr "...lalu lompat ke akhir teks"
+
+msgid "...and progress to the first cell in the new row"
+msgstr "...lalu lanjut ke sel pertama di baris baru"
+
+msgid "...and progress to the next cell on the right"
+msgstr "...lalu lanjut ke sel berikutnya di kanan"
+
+msgid "1:1 scale restored."
+msgstr "Skala 1:1 dipulihkan."
+
+msgid "&lt;unnamed&gt;"
+msgstr "&lt;tanpa nama&gt;"
+
+msgid "A temporary autosave file exists, would you like to load it instead?"
+msgstr "Ada file simpan otomatis sementara. Apakah Anda ingin memuatnya?"
+
+msgid "A&gent Socket"
+msgstr "So&ket agen"
+
+msgid "Add &Current Document as Template"
+msgstr "Tambahkan &dokumen saat ini sebagai template"
+
+msgid "Add Image"
+msgstr "Tambah gambar"
+
+msgid "Add Lobster scripts to the menu"
+msgstr "Tambahkan skrip Lobster ke menu"
+
+msgid "Add TreeSheets files to this menu as templates"
+msgstr "Tambahkan file TreeSheets ke menu ini sebagai template"
+
+msgid "Add an image to the selected cell"
+msgstr "Tambahkan gambar ke sel terpilih"
+
+msgid "Add the file of the current document to this menu as a template"
+msgstr "Tambahkan file dari dokumen saat ini ke menu ini sebagai template"
+
+msgid "Adds a NxN grid to the selected cell"
+msgstr "Menambahkan grid NxN ke sel terpilih"
+
+msgid "Adds a grid to the selected cell"
+msgstr "Menambahkan grid ke sel terpilih"
+
+msgid "Agent socket closed"
+msgstr "Soket agen ditutup"
+
+#, c-format
+msgid "Agent socket: %s"
+msgstr "Soket agen: %s"
+
+msgid "Align &automatically"
+msgstr "Ratakan secara &otomatis"
+
+msgid "Align &bottom"
+msgstr "Ratakan &bawah"
+
+msgid "Align &center"
+msgstr "Ratakan &tengah horizontal"
+
+msgid "Align &left"
+msgstr "Ratakan &kiri"
+
+msgid "Align &middle"
+msgstr "Ratakan t&engah vertikal"
+
+msgid "Align &right"
+msgstr "Ratakan ka&nan"
+
+msgid "Align &top"
+msgstr "Ratakan &atas"
+
+msgid "Align automatically (CTRL+SHIFT+d)"
+msgstr "Ratakan secara otomatis (CTRL+SHIFT+d)"
+
+msgid "Align bottom (CTRL+SHIFT+n)"
+msgstr "Ratakan bawah (CTRL+SHIFT+n)"
+
+msgid "Align left (CTRL+SHIFT+l)"
+msgstr "Ratakan kiri (CTRL+SHIFT+l)"
+
+msgid "Align middle (CTRL+SHIFT+h)"
+msgstr "Ratakan tengah vertikal (CTRL+SHIFT+h)"
+
+msgid "Align right (CTRL+SHIFT+r)"
+msgstr "Ratakan kanan (CTRL+SHIFT+r)"
+
+msgid ""
+"Align right-to-left text (such as Arabic or Hebrew) right, and all other "
+"text left"
+msgstr "Ratakan teks kanan-ke-kiri (seperti Arab atau Ibrani) ke kanan, dan semua teks lainnya ke kiri"
+
+msgid "Align the content of the cell at the bottom"
+msgstr "Ratakan isi sel di bagian bawah"
+
+msgid "Align the content of the cell at the top"
+msgstr "Ratakan isi sel di bagian atas"
+
+msgid ""
+"Align the content of the cell at the top, or in the middle in line style if "
+"it has no grid"
+msgstr "Ratakan isi sel di bagian atas, atau di tengah vertikal dalam gaya garis jika tidak memiliki grid"
+
+msgid "Align the content of the cell in the middle"
+msgstr "Ratakan isi sel di tengah vertikal"
+
+msgid "Align the text of the cell left"
+msgstr "Ratakan teks sel ke kiri"
+
+msgid "Align the text of the cell right"
+msgstr "Ratakan teks sel ke kanan"
+
+msgid "Align top (CTRL+SHIFT+y)"
+msgstr "Ratakan atas (CTRL+SHIFT+y)"
+
+msgid "Align vertically aut&omatically"
+msgstr "Ratakan vertikal secara &otomatis"
+
+msgid "Align vertically automatically"
+msgstr "Ratakan vertikal secara otomatis"
+
+msgid "Also colorize the inner grid border"
+msgstr "Warnai juga garis tepi grid bagian dalam"
+
+msgid "Apply last border color"
+msgstr "Terapkan warna garis tepi terakhir"
+
+msgid "Apply last cell color"
+msgstr "Terapkan warna sel terakhir"
+
+msgid "Apply last text color"
+msgstr "Terapkan warna teks terakhir"
+
+msgid "At least one file could not be opened."
+msgstr "Setidaknya satu file tidak dapat dibuka."
+
+msgid "Autoexport to HTML"
+msgstr "Ekspor otomatis ke HTML"
+
+msgid "Autoexport to PDF"
+msgstr "Ekspor otomatis ke PDF"
+
+msgid "Autoreload documents"
+msgstr "Muat ulang dokumen otomatis"
+
+msgid "Autosave"
+msgstr "Simpan otomatis"
+
+msgid "Autosave load"
+msgstr "Muat simpan otomatis"
+
+msgid "Available languages"
+msgstr "Bahasa yang tersedia"
+
+msgid "Background color..."
+msgstr "Warna latar belakang..."
+
+msgid "Backup files"
+msgstr "File cadangan"
+
+msgid "Bitmap copied to clipboard"
+msgstr "Bitmap disalin ke clipboard"
+
+msgid "Bold (CTRL+b)"
+msgstr "Tebal (CTRL+b)"
+
+msgid "Border "
+msgstr "Garis tepi "
+
+msgid "Border &0"
+msgstr "Garis tepi &0"
+
+msgid "Border &1"
+msgstr "Garis tepi &1"
+
+msgid "Border &2"
+msgstr "Garis tepi &2"
+
+msgid "Border &3"
+msgstr "Garis tepi &3"
+
+msgid "Border &4"
+msgstr "Garis tepi &4"
+
+msgid "Border &5"
+msgstr "Garis tepi &5"
+
+msgid "Border color operations"
+msgstr "Operasi warna garis tepi"
+
+msgid "Bubble Style Rendering"
+msgstr "Rendering gaya gelembung"
+
+msgid "Can only move this cell from a Nx1 or 1xN grid."
+msgstr "Hanya dapat memindahkan sel ini dari grid Nx1 atau 1xN."
+
+msgid "Can only move this cell into a Nx1 or 1xN grid."
+msgstr "Hanya dapat memindahkan sel ini ke grid Nx1 atau 1xN."
+
+msgid "Can only swap a cell that has text."
+msgstr "Hanya dapat menukar sel yang berisi teks."
+
+msgid "Can paste or drop only exactly one file."
+msgstr "Hanya dapat menempel atau menjatuhkan tepat satu file."
+
+msgid ""
+"Can't sort: make a 1xN selection to indicate what column to sort on, and "
+"what rows to affect"
+msgstr "Tidak dapat mengurutkan: buat pilihan 1xN untuk menentukan kolom acuan pengurutan dan baris yang terpengaruh"
+
+msgid "Cancel"
+msgstr "Batal"
+
+msgid "Cancel text edits"
+msgstr "Batalkan edit teks"
+
+msgid "Cannot decompress file."
+msgstr "Tidak dapat mendekompresi file."
+
+msgid "Cannot move this cell up in the hierarchy."
+msgstr "Tidak dapat memindahkan sel ini ke atas dalam hierarki."
+
+msgid "Cannot open file."
+msgstr "Tidak dapat membuka file."
+
+msgid "Case-sensitive search"
+msgstr "Pencarian peka huruf besar/kecil"
+
+msgid "Cell "
+msgstr "Sel "
+
+msgid "Cell color operations"
+msgstr "Operasi warna sel"
+
+msgid "Cell operations"
+msgstr "Operasi sel"
+
+msgid "Center (CTRL+SHIFT+e)"
+msgstr "Tengah (CTRL+SHIFT+e)"
+
+msgid "Center the text of the cell"
+msgstr "Ratakan tengah teks sel"
+
+msgid "Change interface language"
+msgstr "Ubah bahasa antarmuka"
+
+msgid "Change language..."
+msgstr "Ubah bahasa..."
+
+msgid ""
+"Change the image(s) scale to match DPI of the current display. Applies to "
+"all uses of this image."
+msgstr "Ubah skala gambar agar sesuai dengan DPI layar saat ini. Berlaku untuk semua penggunaan gambar ini."
+
+msgid ""
+"Change the image(s) size if it is too big or too small, by changing the size "
+"shown on screen. Applies to all uses of this image."
+msgstr "Ubah ukuran gambar jika terlalu besar atau terlalu kecil dengan mengubah ukuran yang ditampilkan di layar. Berlaku untuk semua penggunaan gambar ini."
+
+msgid ""
+"Change the image(s) size if it is too big, by reducing the amount of pixels"
+msgstr "Ubah ukuran gambar jika terlalu besar dengan mengurangi jumlah piksel"
+
+msgid "Change the key binding of a menu item"
+msgstr "Ubah pintasan tombol item menu"
+
+msgid "Changes have been made, are you sure you wish to continue?"
+msgstr "Perubahan telah dibuat. Apakah Anda yakin ingin melanjutkan?"
+
+msgid "Check for &Updates..."
+msgstr "Periksa &pembaruan..."
+
+msgid "Check for Updates"
+msgstr "Periksa pembaruan"
+
+msgid "Check whether there is a newer release of TreeSheets"
+msgstr "Periksa apakah ada rilis TreeSheets yang lebih baru"
+
+msgid "Checking for updates..."
+msgstr "Memeriksa pembaruan..."
+
+msgid "Choose CSV file to write"
+msgstr "Pilih file CSV untuk ditulis"
+
+msgid "Choose HTML file to write"
+msgstr "Pilih file HTML untuk ditulis"
+
+msgid "Choose Lobster file to write"
+msgstr "Pilih file Lobster untuk ditulis"
+
+msgid "Choose PDF file to write"
+msgstr "Pilih file PDF untuk ditulis"
+
+msgid "Choose PNG file to write"
+msgstr "Pilih file PNG untuk ditulis"
+
+msgid "Choose SVG file to write"
+msgstr "Pilih file SVG untuk ditulis"
+
+msgid "Choose TSV file to write"
+msgstr "Pilih file TSV untuk ditulis"
+
+msgid "Choose Text file to write"
+msgstr "Pilih file teks untuk ditulis"
+
+msgid "Choose TreeSheets file to save:"
+msgstr "Pilih file TreeSheets untuk disimpan:"
+
+msgid "Choose XML file to write"
+msgstr "Pilih file XML untuk ditulis"
+
+msgid "Choose file:"
+msgstr "Pilih file:"
+
+msgid "Choose image file to save:"
+msgstr "Pilih file gambar untuk disimpan:"
+
+msgid "Choose one of the example documents that come with TreeSheets to open"
+msgstr "Pilih salah satu dokumen contoh bawaan TreeSheets untuk dibuka"
+
+msgid "Clear replace"
+msgstr "Bersihkan kolom ganti"
+
+msgid "Clear search"
+msgstr "Bersihkan pencarian"
+
+msgid "Close current document"
+msgstr "Tutup dokumen saat ini"
+
+msgid "Collapse Ce&lls"
+msgstr "Ciutkan se&l"
+
+msgid "Colorize inner grid border"
+msgstr "Warnai garis tepi grid bagian dalam"
+
+msgid "Colors"
+msgstr "Warna"
+
+msgid "Column width decreased."
+msgstr "Lebar kolom dikurangi."
+
+msgid "Column width increased."
+msgstr "Lebar kolom ditambah."
+
+msgid "Columns:"
+msgstr "Kolom:"
+
+msgid "Comma delimited text (CSV)..."
+msgstr "Teks dipisahkan koma (CSV)..."
+
+msgid ""
+"Convert an NxN grid with repeating elements per column into an 1xN grid with "
+"hierarchy, useful to convert data from spreadsheets"
+msgstr "Konversi grid NxN dengan elemen berulang per kolom menjadi grid 1xN berhierarki, berguna untuk mengonversi data dari spreadsheet"
+
+msgid "Cop&y Special"
+msgstr "Sal&in khusus"
+
+msgid "Copy (CTRL+c)"
+msgstr "Salin (CTRL+c)"
+
+msgid "Copy As Continuous Text"
+msgstr "Salin sebagai teks bersambung"
+
+msgid "Copy as &SVG"
+msgstr "Salin sebagai &SVG"
+
+msgid "Copy selection"
+msgstr "Salin pilihan"
+
+msgid ""
+"Copy the image of the selected cell to the clipboard, at its original size"
+msgstr "Salin gambar dari sel terpilih ke clipboard dengan ukuran aslinya"
+
+msgid "Copy the selection as SVG vector graphics"
+msgstr "Salin pilihan sebagai grafik vektor SVG"
+
+msgid "Copy with &Images"
+msgstr "Salin dengan &gambar"
+
+msgid "Copy without tiny cells and sub-grids"
+msgstr "Salin tanpa sel kecil dan subgrid"
+
+msgid "Corrupt PNG header."
+msgstr "Header PNG rusak."
+
+msgid "Corrupt block header."
+msgstr "Header blok rusak."
+
+#, c-format
+msgid "Could not check for updates: %s"
+msgstr "Tidak dapat memeriksa pembaruan: %s"
+
+msgid "Could not check for updates: no release found."
+msgstr "Tidak dapat memeriksa pembaruan: tidak ada rilis yang ditemukan."
+
+#, c-format
+msgid "Could not register the shortcut %s."
+msgstr "Tidak dapat mendaftarkan pintasan %s."
+
+msgid "Create a new document"
+msgstr "Buat dokumen baru"
+
+msgid "Create a new document from a copy of a TreeSheets file"
+msgstr "Buat dokumen baru dari salinan file TreeSheets"
+
+msgid "Create backup file before document is saved to file"
+msgstr "Buat file cadangan sebelum dokumen disimpan ke file"
+
+msgid "Creates a new level of hierarchy around the current selection"
+msgstr "Membuat tingkat hierarki baru di sekitar pilihan saat ini"
+
+msgid "Cu&t"
+msgstr "Po&tong"
+
+msgid "Cursor"
+msgstr "Kursor"
+
+msgid "Cursor Left"
+msgstr "Kursor kiri"
+
+msgid "Cursor Right"
+msgstr "Kursor kanan"
+
+msgid "Custom"
+msgstr "Kustom"
+
+msgid "Custom dropdown color"
+msgstr "Warna dropdown kustom"
+
+msgid "Cut selection"
+msgstr "Potong pilihan"
+
+msgid "Date and time range"
+msgstr "Rentang tanggal dan waktu"
+
+msgid "Decrease column width (ALT+mousewheel)"
+msgstr "Kurangi lebar kolom (ALT+roda mouse)"
+
+msgid "Decrease column width (no sub grids, CTRL+ALT+mousewheel)"
+msgstr "Kurangi lebar kolom (tanpa subgrid, CTRL+ALT+roda mouse)"
+
+msgid "Decrease text size (no sub grids, CTRL+SHIFT+mousewheel)"
+msgstr "Kurangi ukuran teks (tanpa subgrid, CTRL+SHIFT+roda mouse)"
+
+msgid "Default column width"
+msgstr "Lebar kolom bawaan"
+
+msgid "Default column width..."
+msgstr "Lebar kolom bawaan..."
+
+msgid "Default format when image is pasted from clipboard or dropped"
+msgstr "Format bawaan saat gambar ditempel dari clipboard atau dijatuhkan"
+
+msgid "Default image format"
+msgstr "Format gambar bawaan"
+
+msgid "Delete Before"
+msgstr "Hapus sebelumnya"
+
+msgid "Delete Grid"
+msgstr "Hapus grid"
+
+msgid "Delete Word After"
+msgstr "Hapus kata sesudahnya"
+
+msgid "Delete Word Before"
+msgstr "Hapus kata sebelumnya"
+
+msgid ""
+"Deletes the column of cells after the selected grid line, or the row below"
+msgstr "Menghapus kolom sel setelah garis grid yang dipilih, atau baris di bawahnya"
+
+msgid ""
+"Deletes the column of cells before the selected grid line, or the row above"
+msgstr "Menghapus kolom sel sebelum garis grid yang dipilih, atau baris di atasnya"
+
+msgid "Deletes the entire word after the cursor"
+msgstr "Menghapus seluruh kata setelah kursor"
+
+msgid "Deletes the entire word before the cursor"
+msgstr "Menghapus seluruh kata sebelum kursor"
+
+msgid "Deletes the grids of the selected cells, keeping their text"
+msgstr "Menghapus grid pada sel terpilih dengan tetap mempertahankan teksnya"
+
+msgid "Discard Changes"
+msgstr "Buang perubahan"
+
+msgid "Edit &Note"
+msgstr "Edit &catatan"
+
+msgid "Edit Note (CTRL+e)"
+msgstr "Edit catatan (CTRL+e)"
+
+msgid "Edit operations"
+msgstr "Operasi edit"
+
+msgid "Edit the note of the selected cell"
+msgstr "Edit catatan pada sel terpilih"
+
+#, c-format
+msgid "Edited %s %s"
+msgstr "Diedit %s %s"
+
+msgid "Embed as &JPEG"
+msgstr "Sematkan sebagai &JPEG"
+
+msgid "Embed as &PNG"
+msgstr "Sematkan sebagai &PNG"
+
+msgid ""
+"Embed the image(s) in the selected cells in JPEG format (reduces data size)"
+msgstr "Sematkan gambar pada sel terpilih dalam format JPEG (mengurangi ukuran data)"
+
+msgid "Embed the image(s) in the selected cells in PNG format (default)"
+msgstr "Sematkan gambar pada sel terpilih dalam format PNG (bawaan)"
+
+msgid "Empty to remove the link"
+msgstr "Kosongkan untuk menghapus tautan"
+
+msgid "Encrypt the current document with a password when saving it"
+msgstr "Enkripsi dokumen saat ini dengan kata sandi saat disimpan"
+
+msgid "Encrypted document"
+msgstr "Dokumen terenkripsi"
+
+msgid "End date and time"
+msgstr "Tanggal dan waktu selesai"
+
+msgid "End of line of text"
+msgstr "Akhir baris teks"
+
+msgid "End of text"
+msgstr "Akhir teks"
+
+msgid "English"
+msgstr "Inggris"
+
+msgid "Enter/exit text edit mode"
+msgstr "Masuk/keluar mode edit teks"
+
+msgid "Error encrypting file."
+msgstr "Kesalahan saat mengenkripsi file."
+
+msgid "Error exporting to PDF file!"
+msgstr "Kesalahan saat mengekspor ke file PDF!"
+
+msgid "Error exporting to SVG file!"
+msgstr "Kesalahan saat mengekspor ke file SVG!"
+
+msgid "Error renaming temporary file."
+msgstr "Kesalahan saat mengganti nama file sementara."
+
+msgid ""
+"Error writing TreeSheets file! Would you like to save at a different "
+"location?"
+msgstr "Kesalahan saat menulis file TreeSheets! Apakah Anda ingin menyimpan di lokasi lain?"
+
+msgid "Error writing image file!"
+msgstr "Kesalahan saat menulis file gambar!"
+
+msgid "Error writing image file! (try saving under new filename)."
+msgstr "Kesalahan saat menulis file gambar! (coba simpan dengan nama file baru)."
+
+msgid "Error writing to file!"
+msgstr "Kesalahan saat menulis ke file!"
+
+msgid "Error writing to file."
+msgstr "Kesalahan saat menulis ke file."
+
+#, c-format
+msgid "Evaluation error: \"%s\" is missing an argument"
+msgstr "Kesalahan evaluasi: \"%s\" kekurangan argumen"
+
+#, c-format
+msgid "Evaluation error: nothing for \"%s\" to work on"
+msgstr "Kesalahan evaluasi: tidak ada data untuk diproses oleh \"%s\""
+
+#, c-format
+msgid "Evaluation error: the variable \"%s\" has no value"
+msgstr "Kesalahan evaluasi: variabel \"%s\" tidak memiliki nilai"
+
+#, c-format
+msgid "Evaluation error: unknown operation \"%s\""
+msgstr "Kesalahan evaluasi: operasi \"%s\" tidak dikenal"
+
+msgid "Evaluation finished."
+msgstr "Evaluasi selesai."
+
+msgid "Export &view as"
+msgstr "Ekspor &tampilan sebagai"
+
+msgid "Export cancelled."
+msgstr "Ekspor dibatalkan."
+
+msgid "Export the curent view as HTML using nested tables and exported images"
+msgstr "Ekspor tampilan saat ini sebagai HTML menggunakan tabel bersarang dan gambar hasil ekspor"
+
+msgid "Export the current view as HTML as nested bullet points."
+msgstr "Ekspor tampilan saat ini sebagai HTML dalam bentuk poin berbutir bersarang."
+
+msgid ""
+"Export the current view as HTML as nested headers, suitable for importing "
+"into Word's outline mode"
+msgstr "Ekspor tampilan saat ini sebagai HTML dalam bentuk judul bersarang, cocok untuk diimpor ke mode kerangka Word"
+
+msgid ""
+"Export the current view as HTML using nested tables, that will look somewhat "
+"like the TreeSheet"
+msgstr "Ekspor tampilan saat ini sebagai HTML menggunakan tabel bersarang yang tampilannya menyerupai TreeSheet"
+
+msgid ""
+"Export the current view as XML (which can also be reimported without losing "
+"structure)"
+msgstr "Ekspor tampilan saat ini sebagai XML (yang juga dapat diimpor ulang tanpa kehilangan struktur)"
+
+msgid ""
+"Export the current view as an image. Useful for faithful renderings of the "
+"TreeSheet, and programs that don't accept any of the above options"
+msgstr "Ekspor tampilan saat ini sebagai gambar. Berguna untuk tampilan TreeSheet yang akurat dan program yang tidak mendukung opsi di atas"
+
+msgid ""
+"Export the current view as tree structured text, using spaces for each "
+"indentation level. Suitable for importing into mindmanagers and general text "
+"programs"
+msgstr "Ekspor tampilan saat ini sebagai teks berstruktur pohon dengan spasi untuk setiap tingkat indentasi. Cocok untuk diimpor ke program peta pikiran dan editor teks umum"
+
+msgid "Export the current view to a PDF file."
+msgstr "Ekspor tampilan saat ini ke file PDF."
+
+msgid "Export the current view to a SVG vector file."
+msgstr "Ekspor tampilan saat ini ke file vektor SVG."
+
+msgid ""
+"Export the grid of the current view as CSV, skipping sub-grids. Good for "
+"spreadsheets and databases (use the Flatten operation first to include sub-"
+"grids)"
+msgstr "Ekspor grid pada tampilan saat ini sebagai CSV tanpa subgrid. Cocok untuk spreadsheet dan basis data (gunakan operasi Ratakan terlebih dahulu untuk menyertakan subgrid)"
+
+msgid ""
+"Export the grid of the current view as tab separated text, skipping sub-"
+"grids. Good for spreadsheets (use the Flatten operation first to include sub-"
+"grids)"
+msgstr "Ekspor grid pada tampilan saat ini sebagai teks dipisahkan tab tanpa subgrid. Cocok untuk spreadsheet (gunakan operasi Ratakan terlebih dahulu untuk menyertakan subgrid)"
+
+msgid ""
+"Export to a HTML file alongside the original TreeSheets file when document "
+"is saved"
+msgstr "Ekspor ke file HTML di samping file TreeSheets asli saat dokumen disimpan"
+
+msgid ""
+"Export to a HTML file with exported images alongside the original TreeSheets "
+"file when document is saved"
+msgstr "Ekspor ke file HTML beserta gambar hasil ekspor di samping file TreeSheets asli saat dokumen disimpan"
+
+msgid "Export with images"
+msgstr "Ekspor dengan gambar"
+
+msgid "Export without images"
+msgstr "Ekspor tanpa gambar"
+
+msgid "Extend Selection Columns Down"
+msgstr "Perluas pilihan kolom ke bawah"
+
+msgid "Extend Selection Columns Up"
+msgstr "Perluas pilihan kolom ke atas"
+
+msgid "Extend Selection Down"
+msgstr "Perluas pilihan ke bawah"
+
+msgid "Extend Selection Full Columns"
+msgstr "Perluas pilihan kolom penuh"
+
+msgid "Extend Selection Full Rows"
+msgstr "Perluas pilihan baris penuh"
+
+msgid "Extend Selection Left"
+msgstr "Perluas pilihan ke kiri"
+
+msgid "Extend Selection Right"
+msgstr "Perluas pilihan ke kanan"
+
+msgid "Extend Selection Rows Left"
+msgstr "Perluas pilihan baris ke kiri"
+
+msgid "Extend Selection Rows Right"
+msgstr "Perluas pilihan baris ke kanan"
+
+msgid "Extend Selection Up"
+msgstr "Perluas pilihan ke atas"
+
+msgid "Extend Selection Word Left"
+msgstr "Perluas pilihan kata ke kiri"
+
+msgid "Extend Selection Word Right"
+msgstr "Perluas pilihan kata ke kanan"
+
+msgid "Extend Selection to End"
+msgstr "Perluas pilihan ke akhir"
+
+msgid "Extend Selection to Start"
+msgstr "Perluas pilihan ke awal"
+
+msgid "Failed to get translation."
+msgstr "Gagal mendapatkan terjemahan."
+
+msgid "Faster line rendering"
+msgstr "Rendering garis lebih cepat"
+
+msgid "File Tabs on the bottom"
+msgstr "Tab file di bagian bawah"
+
+msgid "File corrupted!"
+msgstr "File rusak!"
+
+msgid "File exported successfully."
+msgstr "File berhasil diekspor."
+
+msgid ""
+"File has been re-loaded because of modifications of another program / "
+"computer"
+msgstr "File telah dimuat ulang karena diubah oleh program / komputer lain"
+
+msgid "File load error."
+msgstr "Kesalahan memuat file."
+
+msgid "File modification conflict!"
+msgstr "Konflik modifikasi file!"
+
+msgid "File of newer version."
+msgstr "File berasal dari versi yang lebih baru."
+
+msgid "File operations"
+msgstr "Operasi file"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "Filter by tags"
+msgstr "Filter berdasarkan tag"
+
+msgid "Find and replace in document"
+msgstr "Cari dan ganti dalam dokumen"
+
+msgid "Find in document"
+msgstr "Cari dalam dokumen"
+
+msgid "Find operations"
+msgstr "Operasi cari"
+
+msgid "Fold All (CTRL+SHIFT+double-click)"
+msgstr "Lipat semua (CTRL+SHIFT+klik ganda)"
+
+msgid "Folds the grid of the selected cell(s) recursively"
+msgstr "Melipat grid pada sel terpilih secara rekursif"
+
+msgid ""
+"Follows the link at the cursor or in the selected cell, or else opens its "
+"text in the browser"
+msgstr "Membuka tautan di posisi kursor atau pada sel terpilih, atau membuka teksnya di browser"
+
+msgid "Font..."
+msgstr "Font..."
+
+msgid "Formula "
+msgstr "Formula "
+
+msgid "Formula bar"
+msgstr "Bilah formula"
+
+msgid "Found an image type that is not defined in this program."
+msgstr "Ditemukan jenis gambar yang tidak didefinisikan dalam program ini."
+
+msgid "Go To &Matching Cell (Text)"
+msgstr "Buka sel &cocok (teks)"
+
+msgid "Go To Matching Cell (Image)"
+msgstr "Buka sel cocok (gambar)"
+
+msgid "Go To Matching Cell (Image, Reverse)"
+msgstr "Buka sel cocok (gambar, mundur)"
+
+msgid "Go To Matching Cell (Text, Reverse)"
+msgstr "Buka sel cocok (teks, mundur)"
+
+msgid "Go to Next Search Result"
+msgstr "Buka hasil pencarian berikutnya"
+
+msgid "Go to next filter match"
+msgstr "Buka kecocokan filter berikutnya"
+
+msgid "Go to next search match"
+msgstr "Buka kecocokan pencarian berikutnya"
+
+msgid "Go to previous search match"
+msgstr "Buka kecocokan pencarian sebelumnya"
+
+msgid "Go to the document in the next tab"
+msgstr "Buka dokumen di tab berikutnya"
+
+msgid "Go to the document in the previous tab"
+msgstr "Buka dokumen di tab sebelumnya"
+
+msgid "Grid Style Rendering"
+msgstr "Rendering gaya grid"
+
+msgid "HTML (&Bullet points)..."
+msgstr "HTML (Poin &berbutir)..."
+
+msgid "HTML (&Outline)..."
+msgstr "HTML (&Kerangka)..."
+
+msgid "Hierarchy &Swap"
+msgstr "&Tukar hierarki"
+
+msgid ""
+"Hold CTRL while pressing right mouse button to quickly set a tag for the "
+"current cell using a popup menu"
+msgstr "Tahan CTRL sambil menekan tombol kanan mouse untuk mengatur tag dengan cepat pada sel saat ini melalui menu popup"
+
+msgid ""
+"Hold Shift when choosing it to change the selected cells, not the ones inside"
+msgstr "Tahan SHIFT saat memilihnya untuk mengubah sel yang terpilih, bukan sel di dalamnya"
+
+msgid "Horizontal Layout with Bubble Style Rendering"
+msgstr "Tata letak horizontal dengan rendering gaya gelembung"
+
+msgid "Horizontal Layout with Grid Style Rendering"
+msgstr "Tata letak horizontal dengan rendering gaya grid"
+
+msgid "Horizontal Layout with Line Style Rendering"
+msgstr "Tata letak horizontal dengan rendering gaya garis"
+
+msgid "Hover shadow"
+msgstr "Bayangan saat disorot"
+
+msgid "Hover zoom"
+msgstr "Perbesar saat disorot"
+
+msgid "How many pixels wide should a page be? (0 for auto fit)"
+msgstr "Berapa piksel lebar halaman? (0 untuk pas otomatis)"
+
+msgid "Image "
+msgstr "Gambar "
+
+msgid "Image Resize"
+msgstr "Ubah ukuran gambar"
+
+msgid "Image operations"
+msgstr "Operasi gambar"
+
+msgid "Image(s) have been saved to disk."
+msgstr "Gambar telah disimpan ke disk."
+
+msgid "Images in selected cells have been converted to JPEG format."
+msgstr "Gambar pada sel terpilih telah dikonversi ke format JPEG."
+
+msgid "Images in selected cells have been converted to PNG format."
+msgstr "Gambar pada sel terpilih telah dikonversi ke format PNG."
+
+msgid "Import from"
+msgstr "Impor dari"
+
+msgid "Increase column width (ALT+mousewheel)"
+msgstr "Tambah lebar kolom (ALT+roda mouse)"
+
+msgid "Increase column width (no sub grids, CTRL+ALT+mousewheel)"
+msgstr "Tambah lebar kolom (tanpa subgrid, CTRL+ALT+roda mouse)"
+
+msgid "Increase text size (no sub grids, CTRL+SHIFT+mousewheel)"
+msgstr "Tambah ukuran teks (tanpa subgrid, CTRL+SHIFT+roda mouse)"
+
+msgid "Indented &Text..."
+msgstr "Teks &berindentasi..."
+
+msgid "Indented text..."
+msgstr "Teks berindentasi..."
+
+msgid "Insert New &NxN Grid"
+msgstr "Sisipkan grid &NxN baru"
+
+msgid "Insert last image"
+msgstr "Sisipkan gambar terakhir"
+
+msgid "Insert the last image that has been inserted before in TreeSheets."
+msgstr "Sisipkan gambar terakhir yang pernah disisipkan sebelumnya di TreeSheets."
+
+msgid "Interactive &tutorial"
+msgstr "&Tutorial interaktif"
+
+msgid "Internal error: unimplemented operation!"
+msgstr "Kesalahan internal: operasi belum diimplementasikan!"
+
+msgid "Invert in dark mode"
+msgstr "Balikkan warna dalam mode gelap"
+
+msgid "Invert the document in dark mode"
+msgstr "Balikkan warna dokumen dalam mode gelap"
+
+msgid ""
+"It seems that you are about to paste or drop a TreeSheets file. What would "
+"you like to do?"
+msgstr "Tampaknya Anda akan menempel atau menjatuhkan file TreeSheets. Apa yang ingin Anda lakukan?"
+
+msgid "Italic (CTRL+i)"
+msgstr "Miring (CTRL+i)"
+
+msgid "JPEG"
+msgstr "JPEG"
+
+msgid "JPEG file is corrupted!"
+msgstr "File JPEG rusak!"
+
+msgid "Keep previous filter matches"
+msgstr "Pertahankan hasil filter sebelumnya"
+
+msgid "Key binding"
+msgstr "Pintasan tombol"
+
+msgid "Key bindings..."
+msgstr "Pintasan tombol..."
+
+msgid "Keybinding cancelled."
+msgstr "Pengaturan pintasan tombol dibatalkan."
+
+msgid ""
+"Leave out tiny and filtered cells and all sub-grids when copying cells as "
+"text or HTML"
+msgstr "Kecualikan sel kecil, sel yang difilter, dan semua subgrid saat menyalin sel sebagai teks atau HTML"
+
+msgid ""
+"Let AI agents run Lobster scripts on the open document through a local socket"
+msgstr "Izinkan agen AI menjalankan skrip Lobster pada dokumen yang terbuka melalui soket lokal"
+
+msgid "Line Style Rendering"
+msgstr "Rendering gaya garis"
+
+msgid "Link"
+msgstr "Tautan"
+
+msgid "Link (CTRL+K)"
+msgstr "Tautan (CTRL+K)"
+
+msgid "Link to"
+msgstr "Tautkan ke"
+
+msgid "Links"
+msgstr "Tautan"
+
+msgid ""
+"Links the selected text to a web page, a file or the nearest cell with that "
+"text (CTRL+click follows it)"
+msgstr "Menautkan teks terpilih ke halaman web, file, atau sel terdekat dengan teks tersebut (CTRL+klik untuk membukanya)"
+
+msgid "Load an interactive program operation reference in TreeSheets"
+msgstr "Muat referensi operasi program interaktif di TreeSheets"
+
+msgid "Load an interactive tutorial in TreeSheets"
+msgstr "Muat tutorial interaktif di TreeSheets"
+
+#, c-format
+msgid "Loaded %s (%d cells, %d characters) in %lld milliseconds."
+msgstr "Berhasil memuat %s (%d sel, %d karakter) dalam %lld milidetik."
+
+msgid "Lobster Files (*.lobster)|*.lobster|All Files (*.*)|*.*"
+msgstr "File Lobster (*.lobster)|*.lobster|Semua file (*.*)|*.*"
+
+msgid ""
+"Make a 1xN selection to indicate which column to sort on, and which rows to "
+"affect"
+msgstr "Buat pilihan 1xN untuk menentukan kolom acuan pengurutan dan baris yang terdampak"
+
+msgid "Make a hierarchy layout more vertical (default) or more horizontal"
+msgstr "Buat tata letak hierarki lebih vertikal (bawaan) atau lebih horizontal"
+
+msgid "Maximum number of launches reached."
+msgstr "Jumlah peluncuran maksimum telah tercapai."
+
+msgid "Minimize on close"
+msgstr "Minimalkan saat ditutup"
+
+msgid "Minimize to tray"
+msgstr "Minimalkan ke baki sistem"
+
+msgid "More than one cell must be selected."
+msgstr "Lebih dari satu sel harus dipilih."
+
+msgid "Move Cells Down"
+msgstr "Pindahkan sel ke bawah"
+
+msgid "Move Cells Left"
+msgstr "Pindahkan sel ke kiri"
+
+msgid "Move Cells Right"
+msgstr "Pindahkan sel ke kanan"
+
+msgid "Move Cells Up"
+msgstr "Pindahkan sel ke atas"
+
+msgid "Move Selection Down"
+msgstr "Pindahkan pilihan ke bawah"
+
+msgid "Move Selection Down (DOWN)"
+msgstr "Pindahkan pilihan ke bawah (DOWN)"
+
+msgid "Move Selection Left"
+msgstr "Pindahkan pilihan ke kiri"
+
+msgid "Move Selection Left (LEFT)"
+msgstr "Pindahkan pilihan ke kiri (LEFT)"
+
+msgid "Move Selection Right"
+msgstr "Pindahkan pilihan ke kanan"
+
+msgid "Move Selection Right (RIGHT)"
+msgstr "Pindahkan pilihan ke kanan (RIGHT)"
+
+msgid "Move Selection Up"
+msgstr "Pindahkan pilihan ke atas"
+
+msgid "Move Selection Up (UP)"
+msgstr "Pindahkan pilihan ke atas (UP)"
+
+msgid "Move to next cell"
+msgstr "Pindah ke sel berikutnya"
+
+msgid "Move to next cell (TAB)"
+msgstr "Pindah ke sel berikutnya (TAB)"
+
+msgid "Move to previous cell"
+msgstr "Pindah ke sel sebelumnya"
+
+msgid "Move to previous cell (SHIFT+TAB)"
+msgstr "Pindah ke sel sebelumnya (SHIFT+TAB)"
+
+msgid "NOTE: key binding will take effect next run of TreeSheets."
+msgstr "CATATAN: pintasan tombol akan berlaku saat TreeSheets dijalankan berikutnya."
+
+msgid "Navigate in between cells with cursor keys"
+msgstr "Navigasi antarsel menggunakan tombol kursor"
+
+msgid "Nearest cell with this text"
+msgstr "Sel terdekat dengan teks ini"
+
+msgid "New (CTRL+n)"
+msgstr "Baru (CTRL+n)"
+
+msgid "New Grid (INS)"
+msgstr "Grid baru (INS)"
+
+msgid "New Sheet"
+msgstr "Lembar baru"
+
+msgid "New file cancelled."
+msgstr "Pembuatan file baru dibatalkan."
+
+msgid "New from &Template"
+msgstr "Baru dari &template"
+
+msgid "New subgrid"
+msgstr "Subgrid baru"
+
+msgid "No autoexport"
+msgstr "Tanpa ekspor otomatis"
+
+msgid "No image found to convert"
+msgstr "Tidak ada gambar yang ditemukan untuk dikonversi"
+
+msgid "No image in this cell."
+msgstr "Tidak ada gambar di sel ini."
+
+msgid "No matches for filter."
+msgstr "Tidak ada hasil yang cocok untuk filter."
+
+msgid "No matches for search."
+msgstr "Tidak ada hasil yang cocok untuk pencarian."
+
+msgid "No matching cell found!"
+msgstr "Tidak ada sel yang cocok ditemukan!"
+
+msgid "No search string."
+msgstr "Tidak ada teks pencarian."
+
+msgid "No search."
+msgstr "Belum ada pencarian."
+
+msgid "No style to paste."
+msgstr "Tidak ada gaya untuk ditempel."
+
+msgid "No subgrid created."
+msgstr "Tidak ada subgrid yang dibuat."
+
+msgid "No text in this cell."
+msgstr "Tidak ada teks di sel ini."
+
+msgid "No text selected."
+msgstr "Tidak ada teks yang dipilih."
+
+msgid "No text to search for."
+msgstr "Tidak ada teks untuk dicari."
+
+msgid "Not a TreeSheets file."
+msgstr "Bukan file TreeSheets."
+
+msgid "Note"
+msgstr "Catatan"
+
+msgid "Note operations"
+msgstr "Operasi catatan"
+
+msgid "Nothing more to redo."
+msgstr "Tidak ada lagi yang dapat diulangi."
+
+msgid "Nothing more to undo."
+msgstr "Tidak ada lagi yang dapat diurungkan."
+
+msgid ""
+"Now viewing TreeSheet to fit to the screen exactly, press F12 to return to "
+"normal."
+msgstr "Kini menampilkan TreeSheet pas sesuai layar, tekan F12 untuk kembali ke tampilan normal."
+
+msgid "Open &file"
+msgstr "Buka &file"
+
+msgid "Open (CTRL+o)"
+msgstr "Buka (CTRL+o)"
+
+msgid "Open TreeSheets file"
+msgstr "Buka file TreeSheets"
+
+msgid "Open an existing document"
+msgstr "Buka dokumen yang sudah ada"
+
+msgid "Open border colors"
+msgstr "Buka warna garis tepi"
+
+msgid "Open cell colors"
+msgstr "Buka warna sel"
+
+msgid "Open e&xample..."
+msgstr "Buka c&ontoh..."
+
+msgid "Open file cancelled."
+msgstr "Pembukaan file dibatalkan."
+
+msgid "Open from &Menu..."
+msgstr "Buka dari &menu..."
+
+msgid "Open from Menu"
+msgstr "Buka dari menu"
+
+msgid "Open image dropdown"
+msgstr "Buka dropdown gambar"
+
+msgid "Open link in &browser"
+msgstr "Buka tautan di &browser"
+
+msgid "Open text colors"
+msgstr "Buka warna teks"
+
+msgid "Open the Lobster script reference in browser"
+msgstr "Buka referensi skrip Lobster di browser"
+
+msgid "Open the tutorial web page in browser"
+msgstr "Buka halaman web tutorial di browser"
+
+msgid ""
+"Opens up the text from the selected cell in default application for the file "
+"type"
+msgstr "Membuka teks dari sel terpilih di aplikasi bawaan untuk jenis file tersebut"
+
+msgid "Operation reference"
+msgstr "Referensi operasi"
+
+msgid "Operations"
+msgstr "Operasi"
+
+msgid "PNG"
+msgstr "PNG"
+
+msgid ""
+"PNG decode failed on some images in this document\n"
+"They have been replaced by red squares."
+msgstr ""
+"Dekode PNG gagal pada beberapa gambar dalam dokumen ini\n"
+"Gambar tersebut telah diganti dengan kotak merah."
+
+msgid "PNG decoder failure"
+msgstr "Kegagalan dekoder PNG"
+
+msgid "PNG file (*.png)|*.png|JPEG file (*.jpg)|*.jpg|All Files (*.*)|*.*"
+msgstr "File PNG (*.png)|*.png|File JPEG (*.jpg)|*.jpg|Semua file (*.*)|*.*"
+
+msgid "Page Setup..."
+msgstr "Pengaturan halaman..."
+
+#, c-format
+msgid "Password for %s:"
+msgstr "Kata sandi untuk %s:"
+
+msgid ""
+"Password to encrypt this document with when saving (leave empty to save it "
+"unencrypted):"
+msgstr "Kata sandi untuk mengenkripsi dokumen ini saat menyimpan (kosongkan untuk menyimpan tanpa enkripsi):"
+
+msgid "Password unchanged."
+msgstr "Kata sandi tidak berubah."
+
+msgid "Paste &without Styles"
+msgstr "Tempel &tanpa gaya"
+
+msgid "Paste (CTRL+v)"
+msgstr "Tempel (CTRL+v)"
+
+msgid "Paste Speci&al"
+msgstr "Tempel k&husus"
+
+msgid "Paste Style Only"
+msgstr "Tempel gaya saja"
+
+msgid "Paste Style Only (CTRL+SHIFT+v)"
+msgstr "Tempel gaya saja (CTRL+SHIFT+v)"
+
+msgid "Paste as &Text"
+msgstr "Tempel sebagai &teks"
+
+msgid "Paste as Tab-Separated &Grid"
+msgstr "Tempel sebagai &grid dipisahkan tab"
+
+msgid "Paste clipboard contents"
+msgstr "Tempel isi clipboard"
+
+msgid "Paste file path"
+msgstr "Tempel jalur file"
+
+msgid "Paste or type Lobster code and run it"
+msgstr "Tempel atau ketik kode Lobster lalu jalankan"
+
+msgid ""
+"Paste the copied cells with the styles of the cells around them, as new "
+"cells get"
+msgstr "Tempel sel yang disalin menggunakan gaya sel di sekitarnya, seperti sel baru"
+
+msgid ""
+"Paste the text of the clipboard as a grid, with tabs separating the columns "
+"and lines separating the rows"
+msgstr "Tempel teks dari clipboard sebagai grid, dengan tab sebagai pemisah kolom dan baris baru sebagai pemisah baris"
+
+msgid "Paste the text of the clipboard without the styles of the copied cells"
+msgstr "Tempel teks dari clipboard tanpa gaya dari sel yang disalin"
+
+msgid "Please enable (Options -> Show Toolbar) to use replace."
+msgstr "Aktifkan (Opsi -> Tampilkan bilah alat) untuk menggunakan fitur ganti."
+
+msgid "Please enable (Options -> Show Toolbar) to use search."
+msgstr "Aktifkan (Opsi -> Tampilkan bilah alat) untuk menggunakan fitur cari."
+
+msgid "Please enter the default column width:"
+msgstr "Masukkan lebar kolom bawaan:"
+
+msgid "Please enter the new image width:"
+msgstr "Masukkan lebar gambar baru:"
+
+msgid "Please enter the new key binding string"
+msgstr "Masukkan string pintasan tombol baru"
+
+msgid "Please enter the percentage you want the image scaled by:"
+msgstr "Masukkan persentase penskalaan gambar:"
+
+msgid "Please pick a menu item to change the key binding for"
+msgstr "Pilih item menu yang pintasan tombolnya ingin diubah"
+
+msgid "Please save the document first."
+msgstr "Simpan dokumen terlebih dahulu."
+
+msgid "Please select Lobster script file(s):"
+msgstr "Pilih file skrip Lobster:"
+
+msgid "Please select TreeSheets file(s) to load:"
+msgstr "Pilih file TreeSheets untuk dimuat:"
+
+msgid "Please select an image file:"
+msgstr "Pilih file gambar:"
+
+msgid "Please select example file(s) to load:"
+msgstr "Pilih file contoh untuk dimuat:"
+
+msgid "Please select file(s) to import:"
+msgstr "Pilih file untuk diimpor:"
+
+msgid "Please select the Lobster script to open:"
+msgstr "Pilih skrip Lobster untuk dibuka:"
+
+msgid "Please select the Lobster script to run:"
+msgstr "Pilih skrip Lobster untuk dijalankan:"
+
+msgid "Please select the TreeSheets file(s) to add as templates:"
+msgstr "Pilih file TreeSheets untuk ditambahkan sebagai template:"
+
+msgid "Please select the TreeSheets file(s) to create documents from:"
+msgstr "Pilih file TreeSheets sebagai dasar pembuatan dokumen:"
+
+msgid "Please select the datetime range."
+msgstr "Pilih rentang tanggal dan waktu."
+
+msgid "Please select the language for the interface (requires restart)."
+msgstr "Pilih bahasa untuk antarmuka (memerlukan mulai ulang)."
+
+msgid "Please select the script to open:"
+msgstr "Pilih skrip untuk dibuka:"
+
+msgid "Please select the script you want to remove from the list:"
+msgstr "Pilih skrip yang ingin dihapus dari daftar:"
+
+msgid "Please select the template you want to remove from the list:"
+msgstr "Pilih template yang ingin dihapus dari daftar:"
+
+msgid "Press F11 to exit fullscreen mode."
+msgstr "Tekan F11 untuk keluar dari mode layar penuh."
+
+msgid "Previous tab"
+msgstr "Tab sebelumnya"
+
+msgid "Print Preview"
+msgstr "Pratinjau cetak"
+
+msgid "Print preview..."
+msgstr "Pratinjau cetak..."
+
+msgid "Quit this program"
+msgstr "Keluar dari program ini"
+
+msgid "Radius &0"
+msgstr "Radius &0"
+
+msgid "Radius &1"
+msgstr "Radius &1"
+
+msgid "Radius &2"
+msgstr "Radius &2"
+
+msgid "Radius &3"
+msgstr "Radius &3"
+
+msgid "Radius &4"
+msgstr "Radius &4"
+
+msgid "Radius &5"
+msgstr "Radius &5"
+
+msgid "Radius &6"
+msgstr "Radius &6"
+
+msgid "Re&move from Menu..."
+msgstr "Ha&pus dari menu..."
+
+msgid ""
+"Reload when another computer has changed a file (if you have made changes, "
+"asks)"
+msgstr "Muat ulang saat komputer lain mengubah file (akan menanyakan konfirmasi jika Anda memiliki perubahan)"
+
+msgid "Remo&ve"
+msgstr "Ha&pus"
+
+msgid "Remove a template from this menu"
+msgstr "Hapus template dari menu ini"
+
+msgid "Remove image(s) from the selected cells"
+msgstr "Hapus gambar dari sel terpilih"
+
+msgid "Remove script from list in the menu"
+msgstr "Hapus skrip dari daftar di menu"
+
+msgid "Remove script from list..."
+msgstr "Hapus skrip dari daftar..."
+
+msgid "Remove template from list..."
+msgstr "Hapus template dari daftar..."
+
+msgid "Render document centered"
+msgstr "Render dokumen di tengah"
+
+msgid "Repeat the password:"
+msgstr "Ulangi kata sandi:"
+
+msgid "Replace "
+msgstr "Ganti "
+
+msgid "Replace &All"
+msgstr "Ganti &semua"
+
+msgid "Replace All"
+msgstr "Ganti semua"
+
+msgid "Replace in Current &Selection"
+msgstr "Ganti dalam &pilihan saat ini"
+
+msgid "Replace in Current Selection && &Jump Next"
+msgstr "Ganti dalam pilihan saat ini && &lompat ke berikutnya"
+
+msgid "Replace in selection"
+msgstr "Ganti dalam pilihan"
+
+msgid "Replace operations"
+msgstr "Operasi ganti"
+
+msgid "Reset &colors"
+msgstr "Atur ulang &warna"
+
+msgid "Reset column widths"
+msgstr "Atur ulang lebar kolom"
+
+msgid "Reset the column widths in the selection to the default column width"
+msgstr "Atur ulang lebar kolom pada pilihan ke lebar kolom bawaan"
+
+msgid "Reset the toolbar appearance"
+msgstr "Atur ulang tampilan bilah alat"
+
+msgid "Reset toolbar"
+msgstr "Atur ulang bilah alat"
+
+msgid "Restrict search and replace to view"
+msgstr "Batasi cari dan ganti pada tampilan aktif"
+
+msgid "Rows:"
+msgstr "Baris:"
+
+msgid "Run"
+msgstr "Jalankan"
+
+msgid "Run &Code..."
+msgstr "Jalankan &kode..."
+
+msgid "Run Lobster code"
+msgstr "Jalankan kode Lobster"
+
+msgid "Run a Lobster script without adding it to the menu"
+msgstr "Jalankan skrip Lobster tanpa menambahkannya ke menu"
+
+msgid "S&cript"
+msgstr "S&krip"
+
+msgid "SVG copied to clipboard"
+msgstr "SVG disalin ke clipboard"
+
+msgid "Save &As..."
+msgstr "Simpan seb&agai..."
+
+msgid "Save (CTRL+s)"
+msgstr "Simpan (CTRL+s)"
+
+msgid "Save All"
+msgstr "Simpan semua"
+
+msgid "Save and &Add to Menu"
+msgstr "Simpan dan &tambahkan ke menu"
+
+msgid "Save and Close"
+msgstr "Simpan dan tutup"
+
+msgid "Save as..."
+msgstr "Simpan sebagai..."
+
+msgid "Save cancelled."
+msgstr "Penyimpanan dibatalkan."
+
+msgid ""
+"Save changed documents when the window is minimized or TreeSheets is closed"
+msgstr "Simpan dokumen yang berubah saat jendela diminimalkan atau TreeSheets ditutup"
+
+msgid "Save current document"
+msgstr "Simpan dokumen saat ini"
+
+msgid "Save current document with a different filename"
+msgstr "Simpan dokumen saat ini dengan nama file berbeda"
+
+msgid ""
+"Save image(s) from selected cell(s) to disk. Multiple images will be saved "
+"with a counter appended to each file name."
+msgstr "Simpan gambar dari sel terpilih ke disk. Beberapa gambar akan disimpan dengan nomor urut yang ditambahkan pada setiap nama file."
+
+msgid "Save on minimize and exit"
+msgstr "Simpan saat diminimalkan dan keluar"
+
+msgid "Save open documents periodically to temporary files"
+msgstr "Simpan dokumen terbuka secara berkala ke file sementara"
+
+#, c-format
+msgid "Saved %s successfully (in %lld milliseconds)."
+msgstr "%s berhasil disimpan (dalam %lld milidetik)."
+
+msgid "Scale (&display only)"
+msgstr "Skala (&tampilan saja)"
+
+msgid "Scale (re-sa&mple pixels, by %)"
+msgstr "Skala (&ambil ulang sampel piksel, berdasarkan %)"
+
+msgid "Scale (re-sample pixels, by &width)"
+msgstr "Skala (ambil ulang sampel piksel, berdasarkan &lebar)"
+
+msgid "Scroll Down (mousewheel)"
+msgstr "Gulir ke bawah (roda mouse)"
+
+msgid "Scroll Left"
+msgstr "Gulir ke kiri"
+
+msgid "Scroll Right"
+msgstr "Gulir ke kanan"
+
+msgid "Scroll Sheet"
+msgstr "Gulir lembar"
+
+msgid "Scroll Up (mousewheel)"
+msgstr "Gulir ke atas (roda mouse)"
+
+msgid "Search "
+msgstr "Cari "
+
+msgid ""
+"Search and replace in the visible content of the current view (no folded "
+"grids, no tiny cells)"
+msgstr "Cari dan ganti pada konten yang terlihat di tampilan saat ini (tidak termasuk grid terlipat dan sel sangat kecil)"
+
+msgid "Search results"
+msgstr "Hasil pencarian"
+
+msgid "Select &Parent"
+msgstr "Pilih &induk"
+
+msgid "Select &all in current grid/cell"
+msgstr "Pilih &semua di grid/sel saat ini"
+
+msgid "Select First &Child"
+msgstr "Pilih &anak pertama"
+
+msgid "Selected grid is not a table: cells must not already have sub-grids."
+msgstr "Grid yang dipilih bukan tabel: sel tidak boleh sudah memiliki subgrid."
+
+msgid "Semi-Colon delimited text (CSV)..."
+msgstr "Teks dipisahkan titik koma (CSV)..."
+
+msgid "Set Grid Border Width"
+msgstr "Atur lebar garis tepi grid"
+
+msgid "Set Pass&word..."
+msgstr "Atur kata &sandi..."
+
+msgid "Set Password"
+msgstr "Atur kata sandi"
+
+msgid "Set Print Scale"
+msgstr "Atur skala cetak"
+
+msgid "Set Print Scale..."
+msgstr "Atur skala cetak..."
+
+msgid ""
+"Set a custom color for the color dropdowns from the selected cell background"
+msgstr "Atur warna kustom untuk dropdown warna dari latar belakang sel terpilih"
+
+msgid "Set the color for the document background"
+msgstr "Atur warna latar belakang dokumen"
+
+msgid ""
+"Set the colors of the cursor, hover shadow, search results, operations and "
+"the custom color of the color dropdowns"
+msgstr "Atur warna kursor, bayangan sorot, hasil pencarian, operasi, serta warna kustom pada dropdown warna"
+
+msgid "Set the default column width for a new grid"
+msgstr "Atur lebar kolom bawaan untuk grid baru"
+
+msgid "Set the font the document text is displayed with"
+msgstr "Atur font untuk menampilkan teks dokumen"
+
+msgid "Set the font the typewriter text is displayed with."
+msgstr "Atur font untuk menampilkan teks mesin tik."
+
+msgid "Shade the cell the mouse pointer hovers over"
+msgstr "Beri bayangan pada sel yang disorot penunjuk mouse"
+
+#, no-c-format
+msgid "Show 1% less than the last filter"
+msgstr "Tampilkan 1% lebih sedikit dari filter terakhir"
+
+#, no-c-format
+msgid "Show 1% more than the last filter"
+msgstr "Tampilkan 1% lebih banyak dari filter terakhir"
+
+#, no-c-format
+msgid "Show 10% of last edits"
+msgstr "Tampilkan 10% suntingan terakhir"
+
+#, no-c-format
+msgid "Show 20% of last edits"
+msgstr "Tampilkan 20% suntingan terakhir"
+
+#, no-c-format
+msgid "Show 5% of last edits"
+msgstr "Tampilkan 5% suntingan terakhir"
+
+#, no-c-format
+msgid "Show 50% of last edits"
+msgstr "Tampilkan 50% suntingan terakhir"
+
+msgid "Show About dialog"
+msgstr "Tampilkan dialog Tentang"
+
+msgid "Show and hide from any application"
+msgstr "Tampilkan dan sembunyikan dari aplikasi mana pun"
+
+msgid "Show cells with any of these tags:"
+msgstr "Tampilkan sel dengan salah satu tag ini:"
+
+msgid "Show cells with notes"
+msgstr "Tampilkan sel dengan catatan"
+
+msgid "Show cells with tags..."
+msgstr "Tampilkan sel dengan tag..."
+
+msgid "Show cells with the same cell color"
+msgstr "Tampilkan sel dengan warna sel yang sama"
+
+msgid "Show cells with the same style"
+msgstr "Tampilkan sel dengan gaya yang sama"
+
+msgid "Show cells with the same text"
+msgstr "Tampilkan sel dengan teks yang sama"
+
+msgid "Show entire row on match"
+msgstr "Tampilkan seluruh baris saat cocok"
+
+msgid "Show last edits in specific date range"
+msgstr "Tampilkan suntingan terakhir pada rentang tanggal tertentu"
+
+msgid "Show only cells in current search"
+msgstr "Tampilkan hanya sel dalam pencarian saat ini"
+
+msgid "Show sub-grids on match"
+msgstr "Tampilkan subgrid saat cocok"
+
+msgid "Show the cells whose text is one of the checked tags"
+msgstr "Tampilkan sel yang teksnya merupakan salah satu tag yang dicentang"
+
+msgid ""
+"Show the matches of a new filter in addition to those of the active filter"
+msgstr "Tampilkan hasil filter baru sebagai tambahan dari hasil filter yang aktif"
+
+msgid "Shrink text in nested grids"
+msgstr "Kecilkan teks di grid bersarang"
+
+msgid "Single click maximize from tray"
+msgstr "Klik tunggal untuk memaksimalkan dari baki sistem"
+
+#, c-format
+msgid "Size %s"
+msgstr "Ukuran %s"
+
+msgid "Some icons are based on vscode-icons by Microsoft (CC BY 4.0):"
+msgstr "Beberapa ikon didasarkan pada vscode-icons oleh Microsoft (CC BY 4.0):"
+
+msgid "Sort &Ascending"
+msgstr "Urutkan &naik"
+
+msgid "Sort &Descending"
+msgstr "Urutkan &turun"
+
+msgid "Split cell at the cursor"
+msgstr "Pisahkan sel di posisi kursor"
+
+msgid "Splits the text into two cells side by side in a subgrid"
+msgstr "Memisahkan teks menjadi dua sel berdampingan dalam sebuah subgrid"
+
+msgid "Start date and time"
+msgstr "Tanggal dan waktu mulai"
+
+msgid "Start minimized"
+msgstr "Mulai dalam keadaan diminimalkan"
+
+msgid "Start of line of text"
+msgstr "Awal baris teks"
+
+msgid "Start of text"
+msgstr "Awal teks"
+
+msgid "Start the application minimized"
+msgstr "Mulai aplikasi dalam keadaan diminimalkan"
+
+msgid ""
+"Starts the cell text with a checkbox, ticks it, or removes it (a click on it "
+"ticks or unticks it)"
+msgstr "Awali teks sel dengan kotak centang, centang, atau hapus (mengeklik kotak akan mencentang atau menghapus centangnya)"
+
+msgid "Statusbar"
+msgstr "Bilah status"
+
+msgid "Strikethrough (CTRL+t)"
+msgstr "Coret (CTRL+t)"
+
+msgid "Swap all cells with this text at this level (or above) with the parent"
+msgstr "Tukar semua sel dengan teks ini pada level ini (atau di atasnya) dengan induknya"
+
+msgid "Swap mousewheel scrolling and zooming"
+msgstr "Tukar gulir dan perbesar/perkecil pada roda mouse"
+
+msgid "System Default"
+msgstr "Bawaan sistem"
+
+msgid "Tab &delimited text (TSV, flat)..."
+msgstr "Teks &dipisahkan tab (TSV, datar)..."
+
+msgid "Tab delimited text..."
+msgstr "Teks dipisahkan tab..."
+
+msgid "Tag"
+msgstr "Tag"
+
+msgid ""
+"Takes a hierarchy (nested 1xN or Nx1 grids) and converts it into a flat NxN "
+"grid, useful for export to spreadsheets"
+msgstr "Mengambil hierarki (grid bersarang 1xN atau Nx1) dan mengonversinya menjadi grid datar NxN, berguna untuk ekspor ke spreadsheet"
+
+msgid "Text "
+msgstr "Teks "
+
+msgid "Text &Editing"
+msgstr "Edit &teks"
+
+msgid "Text &alignment"
+msgstr "Perataan &teks"
+
+msgid "Text Sizing"
+msgstr "Ukuran teks"
+
+msgid "Text Style"
+msgstr "Gaya teks"
+
+msgid "Text alignment operations"
+msgstr "Operasi perataan teks"
+
+msgid "Text color operations"
+msgstr "Operasi warna teks"
+
+msgid "Text has been replaced."
+msgstr "Teks telah diganti."
+
+msgid "Text size decreased."
+msgstr "Ukuran teks diperkecil."
+
+msgid "Text size increased."
+msgstr "Ukuran teks diperbesar."
+
+msgid "Text style operations"
+msgstr "Operasi gaya teks"
+
+msgid "The Free Form Hierarchical Information Organizer"
+msgstr "Pengelola informasi hierarkis bebas"
+
+msgid "The browser could not open at least one link."
+msgstr "Browser tidak dapat membuka setidaknya satu tautan."
+
+msgid "The document will be encrypted when saved."
+msgstr "Dokumen akan dienkripsi saat disimpan."
+
+msgid "The document will be saved unencrypted."
+msgstr "Dokumen akan disimpan tanpa enkripsi."
+
+msgid "The link could not be opened."
+msgstr "Tautan tidak dapat dibuka."
+
+msgid "The passwords differ."
+msgstr "Kata sandi tidak cocok."
+
+msgid "There are no images in the selection."
+msgstr "Tidak ada gambar dalam pilihan."
+
+msgid "There are no tags in this document."
+msgstr "Tidak ada tag dalam dokumen ini."
+
+msgid "There is no content to collapse."
+msgstr "Tidak ada konten untuk diciutkan."
+
+msgid "This operation doesn't work on thin selections."
+msgstr "Operasi ini tidak berfungsi pada pilihan tipis."
+
+msgid "This operation requires a cell that contains a grid."
+msgstr "Operasi ini memerlukan sel yang berisi grid."
+
+msgid "This operation requires a selection."
+msgstr "Operasi ini memerlukan pilihan."
+
+msgid "This operation works on a single selected cell only."
+msgstr "Operasi ini hanya berfungsi pada satu sel terpilih."
+
+msgid "Toggle &Fullscreen View"
+msgstr "Alihkan tampilan &layar penuh"
+
+msgid "Toggle Fold (CTRL+double-click)"
+msgstr "Alihkan lipatan (CTRL+klik ganda)"
+
+msgid "Toggle Vertical Layout"
+msgstr "Alihkan tata letak vertikal"
+
+msgid "Toggle cell &BOLD"
+msgstr "Alihkan teks sel &TEBAL"
+
+msgid "Toggle cell &ITALIC"
+msgstr "Alihkan teks sel &MIRING"
+
+msgid "Toggle cell &strikethrough"
+msgstr "Alihkan teks sel &coret"
+
+msgid "Toggle cell &typewriter"
+msgstr "Alihkan teks sel &mesin tik"
+
+msgid "Toggle cell &underlined"
+msgstr "Alihkan teks sel &garis bawah"
+
+msgid "Toggle todo chec&kbox"
+msgstr "Alihkan &kotak centang tugas"
+
+msgid "Toggle whether documents are rendered centered or left aligned"
+msgstr "Alihkan apakah dokumen ditampilkan rata tengah atau rata kiri"
+
+msgid "Toggle whether file tabs are shown on top or on bottom of the documents"
+msgstr "Alihkan apakah tab file ditampilkan di atas atau di bawah dokumen"
+
+msgid "Toggle whether lines are drawn solid (faster rendering) or dashed"
+msgstr "Alihkan apakah garis digambar utuh (rendering lebih cepat) atau putus-putus"
+
+msgid "Toggle whether only one click is required to maximize from system tray"
+msgstr "Alihkan apakah hanya satu klik yang diperlukan untuk memaksimalkan dari baki sistem"
+
+msgid "Toggle whether statusbar is shown below the documents"
+msgstr "Alihkan apakah bilah status ditampilkan di bawah dokumen"
+
+msgid "Toggle whether text gets smaller the deeper a grid is nested"
+msgstr "Alihkan apakah teks semakin kecil seiring makin dalamnya sarang grid"
+
+msgid ""
+"Toggle whether the cursor keys are used for navigation in addition to text "
+"editing"
+msgstr "Alihkan apakah tombol kursor digunakan untuk navigasi selain mengedit teks"
+
+msgid "Toggle whether the window is minimized instead of closed"
+msgstr "Alihkan apakah jendela diminimalkan alih-alih ditutup"
+
+msgid "Toggle whether toolbar is shown between menu bar and documents"
+msgstr "Alihkan apakah bilah alat ditampilkan di antara bilah menu dan dokumen"
+
+msgid "Toggles showing the grid of the selected cell(s)"
+msgstr "Mengalihkan tampilan grid dari sel terpilih"
+
+msgid "Toogle whether window is minimized to system tray"
+msgstr "Alihkan apakah jendela diminimalkan ke baki sistem"
+
+msgid "Toolbar"
+msgstr "Bilah alat"
+
+#, c-format
+msgid ""
+"TreeSheets %s is available, you have %s.\n"
+"Do you want to open its download page?"
+msgstr ""
+"TreeSheets %s tersedia, Anda menggunakan versi %s.\n"
+"Apakah Anda ingin membuka halaman unduhannya?"
+
+#, c-format
+msgid "TreeSheets %s is the latest version."
+msgstr "TreeSheets %s adalah versi terbaru."
+
+msgid "TreeSheets Files (*.cts)|*.cts|All Files (*.*)|*.*"
+msgstr "File TreeSheets (*.cts)|*.cts|Semua file (*.*)|*.*"
+
+msgid "Turn filter &off"
+msgstr "&Matikan filter"
+
+msgid "Tutorial &web page"
+msgstr "Halaman &web tutorial"
+
+msgid "Tutorial web page could not be found."
+msgstr "Halaman web tutorial tidak ditemukan."
+
+msgid "Typewriter (CTRL+ALT+t)"
+msgstr "Mesin tik (CTRL+ALT+t)"
+
+msgid "Typewriter font..."
+msgstr "Font mesin tik..."
+
+msgid "Underline (CTRL+u)"
+msgstr "Garis bawah (CTRL+u)"
+
+msgid "Undo (CTRL+z)"
+msgstr "Urungkan (CTRL+z)"
+
+msgid "Unfold All (CTRL+SHIFT+double-click)"
+msgstr "Buka semua lipatan (CTRL+SHIFT+klik ganda)"
+
+msgid "Unfolds the grid of the selected cell(s) recursively"
+msgstr "Membuka lipatan grid dari sel terpilih secara rekursif"
+
+msgid "Uses"
+msgstr "Menggunakan"
+
+msgid "Variable &Assign"
+msgstr "&Tetapkan variabel"
+
+msgid "Variable &Read"
+msgstr "&Baca variabel"
+
+msgid "Variable assignments"
+msgstr "Penetapan variabel"
+
+msgid "Variable reads"
+msgstr "Pembacaan variabel"
+
+msgid "Vertical Layout with Bubble Style Rendering"
+msgstr "Tata letak vertikal dengan rendering gaya gelembung"
+
+msgid "Vertical Layout with Grid Style Rendering"
+msgstr "Tata letak vertikal dengan rendering gaya grid"
+
+msgid "Vertical Layout with Line Style Rendering"
+msgstr "Tata letak vertikal dengan rendering gaya garis"
+
+msgid "Views"
+msgstr "Tampilan"
+
+msgid "Web page or file"
+msgstr "Halaman web atau file"
+
+msgid "What size grid would you like to start with?"
+msgstr "Ukuran grid berapa yang ingin Anda gunakan untuk memulai?"
+
+msgid "What subgrid size would you like to start with?"
+msgstr "Ukuran subgrid berapa yang ingin Anda gunakan untuk memulai?"
+
+msgid ""
+"When a cell in a row matches the current filter, show the whole row normally "
+"instead of only the matching cell"
+msgstr "Saat sebuah sel dalam baris cocok dengan filter saat ini, tampilkan seluruh baris secara normal alih-alih hanya sel yang cocok"
+
+msgid ""
+"When a cell matches the current filter, show everything in the grid inside "
+"it normally instead of filtering it too"
+msgstr "Saat sebuah sel cocok dengan filter saat ini, tampilkan seluruh isi grid di dalamnya secara normal alih-alih ikut memfilternya"
+
+msgid "Width"
+msgstr "Lebar"
+
+#, c-format
+msgid "Width %s"
+msgstr "Lebar %s"
+
+msgid "Word Left"
+msgstr "Satu kata ke kiri"
+
+msgid "Word Right"
+msgstr "Satu kata ke kanan"
+
+msgid "Wrong password (or the file is corrupted)."
+msgstr "Kata sandi salah (atau file rusak)."
+
+#, c-format
+msgid "Wrong password (or the file is corrupted). Password for %s:"
+msgstr "Kata sandi salah (atau file rusak). Kata sandi untuk %s:"
+
+msgid "XML (attributes too, for OPML etc)..."
+msgstr "XML (termasuk atribut, untuk OPML dll.)..."
+
+msgid "XML..."
+msgstr "XML..."
+
+msgid "You need to select one cell if you want to search for its text."
+msgstr "Anda harus memilih satu sel jika ingin mencari teksnya."
+
+msgid "Zlib error while writing file."
+msgstr "Kesalahan zlib saat menulis file."
+
+msgid "Zoom &In (CTRL+mousewheel)"
+msgstr "Per&besar (CTRL+roda mouse)"
+
+msgid "Zoom &Out (CTRL+mousewheel)"
+msgstr "Per&kecil (CTRL+roda mouse)"
+
+msgid "Zoom In (CTRL+mousewheel)"
+msgstr "Perbesar (CTRL+roda mouse)"
+
+msgid "Zoom Out (CTRL+mousewheel)"
+msgstr "Perkecil (CTRL+roda mouse)"
+
+msgid "Zoom on cells cursor hovers on"
+msgstr "Perbesar sel yang disorot kursor"
+
+msgid "Zoom operations"
+msgstr "Operasi zoom"
+
+msgid "Zoomed in."
+msgstr "Diperbesar."
+
+msgid "Zoomed out."
+msgstr "Diperkecil."
+
+msgid "changes the orientation of a grid"
+msgstr "mengubah orientasi grid"
+
+msgid "couldn't import file!"
+msgstr "tidak dapat mengimpor file!"
+
+msgid "nothing to resize"
+msgstr "tidak ada yang perlu diubah ukurannya"
+
+msgid "only sets the colors and style of the copied cell, and keeps the text"
+msgstr "hanya mengatur warna dan gaya sel yang disalin, serta mempertahankan teksnya"
+
+msgid "only works in cell text mode"
+msgstr "hanya berfungsi dalam mode teks sel"
+
+msgid "redo any undo steps, if you haven't made changes since"
+msgstr "mengulangi langkah yang diurungkan, jika Anda belum membuat perubahan sejak saat itu"
+
+msgid "revert the changes, one step at a time"
+msgstr "mengembalikan perubahan, satu langkah demi satu langkah"
+
+msgid "scale:"
+msgstr "skala:"

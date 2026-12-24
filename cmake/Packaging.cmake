@@ -21,7 +21,7 @@ elseif(WIN32)
     set(CPACK_INNOSETUP_RUN_EXECUTABLES "TreeSheets")
     set(CPACK_INNOSETUP_PACKAGE_NAME ${PROJECT_NAME})
     set(CPACK_INNOSETUP_LANGUAGES
-        "brazilianPortuguese" "english" "french" "german"
+        "brazilianPortuguese" "english" "french" "german" "indonesian"
         "italian" "japanese" "korean" "russian" "spanish"
     )
     set(CPACK_INNOSETUP_SETUP_PrivilegesRequired "lowest")
