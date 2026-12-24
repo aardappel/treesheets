@@ -72,8 +72,6 @@ struct TSFrame : wxFrame {
     wxFileSystemWatcher *watcher {nullptr};
     wxAuiNotebook *notebook {nullptr};
     wxAuiManager aui {this};
-    wxBitmap line_nw;
-    wxBitmap line_sw;
     wxBitmapBundle foldsvg;
     map<int, wxBitmap> foldicons;  // rendered from foldsvg, keyed by text size
     bool fromclosebox {true};
@@ -140,8 +138,6 @@ struct TSFrame : wxFrame {
         SetIcons(icons);
 
         foldsvg = LoadEmbeddedSVG("render/fold.svg", wxSize(16, 16));
-        line_nw = LoadEmbeddedBitmap("render/line_nw.png");
-        line_sw = LoadEmbeddedBitmap("render/line_sw.png");
 
         UpdateTaskBarIconEvents();
 

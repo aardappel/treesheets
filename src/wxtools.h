@@ -356,11 +356,23 @@ template<typename D> struct Painter {
     void HintIME(int x, int y, int h, int stylebits) { HintIMELocation(doc, x, y, h, stylebits); }
     // The bend at x, y where the line from a cell goes up (or down) and turns right to a child.
     void Bend(int x, int y, bool up) {
-        if (doc->while_printing) {  // Some printers show the transparent part of a bitmap in black.
-            dc.DrawSpline(x, up ? y + 8 : y, x, up ? y : y + 7, x + 8, up ? y : y + 7);
-            return;
-        }
-        dc.DrawBitmap(up ? sys->frame->line_nw : sys->frame->line_sw, x, y, true);
+        const int from = up ? y + 8 : y, to = up ? y : y + 7;
+        const wxPoint points[] = {{x, from}, {x, up ? to + 4 : to - 4}, {x + 4, to}, {x + 8, to}};
+        #ifdef __WXMSW__
+            // GDI doesn't smooth curves.
+            if (auto gc = doc->while_printing ? nullptr : GDIPlusContext(dc); gc != nullptr) {
+                double sx, sy;
+                dc.GetUserScale(&sx, &sy);
+                gc->Translate(0.5 / sx, 0.5 / sy);  // GDI draws lines on the centers of pixels.
+                gc->SetPen(dc.GetPen());
+                auto path = gc->CreatePath();
+                path.MoveToPoint(points[0]);
+                path.AddCurveToPoint(points[1], points[2], points[3]);
+                gc->StrokePath(path);
+                return;
+            }
+        #endif
+        dc.DrawSpline(WXSIZEOF(points), points);
     }
 
     void GetScale(double &x, double &y) const { dc.GetUserScale(&x, &y); }
