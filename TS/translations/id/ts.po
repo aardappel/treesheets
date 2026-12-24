@@ -285,8 +285,8 @@ msgstr "...lalu lanjut ke sel berikutnya di kanan"
 msgid "1:1 scale restored."
 msgstr "Skala 1:1 dipulihkan."
 
-msgid "&lt;unnamed&gt;"
-msgstr "&lt;tanpa nama&gt;"
+msgid "<unnamed>"
+msgstr "<tanpa nama>"
 
 msgid "A temporary autosave file exists, would you like to load it instead?"
 msgstr "Ada file simpan otomatis sementara. Apakah Anda ingin memuatnya?"
