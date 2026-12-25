@@ -288,7 +288,7 @@ jobs:
         java-version: 21
     - uses: subosito/flutter-action@v2
       with:
-        flutter-version: 3.50.3
+        flutter-version: 3.50.4
         channel: stable
     - name: Build APK
       working-directory: mobile
@@ -335,7 +335,7 @@ jobs:
         persist-credentials: false
     - uses: subosito/flutter-action@v2
       with:
-        flutter-version: 3.50.3
+        flutter-version: 3.50.4
         channel: stable
     - name: Build
       working-directory: mobile
@@ -380,7 +380,7 @@ jobs:
         persist-credentials: false
     - uses: subosito/flutter-action@v2
       with:
-        flutter-version: 3.50.3
+        flutter-version: 3.50.4
         channel: stable
     - name: Build
       working-directory: mobile
@@ -399,7 +399,7 @@ jobs:
         persist-credentials: false
     - uses: subosito/flutter-action@v2
       with:
-        flutter-version: 3.50.3
+        flutter-version: 3.50.4
         channel: stable
     - name: get compiler version
       id: compiler
@@ -447,7 +447,7 @@ jobs:
         persist-credentials: false
     - uses: subosito/flutter-action@v2
       with:
-        flutter-version: 3.50.3
+        flutter-version: 3.50.4
         channel: stable
     - name: Install Emscripten
       run: |
@@ -574,7 +574,7 @@ jobs:
         ref: ${{ github.sha }} # the release has deleted its marker tag
     - uses: subosito/flutter-action@v2
       with:
-        flutter-version: 3.50.3
+        flutter-version: 3.50.4
         channel: stable
     - name: Build
       working-directory: mobile
