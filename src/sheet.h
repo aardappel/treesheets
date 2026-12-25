@@ -2042,6 +2042,13 @@ struct Sheet {
     // Moves the selected cells to the end of the grid of the cell before them, or with out to after
     // the cell they are in, with the cells that follow them moving into the last of them.
     wxString Indent(bool out) {
+        auto status = MoveLevel(out, [&](Cell *c) { c->AddUndo(this); });
+        if (status.IsEmpty()) { ScrollOrZoom(); }
+        return status;
+    }
+
+    // Indent() without showing the cells. addundo saves undo for changes to the cell it gets.
+    wxString MoveLevel(bool out, const function<void(Cell *)> &addundo) {
         if (selected.Thin()) { return NoThin(); }
         auto g = selected.grid;
         auto *parent = g->cell;
@@ -2061,7 +2068,7 @@ struct Sheet {
             return _("Can only move this cell into a Nx1 or 1xN grid.");
         }
         auto *changed = out ? to : parent;
-        changed->AddUndo(this);
+        addundo(changed);
         auto move = [&, horiz = g->horiz](int from, int n, Cell *into, int at) {
             auto added = !into->grid;
             if (added) { into->AddGrid()->horiz = horiz; }
@@ -2079,7 +2086,6 @@ struct Sheet {
         SetSelect(to->grid->horiz ? Selection(to->grid, at, 0, num, 1)
                                   : Selection(to->grid, 0, at, 1, num));
         changed->ResetChildren();
-        ScrollOrZoom();
         return wxEmptyString;
     }
 

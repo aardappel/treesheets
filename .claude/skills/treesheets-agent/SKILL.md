@@ -282,6 +282,11 @@ Other things worth knowing regardless of how you looked up the API:
   - `ts.sort_selection(descending)` sorts the rows of a `select_range` by
     their text, and `ts.copy_current()` / `ts.paste_into_current()` copy a
     cell with its subtree, e.g. to reuse a template row.
+  - `ts.indent_selection()` / `ts.outdent_selection()` move the cells of a
+    `select_range` a level down (into the cell before them) or up (after their
+    parent; the cells that follow them become children of the last one), and
+    keep them selected, so they can be called repeatedly. A runtime error if
+    that isn't possible. Newer than the rest, too.
   - `ts.undo()` / `ts.redo()` undo/redo the last edit. All changes of one
     `eval` are one undo step, so a `ts.undo()` in the next `eval` rolls back
     the whole previous script (unless the user edited in between). That is

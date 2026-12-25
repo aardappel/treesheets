@@ -31,6 +31,8 @@ struct ScriptInterface {
     virtual void SelectCurrent() = 0;
     virtual void SelectRange(int x, int y, int xs, int ys) = 0;
     virtual bool SortSelection(bool descending) = 0;
+    // Same as Edit > Indent / Outdent (out). Returns why it isn't possible, or an empty string.
+    virtual std::string IndentSelection(bool out) = 0;
     virtual std::string GetText() = 0;
     virtual std::string GetNote() = 0;
     // The formula of a formula cell, whose text is its result, or empty for other cells.

@@ -55,6 +55,12 @@
 <tr class="a" valign=top><td class="a"><tt><b>ts.sort_selection</b>(descending<font color="#666666">: bool</font> = false)</tt></td><td class="a">sorts the rows of the selection (see select_range()) by their text, like Sort Ascending / Descending: on its first column, then on the columns after it, ignoring case. whole rows move, with their sub-grids. it is a runtime error unless the selection has cells in at least two rows, or is a single column.</td>
 
 </tr>
+<tr class="a" valign=top><td class="a"><tt><b>ts.indent_selection</b>()</tt></td><td class="a">moves the selected cells (see select_range()) with their sub-grids to the end of the grid of the cell before them, like Indent, and selects them there. the current cell stays the same cell. it is a runtime error if there is no cell before them, or a grid involved has several rows and columns.</td>
+
+</tr>
+<tr class="a" valign=top><td class="a"><tt><b>ts.outdent_selection</b>()</tt></td><td class="a">moves the selected cells (see select_range()) with their sub-grids to after the cell they are in, like Outdent, and selects them there. the cells that follow them become children of the last of them. the current cell stays the same cell. it is a runtime error if they are in the grid of the root, or a grid involved has several rows and columns.</td>
+
+</tr>
 <tr class="a" valign=top><td class="a"><tt><b>ts.get_text</b>() -> <font color="#666666">string</font></tt></td><td class="a">gets the text of the current cell.</td>
 
 </tr>

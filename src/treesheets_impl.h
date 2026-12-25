@@ -262,6 +262,20 @@ struct TreeSheetsScriptImpl : public ScriptInterface {
         return true;
     }
 
+    std::string IndentSelection(bool out) override {
+        auto &s = document->selected;
+        if (!s.grid || !ContainsGrid(document->root.get(), s.grid.get())) {
+            return "no cells are selected";
+        }
+        // The cell the view is zoomed into may be among those that move.
+        auto *view = document->WalkPath(document->drawpath);
+        auto status = document->MoveLevel(out, [&](Cell *c) { AddUndoIfNecessary(c); });
+        if (!status.IsEmpty()) { return status.utf8_string(); }
+        document->CreatePath(view, document->drawpath);
+        selecteddoc = document;
+        return {};
+    }
+
     static bool ContainsGrid(Cell *c, const Grid *g) {
         if (!c->grid) { return false; }
         if (c->grid.get() == g) { return true; }

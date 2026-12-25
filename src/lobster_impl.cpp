@@ -164,6 +164,26 @@ BUILTIN(sort_selection, "descending", "B?", "",
     }
 }
 
+BUILTIN(indent_selection, "", "", "",
+    "moves the selected cells (see select_range()) with their sub-grids to the end of the grid of "
+    "the cell before them, like Indent, and selects them there. the current cell stays the same "
+    "cell. it is a runtime error if there is no cell before them, or a grid involved has several "
+    "rows and columns.")
+(VM &vm) {
+    auto error = si->IndentSelection(false);
+    if (!error.empty()) { vm.BuiltinError(cat("ts.indent_selection: ", error)); }
+}
+
+BUILTIN(outdent_selection, "", "", "",
+    "moves the selected cells (see select_range()) with their sub-grids to after the cell they "
+    "are in, like Outdent, and selects them there. the cells that follow them become children of "
+    "the last of them. the current cell stays the same cell. it is a runtime error if they are "
+    "in the grid of the root, or a grid involved has several rows and columns.")
+(VM &vm) {
+    auto error = si->IndentSelection(true);
+    if (!error.empty()) { vm.BuiltinError(cat("ts.outdent_selection: ", error)); }
+}
+
 BUILTIN(get_text, "", "", "S", "gets the text of the current cell.")
 (VM &vm) {
     return vm.NewString(si->GetText());
