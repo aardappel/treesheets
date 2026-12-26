@@ -1284,8 +1284,6 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       Matrix4.translationValues(-p.dx, -p.dy, 0) *
       view.value;
 
-  Future<String> _folder() async => (await getApplicationDocumentsDirectory()).path;
-
   Future<String?> _ask(
     String title,
     String hint, {
@@ -1315,24 +1313,27 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     },
   );
 
-  // Opens and saves documents where the document picker finds them on iOS, see AppDelegate.swift.
+  // Opens and saves documents where the file dialogs of the system find them on phones and tablets,
+  // see AppDelegate.swift and MainActivity.kt.
   static const _documents = MethodChannel('treesheets/documents');
 
-  // The file to open: on the desktop, from the file dialog of the system, on iOS, a copy of what
-  // its document picker gives, on Android, of the documents in the folder of the app, which can
-  // save to them, unlike to what its file dialogs give.
+  // The file to open: on the desktop, from the file dialog of the system, on phones and tablets, a
+  // copy of what that gives. On Android, the app saved to its own folder before, whose documents
+  // are offered first.
   Future<String?> _fileToOpen() async {
     if (kIsWeb) return pickFile();
     if (_desktop) {
       return (await openFile(acceptedTypeGroups: [_cts], initialDirectory: _directory()))?.path;
     }
-    if (_ios) return _documents.invokeMethod<String>('open');
-    final folder = await _folder();
-    final files = Directory(folder).existsSync()
-        ? Directory(folder).listSync().whereType<File>().where((f) => f.path.endsWith('.cts'))
+    Future<String?> pick() => _documents.invokeMethod<String>('open');
+    if (_ios) return pick();
+    final folder = await getApplicationDocumentsDirectory();
+    final files = folder.existsSync()
+        ? [...folder.listSync().whereType<File>().where((f) => f.path.endsWith('.cts'))]
         : <File>[];
+    if (files.isEmpty) return pick();
     if (!mounted) return null;
-    var filename = await showDialog<String>(
+    final filename = await showDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
         title: const Text('Open'),
@@ -1349,8 +1350,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
         ],
       ),
     );
-    if (filename == '') filename = await _ask('Open', 'Path of a .cts file', text: '$folder/');
-    return filename;
+    return filename == '' ? pick() : filename;
   }
 
   Future<void> _open() async {
@@ -1393,26 +1393,32 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       return;
     }
     if (_ios && (sheet.filename.isEmpty || saveas)) return _exportIOS();
-    if (sheet.filename.isEmpty || saveas) {
-      String? filename;
-      if (_desktop) {
-        filename = (await getSaveLocation(
-          acceptedTypeGroups: [_cts],
-          initialDirectory: _directory(),
-          suggestedName: sheet.filename.isEmpty ? 'Untitled.cts' : sheet.filename.split('/').last,
-        ))?.path;
-      } else {
-        final name = await _ask('Save', 'Name of the document');
-        if (name != null && name.isNotEmpty) filename = '${await _folder()}/$name';
+    final s = sheet;
+    var status = '';
+    try {
+      if (s.filename.isEmpty || saveas) {
+        final suggested = s.filename.isEmpty ? '${s.untitled}.cts' : s.name;
+        var filename = _desktop
+            ? (await getSaveLocation(
+                acceptedTypeGroups: [_cts],
+                initialDirectory: _directory(),
+                suggestedName: suggested,
+              ))?.path
+            : await _documents.invokeMethod<String>('create', suggested);
+        if (filename == null || s.closed) return;
+        if (_desktop && !filename.endsWith('.cts')) filename = '$filename.cts';
+        s.filename = filename;
       }
-      if (filename == null) return;
-      sheet.filename = filename.endsWith('.cts') ? filename : '$filename.cts';
+      status = s.save();
+      if (!_desktop && status.isEmpty) {
+        s.unsaved = true; // until it is written to its document
+        status = await _documents.invokeMethod<String>('save', s.filename) ?? '';
+        if (status.isEmpty) s.unsaved = false;
+      }
+    } on PlatformException catch (e) {
+      status = e.message ?? e.code;
     }
-    var status = sheet.save();
-    if (_ios && status.isEmpty) {
-      status = await _documents.invokeMethod<String>('save', sheet.filename) ?? '';
-    }
-    _redraw(status.isEmpty ? 'Saved ${sheet.name}' : status);
+    if (mounted) _redraw(status.isEmpty ? 'Saved ${s.name}' : status);
   }
 
   // Saves a copy under the name asked for, and exports it to where the document picker of iOS

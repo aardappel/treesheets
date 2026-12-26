@@ -12,9 +12,9 @@ flutter run                               # or on an iPhone or its simulator, on
 flutter build apk                         # Android, with the NDK and the CMake of the Android SDK
 ```
 
-It opens and saves TreeSheets files with the file dialogs of the system on the desktop, in its own folder on Android, and
-with the document picker of iOS, also from iCloud Drive or Dropbox, or when other apps open them in it. It shows and
-edits them like this:
+It opens and saves TreeSheets files with the file dialogs of the system, on phones and tablets also in other apps, such
+as iCloud Drive, Dropbox, Google Drive or Cryptomator, and on iOS when other apps open them in it. It shows and edits
+them like this:
 
 | | Phones and tablets | Desktop |
 | --- | --- | --- |
