@@ -52,7 +52,8 @@ Image puts a picture into the selected cell, from a file, or on phones and table
 camera, and Paste one from the clipboard. It shows at most 400 wide at first, which Size changes. Photos larger than 3000
 pixels are made smaller on phones and tablets.
 
-The title (or ☰) lists the open documents, to switch between them, and opens the tutorial, in the language of the device.
+The title (or ☰) lists the open documents, to switch between them, and opens the tutorial, in the language of the
+device, and About, which has the version of the app.
 
 ## The browser
 

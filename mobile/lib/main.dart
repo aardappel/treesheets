@@ -1443,6 +1443,24 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   void _new() => _show(Sheet.create(3, 3));
 
+  void _about() => showAboutDialog(
+    context: context,
+    applicationName: 'TreeSheets',
+    applicationVersion: appBuildName,
+    applicationLegalese: '(C) 2026 Wouter van Oortmerssen and Tobias Predel',
+    children: const [
+      SizedBox(height: 16),
+      // The libraries of libTreeSheetsCore, see CMakeLists.txt. View licenses has those of Flutter.
+      Text(
+        'The Free Form Hierarchical Information Organizer\n\n'
+        'Uses:\n'
+        'wxWidgets (wxWindows Library Licence)\n'
+        'Monocypher (BSD 2-Clause License)\n'
+        'libunibreak (zlib License)',
+      ),
+    ],
+  );
+
   // The actions of the menu, by submenu.
   static const _menu = [
     (
@@ -1668,6 +1686,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                   'Tutorial',
                   () => _show(Sheet.tutorial(Platform.localeName)),
                 ),
+                (Icons.info_outline, 'About', _about),
               ])
                 ListTile(
                   leading: Icon(icon),
