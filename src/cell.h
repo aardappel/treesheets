@@ -17,6 +17,7 @@ enum { DS_GRID, DS_BLOBSHIER, DS_BLOBLINE };
 // The smallest values among the texts of a cell, see Cell::ScaleBias().
 struct TextSizes {
     int content {INT_MAX};  // relsize, without the titles of grids
+    int empty {INT_MAX};    // relsize of the cells without text or grid
     int largest {INT_MAX};  // relsize + depth
     int depth {INT_MAX};
 };
@@ -99,8 +100,9 @@ struct Cell {
         CollectTextSizes(sizes, 0);
         // If only the grids were shrunk, make them readable, even if that makes their titles
         // oversized. But don't shrink the view for a text that isn't the largest one shown.
-        return sizes.content == INT_MAX ? 0
-                                        : max({0, sizes.content, sizes.largest - sizes.depth});
+        // Without any text in the grids, that goes for their empty cells, to be able to fill them.
+        auto content = sizes.content != INT_MAX ? sizes.content : sizes.empty;
+        return content == INT_MAX ? 0 : max({0, content, sizes.largest - sizes.depth});
     }
 
     void CollectTextSizes(TextSizes &sizes, int depth) {
@@ -109,6 +111,8 @@ struct Cell {
             sizes.largest = min(sizes.largest, text.relsize + depth);
             sizes.depth = min(sizes.depth, depth);
             if (!grid) { sizes.content = min(sizes.content, text.relsize); }
+        } else if (!grid) {
+            sizes.empty = min(sizes.empty, text.relsize);
         }
         if (grid) { grid->CollectTextSizes(sizes, depth + static_cast<int>(sys->shrinktext)); }
     }
