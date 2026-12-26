@@ -2668,12 +2668,14 @@ struct Document : Sheet {
                 break;
 
             case A_ENTERGRIDN: {
-                if ((cell = selected.ThinExpand(this)) == nullptr) { return OneCell(); }
-                if (cell->grid) { return EnterGrid(cell); }
+                // A thin selection gets its new cell only once a size is actually chosen.
+                if (cell == nullptr && !selected.Thin()) { return OneCell(); }
+                if (cell != nullptr && cell->grid) { return EnterGrid(cell); }
                 GridSizeDialog dialog(sys->frame, _("New subgrid"),
                                       _("What subgrid size would you like to start with?"), 10, 25);
                 if (dialog.ShowModal() != wxID_OK) { return _("No subgrid created."); }
-                return EnterGrid(cell, dialog.columns->GetValue(), dialog.rows->GetValue());
+                return EnterGrid(selected.ThinExpand(this), dialog.columns->GetValue(),
+                                 dialog.rows->GetValue());
             }
 
             case wxID_PASTE:
