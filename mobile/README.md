@@ -52,6 +52,10 @@ Image puts a picture into the selected cell, from a file, or on phones and table
 camera, and Paste one from the clipboard. It shows at most 400 wide at first, which Size changes. Photos larger than 3000
 pixels are made smaller on phones and tablets.
 
+Unsaved changes are kept in the app a few seconds after they were made, and when you leave it. If it was closed, or ended
+by the system, before they were saved, it restores them when it starts the next time. Documents of other apps then have to
+be saved where they were by choosing the place again. Those of a document with a password are encrypted there too.
+
 The title (or ☰) lists the open documents, to switch between them, and opens the tutorial, in the language of the
 device, and About, which has the version of the app.
 

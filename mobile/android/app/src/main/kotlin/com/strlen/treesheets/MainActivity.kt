@@ -54,6 +54,8 @@ class MainActivity : FlutterActivity() {
                     null
                 }
             }
+            "unsaved" -> // the folder for unsaved changes, see files.dart
+                result.success(File(noBackupFilesDir, "unsaved").path)
             else -> result.notImplemented()
         }
     }

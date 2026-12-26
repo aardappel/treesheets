@@ -287,7 +287,7 @@ class Sheet {
   final Pointer _doc;
   String filename;
   // What it is called when it has no file.
-  final String untitled;
+  String untitled;
   // Whether it has changes that are not in its file, although it was saved.
   var unsaved = false;
   var closed = false;

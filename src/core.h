@@ -404,10 +404,10 @@ struct Core : Sheet {
     }
 
     using Sheet::Write;
-    wxString Write(const wxString &name) {
+    wxString Write(const wxString &name, bool makebak = true) {
         wxMemoryOutputStream head, body;
         Write(head, body);
-        return WriteSave(name, false, true, encryption.get(), Bytes(head), Bytes(body));
+        return WriteSave(name, false, makebak, encryption.get(), Bytes(head), Bytes(body));
     }
 
     wxString Save(const wxString &name) {

@@ -89,7 +89,7 @@ TS_API const char *ts_save(Core *doc, const char *filename) {
 
 // Writes a copy of doc, which still counts as modified.
 TS_API const char *ts_backup(Core *doc, const char *filename) {
-    return Utf8(doc->Write(wxString::FromUTF8(filename))).c_str();
+    return Utf8(doc->Write(wxString::FromUTF8(filename), false)).c_str();
 }
 
 // Measures all text again, after the fonts of the frontend changed.

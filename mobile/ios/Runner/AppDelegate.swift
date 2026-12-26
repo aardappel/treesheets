@@ -52,6 +52,14 @@ class Documents: NSObject, UIDocumentPickerDelegate {
     case "save":  // writes the copy at path back to its document, if it has one
       guard let document = documents[path!] else { return result(nil) }
       result(coordinate(from: URL(fileURLWithPath: path!), to: document, writing: true))
+    case "unsaved":  // the folder for unsaved changes, see files.dart
+      var folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("unsaved")
+      try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try? folder.setResourceValues(values)
+      result(folder.path)
     default:
       result(FlutterMethodNotImplemented)
     }

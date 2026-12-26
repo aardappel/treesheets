@@ -80,11 +80,13 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     });
     _fit();
     // Once the page is built, which the password dialog and the status need.
-    final filename = widget.filename;
-    if (filename != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openFile(filename));
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _restore();
+      final filename = widget.filename;
+      if (filename != null && mounted) await _openFile(filename);
+    });
     PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
     HardwareKeyboard.instance.addHandler(_released);
-    if (kIsWeb) WidgetsBinding.instance.addPostFrameCallback((_) => _restore());
     if (_ios) {
       _documents.setMethodCallHandler((_) => _takeOpened());
       _takeOpened();
@@ -108,12 +110,12 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     setState(() => _draw());
   }
 
-  // Opens the documents whose changes were not saved when their tab was closed.
+  // Opens the documents whose changes were not saved when the app, or its tab, was closed.
   Future<void> _restore() async {
     final lost = await startFiles(
       modified: () => sheets.any((s) => s.modified),
       failed: () {
-        if (mounted) _redraw('This browser does not keep unsaved changes. Save them to a file.');
+        if (mounted) _redraw('Unsaved changes are not kept here. Save them to a file.');
       },
     );
     for (final l in lost) {
@@ -151,7 +153,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   }
 
   void _forget(Sheet s) {
-    if (kIsWeb) closedFile(s);
+    closedFile(s);
     views.remove(s);
     s.close();
     sheets.remove(s);
@@ -546,7 +548,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     }
     if (sheet.follow()) _follow();
     setState(() => _draw());
-    if (kIsWeb) changedFile(sheet);
+    changedFile(sheet);
     _settle();
     _fitted = null;
     final finding = searchfocus.hasFocus || replacefocus.hasFocus; // which keep the keyboard
@@ -1418,6 +1420,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     } on PlatformException catch (e) {
       status = e.message ?? e.code;
     }
+    if (!s.closed) changedFile(s);
     if (mounted) _redraw(status.isEmpty ? 'Saved ${s.name}' : status);
   }
 
@@ -1430,14 +1433,17 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
       text: sheet.filename.isEmpty ? '' : sheet.name,
     );
     if (name == null || name.isEmpty) return;
-    final previous = sheet.filename;
+    final previous = sheet.filename, modified = sheet.modified;
     final folder = await Directory.systemTemp.createTemp();
     sheet.filename = '${folder.path}/${name.endsWith('.cts') ? name : '$name.cts'}';
     final status = sheet.save();
     final saved = status.isEmpty
         ? await _documents.invokeMethod<String>('saveas', sheet.filename)
         : null;
-    if (saved == null) sheet.filename = previous;
+    if (saved == null) {
+      sheet.filename = previous;
+      sheet.unsaved = modified;
+    }
     _redraw(saved != null ? 'Saved $saved' : status);
   }
 
