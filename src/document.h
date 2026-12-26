@@ -75,7 +75,6 @@ struct Document : Sheet {
     double fontcachescale {0};
     int fontcachebasesize {0};
     bool usescreenfonts {false};
-    long lastmodsinceautosave {0};
     long lastsave {wxGetLocalTime()};
     bool tmpsavesuccess {true};
     // The write of the last save, which SaveDB() leaves to another thread, and its error.
@@ -1920,34 +1919,12 @@ struct Document : Sheet {
         return {};
     }
 
-    // Takes effect with the next save. An empty password removes it.
-    bool SetPassword(const wxString &password) {
-        if (password.empty()) {
-            if (!encryption) { return true; }
-            encryption.reset();
-        } else {
-            auto e = make_unique<Encryption>();
-            if (!e->SetPassword(password)) { return false; }
-            encryption = std::move(e);
-        }
-        ModifiedWithoutUndo();
-        return true;
-    }
-
     // html is A_AUTOEXPORT_HTML_* - A_AUTOEXPORT_HTML_NONE.
     void SetAutoExport(int html, bool pdf) {
         if (html == autohtmlexport && pdf == autopdfexport) { return; }
         autohtmlexport = html;
         autopdfexport = pdf;
         ModifiedWithoutUndo();
-    }
-
-    // For changes to the document settings, which aren't undoable but need saving.
-    void ModifiedWithoutUndo() {
-        undolistsizeatfullsave = -1;
-        lastmodsinceautosave = wxGetLocalTime();
-        modified = true;
-        UpdateFileName();
     }
 
     wxString Save(bool saveas, bool *success = nullptr) {
@@ -2395,16 +2372,9 @@ struct Document : Sheet {
             case A_PREVFILE: sys->frame->CycleTabs(-1); return wxEmptyString;
 
             case A_DEFBGCOL: {
-                auto oldbg = Background();
-                if (auto color = PickColor(sys->frame, oldbg); color != static_cast<uint>(-1)) {
-                    root->AddUndo(this);
-                    loopallcells(c) {
-                        if (c->cellcolor == oldbg &&
-                            (c->parent == nullptr || c->parent->cellcolor == color)) {
-                            c->cellcolor = color;
-                        }
-                    }
-                    canvas->Refresh();
+                if (auto color = PickColor(sys->frame, Background());
+                    color != static_cast<uint>(-1)) {
+                    SetBackground(color);
                 }
                 return wxEmptyString;
             }
@@ -2812,31 +2782,16 @@ struct Document : Sheet {
             }
 
             case A_IMAGESVA: {
-                set<Image *> imagestosave;
-                loopallcellssel(c, true) if (auto *image = c->text.image) {
-                    imagestosave.insert(image);
-                }
-                if (imagestosave.empty()) { return _("There are no images in the selection."); }
+                if (!AnyImagesInSelection()) { return _("There are no images in the selection."); }
                 wxString filename = ::wxFileSelector(
                     _("Choose image file to save:"), "", "", "",
                     _("PNG file (*.png)|*.png|JPEG file (*.jpg)|*.jpg|All Files (*.*)|*.*"),
                     wxFD_SAVE | wxFD_OVERWRITE_PROMPT | wxFD_CHANGE_DIR);
                 if (filename.empty()) { return _("Save cancelled."); }
-                auto i = 0;
-                for (auto *image : imagestosave) {
-                    wxFileName fn(filename);
-                    wxString finalfilename = fn.GetPathWithSep() + fn.GetName() +
-                                             (i == 0 ? wxString() : wxString::Format("%d", i)) +
-                                             image->GetFileExtension();
-                    wxFFileOutputStream os(finalfilename, "w+b");
-                    if (!os.IsOk()) {
-                        wxMessageBox(
-                            _("Error writing image file! (try saving under new filename)."),
-                            finalfilename.wx_str(), wxOK, sys->frame);
-                        return _("Error writing to file.");
-                    }
-                    os.Write(image->data.data(), image->data.size());
-                    i++;
+                if (auto failed = SaveImages(filename); !failed.IsEmpty()) {
+                    wxMessageBox(_("Error writing image file! (try saving under new filename)."),
+                                 failed, wxOK, sys->frame);
+                    return _("Error writing to file.");
                 }
                 return _("Image(s) have been saved to disk.");
             }

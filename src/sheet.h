@@ -176,6 +176,7 @@ struct Sheet {
     vector<unique_ptr<UndoItem>> redolist;
     int undogroup {0};  // see Document::ForEachSelection()
     long undolistsizeatfullsave {0};
+    long lastmodsinceautosave {0};  // when, or 0 if it has no changes since
     bool modified {false};
     unique_ptr<Encryption> encryption;  // Set if the document is saved with a password.
     // Exports made along with each save: A_AUTOEXPORT_HTML_* - A_AUTOEXPORT_HTML_NONE, and PDF.
@@ -1964,6 +1965,60 @@ struct Sheet {
         UpdateLayout();
         Refresh();
         return wxEmptyString;
+    }
+
+    // Saves each image in the selection once, numbered after the first. The file that could not be
+    // written, if any.
+    wxString SaveImages(const wxString &filename) {
+        set<Image *> images;
+        loopallcellssel(c, true) if (c->text.image != nullptr) { images.insert(c->text.image); }
+        const wxFileName fn(filename);
+        auto i = 0;
+        for (auto *image : images) {
+            auto name = fn.GetPathWithSep() + fn.GetName() +
+                        (i == 0 ? wxString() : wxString::Format("%d", i)) +
+                        image->GetFileExtension();
+            wxFFileOutputStream os(name, "w+b");
+            if (!os.IsOk() || !os.Write(image->data.data(), image->data.size()).IsOk()) {
+                return name;
+            }
+            i++;
+        }
+        return wxEmptyString;
+    }
+
+    // The color of the document, also of the cells that had the previous one.
+    void SetBackground(uint color) {
+        auto old = Background();
+        root->AddUndo(this);
+        loopallcells(c) {
+            if (c->cellcolor == old && (c->parent == nullptr || c->parent->cellcolor == color)) {
+                c->cellcolor = color;
+            }
+        }
+        Refresh();
+    }
+
+    // Takes effect with the next save. An empty password removes it.
+    bool SetPassword(const wxString &password) {
+        if (password.empty()) {
+            if (!encryption) { return true; }
+            encryption.reset();
+        } else {
+            auto e = make_unique<Encryption>();
+            if (!e->SetPassword(password)) { return false; }
+            encryption = std::move(e);
+        }
+        ModifiedWithoutUndo();
+        return true;
+    }
+
+    // For changes to the document settings, which aren't undoable but need saving.
+    void ModifiedWithoutUndo() {
+        undolistsizeatfullsave = -1;
+        lastmodsinceautosave = wxGetLocalTime();
+        modified = true;
+        UpdateFileName();
     }
 
     // Selects the first cell of the grid of cell, which gets one of columns x rows if it has none.
