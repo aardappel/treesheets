@@ -1,0 +1,173 @@
+size 361 175
+brush ffffff
+pen ffffff 1 0
+rect 0 0 361 175
+font 12 0
+textcolor c0c0c0
+textcolor 000000
+font 11 0
+text 83 15 5 weeks
+text 250 15 5 price
+font 10 0
+text 24 43 8 widget A
+text 24 63 8 widget B
+text 24 83 8 widget C
+pen f2dcd8 1 0
+line 18 60 73 60
+line 18 80 73 80
+nobrush
+pen a0a0a0 1 0
+roundedrect 18 39 55 63 300
+roundedrect 17 38 57 65 400
+text 90 43 1 2
+text 105 43 1 4
+text 119 43 1 5
+text 138 43 1 5
+text 90 63 1 1
+text 105 63 1 1
+text 119 63 1 2
+text 138 63 1 0
+text 90 83 1 5
+text 105 83 1 8
+text 119 83 2 11
+text 138 83 2 15
+pen f2dcd8 1 0
+line 100 38 100 103
+line 114 38 114 103
+line 133 38 133 103
+line 84 60 154 60
+line 84 80 154 80
+nobrush
+pen a0a0a0 1 0
+roundedrect 84 39 70 63 300
+roundedrect 83 38 72 65 400
+brush 8080ff
+pen 8080ff 1 0
+rect 163 33 26 74
+font 11 0
+text 168 36 3 sum
+brush 80ff80
+pen 80ff80 1 0
+rect 189 33 35 74
+brush ffffff
+pen ffffff 1 0
+rect 196 40 22 20
+font 10 0
+text 201 43 2 16
+brush ffffff
+pen ffffff 1 0
+rect 196 60 22 20
+text 201 63 1 4
+brush ffffff
+pen ffffff 1 0
+rect 196 80 22 21
+text 201 83 2 39
+pen f2dcd8 1 0
+line 195 60 219 60
+line 195 80 219 80
+nobrush
+pen a0a0a0 1 0
+roundedrect 195 39 24 63 300
+roundedrect 194 38 26 65 400
+brush 8080ff
+pen 8080ff 1 0
+rect 224 33 21 74
+font 11 0
+text 229 36 1 *
+font 10 0
+text 257 43 4 2.99
+text 257 63 5 19.99
+text 257 83 4 1.99
+pen f2dcd8 1 0
+line 251 60 289 60
+line 251 80 289 80
+nobrush
+pen a0a0a0 1 0
+roundedrect 251 39 38 63 300
+roundedrect 250 38 40 65 400
+brush 80ff80
+pen 80ff80 1 0
+rect 294 33 55 74
+brush ffffff
+pen ffffff 1 0
+rect 301 40 41 20
+text 306 43 5 47.84
+brush ffffff
+pen ffffff 1 0
+rect 301 60 41 20
+text 306 63 5 79.96
+brush ffffff
+pen ffffff 1 0
+rect 301 80 41 21
+text 306 83 5 77.61
+pen f2dcd8 1 0
+line 300 60 343 60
+line 300 80 343 80
+nobrush
+pen a0a0a0 1 0
+roundedrect 300 39 43 63 300
+roundedrect 299 38 45 65 400
+brush 8080ff
+pen 8080ff 1 0
+rect 78 107 85 21
+font 11 0
+text 83 110 3 sum
+brush 8080ff
+pen 8080ff 1 0
+rect 294 107 55 21
+text 299 110 3 sum
+brush 80ff80
+pen 80ff80 1 0
+rect 78 128 85 35
+brush ffffff
+pen ffffff 1 0
+rect 85 135 13 21
+font 10 0
+text 90 138 1 8
+brush ffffff
+pen ffffff 1 0
+rect 98 135 21 21
+text 103 138 2 13
+brush ffffff
+pen ffffff 1 0
+rect 119 135 18 21
+text 124 138 2 18
+brush ffffff
+pen ffffff 1 0
+rect 137 135 20 21
+text 142 138 2 20
+pen f2dcd8 1 0
+line 98 133 98 158
+line 119 133 119 158
+line 137 133 137 158
+nobrush
+pen a0a0a0 1 0
+roundedrect 84 134 74 23 300
+roundedrect 83 133 76 25 400
+brush 80ff80
+pen 80ff80 1 0
+rect 294 128 55 35
+font 11 0
+text 299 131 6 205.41
+pen f2dcd8 1 0
+line 78 10 78 165
+line 163 10 163 165
+line 189 10 189 165
+line 224 10 224 165
+line 245 10 245 165
+line 294 10 294 165
+line 11 33 350 33
+line 11 107 350 107
+line 11 128 350 128
+nobrush
+pen a0a0a0 1 0
+roundedrect 11 11 339 153 300
+roundedrect 10 10 341 155 400
+brush 000000
+pen 000000 1 0
+rect 11 11 69 3
+rect 11 32 64 3
+rect 11 14 3 18
+rect 77 14 3 16
+rect 78 31 3 5
+rect 76 31 2 5

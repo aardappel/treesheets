@@ -11,6 +11,7 @@ overview; this file covers what you need to change the code safely.
 | `src/` | All source code (≈14k lines, almost entirely headers) |
 | `mobile/` | Flutter app for phones and tablets (Android, iOS, the Linux, Windows and macOS desktop, and the browser) on the cells, through `libTreeSheetsCore` |
 | `TS/` | User-facing data: `docs/`, `examples/*.cts`, `images/`, `scripts/*.lobster`, `translations/`, `readme*.html` |
+| `tests/` | `render.cpp` and what it expects the cells to draw, see [Building](#building) |
 | `cmake/` | CMake modules: `Lobster.cmake`, `WxPdfDoc.cmake`, `Monocypher.cmake`, `Unibreak.cmake`, `EmbedFiles.cmake`, `Localization.cmake`, `Packaging.cmake`, `AdHocSign.cmake` (ad-hoc signs the macOS bundle before the .dmg is made), `UpdateScriptReference.cmake` |
 | `platform/` | Per-OS files: Linux desktop/metainfo/MIME, `lsan.supp`, `toolchain-mingw64.cmake`; macOS `Info.plist`/icon, `toolchain-mingw64.cmake`; Windows `.rc`/icon |
 | `.github/workflows/build.yml` | CI: Linux (x64, arm64; .deb and AppImage), Windows MSVC (x64, arm64), macOS (universal), the Android APK, the Flutter app on Windows, on macOS, on iOS (in the simulator, with `mobile/integration_test`) and for the browser (in Chrome, with the same test, packed as a ZIP file), then a release per release marker tag |
@@ -46,7 +47,7 @@ As a result:
   use them: they take a `Sheet`, not a `Document`, use `Rect`/`Point`, and draw through the
   `DC` template parameter (`Painter` in `wxtools.h`, `Core::Painter` in `core.h`). The target
   `TreeSheetsCore` compiles them with `wxUSE_GUI=0` (`cmake --build <builddir> --target
-  TreeSheetsCore`), as Linux CI does. GUI-only includes go in the `#if wxUSE_GUI` part of
+  TreeSheetsCore`), as Linux CI does for `test-render`. GUI-only includes go in the `#if wxUSE_GUI` part of
   `stdafx.h`.
 
 ### Two frontends on the same cells
@@ -182,7 +183,10 @@ cmake --build _build_win32 --target TreeSheets -j$(nproc)
 The resulting `.exe` runs under Wine. CI's Windows arm64 build uses `-DENABLE_LOBSTER=OFF`, so
 code must compile without Lobster (`#ifdef ENABLE_LOBSTER`).
 
-There is no unit-test suite. Verification means building on all relevant platforms and
+`cmake --build <builddir> --target test-render` compares what the cells draw of the example documents
+(the draw list of `Core`, with a font of fixed measures) with `tests/render/*.txt`, as Linux CI does.
+After an intended change in layout or drawing, or in those documents, run `update-render-tests` and
+check the diff. There are no other tests: verification means building on all relevant platforms and
 exercising the running app.
 
 ## Running and testing

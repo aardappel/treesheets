@@ -1,0 +1,194 @@
+size 354 537
+brush ccdce2
+pen ccdce2 1 0
+rect 0 0 354 537
+font 12 0
+textcolor c0c0c0
+textcolor 000000
+brush e8e8e8
+pen e8e8e8 1 0
+rect 12 12 330 131
+font 11 1
+text 17 15 45 This is an example of how to represent a Work
+text 17 31 33 Breakdown Structure in TreeSheets
+font 10 2
+text 40 54 30 https://en.wikipedia.org/wiki/
+text 40 69 24 Work_breakdown_structure
+font 10 0
+text 40 89 50 Update any of the leaf values, and press Run (blue
+text 40 104 44 triangle above) to see all the sums update..
+text 40 119 29 through any level of nesting!
+pen f2dcd8 1 0
+line 34 86 292 86
+nobrush
+pen a0a0a0 1 0
+roundedrect 34 50 258 88 300
+roundedrect 33 49 260 90 400
+brush ffffff
+pen ffffff 1 0
+rect 12 143 330 339
+font 11 0
+text 17 305 12 Main Project
+font 10 0
+text 92 204 13 Sub Project 1
+font 8 0
+text 180 173 10 Sub Task 1
+brush 80ff80
+pen 80ff80 1 0
+rect 226 171 15 16
+font 7 0
+text 231 174 2 10
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 225 170 17 18 300
+roundedrect 224 169 19 20 400
+font 8 0
+text 180 202 10 Sub Task 2
+brush 80ff80
+pen 80ff80 1 0
+rect 226 200 16 16
+font 7 0
+text 231 203 2 20
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 225 199 18 18 300
+roundedrect 224 198 20 20 400
+pen f2dcd8 1 0
+line 174 193 250 193
+nobrush
+pen a0a0a0 1 0
+roundedrect 174 163 76 61 300
+roundedrect 173 162 78 63 400
+brush 8080ff
+pen 8080ff 1 0
+rect 168 229 88 18
+font 9 0
+text 173 232 3 sum
+brush 80ff80
+pen 80ff80 1 0
+rect 168 247 88 19
+text 173 250 2 30
+pen f2dcd8 1 0
+line 167 229 257 229
+line 167 247 257 247
+nobrush
+pen a0a0a0 1 0
+roundedrect 167 156 90 111 300
+roundedrect 166 155 92 113 400
+font 10 0
+text 92 366 13 Sub Project 2
+font 8 0
+text 181 295 10 Sub Task 1
+brush 80ff80
+pen 80ff80 1 0
+rect 227 293 16 16
+font 7 0
+text 232 296 2 30
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 226 292 18 18 300
+roundedrect 225 291 20 20 400
+font 8 0
+text 181 364 10 Sub Task 2
+font 6 0
+text 239 338 13 SubSub Task 1
+brush 80ff80
+pen 80ff80 1 0
+rect 285 336 14 13
+font 5 0
+text 290 339 2 15
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 284 335 16 15 300
+roundedrect 283 334 18 17 400
+font 6 0
+text 239 364 13 SubSub Task 2
+brush 80ff80
+pen 80ff80 1 0
+rect 285 362 15 13
+font 5 0
+text 290 365 2 25
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 284 361 17 15 300
+roundedrect 283 360 19 17 400
+pen f2dcd8 1 0
+line 233 355 308 355
+nobrush
+pen a0a0a0 1 0
+roundedrect 233 328 75 55 300
+roundedrect 232 327 77 57 400
+brush 8080ff
+pen 8080ff 1 0
+rect 227 388 87 15
+font 7 0
+text 232 391 3 sum
+brush 80ff80
+pen 80ff80 1 0
+rect 227 403 87 16
+text 232 406 2 40
+pen f2dcd8 1 0
+line 226 388 315 388
+line 226 403 315 403
+nobrush
+pen a0a0a0 1 0
+roundedrect 226 321 89 99 300
+roundedrect 225 320 91 101 400
+pen f2dcd8 1 0
+line 175 315 322 315
+nobrush
+pen a0a0a0 1 0
+roundedrect 175 285 147 142 300
+roundedrect 174 284 149 144 400
+brush 8080ff
+pen 8080ff 1 0
+rect 169 432 159 18
+font 9 0
+text 174 435 3 sum
+brush 80ff80
+pen 80ff80 1 0
+rect 169 450 159 19
+text 174 453 2 70
+pen f2dcd8 1 0
+line 168 432 329 432
+line 168 450 329 450
+nobrush
+pen a0a0a0 1 0
+roundedrect 168 278 161 192 300
+roundedrect 167 277 163 194 400
+pen f2dcd8 1 0
+line 86 272 336 272
+nobrush
+pen a0a0a0 1 0
+roundedrect 86 149 250 328 300
+roundedrect 85 148 252 330 400
+brush 8080ff
+pen 8080ff 1 0
+rect 12 482 330 21
+font 11 0
+text 17 485 3 sum
+brush 80ff80
+pen 80ff80 1 0
+rect 12 503 330 22
+text 17 506 3 100
+pen f2dcd8 1 0
+line 11 143 343 143
+line 11 482 343 482
+line 11 503 343 503
+nobrush
+pen a0a0a0 1 0
+roundedrect 11 11 332 515 300
+roundedrect 10 10 334 517 400
+brush 000000
+pen 000000 1 0
+rect 11 11 332 3
+rect 11 142 327 3
+rect 11 14 3 128
+rect 340 14 3 126
+rect 341 141 3 5
+rect 339 141 2 5

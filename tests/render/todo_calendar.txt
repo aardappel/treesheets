@@ -1,0 +1,544 @@
+size 617 747
+brush c7d6e0
+pen c7d6e0 1 0
+rect 0 0 617 747
+font 12 0
+textcolor c0c0c0
+textcolor 000000
+picture png:3535 0 14 14 16 16
+font 11 1
+textcolor 000080
+text 33 13 8 CALENDAR
+textcolor 000000
+brush 97b9ff
+pen 97b9ff 1 0
+rect 35 37 30 20
+font 10 1
+textcolor 000080
+text 40 40 3 TUE
+textcolor 000000
+brush 97b9ff
+pen 97b9ff 1 0
+rect 65 37 20 20
+brush 97b9ff
+pen 97b9ff 1 0
+rect 85 37 25 20
+brush ffffff
+pen ffffff 1 0
+rect 110 37 180 20
+font 10 0
+text 115 40 20 bring kids to school
+brush 97b9ff
+pen 97b9ff 1 0
+rect 35 57 30 68
+font 10 1
+textcolor 000080
+text 40 60 3 TUE
+textcolor 000000
+brush 97b9ff
+pen 97b9ff 1 0
+rect 65 57 20 68
+brush 97b9ff
+pen 97b9ff 1 0
+rect 85 57 25 68
+brush ffffff
+pen ffffff 1 0
+rect 110 57 180 68
+picture png:4508 0 114 61 16 16
+font 10 0
+text 133 60 15 lunch with fred
+brush e8e8e8
+pen e8e8e8 1 0
+rect 132 82 151 18
+font 9 0
+text 137 85 34 invite him to project presentation
+brush e8e8e8
+pen e8e8e8 1 0
+rect 132 100 151 19
+text 137 103 29 get his feedback on project C
+pen f2dcd8 1 0
+line 131 100 284 100
+nobrush
+pen a0a0a0 1 0
+roundedrect 131 81 153 39 300
+roundedrect 130 80 155 41 400
+brush 97b9ff
+pen 97b9ff 1 0
+rect 35 125 30 86
+font 10 1
+textcolor 000080
+text 40 128 3 WED
+textcolor 000000
+brush 97b9ff
+pen 97b9ff 1 0
+rect 65 125 20 86
+brush 97b9ff
+pen 97b9ff 1 0
+rect 85 125 25 86
+brush ffffff
+pen ffffff 1 0
+rect 110 125 180 86
+picture png:2465 0 114 129 16 16
+font 10 0
+text 133 128 22 project A presentation
+brush e8e8e8
+pen e8e8e8 1 0
+rect 132 150 118 18
+font 9 0
+text 137 153 26 add more pictures to PPT!!
+brush e8e8e8
+pen e8e8e8 1 0
+rect 132 168 118 18
+text 137 171 26 inflate user numbers a bit
+brush e8e8e8
+pen e8e8e8 1 0
+rect 132 186 118 19
+font 9 16
+text 137 189 12 order donuts
+pen f2dcd8 1 0
+line 131 168 251 168
+line 131 186 251 186
+nobrush
+pen a0a0a0 1 0
+roundedrect 131 149 120 57 300
+roundedrect 130 148 122 59 400
+brush 97b9ff
+pen 97b9ff 1 0
+rect 35 211 30 50
+font 10 1
+textcolor 000080
+text 40 214 3 MON
+textcolor 000000
+brush 97b9ff
+pen 97b9ff 1 0
+rect 65 211 20 50
+font 10 0
+textcolor 000080
+text 70 214 2 10
+textcolor 000000
+brush 97b9ff
+pen 97b9ff 1 0
+rect 85 211 25 50
+font 10 2
+textcolor 000080
+text 90 214 3 APR
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 110 211 180 50
+brush 97b9ff
+pen 97b9ff 1 0
+rect 117 218 21 18
+font 9 0
+text 122 221 3 2pm
+brush e8e8e8
+pen e8e8e8 1 0
+rect 138 218 125 18
+text 143 221 26 planning meeting for tokyo
+brush 97b9ff
+pen 97b9ff 1 0
+rect 117 236 21 19
+text 122 239 3 5pm
+brush e8e8e8
+pen e8e8e8 1 0
+rect 138 236 125 19
+text 143 239 6 doctor
+pen f2dcd8 1 0
+line 138 216 138 257
+line 116 236 264 236
+nobrush
+pen a0a0a0 1 0
+roundedrect 116 217 148 39 300
+roundedrect 115 216 150 41 400
+brush 97b9ff
+pen 97b9ff 1 0
+rect 35 261 30 23
+font 10 1
+textcolor 000080
+text 40 264 3 TUE
+textcolor 000000
+brush 97b9ff
+pen 97b9ff 1 0
+rect 65 261 20 23
+font 10 0
+textcolor 000080
+text 70 264 2 18
+textcolor 000000
+brush 97b9ff
+pen 97b9ff 1 0
+rect 85 261 25 23
+font 10 2
+textcolor 000080
+text 90 264 3 APR
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 110 261 180 23
+picture png:4610 0 114 265 16 16
+font 10 0
+text 133 264 11 tokyo trip!
+brush 97b9ff
+pen 97b9ff 1 0
+rect 35 284 30 24
+brush 97b9ff
+pen 97b9ff 1 0
+rect 65 284 20 24
+brush 97b9ff
+pen 97b9ff 1 0
+rect 85 284 25 24
+font 10 2
+textcolor 000080
+text 90 287 3 DEC
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 110 284 180 24
+picture png:4610 0 114 288 16 16
+font 10 0
+text 133 287 11 conference?
+pen f2dcd8 1 0
+line 65 35 65 310
+line 85 35 85 310
+line 110 35 110 310
+line 34 57 291 57
+line 34 125 291 125
+line 34 211 291 211
+line 34 261 291 261
+line 34 284 291 284
+nobrush
+pen 808080 1 0
+roundedrect 34 36 257 273 300
+roundedrect 33 35 259 275 400
+roundedrect 32 34 261 277 500
+roundedrect 31 33 263 279 600
+brush 8080ff
+pen 8080ff 1 0
+roundedrect 325 10 54 24 300
+picture png:2236 0 329 14 16 16
+font 11 1
+textcolor 000080
+text 348 13 4 TODO
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+roundedrect 346 52 94 21 300
+font 10 0
+textcolor 0000ff
+text 351 55 15 book tokyo trip
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+roundedrect 457 42 62 19 300
+font 9 0
+text 462 45 12 rent kei car
+brush ffffff
+pen ffffff 1 0
+roundedrect 457 64 140 19 300
+text 462 67 32 make sure to pad some extra days
+pen 808080 1 0
+bend 441 51 1
+line 449 51 458 51
+bend 441 65 0
+line 449 72 458 72
+line 441 59 441 65
+brush ffffff
+pen ffffff 1 0
+roundedrect 346 91 153 21 300
+font 10 0
+text 351 94 26 get car in for 30k service
+brush ffffff
+pen ffffff 1 0
+roundedrect 346 115 142 21 300
+text 351 118 27 make dentist appt for heidi
+brush ffffff
+pen ffffff 1 0
+roundedrect 346 139 183 36 300
+text 351 142 33 buy present for harry - something
+text 351 157 9 alcoholic
+brush ffffff
+pen ffffff 1 0
+roundedrect 346 178 71 21 300
+font 10 16
+text 351 181 12 water plants
+brush ffffff
+pen ffffff 1 0
+roundedrect 346 202 73 21 300
+text 351 205 11 sell stock?
+pen 808080 1 0
+bend 336 54 0
+line 344 61 347 61
+bend 336 93 0
+line 344 100 347 100
+bend 336 117 0
+line 344 124 347 124
+bend 336 149 0
+line 344 156 347 156
+bend 336 180 0
+line 344 187 347 187
+bend 336 204 0
+line 344 211 347 211
+line 336 33 336 204
+brush 8080ff
+pen 8080ff 1 0
+roundedrect 10 320 82 24 300
+picture png:2639 0 14 324 16 16
+font 11 1
+textcolor 000080
+text 33 323 8 PROJECTS
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+roundedrect 31 347 231 36 300
+font 10 0
+text 36 350 43 need to define project to make it look like
+text 36 365 20 we're doing web 3.0?
+brush ffffff
+pen ffffff 1 0
+roundedrect 51 386 179 19 300
+font 9 0
+text 56 389 39 won't get round 2 financing without it!
+pen 808080 1 0
+bend 42 387 0
+line 50 394 52 394
+line 42 382 42 387
+brush d6c8ab
+pen d6c8ab 1 0
+roundedrect 31 460 67 21 300
+font 10 7
+text 36 463 9 Project A
+brush ffffff
+pen ffffff 1 0
+roundedrect 115 418 161 24 300
+picture png:2236 0 119 422 16 16
+font 9 0
+text 138 421 29 work on server load balancing
+brush ffffff
+pen ffffff 1 0
+roundedrect 115 445 156 24 300
+picture png:2236 0 119 449 16 16
+text 138 448 32 test in a high latency situation
+brush ffffff
+pen ffffff 1 0
+roundedrect 115 472 189 24 300
+picture png:368 0 119 476 16 16
+text 138 475 36 get bob to work on the db connection
+brush ffffff
+pen ffffff 1 0
+roundedrect 115 499 175 24 300
+picture png:368 0 119 503 16 16
+text 138 502 34 ask for time extension from client
+pen 808080 1 0
+bend 99 430 1
+line 107 430 116 430
+bend 99 457 1
+line 107 457 116 457
+bend 99 476 0
+line 107 483 116 483
+bend 99 503 0
+line 107 510 116 510
+line 99 438 99 503
+brush d6c8ab
+pen d6c8ab 1 0
+roundedrect 31 541 68 21 300
+font 10 7
+text 36 544 9 Project B
+brush ffffff
+pen ffffff 1 0
+roundedrect 116 536 196 32 300
+picture png:368 0 120 544 16 16
+font 9 0
+text 139 539 43 add some fluff to the UI to hide how behind
+text 139 552 6 we are
+pen 808080 1 0
+line 100 552 117 552
+brush d6c8ab
+pen d6c8ab 1 0
+roundedrect 31 643 69 21 300
+font 10 7
+text 36 646 9 Project C
+brush ffffff
+pen ffffff 1 0
+roundedrect 117 581 154 24 300
+picture png:2236 0 121 585 16 16
+font 9 0
+text 140 584 30 get a feel for company support
+brush ffffff
+pen ffffff 1 0
+roundedrect 117 608 137 24 300
+picture png:368 0 121 612 16 16
+text 140 611 28 architect it right this time
+brush ffffff
+pen ffffff 1 0
+roundedrect 117 635 117 24 300
+picture png:368 0 121 639 16 16
+text 140 638 22 put good team together
+brush ffffff
+pen ffffff 1 0
+roundedrect 135 662 30 18 300
+font 8 16
+text 140 665 5 fred?
+brush ffffff
+pen ffffff 1 0
+roundedrect 135 683 123 18 300
+font 8 0
+text 140 686 29 bruce - can do the grunt work
+brush ffffff
+pen ffffff 1 0
+roundedrect 135 704 93 18 300
+text 140 707 21 skip bob for this one
+pen 808080 1 0
+bend 128 663 0
+line 136 670 136 670
+bend 128 684 0
+line 136 691 136 691
+bend 128 705 0
+line 136 712 136 712
+line 128 658 128 705
+pen 808080 1 0
+bend 101 593 1
+line 109 593 118 593
+bend 101 620 1
+line 109 620 118 620
+line 101 647 118 647
+line 101 601 101 653
+pen 808080 1 0
+bend 21 357 0
+line 29 364 32 364
+bend 21 462 0
+line 29 469 32 469
+bend 21 543 0
+line 29 550 32 550
+bend 21 645 0
+line 29 652 32 652
+line 21 343 21 645
+brush 8080ff
+pen 8080ff 1 0
+roundedrect 325 320 81 24 300
+picture png:3763 0 329 324 16 16
+font 11 1
+textcolor 000080
+text 348 323 8 RESEARCH
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+roundedrect 346 347 80 21 300
+font 10 0
+text 351 350 13 new lease car
+brush ffffff
+pen ffffff 1 0
+roundedrect 366 426 34 19 300
+font 9 0
+text 371 429 5 wants
+brush ffffff
+pen ffffff 1 0
+roundedrect 417 376 153 30 300
+font 8 0
+text 422 379 37 maybe get something that make me look
+text 422 391 27 environamentally conscious?
+brush ffffff
+pen ffffff 1 0
+roundedrect 417 409 108 18 300
+text 422 412 25 dvd screens for the kids?
+brush ffffff
+pen ffffff 1 0
+roundedrect 417 430 78 24 300
+picture png:2722 0 421 434 16 16
+text 440 433 13 8+ cupholders
+brush ffffff
+pen ffffff 1 0
+roundedrect 417 457 73 18 300
+text 422 460 15 parking assist?
+brush ffffff
+pen ffffff 1 0
+roundedrect 417 478 148 18 300
+text 422 481 35 must be quicker than fred's 335i...
+pen 808080 1 0
+bend 401 391 1
+line 409 391 418 391
+bend 401 418 1
+line 409 418 418 418
+line 401 442 418 442
+bend 401 458 0
+line 409 465 418 465
+bend 401 479 0
+line 409 486 418 486
+line 401 399 401 479
+font 9 0
+text 371 507 10 candidates
+brush e8e8e8
+pen e8e8e8 1 0
+rect 386 524 70 41
+font 8 0
+text 391 527 7 Audi S5
+brush e8e8e8
+pen e8e8e8 1 0
+rect 456 524 126 41
+text 461 527 29 I'd rather have a beemer, but
+text 461 539 27 this will make me look like
+text 461 551 17 having good taste
+brush e8e8e8
+pen e8e8e8 1 0
+rect 386 565 70 29
+text 391 568 6 BMW X6
+brush e8e8e8
+pen e8e8e8 1 0
+rect 456 565 126 29
+text 461 568 21 does this have enough
+text 461 580 11 cupholders?
+brush e8e8e8
+pen e8e8e8 1 0
+rect 386 594 70 29
+text 391 597 15 Porsche Cayenne
+brush e8e8e8
+pen e8e8e8 1 0
+rect 456 594 126 29
+text 461 597 25 bit of a poser car, but I
+text 461 609 28 always wanted a real porsche
+brush e8e8e8
+pen e8e8e8 1 0
+rect 386 623 70 17
+font 8 16
+text 391 626 9 Merc CLS?
+brush e8e8e8
+pen e8e8e8 1 0
+rect 456 623 126 17
+font 8 0
+text 461 626 29 maybe out of fashion already?
+brush e8e8e8
+pen e8e8e8 1 0
+rect 386 640 70 42
+text 391 643 12 Infiniti G35
+brush e8e8e8
+pen e8e8e8 1 0
+rect 456 640 126 42
+text 461 643 30 gets good reviews, but it be a
+text 461 655 28 shame to not use up the full
+text 461 667 12 lease budget
+pen f2dcd8 1 0
+line 456 522 456 684
+line 385 565 583 565
+line 385 594 583 594
+line 385 623 583 623
+line 385 640 583 640
+nobrush
+pen a0a0a0 1 0
+roundedrect 385 523 198 160 300
+roundedrect 384 522 200 162 400
+pen 808080 1 0
+bend 357 427 0
+line 365 434 367 434
+bend 357 505 0
+line 365 512 367 512
+line 357 367 357 505
+pen 808080 1 0
+bend 336 349 0
+line 344 356 347 356
+line 336 343 336 349
+brush 000000
+pen 000000 1 0
+rect 7 7 318 3
+rect 7 317 313 3
+rect 7 10 3 307
+rect 322 10 3 305
+rect 323 316 3 5
+rect 321 316 2 5

@@ -1,0 +1,979 @@
+size 539 4124
+brush e6e6e6
+pen e6e6e6 1 0
+rect 0 0 539 4124
+font 12 0
+textcolor c0c0c0
+textcolor 000000
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 12 515 163
+picture png:10404 0 16 16 507 156
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 175 515 33
+font 19 2
+textcolor ff0000
+text 17 178 22 Welcome to TreeSheets!
+textcolor 000000
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 208 515 77
+font 12 0
+text 17 211 36 This is a live tutorial: you can try
+text 17 229 44 everything right here in it. Just follow the
+text 17 247 45 numbers. You can't break anything, as opening
+text 17 265 42 the tutorial again gives you a fresh copy.
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 285 515 371
+font 13 1
+text 17 288 10 The basics
+brush ffffff
+pen ffffff 1 0
+rect 38 311 247 65
+font 10 0
+text 43 314 41 (1) Each of these boxes is a cell. Tap or
+text 43 329 45 click the empty cell below to select it, then
+text 43 344 36 tap or click it once more, and write
+text 43 359 10 something.
+brush ffffff
+pen ffffff 1 0
+rect 38 376 247 23
+brush ffffff
+pen ffffff 1 0
+rect 38 399 247 80
+text 43 402 46 (2) Enter finishes the cell, as does the cross
+text 43 417 45 below the document. The pencil there lets you
+text 43 432 40 edit the selected cell again. On a small
+text 43 447 43 screen, swipe these buttons sideways to see
+text 43 462 9 them all.
+brush ffffff
+pen ffffff 1 0
+rect 38 479 247 65
+text 43 482 46 (3) There is room for a new cell anywhere: tap
+text 43 497 43 or click the line between this cell and the
+text 43 512 45 next one, press the pencil, and write. With a
+text 43 527 28 keyboard, just start typing.
+brush ffffff
+pen ffffff 1 0
+rect 38 544 247 106
+text 43 547 46 (4) To delete cells, select them and press the
+text 43 562 44 delete button below (or the Delete key). The
+text 43 577 43 undo button brings everything back, as many
+text 43 592 18 steps as you like.
+font 9 0
+text 65 614 45 On a Mac, use Cmd wherever this tutorial says
+text 65 627 5 Ctrl.
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 59 610 199 34 300
+roundedrect 58 609 201 36 400
+pen f2dcd8 1 0
+line 37 376 286 376
+line 37 399 286 399
+line 37 479 286 479
+line 37 544 286 544
+nobrush
+pen a0a0a0 1 0
+roundedrect 37 310 249 341 300
+roundedrect 36 309 251 343 400
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 656 515 361
+font 13 1
+text 17 659 15 Touch and mouse
+brush ffffff
+pen ffffff 1 0
+rect 38 682 278 278
+brush e4f0e4
+pen e4f0e4 1 0
+rect 114 689 88 21
+font 9 1
+text 119 692 5 Touch
+brush e4f0e4
+pen e4f0e4 1 0
+rect 202 689 107 21
+text 207 692 18 Mouse and keyboard
+brush f0f0f0
+pen f0f0f0 1 0
+rect 45 710 69 31
+font 9 0
+text 50 713 6 Scroll
+text 119 713 4 Drag
+text 207 713 20 Wheel, sideways with
+text 207 726 5 Shift
+brush f0f0f0
+pen f0f0f0 1 0
+rect 45 741 69 31
+text 50 744 4 Zoom
+text 119 744 15 Spread or pinch
+text 119 757 11 two fingers
+text 207 744 18 Ctrl and the wheel
+brush f0f0f0
+pen f0f0f0 1 0
+rect 45 772 69 44
+text 50 775 14 Select several
+text 50 788 5 cells
+text 119 775 14 Drag the black
+text 119 788 18 knob at the corner
+text 119 801 16 of the selection
+text 207 775 14 Drag over them
+brush f0f0f0
+pen f0f0f0 1 0
+rect 45 816 69 31
+text 50 819 13 Select a word
+text 119 819 16 Double tap while
+text 119 832 7 editing
+text 207 819 12 Double click
+brush f0f0f0
+pen f0f0f0 1 0
+rect 45 847 69 31
+text 50 850 11 Fold a grid
+text 119 850 17 Hold a cell in it
+text 207 850 18 Grid > Fold in the
+text 207 863 4 menu
+brush f0f0f0
+pen f0f0f0 1 0
+rect 45 878 69 31
+text 50 881 11 Open a link
+text 119 881 16 Open link button
+text 119 894 5 below
+text 207 881 16 Ctrl and a click
+brush f0f0f0
+pen f0f0f0 1 0
+rect 45 909 69 45
+text 50 912 10 Move cells
+text 119 912 15 Cells > Move up
+text 119 925 16 and so on in the
+text 119 938 4 menu
+text 207 912 18 Ctrl and the arrow
+text 207 925 4 keys
+pen f2dcd8 1 0
+line 114 687 114 956
+line 202 687 202 956
+line 44 710 310 710
+line 44 741 310 741
+line 44 772 310 772
+line 44 816 310 816
+line 44 847 310 847
+line 44 878 310 878
+line 44 909 310 909
+nobrush
+pen a0a0a0 1 0
+roundedrect 44 688 266 267 300
+roundedrect 43 687 268 269 400
+brush ffffff
+pen ffffff 1 0
+rect 38 960 278 51
+font 10 0
+text 43 963 45 The menu is behind the three dots at the top.
+text 43 978 44 It has all that you can do with the selected
+text 43 993 6 cells.
+pen f2dcd8 1 0
+line 37 960 317 960
+nobrush
+pen a0a0a0 1 0
+roundedrect 37 681 280 331 300
+roundedrect 36 680 282 333 400
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 1017 515 492
+font 13 1
+text 17 1020 14 Grids in grids
+brush ffffff
+pen ffffff 1 0
+rect 38 1043 251 113
+font 10 0
+text 43 1046 43 (5) A cell can hold a grid, whose cells can
+text 43 1061 43 hold grids again. This is how you give your
+text 43 1076 18 notes a structure:
+font 9 0
+text 65 1098 5 Train
+text 95 1098 2 60
+text 65 1116 5 Hotel
+text 95 1116 3 140
+text 65 1134 4 Food
+text 95 1134 2 75
+pen f2dcd8 1 0
+line 90 1093 90 1152
+line 59 1113 111 1113
+line 59 1131 111 1131
+nobrush
+pen a0a0a0 1 0
+roundedrect 59 1094 52 57 300
+roundedrect 58 1093 54 59 400
+brush ffffff
+pen ffffff 1 0
+rect 38 1156 251 50
+font 10 0
+text 43 1159 41 (6) Give this cell a grid too: select it,
+text 43 1174 45 choose Grid > Subgrid in the menu, then press
+text 43 1189 21 the pencil and write.
+brush ffffff
+pen ffffff 1 0
+rect 38 1206 251 216
+text 43 1209 43 (7) This cell holds a grid with small text.
+text 43 1224 45 Zoom in on it: spread two fingers over it, or
+text 43 1239 44 hold Ctrl and turn the wheel over it. A blue
+text 43 1254 44 frame shows the grid you are about to enter.
+text 43 1269 43 Lift your fingers, or release Ctrl, and you
+text 43 1284 44 are in it. With the wheel, you can also just
+text 43 1299 14 go on turning.
+font 5 0
+text 65 1321 45 You are in! The path above the document shows
+text 65 1328 44 where you are. Press a name in it to go back
+text 65 1335 6 there.
+text 65 1347 43 Or zoom out: pinch two fingers, or turn the
+text 65 1354 42 wheel back with Ctrl, until the blue frame
+text 65 1361 12 shows again.
+text 65 1373 46 Changed your mind? While the frame shows, move
+text 65 1380 45 your fingers back a little, or turn the wheel
+text 65 1387 40 back a step, and you stay where you are.
+text 65 1399 45 So even a large document is easy to overview:
+text 65 1406 44 details are small until you zoom in on them.
+pen f2dcd8 1 0
+line 59 1344 179 1344
+line 59 1370 179 1370
+line 59 1396 179 1396
+nobrush
+pen a0a0a0 1 0
+roundedrect 59 1317 120 100 300
+roundedrect 58 1316 122 102 400
+brush ffffff
+pen ffffff 1 0
+rect 38 1422 251 81
+picture -1 10 42 1457 10 10
+font 10 0
+text 55 1425 44 (8) A grid can also be folded away, like the
+text 55 1440 42 one in this cell. Hold this cell with your
+text 55 1455 44 finger until the frame around it has closed,
+text 55 1470 42 or select it and choose Grid > Fold in the
+text 55 1485 5 menu.
+pen f2dcd8 1 0
+line 37 1156 290 1156
+line 37 1206 290 1206
+line 37 1422 290 1422
+nobrush
+pen a0a0a0 1 0
+roundedrect 37 1042 253 462 300
+roundedrect 36 1041 255 464 400
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 1509 515 250
+font 13 1
+text 17 1512 5 Looks
+brush ffffff
+pen ffffff 1 0
+rect 38 1535 247 110
+font 10 0
+text 43 1538 43 (9) Style in the menu makes the text of the
+text 43 1553 46 selected cells bold, italic, underlined and so
+text 43 1568 45 on. Style > Checkbox gives them a box to tick
+text 43 1583 24 off with a tap or click:
+font 9 0
+text 65 1605 14 Â€ƒ Pack the bag
+textcolor 000000
+scale 100 100
+pen 000000 7 0
+brush 000000
+ellipse 660 16080 70 70
+pen ffffff 11 0
+lines 3 681 16115 691 16125 709 16104
+scale 1000 1000
+text 65 1623 17 Â€ƒ Buy the tickets
+textcolor 000000
+scale 100 100
+pen 000000 7 0
+nobrush
+ellipse 660 16260 70 70
+scale 1000 1000
+pen f2dcd8 1 0
+line 59 1620 144 1620
+nobrush
+pen a0a0a0 1 0
+roundedrect 59 1601 85 39 300
+roundedrect 58 1600 87 41 400
+brush ffffff
+pen ffffff 1 0
+rect 38 1645 247 108
+font 10 0
+text 43 1648 42 (10) The palette below colors the selected
+text 43 1663 46 cells, their text or the border of their grid.
+text 43 1678 41 The button next to it changes the size of
+text 43 1693 45 their text and images, and the width of their
+text 43 1708 8 columns.
+brush c0e0ff
+pen c0e0ff 1 0
+rect 60 1727 13 19
+font 9 0
+text 65 1730 1 A
+brush c0ffc0
+pen c0ffc0 1 0
+rect 73 1727 14 19
+text 78 1730 1 B
+brush ffe0c0
+pen ffe0c0 1 0
+rect 87 1727 15 19
+text 92 1730 1 C
+textcolor 0000c0
+text 107 1730 1 D
+textcolor 000000
+pen f2dcd8 1 0
+line 73 1725 73 1748
+line 87 1725 87 1748
+line 102 1725 102 1748
+nobrush
+pen a0a0a0 1 0
+roundedrect 59 1726 57 21 300
+roundedrect 58 1725 59 23 400
+pen f2dcd8 1 0
+line 37 1645 286 1645
+nobrush
+pen a0a0a0 1 0
+roundedrect 37 1534 249 220 300
+roundedrect 36 1533 251 222 400
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 1759 515 240
+font 13 1
+text 17 1762 23 Notes, links and images
+brush ffffff
+pen ffffff 1 0
+rect 38 1785 239 65
+font 10 0
+text 43 1788 46 (11) The triangle in the corner says that this
+text 43 1803 45 cell has a note. Tap or click the triangle to
+text 43 1818 46 read it. The note button below adds one to the
+text 43 1833 14 selected cell.
+brush 000000
+pen 000000 1 0
+polygon 3 277 1785 277 1791 271 1785
+brush ffffff
+pen ffffff 1 0
+rect 38 1850 239 92
+text 43 1853 46 (12) The link button below links the text of a
+text 43 1868 42 cell, or the selected part of it, to a web
+text 43 1883 44 page, a file or another cell. This one leads
+text 43 1898 26 to the TreeSheets website:
+font 9 0
+font 9 8
+textcolor cc6600
+text 65 1920 21 strlen.com/treesheets
+font 9 0
+textcolor 000000
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 59 1916 107 21 300
+roundedrect 58 1915 109 23 400
+brush ffffff
+pen ffffff 1 0
+rect 38 1942 239 51
+font 10 0
+text 43 1945 42 (13) The image button below puts a picture
+text 43 1960 45 into the selected cell. Paste does so too, if
+text 43 1975 26 you have copied a picture.
+pen f2dcd8 1 0
+line 37 1850 278 1850
+line 37 1942 278 1942
+nobrush
+pen a0a0a0 1 0
+roundedrect 37 1784 241 210 300
+roundedrect 36 1783 243 212 400
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 1999 515 163
+font 13 1
+text 17 2002 20 Searching and saving
+brush ffffff
+pen ffffff 1 0
+rect 38 2025 249 50
+font 10 0
+text 43 2028 43 (14) Search in the menu (Ctrl+F) highlights
+text 43 2043 43 all cells with a text, goes from one to the
+text 43 2058 34 next, and replaces it if you like.
+brush ffffff
+pen ffffff 1 0
+rect 38 2075 249 81
+text 43 2078 43 (15) The button with the three lines at the
+text 43 2093 44 top left lists your open documents. The disk
+text 43 2108 44 button saves the document. You can also open
+text 43 2123 45 its file in TreeSheets for Windows, macOS and
+text 43 2138 6 Linux.
+pen f2dcd8 1 0
+line 37 2075 288 2075
+nobrush
+pen a0a0a0 1 0
+roundedrect 37 2024 251 133 300
+roundedrect 36 2023 253 135 400
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 2162 515 507
+font 13 1
+text 17 2165 21 Another point of view
+brush ffffff
+pen ffffff 1 0
+rect 38 2188 249 394
+font 10 0
+text 43 2191 44 (16) Here, the tasks of a project are sorted
+text 43 2206 30 by milestone, area and person:
+font 9 0
+text 65 2228 11 milestone 1
+font 8 0
+text 85 2248 9 front end
+font 7 0
+text 104 2267 4 fred
+font 6 0
+text 121 2284 11 fix the GUI
+text 121 2298 19 connect to database
+pen f2dcd8 1 0
+line 115 2295 183 2295
+nobrush
+pen a0a0a0 1 0
+roundedrect 115 2280 68 31 300
+roundedrect 114 2279 70 33 400
+font 7 0
+text 104 2319 3 bob
+font 6 0
+text 121 2336 17 overhaul graphics
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 115 2332 62 17 300
+roundedrect 114 2331 64 19 400
+pen f2dcd8 1 0
+line 98 2316 190 2316
+nobrush
+pen a0a0a0 1 0
+roundedrect 98 2263 92 93 300
+roundedrect 97 2262 94 95 400
+font 8 0
+text 85 2364 8 back end
+font 7 0
+text 104 2383 4 fred
+font 6 0
+text 121 2400 15 add input forms
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 115 2396 53 17 300
+roundedrect 114 2395 55 19 400
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 98 2379 77 41 300
+roundedrect 97 2378 79 43 400
+pen f2dcd8 1 0
+line 79 2361 197 2361
+nobrush
+pen a0a0a0 1 0
+roundedrect 79 2244 118 183 300
+roundedrect 78 2243 120 185 400
+font 9 0
+text 65 2435 11 milestone 2
+font 8 0
+text 85 2455 8 back end
+font 7 0
+text 104 2474 4 fred
+font 6 0
+text 121 2491 17 set up new tables
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 115 2487 59 17 300
+roundedrect 114 2486 61 19 400
+font 7 0
+text 104 2512 3 bob
+font 6 0
+text 121 2529 15 buy new servers
+text 121 2543 17 set up networking
+pen f2dcd8 1 0
+line 115 2540 178 2540
+nobrush
+pen a0a0a0 1 0
+roundedrect 115 2525 63 31 300
+roundedrect 114 2524 65 33 400
+pen f2dcd8 1 0
+line 98 2509 185 2509
+nobrush
+pen a0a0a0 1 0
+roundedrect 98 2470 87 93 300
+roundedrect 97 2469 89 95 400
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 79 2451 113 119 300
+roundedrect 78 2450 115 121 400
+pen f2dcd8 1 0
+line 59 2432 204 2432
+nobrush
+pen a0a0a0 1 0
+roundedrect 59 2224 145 353 300
+roundedrect 58 2223 147 355 400
+brush ffffff
+pen ffffff 1 0
+rect 38 2582 249 81
+font 10 0
+text 43 2585 41 To see them by person, select a cell with
+text 43 2600 46 "fred" and choose Grid > Hierarchy swap in the
+text 43 2615 45 menu, twice. All tasks of fred are now in one
+text 43 2630 44 place. Nothing gets lost: the same works for
+text 43 2645 36 any other cell, and also back again.
+pen f2dcd8 1 0
+line 37 2582 288 2582
+nobrush
+pen a0a0a0 1 0
+roundedrect 37 2187 251 477 300
+roundedrect 36 2186 253 479 400
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 2669 515 1443
+font 13 1
+text 17 2672 11 Calculating
+brush ffffff
+pen ffffff 1 0
+rect 38 2695 285 65
+font 10 0
+text 43 2698 41 (17) Formulas calculate results like in a
+text 43 2713 43 spreadsheet. Type a text that starts with =
+text 43 2728 44 into a cell, and once you leave the cell, it
+text 43 2743 42 shows the result, which updates by itself.
+brush ffffff
+pen ffffff 1 0
+rect 38 2760 285 171
+text 43 2763 44 A name in parentheses stands for the grid of
+text 43 2778 44 the cell with exactly that text, the nearest
+text 43 2793 41 one first. Below, the grid on the left is
+text 43 2808 46 called Costs. Change its numbers and watch the
+text 43 2823 21 results on the right:
+font 9 0
+text 65 2845 5 Costs
+font 8 0
+text 85 2865 3 120
+text 85 2882 2 80
+text 85 2899 2 40
+pen f2dcd8 1 0
+line 79 2879 102 2879
+line 79 2896 102 2896
+nobrush
+pen a0a0a0 1 0
+roundedrect 79 2861 23 54 300
+roundedrect 78 2860 25 56 400
+text 119 2852 5 Total
+text 212 2852 11 =SUM(Costs)
+text 119 2869 14 Most expensive
+text 212 2869 11 =MAX(Costs)
+text 119 2886 7 Average
+text 212 2886 11 =AVG(Costs)
+text 119 2903 23 Left of a budget of 500
+text 212 2903 17 =500 - SUM(Costs)
+pen f2dcd8 1 0
+line 207 2847 207 2920
+line 113 2866 285 2866
+line 113 2883 285 2883
+line 113 2900 285 2900
+nobrush
+pen a0a0a0 1 0
+roundedrect 113 2848 172 71 300
+roundedrect 112 2847 174 73 400
+pen f2dcd8 1 0
+line 107 2840 107 2927
+nobrush
+pen a0a0a0 1 0
+roundedrect 59 2841 233 85 300
+roundedrect 58 2840 235 87 400
+brush ffffff
+pen ffffff 1 0
+rect 38 2931 285 50
+font 10 0
+text 43 2934 43 Edit a cell with a result to see and change
+text 43 2949 44 its formula. If you select the cell and type
+text 43 2964 45 over it instead, it becomes plain text again.
+brush ffffff
+pen ffffff 1 0
+rect 38 2981 285 876
+text 43 2984 45 More on formulas: zoom in here if you want to
+text 43 2999 16 know everything.
+font 5 0
+text 65 3021 42 You can use SUM, MIN, MAX, AVG, MEDIAN and
+text 65 3028 41 COUNT, together with numbers, + - * / and
+text 65 3035 33 parentheses, e.g. =(SUM(Income) -
+text 65 3042 46 SUM(Costs)) / 12. Only the numbers directly in
+text 65 3049 46 the named grid count, and the results of other
+text 65 3056 43 formulas count as numbers too. With TREE in
+text 65 3063 43 front, e.g. =TREESUM(Costs), the numbers in
+text 65 3070 44 all its sub-grids count as well, but not the
+text 65 3077 44 formulas there. A name on its own stands for
+text 65 3084 41 the one number in its grid, e.g. =Price *
+text 65 3091 9 Quantity.
+text 65 3103 45 SUBSET uses only part of a grid: SUBSET(name,
+text 65 3110 45 columns, rows), with columns and rows counted
+text 65 3117 45 from 0 at the top left. Each is a number such
+text 65 3124 46 as 1, a range such as 0-1, a range open at one
+text 65 3131 43 end such as 1- (to the end) or -1 (from the
+text 65 3138 44 start), or - for all. Below, the grid on the
+text 65 3145 44 left is called Sales, with a column per shop
+text 65 3152 20 and a row per month:
+font 4 0
+text 79 3166 5 Sales
+text 92 3179 2 30
+text 104 3179 2 50
+text 92 3190 2 20
+text 104 3190 2 60
+text 92 3201 2 40
+text 104 3201 2 10
+pen f2dcd8 1 0
+line 99 3174 99 3212
+line 86 3187 113 3187
+line 86 3198 113 3198
+nobrush
+pen a0a0a0 1 0
+roundedrect 86 3175 27 36 300
+roundedrect 85 3174 29 38 400
+text 130 3173 28 Best month of the first shop
+text 197 3173 25 =MAX(SUBSET(Sales, 0, -))
+text 130 3184 34 Both shops in the first two months
+text 197 3184 27 =SUM(SUBSET(Sales, -, 0-1))
+text 130 3195 36 Second shop from the second month on
+text 197 3195 26 =SUM(SUBSET(Sales, 1, 1-))
+pen f2dcd8 1 0
+line 192 3168 192 3206
+line 124 3181 248 3181
+line 124 3192 248 3192
+nobrush
+pen a0a0a0 1 0
+roundedrect 124 3169 124 36 300
+roundedrect 123 3168 126 38 400
+pen f2dcd8 1 0
+line 118 3161 118 3219
+nobrush
+pen a0a0a0 1 0
+roundedrect 73 3162 182 56 300
+roundedrect 72 3161 184 58 400
+font 5 0
+text 65 3226 43 With TREE in front, the numbers in the sub-
+text 65 3233 43 grids of the chosen cells count too, all of
+text 65 3240 45 them, whatever their columns and rows. Below,
+text 65 3247 45 each shop in the grid Orders holds its orders
+text 65 3254 14 in a sub-grid:
+font 4 0
+text 79 3268 6 Orders
+text 92 3281 10 First shop
+text 105 3294 2 12
+text 105 3305 2 45
+text 105 3316 2 30
+pen f2dcd8 1 0
+line 99 3302 115 3302
+line 99 3313 115 3313
+nobrush
+pen a0a0a0 1 0
+roundedrect 99 3290 16 36 300
+roundedrect 98 3289 18 38 400
+text 125 3281 11 Second shop
+text 138 3294 2 25
+text 138 3305 2 60
+text 138 3316 1 8
+pen f2dcd8 1 0
+line 132 3302 148 3302
+line 132 3313 148 3313
+nobrush
+pen a0a0a0 1 0
+roundedrect 132 3290 16 36 300
+roundedrect 131 3289 18 38 400
+pen f2dcd8 1 0
+line 120 3276 120 3334
+nobrush
+pen a0a0a0 1 0
+roundedrect 86 3277 69 56 300
+roundedrect 85 3276 71 58 400
+text 172 3275 32 Largest order of the second shop
+text 232 3275 30 =TREEMAX(SUBSET(Orders, 1, 0))
+pen f2dcd8 1 0
+line 227 3270 227 3286
+nobrush
+pen a0a0a0 1 0
+roundedrect 166 3271 121 14 300
+roundedrect 165 3270 123 16 400
+pen f2dcd8 1 0
+line 160 3263 160 3341
+nobrush
+pen a0a0a0 1 0
+roundedrect 73 3264 221 76 300
+roundedrect 72 3263 223 78 400
+font 5 0
+text 65 3348 39 TREESUBSET(name, columns, rows, levels)
+text 65 3355 46 chooses the same columns and rows again in the
+text 65 3362 45 sub-grids of the chosen cells, and so on, but
+text 65 3369 44 counts only the levels in the range, 0 being
+text 65 3376 42 the named grid. So it can tell totals from
+text 65 3383 44 their details. Below, each phase in Plan has
+text 65 3390 44 its hours in column 1, which holds its tasks
+text 65 3397 37 with their hours in the same columns:
+font 4 0
+text 79 3411 4 Plan
+text 92 3424 6 Design
+text 112 3424 2 10
+text 125 3437 8 Sketches
+text 148 3437 1 4
+text 125 3448 6 Review
+text 148 3448 1 6
+pen f2dcd8 1 0
+line 143 3432 143 3459
+line 119 3445 156 3445
+nobrush
+pen a0a0a0 1 0
+roundedrect 119 3433 37 25 300
+roundedrect 118 3432 39 27 400
+text 92 3466 5 Build
+text 112 3466 2 25
+text 125 3479 5 Frame
+text 146 3479 2 12
+text 125 3490 6 Wiring
+text 146 3490 1 8
+text 125 3501 7 Testing
+text 146 3501 1 5
+pen f2dcd8 1 0
+line 141 3474 141 3512
+line 119 3487 156 3487
+line 119 3498 156 3498
+nobrush
+pen a0a0a0 1 0
+roundedrect 119 3475 37 36 300
+roundedrect 118 3474 39 38 400
+pen f2dcd8 1 0
+line 107 3419 107 3519
+line 86 3463 163 3463
+nobrush
+pen a0a0a0 1 0
+roundedrect 86 3420 77 98 300
+roundedrect 85 3419 79 100 400
+text 180 3418 19 Hours of all phases
+text 221 3418 31 =SUM(TREESUBSET(Plan, 1, -, 0))
+text 180 3429 19 Longest single task
+text 221 3429 31 =MAX(TREESUBSET(Plan, 1, -, 1))
+text 180 3440 15 Number of tasks
+text 221 3440 33 =COUNT(TREESUBSET(Plan, 1, -, 1))
+pen f2dcd8 1 0
+line 216 3413 216 3451
+line 174 3426 280 3426
+line 174 3437 280 3437
+nobrush
+pen a0a0a0 1 0
+roundedrect 174 3414 106 36 300
+roundedrect 173 3413 108 38 400
+pen f2dcd8 1 0
+line 168 3406 168 3526
+nobrush
+pen a0a0a0 1 0
+roundedrect 73 3407 214 118 300
+roundedrect 72 3406 216 120 400
+font 5 0
+text 65 3533 45 Instead of a name, SUBSET and TREESUBSET also
+text 65 3540 43 take another SUBSET or TREESUBSET, and then
+text 65 3547 38 use the sub-grids of the cells that it
+text 65 3554 43 chooses. So each level can have columns and
+text 65 3561 42 rows of its own. Below, SUBSET(Plan, 1, 1)
+text 65 3568 44 chooses the hours of Build, and the formulas
+text 65 3575 23 look only at its tasks:
+font 4 0
+text 79 3589 18 Longest Build task
+text 127 3589 38 =MAX(SUBSET(SUBSET(Plan, 1, 1), 1, -))
+text 79 3600 23 Build hours after Frame
+text 127 3600 39 =SUM(SUBSET(SUBSET(Plan, 1, 1), 1, 1-))
+text 79 3611 16 Hours of Testing
+text 127 3611 33 =SUBSET(SUBSET(Plan, 1, 1), 1, 2)
+pen f2dcd8 1 0
+line 122 3584 122 3622
+line 73 3597 196 3597
+line 73 3608 196 3608
+nobrush
+pen a0a0a0 1 0
+roundedrect 73 3585 123 36 300
+roundedrect 72 3584 125 38 400
+font 5 0
+text 65 3629 44 On its own, SUBSET stands for the one number
+text 65 3636 43 in it, e.g. =SUBSET(Sales, 1, 2) * 2. Names
+text 65 3643 46 can also be written in quotes, which they need
+text 65 3650 43 when they contain a comma or a parenthesis,
+text 65 3657 46 e.g. =SUM("Costs, 2025") or =MAX(SUBSET("Sales
+text 65 3664 15 (EUR)", 0, -)).
+text 65 3676 41 Formulas can also result in text: & joins
+text 65 3683 45 texts, a text in single quotes such as '.pdf'
+text 65 3690 45 is taken as it is, and TITLE() is the text of
+text 65 3697 44 the cell whose grid the formula is in. There
+text 65 3704 45 are also LEN, LEFT, RIGHT, MID, UPPER, LOWER,
+text 65 3711 44 TRIM and SUBSTITUTE. Rename report.pdf below
+text 65 3718 29 and watch the results change:
+font 4 0
+text 79 3732 6 Folder
+text 92 3745 5 docs/
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 86 3741 21 14 300
+roundedrect 85 3740 23 16 400
+text 117 3732 10 report.pdf
+text 130 3745 4 Path
+text 147 3745 17 =Folder & TITLE()
+text 130 3756 4 Name
+text 147 3756 32 =LEFT(TITLE(), LEN(TITLE()) - 4)
+text 130 3767 4 Type
+text 147 3767 25 =UPPER(RIGHT(TITLE(), 3))
+pen f2dcd8 1 0
+line 142 3740 142 3778
+line 124 3753 199 3753
+line 124 3764 199 3764
+nobrush
+pen a0a0a0 1 0
+roundedrect 124 3741 75 36 300
+roundedrect 123 3740 77 38 400
+pen f2dcd8 1 0
+line 112 3727 112 3785
+nobrush
+pen a0a0a0 1 0
+roundedrect 73 3728 133 56 300
+roundedrect 72 3727 135 58 400
+font 5 0
+text 65 3792 42 When something is wrong, the cell shows an
+text 65 3799 46 error: #NAME? for an unknown name or function,
+text 65 3806 43 #DIV/0! for a division by zero, #CYCLE! for
+text 65 3813 43 formulas that depend on each other, #VALUE!
+text 65 3820 44 for a name or SUBSET on its own that doesn't
+text 65 3827 45 hold exactly one number or one text, #N/A for
+text 65 3834 42 a variable before the program has run, and
+text 65 3841 41 #ERROR! for a formula that can't be read.
+pen f2dcd8 1 0
+line 59 3100 301 3100
+line 59 3223 301 3223
+line 59 3345 301 3345
+line 59 3530 301 3530
+line 59 3626 301 3626
+line 59 3673 301 3673
+line 59 3789 301 3789
+nobrush
+pen a0a0a0 1 0
+roundedrect 59 3017 242 835 300
+roundedrect 58 3016 244 837 400
+brush ffffff
+pen ffffff 1 0
+rect 38 3857 285 107
+font 10 0
+text 43 3860 42 (18) A grid can also hold a small program.
+text 43 3875 46 Operations (pink) work on what is before them,
+text 43 3890 43 from left to right. Choose Run in the menu,
+text 43 3905 45 and the green cell shows the result, a 9 (not
+text 43 3920 4 7!):
+font 9 0
+text 65 3942 1 1
+brush 8080ff
+pen 8080ff 1 0
+rect 73 3939 15 19
+text 78 3942 1 +
+text 93 3942 1 2
+brush 8080ff
+pen 8080ff 1 0
+rect 102 3939 14 19
+text 107 3942 1 *
+text 121 3942 1 3
+brush 80ff80
+pen 80ff80 1 0
+rect 131 3939 19 19
+pen f2dcd8 1 0
+line 73 3937 73 3960
+line 88 3937 88 3960
+line 102 3937 102 3960
+line 116 3937 116 3960
+line 131 3937 131 3960
+nobrush
+pen a0a0a0 1 0
+roundedrect 59 3938 92 21 300
+roundedrect 58 3937 94 23 400
+brush ffffff
+pen ffffff 1 0
+rect 38 3964 285 50
+font 10 0
+text 43 3967 40 Mark as in the menu turns a cell into an
+text 43 3982 46 operation, a variable or a view, which shows a
+text 43 3997 7 result.
+brush ffffff
+pen ffffff 1 0
+rect 38 4014 285 91
+text 43 4017 44 Formulas can use the variables of a program.
+text 43 4032 44 Until it runs, they show #N/A. Choose Run in
+text 43 4047 44 the menu, and watch the result on the right:
+font 8 0
+text 72 4076 1 1
+brush 8080ff
+pen 8080ff 1 0
+rect 80 4073 14 18
+text 85 4076 1 +
+text 99 4076 1 2
+brush 8080ff
+pen 8080ff 1 0
+rect 107 4073 13 18
+text 112 4076 1 *
+text 125 4076 1 3
+brush ff8080
+pen ff8080 1 0
+rect 134 4073 36 18
+text 139 4076 6 Answer
+pen f2dcd8 1 0
+line 80 4071 80 4093
+line 94 4071 94 4093
+line 107 4071 107 4093
+line 120 4071 120 4093
+line 134 4071 134 4093
+nobrush
+pen a0a0a0 1 0
+roundedrect 66 4072 105 20 300
+roundedrect 65 4071 107 22 400
+text 188 4076 16 Twice the answer
+text 260 4076 11 =Answer * 2
+pen f2dcd8 1 0
+line 255 4071 255 4093
+nobrush
+pen a0a0a0 1 0
+roundedrect 182 4072 128 20 300
+roundedrect 181 4071 130 22 400
+pen f2dcd8 1 0
+line 176 4064 176 4100
+nobrush
+pen a0a0a0 1 0
+roundedrect 59 4065 258 34 300
+roundedrect 58 4064 260 36 400
+pen f2dcd8 1 0
+line 37 2760 324 2760
+line 37 2931 324 2931
+line 37 2981 324 2981
+line 37 3857 324 3857
+line 37 3964 324 3964
+line 37 4014 324 4014
+nobrush
+pen a0a0a0 1 0
+roundedrect 37 2694 287 1412 300
+roundedrect 36 2693 289 1414 400
+pen f2dcd8 1 0
+line 11 175 528 175
+line 11 208 528 208
+line 11 285 528 285
+line 11 656 528 656
+line 11 1017 528 1017
+line 11 1509 528 1509
+line 11 1759 528 1759
+line 11 1999 528 1999
+line 11 2162 528 2162
+line 11 2669 528 2669
+nobrush
+pen a0a0a0 1 0
+roundedrect 11 11 517 4102 300
+roundedrect 10 10 519 4104 400
+brush 000000
+pen 000000 1 0
+rect 11 11 517 3
+rect 11 174 512 3
+rect 11 14 3 160
+rect 525 14 3 158
+rect 526 173 3 5
+rect 524 173 2 5

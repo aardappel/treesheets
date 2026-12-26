@@ -1,0 +1,1907 @@
+size 697 3929
+brush e6e6e6
+pen e6e6e6 1 0
+rect 0 0 697 3929
+font 12 0
+textcolor c0c0c0
+textcolor 000000
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 12 673 163
+picture png:10404 0 16 16 507 156
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 175 673 33
+font 19 2
+textcolor ff0000
+text 17 178 22 Welcome to TreeSheets!
+textcolor 000000
+brush f9f9f9
+pen f9f9f9 1 0
+rect 12 208 673 3709
+font 12 0
+text 17 211 79 (1) This file is a live tutorial. Simply by following along with the numbers in
+text 17 229 80 front of the text, you can learn to use all TreeSheets functionality quickly and
+text 17 247 7 easily!
+font 12 1
+text 42 272 10 The basics
+brush ffffff
+pen ffffff 1 0
+rect 62 294 245 57
+font 9 0
+text 67 297 50 (2) You found step 2! Good, now lets try inserting
+text 67 310 54 text. Each of these text boxes is called a "cell". See
+text 67 323 50 the empty cell between (2) and (3)? Click anywhere
+text 67 336 23 inside it to select it 
+brush ffffff
+pen ffffff 1 0
+rect 62 351 245 21
+brush ffffff
+pen ffffff 1 0
+rect 62 372 245 135
+text 67 375 51 (3) The cell above should be selected (have a thick
+text 67 388 52 black border around it). Now type something, and you
+text 67 401 53 see any text ends up in the selected cell. Notice how
+text 67 414 51 when you started typing, a cursor appeared, and the
+text 67 427 54 selection box became thinner. This signals the cell is
+text 67 440 53 in text edit mode, so things like cursor keys, delete
+text 67 453 50 etc, work on the current text. You can also double
+text 67 466 52 click to get into text edit mode, or press enter. To
+text 67 479 49 exit, press enter again, or press escape, or just
+text 67 492 20 select another cell.
+brush ffffff
+pen ffffff 1 0
+rect 62 507 245 57
+text 67 510 55 (4) There is an even better way to insert text however.
+text 67 523 55 See the dotted lines between cells? These we call "grid
+text 67 536 55 lines". Select (click on) the grid line between (4) and
+text 67 549 3 (5)
+brush ffffff
+pen ffffff 1 0
+rect 62 564 245 96
+text 67 567 50 (5) The line above here should be highlighted. Now
+text 67 580 50 start typing text again, and notice how a new cell
+text 67 593 52 automatically got inserted between (4) and (5). This
+text 67 606 51 also works on the borders of the cells. This is the
+text 67 619 52 natural way to extend any TreeSheet: find a location
+text 67 632 49 where you want to add information, and just start
+text 67 645 7 typing!
+brush ffffff
+pen ffffff 1 0
+rect 62 660 245 57
+text 67 663 53 (6) You can also navigate across grid lines and cells
+text 67 676 55 without using the mouse, for even quicker editing: make
+text 67 689 53 sure this cell is selected, and then press cursor key
+text 67 702 24 UP and DOWN a few times.
+brush ffffff
+pen ffffff 1 0
+rect 62 717 245 109
+text 67 720 51 (7) Deleting cells works in just the same way. Make
+text 67 733 51 sure you got any grid line above selected, and then
+text 67 746 54 press BACKSPACE to remove the cell above it (or before
+text 67 759 52 it), or press DELETE to remove the cell below it (or
+text 67 772 55 after it). This works analogous to how text editors and
+text 67 785 53 word processors work. Alternatively, simply selecting
+text 67 798 50 any cells (by clicking/dragging) and then pressing
+text 67 811 40 DELETE to remove all of them also works.
+brush ffffff
+pen ffffff 1 0
+rect 62 826 245 122
+text 67 829 46 (8) If you have deleted a bunch of lines above
+text 67 842 55 (hopefully not this one!) now is a good time to try out
+text 67 855 53 undo! Press CTRL+Z repeatedly to bring your deletions
+text 67 868 52 back. TreeSheets has unlimited undo, so just holding
+text 67 881 54 down CTRL+Z for a while will restore the document back
+text 67 894 37 to its original state. CTRL+Y redoes.
+font 8 0
+text 87 914 55 On OS X, wherever this tutorial refers to CTRL, use CMD
+text 87 926 43 instead. ALT is the same as the OPTION key.
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 81 910 220 32 300
+roundedrect 80 909 222 34 400
+pen f2dcd8 1 0
+line 61 351 308 351
+line 61 372 308 372
+line 61 507 308 507
+line 61 564 308 564
+line 61 660 308 660
+line 61 717 308 717
+line 61 826 308 826
+nobrush
+pen a0a0a0 1 0
+roundedrect 61 293 247 656 300
+roundedrect 60 292 249 658 400
+font 12 1
+text 329 272 5 Grids
+brush ffffff
+pen ffffff 1 0
+rect 349 294 237 104
+font 9 0
+text 354 297 51 (9) As you may have already noticed, TreeSheets can
+text 354 310 50 nest grids of cells. Each cell can contain its own
+text 354 323 43 grid. This cell for example has a sub grid.
+brush f0f9f9
+pen f0f9f9 1 0
+rect 369 340 57 17
+font 8 4
+textcolor 000080
+text 374 343 7 Tequila
+textcolor 000000
+brush 80ffff
+pen 80ffff 1 0
+rect 426 340 21 17
+textcolor 000080
+text 431 343 1 2
+textcolor 000000
+brush f0f9f9
+pen f0f9f9 1 0
+rect 369 357 57 17
+textcolor 000080
+text 374 360 12 Gran Marnier
+textcolor 000000
+brush 80ffff
+pen 80ffff 1 0
+rect 426 357 21 17
+textcolor 000080
+text 431 360 1 1
+textcolor 000000
+brush f0f9f9
+pen f0f9f9 1 0
+rect 369 374 57 18
+textcolor 000080
+text 374 377 10 Lime juice
+textcolor 000000
+brush 80ffff
+pen 80ffff 1 0
+rect 426 374 21 18
+textcolor 000080
+text 431 377 3 0.5
+textcolor 000000
+pen f2dcd8 1 0
+line 426 338 426 394
+line 368 357 448 357
+line 368 374 448 374
+nobrush
+pen a0a0a0 1 0
+roundedrect 368 339 80 54 300
+roundedrect 367 338 82 56 400
+brush ffffff
+pen ffffff 1 0
+rect 349 398 237 44
+font 9 0
+text 354 401 51 (10) To add a grid to any cell, select the cell and
+text 354 414 53 press INSERT or SHIFT+ENTER. Try it on this cell, you
+text 354 427 37 should get a 1x1 grid below this text
+brush ffffff
+pen ffffff 1 0
+rect 349 442 237 57
+text 354 445 47 (11) Try expanding the cell you made in (10) by
+text 354 458 54 selecting one of its 4 gridlines and typing text until
+text 354 471 55 you have at least a 3x3 grid. Also try moving around it
+text 354 484 39 with the cursor keys in all directions.
+brush ffffff
+pen ffffff 1 0
+rect 349 499 237 109
+text 354 502 49 (12) Now let's try moving things around in grids.
+text 354 515 54 Select an entire column in a grid (such as the numbers
+text 354 528 54 in the grid contained in (9)) by dragging from the top
+text 354 541 43 cell in the row to the bottom. Much like in
+text 354 554 50 spreadsheets (and unlike some other applications),
+text 354 567 52 dragging in TreeSheets is for expanding a selection,
+text 354 580 49 not for moving. Now Press CTRL+LEFT cursor key or
+text 354 593 36 CTRL+RIGHT to shift the data around.
+brush ffffff
+pen ffffff 1 0
+rect 349 608 237 123
+text 354 611 54 (13) You can copy cells, for example, select this one,
+text 354 624 53 copy with CTRL+C, then select any grid line above and
+text 354 637 47 press CTRL+V. If you select multiple cells, the
+text 354 650 48 selection will be inserted at the destination as
+text 354 663 52 multiple lines. Try it. Cutting (CTRL+X) or Deleting
+text 354 676 53 multiple cell selections works similarly intuitively.
+text 354 689 54 If inserting cells "inline" on a paste is undesirable,
+text 354 702 54 you can always create a new grid first, and then paste
+text 354 715 29 on that, to create hierarchy.
+pen f2dcd8 1 0
+line 348 398 587 398
+line 348 442 587 442
+line 348 499 587 499
+line 348 608 587 608
+nobrush
+pen a0a0a0 1 0
+roundedrect 348 293 239 439 300
+roundedrect 347 292 241 441 400
+font 12 1
+text 42 957 22 Cell formatting & Zoom
+brush ffffff
+pen ffffff 1 0
+rect 62 979 256 237
+font 9 0
+text 67 982 53 (14) Text in a cell is akin to a single paragraph. It
+text 67 995 51 is split up in lines automatically depending on the
+text 67 1008 54 column width of whatever column it is in. How wide the
+text 67 1021 46 columns should be depends on how you prefer to
+text 67 1034 49 structure your TreeSheet overall. You can see the
+text 67 1047 50 column width in the status bar (for the column the
+text 67 1060 52 mouse is over). Make sure this cell is selected, and
+text 67 1073 49 then hold ALT and roll the mousewheel to see what
+text 67 1086 47 happens (or ALT+PGUP/PGDN). This cell should be
+text 67 1099 52 reformatted automatically, as well as other cells in
+text 67 1112 51 this column, and any grids inside this column. Note
+text 67 1125 53 that the column width specifies the maximum number of
+text 67 1138 55 characters per line, so it won't make a grid wider once
+text 67 1151 31 every cell is on a single line.
+font 8 0
+text 87 1171 49 On some Mac keyboards, PGUP/PGDN is emulated with
+text 87 1183 55 FN+UP/DOWN. Also, the scrollwheel is instead a swipe on
+text 87 1195 30 the trackpad (or magic mouse).
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 81 1167 226 44 300
+roundedrect 80 1166 228 46 400
+brush ffffff
+pen ffffff 1 0
+rect 62 1216 256 70
+font 9 0
+text 67 1219 54 (15) A more powerful option to change the space a cell
+text 67 1232 52 takes up on screen (good for indicating the relative
+text 67 1245 52 importance of something) is to change the text size.
+text 67 1258 52 Select this cell, hold SHIFT and roll the mousewheel
+text 67 1271 21 (or SHIFT+PGUP/PGDN).
+brush ffffff
+pen ffffff 1 0
+rect 62 1286 256 70
+text 67 1289 46 (16) Notice how if you keep making it smaller,
+text 67 1302 54 eventually text will be rendered as individual pixels.
+text 67 1315 52 This may seem useless, but is actually a neat way of
+text 67 1328 54 information management that replaces folding/unfolding
+text 67 1341 50 of hierarchies so prevalent in other applications.
+brush ffffff
+pen ffffff 1 0
+rect 62 1356 256 317
+text 67 1359 49 (17) For example, this cell contains a tiny grid.
+text 67 1372 51 Select this cell, then hold CTRL and roll the mouse
+text 67 1385 54 wheel forward 3x to zoom into this cell (or CTRL+PGUP/
+text 67 1398 6 PGDN).
+font 4 0
+text 87 1418 52 (18) You couldn't read this text before, but now you
+text 87 1424 4 can!
+text 87 1435 52 (19) When you zoom in, TreeSheets sets the base text
+text 87 1441 53 size to the average size of the top level grid shown.
+text 87 1447 53 When you change the text size with SHIFT+scrollwheel,
+text 87 1453 51 you change the relative size of text. That means it
+text 87 1459 52 depends on the zoom level how big that text appears.
+text 87 1465 54 This may sound complicated, but the net effect is that
+text 87 1471 54 you can make text really small yet see more of it when
+text 87 1477 12 you zoom in.
+text 87 1488 55 (20) The idea is that you use small sub grids like this
+text 87 1494 51 one to store information (such as a todo list for a
+text 87 1500 55 specific project) that you want to be available in your
+text 87 1506 50 overal TreeSheet, but you don't want it to take up
+text 87 1512 54 space. Reading or editing it is always just a flick of
+text 87 1518 20 the mousewheel away.
+text 87 1529 53 (21) Also, setting text size is something you have to
+text 87 1535 54 generally do only once, whereas tree folding/unfolding
+text 87 1541 54 or scrolling as you end up doing in other applications
+text 87 1547 51 is something you do every time you want to view the
+text 87 1553 54 information. TreeSheets makes navigating large amounts
+text 87 1559 54 of information less of a chore, and easier to overview
+text 87 1565 54 (the pixel sized text still gives an impression of how
+text 87 1571 54 much information is contained inside the cell, and the
+text 87 1577 17 structure of it).
+text 87 1588 55 (22) To make this text readable at the top level again,
+text 87 1594 46 select cells (18..23) (not 17), zoom out twice
+text 87 1600 52 (mousewheel back), and then SHIFT+mousewheel forward
+text 87 1606 34 until this becomes readable again.
+text 87 1617 53 (23) If you now want to make this smaller, select the
+text 87 1623 55 same cells, and use SHIFT+mousewheel backward to reduce
+text 87 1629 9 the size.
+text 87 1640 49 (24) Notice the greyed out text you see above the
+text 87 1646 54 header text when you are zoomed in? This is called the
+text 87 1652 48 context, and helps you remember what part of the
+text 87 1658 27 treesheet you zoomed in to.
+pen f2dcd8 1 0
+line 81 1432 189 1432
+line 81 1485 189 1485
+line 81 1526 189 1526
+line 81 1585 189 1585
+line 81 1614 189 1614
+line 81 1637 189 1637
+nobrush
+pen a0a0a0 1 0
+roundedrect 81 1414 108 254 300
+roundedrect 80 1413 110 256 400
+brush ffffff
+pen ffffff 1 0
+rect 62 1673 256 58
+picture -1 9 66 1697 9 9
+font 9 0
+text 78 1676 54 if instead you prefer to completely hide a grid out of
+text 78 1689 54 sight, you can using folding (F10 on Windows, CTRL+F10
+text 78 1702 55 on other platforms). Try pressing it repeatedly on this
+text 78 1715 22 cell to see the effect
+pen f2dcd8 1 0
+line 61 1216 319 1216
+line 61 1286 319 1286
+line 61 1356 319 1356
+line 61 1673 319 1673
+nobrush
+pen a0a0a0 1 0
+roundedrect 61 978 258 754 300
+roundedrect 60 977 260 756 400
+font 12 1
+text 329 957 20 Rendering and Layout
+brush ffffff
+pen ffffff 1 0
+rect 349 979 322 178
+font 9 0
+text 354 982 47 You can toggle text placement to above the grid
+text 354 995 48 (vertical layout, like much of this document) or
+text 354 1008 52 besides (horizontal layout) by pressing Alt+0 on any
+text 354 1021 10 selection:
+font 8 0
+text 374 1041 10 text above
+font 7 0
+text 393 1060 6 sample
+text 393 1075 4 grid
+pen f2dcd8 1 0
+line 387 1072 416 1072
+nobrush
+pen a0a0a0 1 0
+roundedrect 387 1056 29 33 300
+roundedrect 386 1055 31 35 400
+font 8 0
+text 374 1097 12 text besides
+font 7 0
+text 393 1116 6 sample
+text 393 1131 4 grid
+pen f2dcd8 1 0
+line 387 1128 416 1128
+nobrush
+pen a0a0a0 1 0
+roundedrect 387 1112 29 33 300
+roundedrect 386 1111 31 35 400
+pen f2dcd8 1 0
+line 368 1094 425 1094
+nobrush
+pen a0a0a0 1 0
+roundedrect 368 1037 57 115 300
+roundedrect 367 1036 59 117 400
+brush ffffff
+pen ffffff 1 0
+rect 349 1157 322 383
+font 9 0
+text 354 1160 54 You can also choose from 3 different rendering methods
+text 354 1173 51 to show nesting, Grid (like most of this document),
+text 354 1186 54 Bubbles and Lines (see the Edit -> Layout Render Style
+text 354 1199 54 menu). Together with horizontal/vertical, this gives 6
+text 354 1212 17 different styles:
+brush 8080ff
+pen 8080ff 1 0
+rect 369 1229 44 17
+brush 8080ff
+pen 8080ff 1 0
+rect 413 1229 81 17
+font 8 2
+text 418 1232 8 vertical
+brush 8080ff
+pen 8080ff 1 0
+rect 494 1229 170 17
+text 499 1232 10 horizontal
+brush 8080ff
+pen 8080ff 1 0
+rect 369 1246 44 93
+font 8 1
+text 374 1249 4 grid
+font 8 0
+text 418 1249 12 example text
+font 7 0
+text 437 1268 11 nested grid
+font 6 0
+text 454 1285 8 nested 1
+text 454 1299 8 nested 2
+pen f2dcd8 1 0
+line 448 1296 482 1296
+nobrush
+pen a0a0a0 1 0
+roundedrect 448 1281 34 31 300
+roundedrect 447 1280 36 33 400
+font 7 0
+text 437 1320 13 one more line
+pen f2dcd8 1 0
+line 431 1317 489 1317
+nobrush
+pen a0a0a0 1 0
+roundedrect 431 1264 58 70 300
+roundedrect 430 1263 60 72 400
+font 8 0
+text 499 1276 12 example text
+font 7 0
+text 551 1269 11 nested grid
+font 6 0
+text 595 1263 8 nested 1
+text 595 1277 8 nested 2
+pen f2dcd8 1 0
+line 589 1274 623 1274
+nobrush
+pen a0a0a0 1 0
+roundedrect 589 1259 34 31 300
+roundedrect 588 1258 36 33 400
+font 7 0
+text 551 1298 13 one more line
+pen f2dcd8 1 0
+line 545 1295 630 1295
+nobrush
+pen a0a0a0 1 0
+roundedrect 545 1252 85 60 300
+roundedrect 544 1251 87 62 400
+brush 8080ff
+pen 8080ff 1 0
+rect 369 1339 44 93
+font 8 1
+text 374 1342 7 bubbles
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 414 1340 72 92 300
+font 8 0
+text 418 1342 12 example text
+brush ffffff
+pen ffffff 1 0
+roundedrect 429 1355 54 55 300
+font 7 0
+text 435 1359 11 nested grid
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 444 1370 34 17 300
+font 6 0
+text 450 1374 8 nested 1
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 444 1388 34 17 300
+text 450 1392 8 nested 2
+brush ffffff
+pen ffffff 1 0
+roundedrect 429 1411 53 18 300
+font 7 0
+text 435 1415 13 one more line
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 495 1340 132 70 300
+font 8 0
+text 499 1369 12 example text
+brush ffffff
+pen ffffff 1 0
+roundedrect 543 1343 81 45 300
+font 7 0
+text 549 1360 11 nested grid
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 585 1348 34 17 300
+font 6 0
+text 591 1352 8 nested 1
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 585 1366 34 17 300
+text 591 1370 8 nested 2
+brush ffffff
+pen ffffff 1 0
+roundedrect 543 1389 53 18 300
+font 7 0
+text 549 1393 13 one more line
+brush 8080ff
+pen 8080ff 1 0
+rect 369 1432 44 102
+font 8 1
+text 374 1435 5 lines
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 415 1434 47 14 300
+font 8 0
+text 418 1435 12 example text
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 430 1453 43 16 300
+font 7 0
+text 435 1456 11 nested grid
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 445 1472 32 15 300
+font 6 0
+text 450 1475 8 nested 1
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 445 1490 32 15 300
+text 450 1493 8 nested 2
+pen 808080 1 0
+bend 441 1471 0
+line 449 1478 446 1478
+bend 441 1489 0
+line 449 1496 446 1496
+line 441 1468 441 1489
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 430 1513 51 16 300
+font 7 0
+text 435 1516 13 one more line
+pen 808080 1 0
+bend 424 1453 0
+line 432 1460 431 1460
+bend 424 1513 0
+line 432 1520 431 1520
+line 424 1449 424 1513
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 496 1461 47 14 300
+font 8 0
+text 499 1462 12 example text
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 562 1450 43 16 300
+font 7 0
+text 567 1453 11 nested grid
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 622 1442 32 15 300
+font 6 0
+text 627 1445 8 nested 1
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 622 1460 32 15 300
+text 627 1463 8 nested 2
+pen 808080 1 0
+bend 606 1449 1
+line 614 1449 623 1449
+bend 606 1459 0
+line 614 1466 623 1466
+line 606 1457 606 1459
+brush d8d8d8
+pen d8d8d8 1 0
+roundedrect 562 1483 51 16 300
+font 7 0
+text 567 1486 13 one more line
+pen 808080 1 0
+bend 546 1458 1
+line 554 1458 563 1458
+bend 546 1483 0
+line 554 1490 563 1490
+line 546 1466 546 1483
+pen f2dcd8 1 0
+line 413 1227 413 1536
+line 494 1227 494 1536
+line 368 1246 665 1246
+line 368 1339 665 1339
+line 368 1432 665 1432
+nobrush
+pen a0a0a0 1 0
+roundedrect 368 1228 297 307 300
+roundedrect 367 1227 299 309 400
+brush ffffff
+pen ffffff 1 0
+rect 349 1540 322 153
+font 9 0
+text 354 1543 55 The different styles tend to work the best if you apply
+text 354 1556 54 them to a whole document, but they can be set on a per
+text 354 1569 23 cell basis if you want.
+font 8 0
+text 374 1589 54 The "grid" style is best for editing, as it shows most
+text 374 1601 38 clearly where you can insert new data.
+text 374 1618 49 "bubbles" work best if you assign individual cell
+text 374 1630 50 background colors. If you leave all cells the same
+text 374 1642 49 color, TreeSheets automatically chooses alternate
+text 374 1654 43 colors to avoid bubbles becoming invisible.
+text 374 1671 54 The "lines" style is nice for mindmap style documents.
+pen f2dcd8 1 0
+line 368 1615 587 1615
+line 368 1668 587 1668
+nobrush
+pen a0a0a0 1 0
+roundedrect 368 1585 219 102 300
+roundedrect 367 1584 221 104 400
+pen f2dcd8 1 0
+line 348 1157 672 1157
+line 348 1540 672 1540
+nobrush
+pen a0a0a0 1 0
+roundedrect 348 978 324 716 300
+roundedrect 347 977 326 718 400
+font 12 1
+text 42 1740 15 Images & Styles
+brush ffffff
+pen ffffff 1 0
+rect 62 1762 213 127
+picture png:2240 0 66 1769 16 16
+font 4 0
+text 85 1765 80 Add Images to cells to make your document clearer. Images appear in front of the
+text 85 1771 76 text of that cell. Put an image in its own cell for maximum flexibility. Try
+text 85 1777 79 adding a (small) image to any cell above (menu Edit/Add Image, or pick one from
+text 85 1783 36 the image drop down on the toolbar).
+text 80 1796 70 Images are stored inside a document (.cts) file, meaning if you move a
+text 80 1802 64 file around, you will never lose the images. If you use an image
+text 80 1808 54 multiple times in a document, only one copy is stored.
+text 80 1819 69 If you'd like to refer to large images in a treesheet, and they would
+text 80 1825 67 be too clumsy to have inside the sheet, you can also simply put the
+text 80 1831 69 images in the same folder as the .cts, and simply put just their name
+text 80 1837 61 in a cell. You can then use Edit/Open File (F4) to view them.
+text 93 1850 39 You can refer to any file type this way
+text 93 1861 70 to conveniently add new file links, just drag and drop non-image files
+text 93 1867 10 onto cells
+pen f2dcd8 1 0
+line 87 1858 214 1858
+nobrush
+pen a0a0a0 1 0
+roundedrect 87 1846 127 31 300
+roundedrect 86 1845 129 33 400
+pen f2dcd8 1 0
+line 74 1816 221 1816
+nobrush
+pen a0a0a0 1 0
+roundedrect 74 1792 147 92 300
+roundedrect 73 1791 149 94 400
+brush ffffff
+pen ffffff 1 0
+rect 62 1889 213 23
+font 4 3
+text 67 1892 78 Make a cell bold, or italic, or both! Try CTRL+b or CTRL+i on some cells, both
+text 67 1898 77 are toggles. Additionally, typewriter and underlined style are available from
+text 67 1904 25 the Edit/Text Style menu.
+brush ffffff
+pen ffffff 1 0
+rect 62 1912 213 17
+font 4 16
+text 67 1915 78 strikethrough (CTRL+t) is a useful style for TODO lists to indicate items that
+text 67 1921 53 have been processed but you don't want to delete yet.
+brush ffffff
+pen ffffff 1 0
+rect 62 1929 213 29
+font 4 0
+text 67 1932 79 Try coloring cells with the two color selectors in the toolbar. You can double-
+text 67 1938 78 click on the current colors to set them instantly. Select cell(s) that contain
+text 67 1944 76 grid(s) and use the border color drop down, or Edit/Set Border Width menu to
+text 67 1950 18 change their look.
+brush ffffff
+pen ffffff 1 0
+rect 62 1958 213 36
+text 67 1961 74 Add a note to a cell for anything that shouldn't clutter its text, such as
+text 67 1967 76 details, sources or reminders: select the cell and press CTRL+E (Edit > Edit
+text 67 1973 79 Note). A cell with a note shows a small triangle in its top-right corner. Point
+text 67 1979 80 at the triangle to read the note, and click it to edit the note. This cell has a
+text 67 1985 78 note, try it! With View > Filter > Show cells with notes you find all of them.
+brush 000000
+pen 000000 1 0
+polygon 3 275 1958 275 1964 269 1958
+pen f2dcd8 1 0
+line 61 1889 276 1889
+line 61 1912 276 1912
+line 61 1929 276 1929
+line 61 1958 276 1958
+nobrush
+pen a0a0a0 1 0
+roundedrect 61 1761 215 234 300
+roundedrect 60 1760 217 236 400
+font 12 1
+text 329 1740 19 Search & Navigation
+brush ffffff
+pen ffffff 1 0
+rect 349 1762 177 109
+font 4 0
+text 354 1765 79 You can use instant search by typing something in the search box in the toolbar
+text 354 1771 76 (CTRL+f to focus on this box). Any matching cells will be highlighted (F3 to
+text 354 1777 79 cycle through the results). Type something in the replace box, and then use one
+text 354 1783 49 of the two replace operations in the search menu.
+text 367 1796 90 As an alternative to search, "go to matching cell" (F6) cycles through the cells that have
+text 367 1802 88 the same text as the current cell, which can be useful as a cross reference or a linking
+text 367 1808 87 mechanism. It has preference for going to a cell with different formatting, meaning you
+text 367 1814 84 can use formatting as a way to distinguish definition cells from link cells. Try it:
+text 380 1827 9 CycleCell
+text 409 1827 3 ...
+text 424 1827 9 CycleCell
+text 448 1827 9 CycleCell
+font 4 1
+text 380 1838 7 LinkRef
+font 4 0
+text 409 1838 3 ...
+font 4 2
+text 424 1838 7 LinkRef
+text 448 1838 7 LinkRef
+font 4 0
+text 380 1849 10 Definition
+text 424 1849 3 Use
+text 448 1849 3 Use
+pen f2dcd8 1 0
+line 404 1822 404 1860
+line 419 1822 419 1860
+line 443 1822 443 1860
+line 374 1835 469 1835
+line 374 1846 469 1846
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 1823 95 36 300
+roundedrect 373 1822 97 38 400
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 361 1792 159 74 300
+roundedrect 360 1791 161 76 400
+brush ffffff
+pen ffffff 1 0
+rect 349 1871 177 18
+text 354 1874 80 Store urls or collections of bookmarks inside TreeSheets, and simply press F5 to
+text 354 1880 32 open any of them in your browser
+pen f2dcd8 1 0
+line 348 1871 527 1871
+nobrush
+pen a0a0a0 1 0
+roundedrect 348 1761 179 129 300
+roundedrect 347 1760 181 131 400
+font 12 1
+text 42 2003 16 Tags & Hierarchy
+brush ffffff
+pen ffffff 1 0
+rect 62 2025 146 35
+font 4 0
+text 67 2028 79 Tags are a good way to deal with words that you use repeatedly in a sheet, like
+text 67 2034 77 statuses, categories etc. To make something a tag, find an occurrence, and do
+text 67 2040 80 "Add Cell as Tag" (Edit/Tag... menu). From now on, you can set any other cell to
+text 67 2046 74 a tag with CTRL+Right Mouse Button (popup menu). Tags are colored blue, to
+text 67 2052 68 signal to you it is a tag. This helps spotting if a tag is mistyped.
+brush ffffff
+pen ffffff 1 0
+rect 62 2060 146 885
+text 67 2063 78 A powerful operation that works well with tags is "Hierarchy Swap". An Example
+text 67 2069 16 of what it does:
+text 80 2082 66 The motivation behind Hierarchy Swap is that you use TreeSheets to
+text 80 2088 68 organize your data in tree format, but often, trees are not ideal to
+text 80 2094 64 organize data, because they force you to make choices about what
+text 80 2100 31 subdivision is most important. 
+text 80 2111 68 Say that I am organizing a project, and I am trying to keep track of
+text 80 2117 67 what tasks it involves. I am using tags to indicate the people that
+text 80 2123 50 work on it, the deliverables, and the topic areas:
+textcolor ff0000
+text 93 2136 11 milestone 1
+textcolor 000000
+textcolor ff0000
+text 106 2149 9 front end
+textcolor 000000
+textcolor ff0000
+text 119 2162 4 fred
+textcolor 000000
+text 132 2175 11 fix the GUI
+text 132 2186 19 connect to database
+pen f2dcd8 1 0
+line 126 2183 170 2183
+nobrush
+pen a0a0a0 1 0
+roundedrect 126 2171 44 25 300
+roundedrect 125 2170 46 27 400
+textcolor ff0000
+text 119 2204 3 bob
+textcolor 000000
+text 132 2217 17 overhaul graphics
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 126 2213 41 14 300
+roundedrect 125 2212 43 16 400
+pen f2dcd8 1 0
+line 113 2201 177 2201
+nobrush
+pen a0a0a0 1 0
+roundedrect 113 2158 64 76 300
+roundedrect 112 2157 66 78 400
+textcolor ff0000
+text 106 2242 8 back end
+textcolor 000000
+textcolor ff0000
+text 119 2255 4 fred
+textcolor 000000
+text 132 2268 15 add input forms
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 126 2264 36 14 300
+roundedrect 125 2263 38 16 400
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 113 2251 56 34 300
+roundedrect 112 2250 58 36 400
+pen f2dcd8 1 0
+line 100 2239 184 2239
+nobrush
+pen a0a0a0 1 0
+roundedrect 100 2145 84 147 300
+roundedrect 99 2144 86 149 400
+textcolor ff0000
+text 93 2300 11 milestone 2
+textcolor 000000
+textcolor ff0000
+text 106 2313 8 back end
+textcolor 000000
+textcolor ff0000
+text 119 2326 4 fred
+textcolor 000000
+text 132 2339 17 set up new tables
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 126 2335 39 14 300
+roundedrect 125 2334 41 16 400
+textcolor ff0000
+text 119 2357 3 bob
+textcolor 000000
+text 132 2370 15 buy new servers
+text 132 2381 17 set up networking
+pen f2dcd8 1 0
+line 126 2378 167 2378
+nobrush
+pen a0a0a0 1 0
+roundedrect 126 2366 41 25 300
+roundedrect 125 2365 43 27 400
+pen f2dcd8 1 0
+line 113 2354 174 2354
+nobrush
+pen a0a0a0 1 0
+roundedrect 113 2322 61 76 300
+roundedrect 112 2321 63 78 400
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 100 2309 81 96 300
+roundedrect 99 2308 83 98 400
+pen f2dcd8 1 0
+line 87 2297 191 2297
+nobrush
+pen a0a0a0 1 0
+roundedrect 87 2132 104 280 300
+roundedrect 86 2131 106 282 400
+text 80 2420 64 Notice how in the above table, milestones are the most important
+text 80 2426 68 subdivision, the topic areas second, and people the least important.
+text 80 2432 66 This a pretty arbitrary choice, we might want to see things from a
+text 80 2438 67 people perspective, and now with Hierarchy Swap you can! Select any
+text 80 2444 62 occurrence of "fred", and press F8 twice, and you'll get this:
+textcolor ff0000
+text 93 2457 4 fred
+textcolor 000000
+textcolor ff0000
+text 106 2470 11 milestone 1
+textcolor 000000
+textcolor ff0000
+text 119 2483 9 front end
+textcolor 000000
+text 132 2496 11 fix the GUI
+text 132 2507 19 connect to database
+pen f2dcd8 1 0
+line 126 2504 170 2504
+nobrush
+pen a0a0a0 1 0
+roundedrect 126 2492 44 25 300
+roundedrect 125 2491 46 27 400
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 113 2479 64 45 300
+roundedrect 112 2478 66 47 400
+textcolor ff0000
+text 106 2532 8 back end
+textcolor 000000
+textcolor ff0000
+text 119 2545 11 milestone 1
+textcolor 000000
+text 132 2558 15 add input forms
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 126 2554 36 14 300
+roundedrect 125 2553 38 16 400
+textcolor ff0000
+text 119 2576 11 milestone 2
+textcolor 000000
+text 132 2589 17 set up new tables
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 126 2585 39 14 300
+roundedrect 125 2584 41 16 400
+pen f2dcd8 1 0
+line 113 2573 172 2573
+nobrush
+pen a0a0a0 1 0
+roundedrect 113 2541 59 65 300
+roundedrect 112 2540 61 67 400
+pen f2dcd8 1 0
+line 100 2529 184 2529
+nobrush
+pen a0a0a0 1 0
+roundedrect 100 2466 84 147 300
+roundedrect 99 2465 86 149 400
+textcolor ff0000
+text 93 2621 3 bob
+textcolor 000000
+textcolor ff0000
+text 106 2634 11 milestone 1
+textcolor 000000
+textcolor ff0000
+text 119 2647 9 front end
+textcolor 000000
+text 132 2660 17 overhaul graphics
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 126 2656 41 14 300
+roundedrect 125 2655 43 16 400
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 113 2643 61 34 300
+roundedrect 112 2642 63 36 400
+textcolor ff0000
+text 106 2685 11 milestone 2
+textcolor 000000
+textcolor ff0000
+text 119 2698 8 back end
+textcolor 000000
+text 132 2711 15 buy new servers
+text 132 2722 17 set up networking
+pen f2dcd8 1 0
+line 126 2719 167 2719
+nobrush
+pen a0a0a0 1 0
+roundedrect 126 2707 41 25 300
+roundedrect 125 2706 43 27 400
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 113 2694 61 45 300
+roundedrect 112 2693 63 47 400
+pen f2dcd8 1 0
+line 100 2682 181 2682
+nobrush
+pen a0a0a0 1 0
+roundedrect 100 2630 81 116 300
+roundedrect 99 2629 83 118 400
+pen f2dcd8 1 0
+line 87 2618 191 2618
+nobrush
+pen a0a0a0 1 0
+roundedrect 87 2453 104 300 300
+roundedrect 86 2452 106 302 400
+text 80 2761 68 Effectively what you've done is saying: "show me this hierarchy from
+text 80 2767 66 fred's perspective". You can now see exactly what he works on. You
+text 80 2773 69 could do the same for bob, if needed. If you want to see what fred is
+text 80 2779 70 doing on the back end, press F8 just once on "back end" (within fred),
+text 80 2785 69 and you have tweaked your perspective yet again. Press once more, and
+text 80 2791 49 now front/back end becomes the major subdivision.
+text 80 2802 63 Keep pressing F8 on various tags, to see how you can attain any
+text 80 2808 21 perspective you need.
+text 80 2819 69 Important to note is how on any swap, the tag that was previously the
+text 80 2825 69 parent, now becomes the child of the selected tag. This means that it
+text 80 2831 69 doesn't matter how often you do this swap, no information is lost. It
+text 80 2837 66 means that you should be able to get the tree back in its original
+text 80 2843 31 configuration if you wanted to.
+text 80 2854 63 So you can see this feature as allowing you to have snippets of
+text 80 2860 67 information which can have any number of tags associated with them.
+text 80 2866 63 The Hierarchy Swap allows you to determine the current order of
+text 80 2872 67 importancy of tags, and thus, the tree view is nothing but the most
+text 80 2878 11 recent view
+text 80 2889 70 You can still keep editing data to this tree whatever "view" it is in,
+text 80 2895 69 no need to reset the tree to its original order. Trees like this have
+text 80 2901 13 no set order!
+text 80 2912 62 Note how promoting "fred" doesn't automatically promote "bob".
+text 80 2918 67 TreeSheets doesn't know that these tags are of the same "type". Not
+text 80 2924 70 all uses of tags have clear cut types, and its not always necessary to
+text 80 2930 54 reorder all at once, so this keeps the feature simple.
+pen f2dcd8 1 0
+line 74 2108 202 2108
+line 74 2417 202 2417
+line 74 2758 202 2758
+line 74 2799 202 2799
+line 74 2816 202 2816
+line 74 2851 202 2851
+line 74 2886 202 2886
+line 74 2909 202 2909
+nobrush
+pen a0a0a0 1 0
+roundedrect 74 2078 128 862 300
+roundedrect 73 2077 130 864 400
+brush ffffff
+pen ffffff 1 0
+rect 62 2945 146 103
+text 67 2948 77 Related to working with Hierarchies, is the ability to "Flatten" a hierarchy.
+text 67 2954 69 Take the milestone example above, and after applying Flatten, you get
+textcolor ff0000
+text 80 2967 11 milestone 1
+textcolor 000000
+textcolor ff0000
+text 108 2967 9 front end
+textcolor 000000
+textcolor ff0000
+text 132 2967 4 fred
+textcolor 000000
+text 148 2967 11 fix the GUI
+textcolor ff0000
+text 80 2978 11 milestone 1
+textcolor 000000
+textcolor ff0000
+text 108 2978 9 front end
+textcolor 000000
+textcolor ff0000
+text 132 2978 4 fred
+textcolor 000000
+text 148 2978 19 connect to database
+textcolor ff0000
+text 80 2989 11 milestone 1
+textcolor 000000
+textcolor ff0000
+text 108 2989 9 front end
+textcolor 000000
+textcolor ff0000
+text 132 2989 3 bob
+textcolor 000000
+text 148 2989 17 overhaul graphics
+textcolor ff0000
+text 80 3000 11 milestone 1
+textcolor 000000
+textcolor ff0000
+text 108 3000 8 back end
+textcolor 000000
+textcolor ff0000
+text 132 3000 4 fred
+textcolor 000000
+text 148 3000 15 add input forms
+textcolor ff0000
+text 80 3011 11 milestone 2
+textcolor 000000
+textcolor ff0000
+text 108 3011 8 back end
+textcolor 000000
+textcolor ff0000
+text 132 3011 4 fred
+textcolor 000000
+text 148 3011 17 set up new tables
+textcolor ff0000
+text 80 3022 11 milestone 2
+textcolor 000000
+textcolor ff0000
+text 108 3022 8 back end
+textcolor 000000
+textcolor ff0000
+text 132 3022 3 bob
+textcolor 000000
+text 148 3022 15 buy new servers
+textcolor ff0000
+text 80 3033 11 milestone 2
+textcolor 000000
+textcolor ff0000
+text 108 3033 8 back end
+textcolor 000000
+textcolor ff0000
+text 132 3033 3 bob
+textcolor 000000
+text 148 3033 17 set up networking
+pen f2dcd8 1 0
+line 103 2962 103 3044
+line 127 2962 127 3044
+line 143 2962 143 3044
+line 74 2975 186 2975
+line 74 2986 186 2986
+line 74 2997 186 2997
+line 74 3008 186 3008
+line 74 3019 186 3019
+line 74 3030 186 3030
+nobrush
+pen a0a0a0 1 0
+roundedrect 74 2963 112 80 300
+roundedrect 73 2962 114 82 400
+brush ffffff
+pen ffffff 1 0
+rect 62 3048 146 36
+text 67 3051 70 While not as useful as the hierarchical version for editing and seeing
+text 67 3057 73 structure, it is the only way to export this data to "flat" programs like
+text 67 3063 80 spreadsheets (see Export/CSV). Spreadsheet users like to model data this way, so
+text 67 3069 78 the reverse operation, "Hierarchify", allows you take such a table and turn it
+text 67 3075 30 back into the hierarchy above.
+pen f2dcd8 1 0
+line 61 2060 209 2060
+line 61 2945 209 2945
+line 61 3048 209 3048
+nobrush
+pen a0a0a0 1 0
+roundedrect 61 2024 148 1061 300
+roundedrect 60 2023 150 1063 400
+font 12 1
+text 329 2003 19 Advanced operations
+brush ffffff
+pen ffffff 1 0
+rect 349 2025 277 75
+font 4 0
+text 354 2028 82 (25) if a cell has no text but it does have a grid, such as the cells below, it is
+text 354 2034 88 rendered without space for the text. This may make it difficult to select, to be able to
+text 354 2040 89 insert text. You can select any cell by simply pressing ESC when you have selected a sub-
+text 354 2046 90 cell (try selecting (26), then ESC, then type some text). Also convenient, double clicking
+text 354 2052 90 on a grid line selects the entire grid. Try this by double clicking between (26) and (27),
+text 354 2058 20 then type some text.
+text 374 2078 4 this
+text 389 2078 4 grid
+text 405 2078 3 has
+text 419 2078 2 no
+text 432 2078 4 text
+text 446 2078 6 header
+text 465 2078 4 (26)
+text 481 2078 4 (27)
+pen f2dcd8 1 0
+line 384 2073 384 2089
+line 400 2073 400 2089
+line 414 2073 414 2089
+line 427 2073 427 2089
+line 441 2073 441 2089
+line 460 2073 460 2089
+line 476 2073 476 2089
+nobrush
+pen a0a0a0 1 0
+roundedrect 368 2074 126 14 300
+roundedrect 367 2073 128 16 400
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 361 2067 140 28 300
+roundedrect 360 2066 142 30 400
+brush ffffff
+pen ffffff 1 0
+rect 349 2100 277 60
+text 354 2103 82 Transposing is a useful operation if you're trying to rearange lists to get a more
+text 354 2109 88 manageable layout. Select this cell, and Edit/Grid Reorganization/Transpose a few times.
+text 354 2115 77 Make sure you have it showing vertically, and then additionally try Edit/Grid
+text 354 2121 70 Reorganization/Sort after selecting either the first or second column.
+brush 80ffff
+pen 80ffff 1 0
+rect 362 2131 15 11
+textcolor 000080
+text 367 2134 3 One
+textcolor 000000
+brush 80ffff
+pen 80ffff 1 0
+rect 377 2131 14 11
+textcolor 000080
+text 382 2134 3 Two
+textcolor 000000
+brush 80ffff
+pen 80ffff 1 0
+rect 391 2131 17 11
+textcolor 000080
+text 396 2134 5 Three
+textcolor 000000
+brush 80ffff
+pen 80ffff 1 0
+rect 408 2131 17 11
+textcolor 000080
+text 413 2134 4 Four
+textcolor 000000
+brush 80ffff
+pen 80ffff 1 0
+rect 425 2131 18 11
+textcolor 000080
+text 430 2134 4 Five
+textcolor 000000
+brush 80ffff
+pen 80ffff 1 0
+rect 362 2142 15 12
+textcolor 000080
+text 367 2145 1 1
+textcolor 000000
+brush 80ffff
+pen 80ffff 1 0
+rect 377 2142 14 12
+textcolor 000080
+text 382 2145 1 2
+textcolor 000000
+brush 80ffff
+pen 80ffff 1 0
+rect 391 2142 17 12
+textcolor 000080
+text 396 2145 1 3
+textcolor 000000
+brush 80ffff
+pen 80ffff 1 0
+rect 408 2142 17 12
+textcolor 000080
+text 413 2145 1 4
+textcolor 000000
+brush 80ffff
+pen 80ffff 1 0
+rect 425 2142 18 12
+textcolor 000080
+text 430 2145 1 5
+textcolor 000000
+pen f2dcd8 1 0
+line 377 2129 377 2156
+line 391 2129 391 2156
+line 408 2129 408 2156
+line 425 2129 425 2156
+line 361 2142 444 2142
+nobrush
+pen a0a0a0 1 0
+roundedrect 361 2130 83 25 300
+roundedrect 360 2129 85 27 400
+brush ffffff
+pen ffffff 1 0
+rect 349 2160 277 11
+text 354 2163 75 Have a look at the many import and export options, or print to paper or pdf
+brush ffffff
+pen ffffff 1 0
+rect 349 2171 277 49
+text 354 2174 84 The "Wrap in parent" (F9) operation is a great way to create new hierarchy. Make any
+text 354 2180 88 selection of cells, and this operation will make those into a new grid, and a new parent
+text 354 2186 85 that sits in the place of where the cells came from. For example, try selecting C & D
+text 354 2192 41 below, then press F9, and type something:
+text 367 2205 1 A
+text 378 2205 1 B
+text 389 2205 1 C
+text 400 2205 1 D
+pen f2dcd8 1 0
+line 373 2200 373 2216
+line 384 2200 384 2216
+line 395 2200 395 2216
+nobrush
+pen a0a0a0 1 0
+roundedrect 361 2201 46 14 300
+roundedrect 360 2200 48 16 400
+brush ffffff
+pen ffffff 1 0
+rect 349 2220 277 120
+text 354 2223 89 Filters are a feature that is useful once your treesheets grow really big. They allow you
+text 354 2229 89 to temporarily filter out a subset of the sheet to focus on the cells you're looking for.
+text 354 2235 90 This works by forcing the cells that are filtered out to be displayed as 1-pixel text, and
+text 354 2241 62 in light grey. Try out the filtering options in the view menu:
+text 367 2254 68 Try entering "treesheets" as search query right now. some cells will
+text 367 2260 67 look red. Now try setting the search filter (View -> Filter -> Show
+text 367 2266 58 only cells in current search), all the sheet should shrink
+text 367 2272 70 considerably, making it easier to see what you're looking for. Do this
+text 367 2278 68 at the top level view of this sheet. Try zooming in and out with the
+text 367 2284 68 filter on. Try editing the search query, the filter view will change
+text 367 2290 12 as you type.
+text 367 2301 69 Try the "last 10% of edits" on this sheet, too. Make sure to turn the
+text 367 2307 67 search query off, first. Note that if you have documents from older
+text 367 2313 68 versions of treesheets, this feature may not show the edits that you
+text 367 2319 69 expect, since those versions did not keep track of the last edit time
+text 367 2325 17 of each cell yet.
+pen f2dcd8 1 0
+line 361 2298 491 2298
+nobrush
+pen a0a0a0 1 0
+roundedrect 361 2250 130 85 300
+roundedrect 360 2249 132 87 400
+brush ffffff
+pen ffffff 1 0
+rect 349 2340 277 17
+text 354 2343 89 If you're on an older computer, or work with really big sheets, try the option "fast line
+text 354 2349 67 rendering" to get a sheet which is less pretty, but scrolls faster.
+brush ffffff
+pen ffffff 1 0
+rect 349 2357 277 67
+text 354 2360 86 TreeSheets is great for presentations. Unlike traditional tools like powerpoint, which
+text 354 2366 89 make it really difficult to convey a sense of structure to the audience, you can organize
+text 354 2372 88 a treesheet as if your entire presentation was a single "slide", and have minimized sub-
+text 354 2378 89 slides that you can zoom into. To help its use as a presentation tool, TreeSheets has two
+text 354 2384 86 viewing options: Fullscreen View (F11) to reduce visual clutter, and Scaled View (F12)
+text 354 2390 58 which tries to make the current view as large as possible.
+text 367 2403 88 Note, both this feature and printing make use of a scaling method that does not preserve
+text 367 2409 72 rendering fidelity in all cases. This will be fixed in a future version.
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 361 2399 153 20 300
+roundedrect 360 2398 155 22 400
+brush ffffff
+pen ffffff 1 0
+rect 349 2424 277 127
+text 354 2427 65 TreeSheets has a built-in scripting language for creating plugins
+text 367 2440 85 These scripts are placed in the "scripts/" folder, and are automatically added to the
+text 367 2446 73 "Scripts" menu at the start of TreeSheets, from where they can be started
+text 367 2457 57 Scripts can read and modify all of the current TreeSheet!
+text 367 2468 55 Scripts are written in The Lobster Programming language
+text 380 2481 29 Read more about the language:
+text 438 2481 26 http://strlen.com/lobster/
+pen f2dcd8 1 0
+line 433 2476 433 2492
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 2477 114 14 300
+roundedrect 373 2476 116 16 400
+text 367 2499 81 The functions you can use in your script are listed in docs/script_reference.html
+text 380 2512 88 The ones that start with ts_ are specific to TreeSheets, the others are general language
+text 380 2518 9 functions
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 2508 152 20 300
+roundedrect 373 2507 154 22 400
+text 367 2536 58 Read the existing scripts to get an idea what they can do!
+pen f2dcd8 1 0
+line 361 2454 533 2454
+line 361 2465 533 2465
+line 361 2496 533 2496
+line 361 2533 533 2533
+nobrush
+pen a0a0a0 1 0
+roundedrect 361 2436 172 110 300
+roundedrect 360 2435 174 112 400
+brush ffffff
+pen ffffff 1 0
+rect 349 2551 277 267
+text 354 2554 88 TreeSheets also contains a novel spreadsheet like programming language that is not fully
+text 354 2560 15 functional yet.
+text 367 2573 66 It works by putting operations right inside grids, mixed with data
+text 367 2584 89 the language then evaluates grids as an expression from left to right (and top to bottom)
+text 367 2590 89 once you "run" the sheet. Select Program/Run (or the toolbar button) and the green square
+text 367 2596 41 below should be filled with a 9 (not 7!) 
+text 380 2609 1 1
+brush 8080ff
+pen 8080ff 1 0
+rect 386 2606 11 12
+text 391 2609 1 +
+text 402 2609 1 2
+brush 8080ff
+pen 8080ff 1 0
+rect 408 2606 11 12
+text 413 2609 1 *
+text 424 2609 1 3
+brush 80ff80
+pen 80ff80 1 0
+rect 430 2606 12 12
+pen f2dcd8 1 0
+line 386 2604 386 2620
+line 397 2604 397 2620
+line 408 2604 408 2620
+line 419 2604 419 2620
+line 430 2604 430 2620
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 2605 69 14 300
+roundedrect 373 2604 71 16 400
+text 367 2627 89 You create the program by giving certain cells special meaning. By default, all cells are
+text 367 2633 88 white (data). From the Program/Mark As menu you can make them operations (pink), or view
+text 367 2639 87 cells (light green). A view cell simply shows the current value of any operation before
+text 367 2645 84 it. In the grid below, try marking the + as an operation, and the last empty cell as
+text 367 2651 58 horizontal view using the program menu, then pressing run:
+text 380 2664 1 1
+text 391 2664 1 +
+text 402 2664 1 2
+pen f2dcd8 1 0
+line 386 2659 386 2675
+line 397 2659 397 2675
+line 408 2659 408 2675
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 2660 47 14 300
+roundedrect 373 2659 49 16 400
+text 367 2682 58 Operations automatically work on whole grids, for example:
+text 387 2702 1 1
+text 387 2713 1 2
+text 387 2724 1 3
+pen f2dcd8 1 0
+line 381 2710 395 2710
+line 381 2721 395 2721
+nobrush
+pen a0a0a0 1 0
+roundedrect 381 2698 14 36 300
+roundedrect 380 2697 16 38 400
+brush 8080ff
+pen 8080ff 1 0
+rect 400 2692 11 48
+text 405 2695 1 +
+text 423 2702 1 4
+text 423 2713 1 5
+text 423 2724 1 6
+pen f2dcd8 1 0
+line 417 2710 431 2710
+line 417 2721 431 2721
+nobrush
+pen a0a0a0 1 0
+roundedrect 417 2698 14 36 300
+roundedrect 416 2697 16 38 400
+brush 8080ff
+pen 8080ff 1 0
+rect 436 2692 11 48
+text 441 2695 1 *
+text 459 2702 1 7
+text 459 2713 1 8
+text 459 2724 1 9
+pen f2dcd8 1 0
+line 453 2710 467 2710
+line 453 2721 467 2721
+nobrush
+pen a0a0a0 1 0
+roundedrect 453 2698 14 36 300
+roundedrect 452 2697 16 38 400
+brush 80ff80
+pen 80ff80 1 0
+rect 472 2692 12 48
+pen f2dcd8 1 0
+line 400 2690 400 2742
+line 411 2690 411 2742
+line 436 2690 436 2742
+line 447 2690 447 2742
+line 472 2690 472 2742
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 2691 111 50 300
+roundedrect 373 2690 113 52 400
+text 367 2749 83 It is not recommended at this stage to actually use the language unless you're very
+text 367 2755 90 adventurous, as only few operations are implemented, and many combinations of operands are
+text 367 2761 31 not supported. Sort of working:
+text 380 2774 1 +
+text 391 2774 1 -
+text 402 2774 1 *
+text 413 2774 1 /
+text 424 2774 1 <
+text 434 2774 1 >
+text 445 2774 2 <=
+text 457 2774 2 >=
+text 470 2774 2 ==
+text 483 2774 2 !=
+text 496 2774 1 =
+text 507 2774 2 <>
+text 519 2774 3 inc
+text 534 2774 3 dec
+text 548 2774 3 neg
+text 563 2774 3 sum
+text 578 2774 9 transpose
+text 603 2774 2 if
+pen f2dcd8 1 0
+line 386 2769 386 2785
+line 397 2769 397 2785
+line 408 2769 408 2785
+line 419 2769 419 2785
+line 429 2769 429 2785
+line 440 2769 440 2785
+line 452 2769 452 2785
+line 465 2769 465 2785
+line 478 2769 478 2785
+line 491 2769 491 2785
+line 502 2769 502 2785
+line 514 2769 514 2785
+line 529 2769 529 2785
+line 543 2769 543 2785
+line 558 2769 558 2785
+line 573 2769 573 2785
+line 598 2769 598 2785
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 2770 239 14 300
+roundedrect 373 2769 241 16 400
+text 367 2792 82 For more details on operations, see Help > Load operation reference (CTRL+ALT+F1).
+text 367 2803 59 Have a look at the sales.cts example to see what it can do.
+pen f2dcd8 1 0
+line 361 2581 620 2581
+line 361 2624 620 2624
+line 361 2679 620 2679
+line 361 2746 620 2746
+line 361 2789 620 2789
+line 361 2800 620 2800
+nobrush
+pen a0a0a0 1 0
+roundedrect 361 2569 259 244 300
+roundedrect 360 2568 261 246 400
+brush ffffff
+pen ffffff 1 0
+rect 349 2818 277 836
+text 354 2821 87 Formulas calculate results like in a spreadsheet, and update by themselves whenever you
+text 354 2827 86 change something. Type a text that starts with = into a cell, such as =SUM(Costs), and
+text 354 2833 85 once you leave the cell it shows the result. The formula bar in the toolbar shows the
+text 354 2839 79 formula of the selected cell, and you can edit it there too (ENTER applies it).
+text 367 2852 89 A name in parentheses stands for the grid of the cell with exactly that text, the nearest
+text 367 2858 88 one first. Below, the grid on the left is called Costs. Change its numbers and watch the
+text 367 2864 21 results on the right:
+text 380 2877 5 Costs
+text 393 2890 3 120
+text 393 2901 2 80
+text 393 2912 2 40
+pen f2dcd8 1 0
+line 387 2898 404 2898
+line 387 2909 404 2909
+nobrush
+pen a0a0a0 1 0
+roundedrect 387 2886 17 36 300
+roundedrect 386 2885 19 38 400
+text 421 2884 5 Total
+text 465 2884 11 =SUM(Costs)
+text 421 2895 14 Most expensive
+text 465 2895 11 =MAX(Costs)
+text 421 2906 7 Average
+text 465 2906 11 =AVG(Costs)
+text 421 2917 23 Left of a budget of 500
+text 465 2917 17 =500 - SUM(Costs)
+pen f2dcd8 1 0
+line 460 2879 460 2928
+line 415 2892 499 2892
+line 415 2903 499 2903
+line 415 2914 499 2914
+nobrush
+pen a0a0a0 1 0
+roundedrect 415 2880 84 47 300
+roundedrect 414 2879 86 49 400
+pen f2dcd8 1 0
+line 409 2872 409 2935
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 2873 132 61 300
+roundedrect 373 2872 134 63 400
+text 367 2942 90 Press F2 on a result to see and change its formula right in the cell. Typing over a result
+text 367 2948 32 makes the cell plain text again.
+text 367 2959 84 You can use SUM, MIN, MAX, AVG, MEDIAN and COUNT, together with numbers, + - * / and
+text 367 2965 90 parentheses, e.g. =(SUM(Income) - SUM(Costs)) / 12. Only the numbers directly in the named
+text 367 2971 87 grid count, and the results of other formulas count as numbers too. With TREE in front,
+text 367 2977 90 e.g. =TREESUM(Costs), the numbers in all its sub-grids count as well, but not the formulas
+text 367 2983 87 there. A name on its own stands for the one number in its grid, e.g. =Price * Quantity.
+text 367 2994 83 SUBSET uses only part of a grid: SUBSET(name, columns, rows), with columns and rows
+text 367 3000 88 counted from 0 at the top left. Each is a number such as 1, a range such as 0-1, a range
+text 367 3006 88 open at one end such as 1- (to the end) or -1 (from the start), or - for all. Below, the
+text 367 3012 77 grid on the left is called Sales, with a column per shop and a row per month:
+text 380 3025 5 Sales
+text 393 3038 2 30
+text 405 3038 2 50
+text 393 3049 2 20
+text 405 3049 2 60
+text 393 3060 2 40
+text 405 3060 2 10
+pen f2dcd8 1 0
+line 400 3033 400 3071
+line 387 3046 414 3046
+line 387 3057 414 3057
+nobrush
+pen a0a0a0 1 0
+roundedrect 387 3034 27 36 300
+roundedrect 386 3033 29 38 400
+text 431 3032 28 Best month of the first shop
+text 498 3032 25 =MAX(SUBSET(Sales, 0, -))
+text 431 3043 34 Both shops in the first two months
+text 498 3043 27 =SUM(SUBSET(Sales, -, 0-1))
+text 431 3054 36 Second shop from the second month on
+text 498 3054 26 =SUM(SUBSET(Sales, 1, 1-))
+pen f2dcd8 1 0
+line 493 3027 493 3065
+line 425 3040 549 3040
+line 425 3051 549 3051
+nobrush
+pen a0a0a0 1 0
+roundedrect 425 3028 124 36 300
+roundedrect 424 3027 126 38 400
+pen f2dcd8 1 0
+line 419 3020 419 3078
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 3021 182 56 300
+roundedrect 373 3020 184 58 400
+text 367 3085 86 With TREE in front, the numbers in the sub-grids of the chosen cells count too, all of
+text 367 3091 84 them, whatever their columns and rows. Below, each shop in the grid Orders holds its
+text 367 3097 21 orders in a sub-grid:
+text 380 3110 6 Orders
+text 393 3123 10 First shop
+text 406 3136 2 12
+text 406 3147 2 45
+text 406 3158 2 30
+pen f2dcd8 1 0
+line 400 3144 416 3144
+line 400 3155 416 3155
+nobrush
+pen a0a0a0 1 0
+roundedrect 400 3132 16 36 300
+roundedrect 399 3131 18 38 400
+text 426 3123 11 Second shop
+text 439 3136 2 25
+text 439 3147 2 60
+text 439 3158 1 8
+pen f2dcd8 1 0
+line 433 3144 449 3144
+line 433 3155 449 3155
+nobrush
+pen a0a0a0 1 0
+roundedrect 433 3132 16 36 300
+roundedrect 432 3131 18 38 400
+pen f2dcd8 1 0
+line 421 3118 421 3176
+nobrush
+pen a0a0a0 1 0
+roundedrect 387 3119 69 56 300
+roundedrect 386 3118 71 58 400
+text 473 3117 32 Largest order of the second shop
+text 533 3117 30 =TREEMAX(SUBSET(Orders, 1, 0))
+pen f2dcd8 1 0
+line 528 3112 528 3128
+nobrush
+pen a0a0a0 1 0
+roundedrect 467 3113 121 14 300
+roundedrect 466 3112 123 16 400
+pen f2dcd8 1 0
+line 461 3105 461 3183
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 3106 221 76 300
+roundedrect 373 3105 223 78 400
+text 367 3190 86 TREESUBSET(name, columns, rows, levels) chooses the same columns and rows again in the
+text 367 3196 90 sub-grids of the chosen cells, and so on, but counts only the levels in the range, 0 being
+text 367 3202 87 the named grid. So it can tell totals from their details. Below, each phase in Plan has
+text 367 3208 82 its hours in column 1, which holds its tasks with their hours in the same columns:
+text 380 3221 4 Plan
+text 393 3234 6 Design
+text 413 3234 2 10
+text 426 3247 8 Sketches
+text 449 3247 1 4
+text 426 3258 6 Review
+text 449 3258 1 6
+pen f2dcd8 1 0
+line 444 3242 444 3269
+line 420 3255 457 3255
+nobrush
+pen a0a0a0 1 0
+roundedrect 420 3243 37 25 300
+roundedrect 419 3242 39 27 400
+text 393 3276 5 Build
+text 413 3276 2 25
+text 426 3289 5 Frame
+text 447 3289 2 12
+text 426 3300 6 Wiring
+text 447 3300 1 8
+text 426 3311 7 Testing
+text 447 3311 1 5
+pen f2dcd8 1 0
+line 442 3284 442 3322
+line 420 3297 457 3297
+line 420 3308 457 3308
+nobrush
+pen a0a0a0 1 0
+roundedrect 420 3285 37 36 300
+roundedrect 419 3284 39 38 400
+pen f2dcd8 1 0
+line 408 3229 408 3329
+line 387 3273 464 3273
+nobrush
+pen a0a0a0 1 0
+roundedrect 387 3230 77 98 300
+roundedrect 386 3229 79 100 400
+text 481 3228 19 Hours of all phases
+text 522 3228 31 =SUM(TREESUBSET(Plan, 1, -, 0))
+text 481 3239 19 Longest single task
+text 522 3239 31 =MAX(TREESUBSET(Plan, 1, -, 1))
+text 481 3250 15 Number of tasks
+text 522 3250 33 =COUNT(TREESUBSET(Plan, 1, -, 1))
+pen f2dcd8 1 0
+line 517 3223 517 3261
+line 475 3236 581 3236
+line 475 3247 581 3247
+nobrush
+pen a0a0a0 1 0
+roundedrect 475 3224 106 36 300
+roundedrect 474 3223 108 38 400
+pen f2dcd8 1 0
+line 469 3216 469 3336
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 3217 214 118 300
+roundedrect 373 3216 216 120 400
+text 367 3343 89 Instead of a name, SUBSET and TREESUBSET also take another SUBSET or TREESUBSET, and then
+text 367 3349 90 use the sub-grids of the cells that it chooses. So each level can have columns and rows of
+text 367 3355 89 its own. Below, SUBSET(Plan, 1, 1) chooses the hours of Build, and the formulas look only
+text 367 3361 13 at its tasks:
+text 380 3374 18 Longest Build task
+text 428 3374 38 =MAX(SUBSET(SUBSET(Plan, 1, 1), 1, -))
+text 380 3385 23 Build hours after Frame
+text 428 3385 39 =SUM(SUBSET(SUBSET(Plan, 1, 1), 1, 1-))
+text 380 3396 16 Hours of Testing
+text 428 3396 33 =SUBSET(SUBSET(Plan, 1, 1), 1, 2)
+pen f2dcd8 1 0
+line 423 3369 423 3407
+line 374 3382 497 3382
+line 374 3393 497 3393
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 3370 123 36 300
+roundedrect 373 3369 125 38 400
+text 367 3414 88 On its own, SUBSET stands for the one number in it, e.g. =SUBSET(Sales, 1, 2) * 2. Names
+text 367 3420 90 can also be written in quotes, which they need when they contain a comma or a parenthesis,
+text 367 3426 62 e.g. =SUM("Costs, 2025") or =MAX(SUBSET("Sales (EUR)", 0, -)).
+text 367 3437 90 Formulas can also use the variables of the program language above. A name that no grid has
+text 367 3443 88 stands for the variable of that name, with what the program assigned to it the last time
+text 367 3449 90 it ran, and a variable that holds a grid counts like one, e.g. =SUM(Scores). Until you run
+text 367 3455 89 the program with Program > Run, such a formula shows #N/A. Below, the program on the left
+text 367 3461 89 calculates 1 + 2 * 3 and assigns the result to the variable Answer (marked with Program >
+text 367 3467 69 Mark as > Variable Assign). Run it and watch the result on the right:
+text 387 3487 1 1
+brush 8080ff
+pen 8080ff 1 0
+rect 393 3484 11 12
+text 398 3487 1 +
+text 409 3487 1 2
+brush 8080ff
+pen 8080ff 1 0
+rect 415 3484 11 12
+text 420 3487 1 *
+text 431 3487 1 3
+brush ff8080
+pen ff8080 1 0
+rect 437 3484 22 12
+text 442 3487 6 Answer
+pen f2dcd8 1 0
+line 393 3482 393 3498
+line 404 3482 404 3498
+line 415 3482 415 3498
+line 426 3482 426 3498
+line 437 3482 437 3498
+nobrush
+pen a0a0a0 1 0
+roundedrect 381 3483 79 14 300
+roundedrect 380 3482 81 16 400
+text 477 3487 16 Twice the answer
+text 513 3487 11 =Answer * 2
+pen f2dcd8 1 0
+line 508 3482 508 3498
+nobrush
+pen a0a0a0 1 0
+roundedrect 471 3483 68 14 300
+roundedrect 470 3482 70 16 400
+pen f2dcd8 1 0
+line 465 3475 465 3505
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 3476 172 28 300
+roundedrect 373 3475 174 30 400
+text 367 3512 90 Formulas can also result in text: & joins texts, a text in single quotes such as '.pdf' is
+text 367 3518 90 taken as it is, and a name on its own also stands for the one text in its grid. LEN, LEFT,
+text 367 3524 90 RIGHT, MID, UPPER, LOWER, TRIM and SUBSTITUTE work on texts, with the first character at 1
+text 367 3530 87 in MID, and TITLE() is the text of the cell whose grid the formula is in. So a document
+text 367 3536 86 can keep a folder in one place and build the paths of its files from it, for Open file
+text 367 3542 86 (F4). Below, the formulas in the grid of report.pdf use its title and the grid Folder.
+text 367 3548 40 Rename report.pdf and watch them change:
+text 380 3561 6 Folder
+text 393 3574 5 docs/
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 387 3570 21 14 300
+roundedrect 386 3569 23 16 400
+text 418 3561 10 report.pdf
+text 431 3574 4 Path
+text 448 3574 17 =Folder & TITLE()
+text 431 3585 4 Name
+text 448 3585 32 =LEFT(TITLE(), LEN(TITLE()) - 4)
+text 431 3596 4 Type
+text 448 3596 25 =UPPER(RIGHT(TITLE(), 3))
+pen f2dcd8 1 0
+line 443 3569 443 3607
+line 425 3582 500 3582
+line 425 3593 500 3593
+nobrush
+pen a0a0a0 1 0
+roundedrect 425 3570 75 36 300
+roundedrect 424 3569 77 38 400
+pen f2dcd8 1 0
+line 413 3556 413 3614
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 3557 133 56 300
+roundedrect 373 3556 135 58 400
+text 367 3621 89 When something is wrong, the cell shows an error: #NAME? for an unknown name or function,
+text 367 3627 87 #DIV/0! for a division by zero, #CYCLE! for formulas that depend on each other, #VALUE!
+text 367 3633 90 for a name or SUBSET on its own that doesn't hold exactly one number or one text, #N/A for
+text 367 3639 84 a variable before the program has run, and #ERROR! for a formula that can't be read.
+pen f2dcd8 1 0
+line 361 2939 602 2939
+line 361 2956 602 2956
+line 361 2991 602 2991
+line 361 3082 602 3082
+line 361 3187 602 3187
+line 361 3340 602 3340
+line 361 3411 602 3411
+line 361 3434 602 3434
+line 361 3509 602 3509
+line 361 3618 602 3618
+nobrush
+pen a0a0a0 1 0
+roundedrect 361 2848 241 801 300
+roundedrect 360 2847 243 803 400
+brush ffffff
+pen ffffff 1 0
+rect 349 3654 277 83
+text 354 3657 89 Templates start new documents from one you have set up before, such as a weekly plan or a
+text 354 3663 59 project outline. You find them in File > New from Template:
+text 367 3676 89 Add Current Document as Template adds the file of the current document to that menu (save
+text 367 3682 69 it first), and Add Files as Templates... adds other TreeSheets files.
+text 367 3693 89 Clicking a template there creates a new, unnamed document with a copy of its content. The
+text 367 3699 75 template file itself stays as it is, since saving asks for a new file name.
+text 367 3710 88 Open File as Template... does the same with any TreeSheets file without adding it to the
+text 367 3716 89 menu, and Remove Template... takes a template off the menu again (the file stays where it
+text 367 3722 4 is).
+pen f2dcd8 1 0
+line 361 3690 516 3690
+line 361 3707 516 3707
+nobrush
+pen a0a0a0 1 0
+roundedrect 361 3672 155 60 300
+roundedrect 360 3671 157 62 400
+brush ffffff
+pen ffffff 1 0
+rect 349 3737 277 37
+text 354 3740 90 If you work on TreeSheets files on multiple computers, store them in a shared folder (such
+text 354 3746 56 as DropBox) and turn on Options -> Auto reload documents
+text 367 3759 87 This way, you will always be up to date on all your machines when you save the document
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 361 3755 151 14 300
+roundedrect 360 3754 153 16 400
+brush ffffff
+pen ffffff 1 0
+rect 349 3774 277 129
+text 354 3777 40 Running TreeSheets from the command line
+text 367 3790 44 You can run TreeSheets from the command line
+text 367 3801 51 as arguments, you may specify a single file to load
+text 380 3814 90 If TreeSheets is already running in the system, this will cause it to pass the file to the
+text 380 3820 28 existing instance, then quit
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 3810 153 20 300
+roundedrect 373 3809 155 22 400
+text 367 3838 42 you may also run it with -p as an argument
+text 380 3851 90 This starts TreeSheets in "portable" mode, where (on Windows) it writes settings to a .ini
+text 380 3857 57 file in the current directory rather than to the registry
+pen f2dcd8 1 0
+nobrush
+pen a0a0a0 1 0
+roundedrect 374 3847 158 20 300
+roundedrect 373 3846 160 22 400
+text 367 3875 85 Note that to run correctly from the command line, at least on Windows, TreeSheets.exe
+text 367 3881 90 needs to be started with a full path, otherwise it will not be able to find its icons etc.
+text 367 3887 32 relative to the executable path.
+pen f2dcd8 1 0
+line 361 3798 539 3798
+line 361 3835 539 3835
+line 361 3872 539 3872
+nobrush
+pen a0a0a0 1 0
+roundedrect 361 3786 178 111 300
+roundedrect 360 3785 180 113 400
+pen f2dcd8 1 0
+line 348 2100 627 2100
+line 348 2160 627 2160
+line 348 2171 627 2171
+line 348 2220 627 2220
+line 348 2340 627 2340
+line 348 2357 627 2357
+line 348 2424 627 2424
+line 348 2551 627 2551
+line 348 2818 627 2818
+line 348 3654 627 3654
+line 348 3737 627 3737
+line 348 3774 627 3774
+nobrush
+pen a0a0a0 1 0
+roundedrect 348 2024 279 1880 300
+roundedrect 347 2023 281 1882 400
+pen f2dcd8 1 0
+line 324 267 324 3912
+line 36 954 679 954
+line 36 1737 679 1737
+line 36 2000 679 2000
+nobrush
+pen a0a0a0 1 0
+roundedrect 36 268 643 3643 300
+roundedrect 35 267 645 3645 400
+pen f2dcd8 1 0
+line 11 175 686 175
+line 11 208 686 208
+nobrush
+pen a0a0a0 1 0
+roundedrect 11 11 675 3907 300
+roundedrect 10 10 677 3909 400
+brush 000000
+pen 000000 1 0
+rect 11 11 675 3
+rect 11 174 670 3
+rect 11 14 3 160
+rect 683 14 3 158
+rect 684 173 3 5
+rect 682 173 2 5

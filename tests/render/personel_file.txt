@@ -1,0 +1,579 @@
+size 865 720
+brush cddce2
+pen cddce2 1 0
+rect 0 0 865 720
+font 12 0
+textcolor c0c0c0
+textcolor 000000
+font 14 1
+text 15 13 13 Personel File
+brush ffffff
+pen ffffff 1 0
+rect 40 40 70 87
+brush ffffff
+pen ffffff 1 0
+rect 110 40 67 87
+picture png:9054 0 114 44 60 80
+brush ffffff
+pen ffffff 1 0
+rect 177 40 66 87
+picture png:8206 0 181 44 59 80
+brush ffffff
+pen ffffff 1 0
+rect 243 40 69 87
+picture png:10398 0 247 44 62 80
+brush ffffff
+pen ffffff 1 0
+rect 312 40 68 87
+picture png:9124 0 316 44 61 80
+brush ffffff
+pen ffffff 1 0
+rect 380 40 66 87
+picture png:9411 0 384 44 59 80
+brush ffffff
+pen ffffff 1 0
+rect 446 40 66 87
+picture png:8951 0 450 44 59 80
+brush ffffff
+pen ffffff 1 0
+rect 512 40 65 87
+picture png:8315 0 516 44 58 80
+brush ffffff
+pen ffffff 1 0
+rect 577 40 66 87
+picture png:9050 0 581 44 59 80
+brush ffffff
+pen ffffff 1 0
+rect 643 40 65 87
+picture png:9097 0 647 44 58 80
+brush ffffff
+pen ffffff 1 0
+rect 708 40 69 87
+picture png:8726 0 712 44 62 80
+brush ffffff
+pen ffffff 1 0
+rect 777 40 69 87
+picture png:7957 0 781 44 56 80
+brush ffffff
+pen ffffff 1 0
+rect 40 127 70 20
+font 10 1
+text 45 130 5 First
+brush ffffff
+pen ffffff 1 0
+rect 110 127 67 20
+font 10 0
+text 115 130 4 Fred
+brush ffffff
+pen ffffff 1 0
+rect 177 127 66 20
+text 182 130 5 Harry
+brush ffffff
+pen ffffff 1 0
+rect 243 127 69 20
+text 248 130 4 Nico
+brush ffffff
+pen ffffff 1 0
+rect 312 127 68 20
+text 317 130 4 Bert
+brush ffffff
+pen ffffff 1 0
+rect 380 127 66 20
+text 385 130 5 Cindy
+brush ffffff
+pen ffffff 1 0
+rect 446 127 66 20
+text 451 130 6 Alfred
+brush ffffff
+pen ffffff 1 0
+rect 512 127 65 20
+text 517 130 5 Chuck
+brush ffffff
+pen ffffff 1 0
+rect 577 127 66 20
+text 582 130 6 Robert
+brush ffffff
+pen ffffff 1 0
+rect 643 127 65 20
+text 648 130 6 Dwight
+brush ffffff
+pen ffffff 1 0
+rect 708 127 69 20
+text 713 130 4 Lucy
+brush ffffff
+pen ffffff 1 0
+rect 777 127 69 20
+text 782 130 5 Peter
+brush ffffff
+pen ffffff 1 0
+rect 40 147 70 20
+font 10 1
+text 45 150 4 Last
+brush ffffff
+pen ffffff 1 0
+rect 110 147 67 20
+font 10 0
+text 115 150 5 Smith
+brush ffffff
+pen ffffff 1 0
+rect 177 147 66 20
+text 182 150 7 Johnson
+brush ffffff
+pen ffffff 1 0
+rect 243 147 69 20
+text 248 150 8 Williams
+brush ffffff
+pen ffffff 1 0
+rect 312 147 68 20
+text 317 150 5 Jones
+brush ffffff
+pen ffffff 1 0
+rect 380 147 66 20
+text 385 150 5 Brown
+brush ffffff
+pen ffffff 1 0
+rect 446 147 66 20
+text 451 150 5 Davis
+brush ffffff
+pen ffffff 1 0
+rect 512 147 65 20
+text 517 150 6 Miller
+brush ffffff
+pen ffffff 1 0
+rect 577 147 66 20
+text 582 150 6 Wilson
+brush ffffff
+pen ffffff 1 0
+rect 643 147 65 20
+text 648 150 5 Moore
+brush ffffff
+pen ffffff 1 0
+rect 708 147 69 20
+text 713 150 6 Taylor
+brush ffffff
+pen ffffff 1 0
+rect 777 147 69 20
+text 782 150 8 Anderson
+brush ffffff
+pen ffffff 1 0
+rect 40 167 70 20
+font 10 1
+text 45 170 8 Position
+brush ffffff
+pen ffffff 1 0
+rect 110 167 67 20
+font 10 0
+textcolor 0000ff
+text 115 170 3 CEO
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 177 167 66 20
+textcolor 0000ff
+text 182 170 3 CFO
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 243 167 69 20
+textcolor 0000ff
+text 248 170 3 CTO
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 312 167 68 20
+textcolor 0000ff
+text 317 170 3 COO
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 380 167 66 20
+textcolor 0000ff
+text 385 170 3 CIO
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 446 167 66 20
+textcolor 0000ff
+text 451 170 5 Sales
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 512 167 65 20
+textcolor 0000ff
+text 517 170 5 Sales
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 577 167 66 20
+textcolor 0000ff
+text 582 170 2 PR
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 643 167 65 20
+textcolor 0000ff
+text 648 170 9 Marketing
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 708 167 69 20
+textcolor 0000ff
+text 713 170 9 Marketing
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 777 167 69 20
+textcolor 0000ff
+text 782 170 10 Accounting
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 40 187 70 20
+font 10 1
+text 45 190 6 Salary
+brush ffffff
+pen ffffff 1 0
+rect 110 187 67 20
+font 10 0
+text 115 190 4 540k
+brush ffffff
+pen ffffff 1 0
+rect 177 187 66 20
+text 182 190 9 too much?
+brush ffffff
+pen ffffff 1 0
+rect 243 187 69 20
+text 248 190 3 90k
+brush ffffff
+pen ffffff 1 0
+rect 312 187 68 20
+text 317 190 4 230k
+brush ffffff
+pen ffffff 1 0
+rect 380 187 66 20
+text 385 190 4 180k
+brush ffffff
+pen ffffff 1 0
+rect 446 187 66 20
+text 451 190 4 210k
+brush ffffff
+pen ffffff 1 0
+rect 512 187 65 20
+text 517 190 4 190k
+brush ffffff
+pen ffffff 1 0
+rect 577 187 66 20
+text 582 190 3 60k
+brush ffffff
+pen ffffff 1 0
+rect 643 187 65 20
+text 648 190 4 120k
+brush ffffff
+pen ffffff 1 0
+rect 708 187 69 20
+text 713 190 4 110k
+brush ffffff
+pen ffffff 1 0
+rect 777 187 69 20
+text 782 190 4 160k
+brush ffffff
+pen ffffff 1 0
+rect 40 207 70 24
+font 10 1
+text 45 210 6 Status
+brush ffffff
+pen ffffff 1 0
+rect 110 207 67 24
+picture png:2236 0 114 211 16 16
+brush ffffff
+pen ffffff 1 0
+rect 177 207 66 24
+brush ffffff
+pen ffffff 1 0
+rect 243 207 69 24
+picture png:2236 0 247 211 16 16
+brush ffffff
+pen ffffff 1 0
+rect 312 207 68 24
+picture png:2236 0 316 211 16 16
+brush ffffff
+pen ffffff 1 0
+rect 380 207 66 24
+brush ffffff
+pen ffffff 1 0
+rect 446 207 66 24
+picture png:2236 0 450 211 16 16
+brush ffffff
+pen ffffff 1 0
+rect 512 207 65 24
+picture png:2236 0 516 211 16 16
+brush ffffff
+pen ffffff 1 0
+rect 577 207 66 24
+brush ffffff
+pen ffffff 1 0
+rect 643 207 65 24
+picture png:2236 0 647 211 16 16
+brush ffffff
+pen ffffff 1 0
+rect 708 207 69 24
+brush ffffff
+pen ffffff 1 0
+rect 777 207 69 24
+picture png:2236 0 781 211 16 16
+brush ffffff
+pen ffffff 1 0
+rect 40 231 70 96
+text 45 234 10 Qualificat
+text 45 249 4 ions
+brush ffffff
+pen ffffff 1 0
+rect 110 231 67 96
+font 10 2
+text 115 234 1 ?
+brush ffffff
+pen ffffff 1 0
+rect 177 231 66 96
+text 182 234 10 His dad is
+text 182 249 3 our
+text 182 264 7 biggest
+text 182 279 6 client
+brush ffffff
+pen ffffff 1 0
+rect 243 231 69 96
+text 248 234 8 Stanford
+brush ffffff
+pen ffffff 1 0
+rect 312 231 68 96
+text 317 234 10 Harry says
+text 317 249 9 he's good
+brush ffffff
+pen ffffff 1 0
+rect 380 231 66 96
+text 385 234 8 Lost her
+text 385 249 4 file
+brush ffffff
+pen ffffff 1 0
+rect 446 231 66 96
+text 451 234 10 Nice smile
+brush ffffff
+pen ffffff 1 0
+rect 512 231 65 96
+text 517 234 10 Used to be
+text 517 249 9 a top car
+text 517 264 8 salesman
+brush ffffff
+pen ffffff 1 0
+rect 577 231 66 96
+text 582 234 10 Can't fire
+text 582 249 7 the guy
+text 582 264 5 for..
+text 582 279 8 personal
+text 582 294 7 reasons
+brush ffffff
+pen ffffff 1 0
+rect 643 231 65 96
+text 648 234 5 Knows
+text 648 249 9 Photoshop
+brush ffffff
+pen ffffff 1 0
+rect 708 231 69 96
+text 713 234 5 Harry
+text 713 249 9 wanted to
+text 713 264 8 hire her
+brush ffffff
+pen ffffff 1 0
+rect 777 231 69 96
+text 782 234 6 Always
+text 782 249 9 makes the
+text 782 264 5 books
+text 782 279 8 match...
+text 782 294 7 pay him
+text 782 309 5 more?
+pen f2dcd8 1 0
+line 110 38 110 329
+line 177 38 177 329
+line 243 38 243 329
+line 312 38 312 329
+line 380 38 380 329
+line 446 38 446 329
+line 512 38 512 329
+line 577 38 577 329
+line 643 38 643 329
+line 708 38 708 329
+line 777 38 777 329
+line 39 127 847 127
+line 39 147 847 147
+line 39 167 847 167
+line 39 187 847 187
+line 39 207 847 207
+line 39 231 847 231
+nobrush
+pen 808080 1 0
+roundedrect 39 39 808 289 300
+roundedrect 38 38 810 291 400
+roundedrect 37 37 812 293 500
+roundedrect 36 36 814 295 600
+brush ffffff
+pen ffffff 1 0
+roundedrect 10 514 44 21 300
+font 10 1
+text 15 517 5 Notes
+brush ffffff
+pen ffffff 1 0
+roundedrect 71 470 64 18 300
+font 8 0
+text 76 473 14 Hire this guy?
+brush ffffff
+pen ffffff 1 0
+roundedrect 152 435 66 88 300
+picture png:9532 0 156 439 58 80
+brush ffffff
+pen ffffff 1 0
+roundedrect 221 349 37 19 300
+font 9 0
+text 226 352 6 Resume
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 371 68 12 300
+font 4 0
+text 244 374 35 Site Manager October 2004 - Present
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 386 101 12 300
+text 244 389 56 Treatment (group and individual). Special Female - COPSD
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 401 103 12 300
+text 244 404 56 CCP- Star Council on Drug Abuse - Mineral Wells - Texas.
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 416 89 12 300
+text 244 419 47 Training Specialist November 2002- October 2004
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 431 135 18 300
+text 244 434 72 Instruct new employee orientation and refresher classes. Define training
+text 244 440 49 curriculum. Course preparation and presentations.
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 452 60 12 300
+text 244 455 31 MHMRTC - Fort Worth- Texas- USA
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 467 65 12 300
+text 244 470 35 CEO. (Phoenix Project) 1990 - 2000.
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 482 118 12 300
+text 244 485 66 Casa de Saude Santana (Psychiatric Hospital) Sao Paulo- SP Brazil.
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 497 68 12 300
+text 244 500 35 Teacher / Coordinator. 1992 - 2000.
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 512 134 18 300
+text 244 515 78 Preparation course to help Health and Educational professionals deal with drug
+text 244 521 10 addiction.
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 533 91 12 300
+text 244 536 48 Paulista Medical Association. Sao Paulo, Brazil.
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 548 96 12 300
+text 244 551 53 Consultant Physician. (Private Practice) 1982 - 2000.
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 563 43 12 300
+text 244 566 21 Teacher. 1998 - 2000.
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 578 78 12 300
+text 244 581 40 Post Doctoral course. (Traffic Medicine)
+brush ffffff
+pen ffffff 1 0
+roundedrect 239 593 119 12 300
+text 244 596 64 Legal and Forensic Medicine Department- University of San Paulo.
+pen 808080 1 0
+bend 232 369 0
+line 240 376 240 376
+bend 232 384 0
+line 240 391 240 391
+bend 232 399 0
+line 240 406 240 406
+bend 232 414 0
+line 240 421 240 421
+bend 232 432 0
+line 240 439 240 439
+bend 232 450 0
+line 240 457 240 457
+bend 232 465 0
+line 240 472 240 472
+bend 232 480 0
+line 240 487 240 487
+bend 232 495 0
+line 240 502 240 502
+bend 232 513 0
+line 240 520 240 520
+bend 232 531 0
+line 240 538 240 538
+bend 232 546 0
+line 240 553 240 553
+bend 232 561 0
+line 240 568 240 568
+bend 232 576 0
+line 240 583 240 583
+bend 232 591 0
+line 240 598 240 598
+line 232 367 232 591
+pen 808080 1 0
+line 136 479 153 479
+brush ffffff
+pen ffffff 1 0
+roundedrect 71 631 137 18 300
+font 8 0
+text 76 634 32 Should we hire more programmers?
+brush ffffff
+pen ffffff 1 0
+roundedrect 225 623 83 16 300
+font 7 0
+text 230 626 25 Nah, Nico handles it fine
+brush ffffff
+pen ffffff 1 0
+roundedrect 225 642 153 16 300
+text 230 645 46 Don't want our clients thinking we're wasteful
+pen 808080 1 0
+bend 209 631 1
+line 217 631 226 631
+bend 209 642 0
+line 217 649 226 649
+line 209 639 209 642
+brush ffffff
+pen ffffff 1 0
+roundedrect 71 666 278 18 300
+font 8 0
+text 76 669 69 Contact outsourcing firm, see if they can do a delicate job on Robert
+brush ffffff
+pen ffffff 1 0
+roundedrect 71 687 107 18 300
+text 76 690 26 Maybe add the coffee lady?
+pen 808080 1 0
+bend 55 479 1
+line 63 479 72 479
+bend 55 632 0
+line 63 639 72 639
+bend 55 667 0
+line 63 674 72 674
+bend 55 688 0
+line 63 695 72 695
+line 55 487 55 688
+brush 000000
+pen 000000 1 0
+rect 7 7 851 3
+rect 7 336 846 3
+rect 7 10 3 326
+rect 855 10 3 324
+rect 856 335 3 5
+rect 854 335 2 5

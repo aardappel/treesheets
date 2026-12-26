@@ -196,6 +196,18 @@ if(TREESHEETS_CORE_ONLY)
     return()
 endif()
 
+# Regression tests of what the cells draw, see tests/render.cpp. update-render-tests stores what they
+# draw now as what is expected.
+add_executable(RenderTest EXCLUDE_FROM_ALL tests/render.cpp)
+target_link_libraries(RenderTest PRIVATE TreeSheetsCore)
+file(GLOB render_documents "${CMAKE_CURRENT_SOURCE_DIR}/TS/examples/*.cts")
+list(FILTER render_documents EXCLUDE REGEX "(tutorial|reference|test)-") # translations
+set(render_expected "${CMAKE_CURRENT_SOURCE_DIR}/tests/render")
+add_custom_target(test-render
+    COMMAND RenderTest "${render_expected}" ${render_documents} VERBATIM)
+add_custom_target(update-render-tests
+    COMMAND RenderTest -u "${render_expected}" ${render_documents} VERBATIM)
+
 ### TreeSheets executable
 
 # List headers in IDE projects; they are compiled through main.cpp.

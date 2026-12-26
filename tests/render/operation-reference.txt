@@ -1,0 +1,477 @@
+size 276 909
+brush dfdfdf
+pen dfdfdf 1 0
+rect 0 0 276 909
+font 12 0
+textcolor c0c0c0
+textcolor 000000
+brush ffffff
+pen ffffff 1 0
+rect 12 12 252 21
+font 11 1
+text 17 15 27 Program Operation Reference
+brush ffffff
+pen ffffff 1 0
+rect 12 33 252 80
+font 9 1
+text 17 36 9 Run demo:
+picture png:2323 0 34 55 16 16
+font 8 0
+text 53 54 23 click toolbar button or
+text 35 77 29 select menu: Program > Run or
+text 35 94 27 press shortcut: CTRL+ALT+F5
+pen f2dcd8 1 0
+line 29 74 154 74
+line 29 91 154 91
+nobrush
+pen ffffff 1 0
+brush ffffff
+pen ffffff 1 0
+rect 12 113 252 44
+font 9 1
+text 17 116 12 Field types:
+font 8 0
+text 37 136 4 data
+brush 8080ff
+pen 8080ff 1 0
+rect 55 133 45 18
+text 60 136 9 operation
+brush 80ff80
+pen 80ff80 1 0
+rect 100 133 59 18
+text 105 136 13 result (view)
+brush ff8080
+pen ff8080 1 0
+rect 159 133 98 18
+text 164 136 22 variable (assign/read)
+pen f2dcd8 1 0
+line 55 131 55 153
+line 100 131 100 153
+line 159 131 159 153
+nobrush
+pen a0a0a0 1 0
+roundedrect 31 132 227 20 300
+roundedrect 30 131 229 22 400
+brush ffffff
+pen ffffff 1 0
+rect 12 157 252 102
+font 11 1
+text 17 160 10 arithmetic
+font 9 0
+text 40 183 1 3
+brush 8080ff
+pen 8080ff 1 0
+rect 50 180 15 18
+text 55 183 1 +
+text 70 183 1 2
+brush 80ff80
+pen 80ff80 1 0
+rect 79 180 19 18
+text 40 201 1 3
+brush 8080ff
+pen 8080ff 1 0
+rect 50 198 15 18
+text 55 201 1 -
+text 70 201 1 2
+brush 80ff80
+pen 80ff80 1 0
+rect 79 198 19 18
+text 40 219 1 3
+brush 8080ff
+pen 8080ff 1 0
+rect 50 216 15 18
+text 55 219 1 *
+text 70 219 1 2
+brush 80ff80
+pen 80ff80 1 0
+rect 79 216 19 18
+text 40 237 1 3
+brush 8080ff
+pen 8080ff 1 0
+rect 50 234 15 19
+text 55 237 1 /
+text 70 237 1 2
+brush 80ff80
+pen 80ff80 1 0
+rect 79 234 19 19
+pen f2dcd8 1 0
+line 50 178 50 255
+line 65 178 65 255
+line 79 178 79 255
+line 34 198 99 198
+line 34 216 99 216
+line 34 234 99 234
+nobrush
+pen a0a0a0 1 0
+roundedrect 34 179 65 75 300
+roundedrect 33 178 67 77 400
+brush ffffff
+pen ffffff 1 0
+rect 12 259 252 84
+font 11 1
+text 17 262 7 helpers
+font 9 0
+text 40 285 1 5
+brush 8080ff
+pen 8080ff 1 0
+rect 48 282 24 18
+text 53 285 3 inc
+brush 80ff80
+pen 80ff80 1 0
+rect 72 282 19 18
+text 40 303 1 5
+brush 8080ff
+pen 8080ff 1 0
+rect 48 300 24 18
+text 53 303 3 dec
+brush 80ff80
+pen 80ff80 1 0
+rect 72 300 19 18
+text 40 321 1 5
+brush 8080ff
+pen 8080ff 1 0
+rect 48 318 24 19
+text 53 321 3 neg
+brush 80ff80
+pen 80ff80 1 0
+rect 72 318 19 19
+pen f2dcd8 1 0
+line 48 280 48 339
+line 72 280 72 339
+line 34 300 92 300
+line 34 318 92 318
+nobrush
+pen a0a0a0 1 0
+roundedrect 34 281 58 57 300
+roundedrect 33 280 60 59 400
+brush ffffff
+pen ffffff 1 0
+rect 12 343 252 84
+font 11 1
+text 17 346 6 graphs
+font 9 0
+text 40 369 1 3
+brush 8080ff
+pen 8080ff 1 0
+rect 50 366 30 18
+text 55 369 5 graph
+brush 80ff80
+pen 80ff80 1 0
+rect 80 366 19 18
+text 40 387 1 5
+brush 8080ff
+pen 8080ff 1 0
+rect 50 384 30 18
+text 55 387 5 graph
+brush 80ff80
+pen 80ff80 1 0
+rect 80 384 19 18
+text 40 405 1 9
+brush 8080ff
+pen 8080ff 1 0
+rect 50 402 30 19
+text 55 405 5 graph
+brush 80ff80
+pen 80ff80 1 0
+rect 80 402 19 19
+pen f2dcd8 1 0
+line 50 364 50 423
+line 80 364 80 423
+line 34 384 100 384
+line 34 402 100 402
+nobrush
+pen a0a0a0 1 0
+roundedrect 34 365 66 57 300
+roundedrect 33 364 68 59 400
+brush ffffff
+pen ffffff 1 0
+rect 12 427 252 185
+font 11 1
+text 17 430 10 aggregates
+font 8 0
+text 47 460 1 1
+text 60 460 1 2
+text 73 460 1 3
+pen f2dcd8 1 0
+line 55 455 55 477
+line 68 455 68 477
+nobrush
+pen a0a0a0 1 0
+roundedrect 41 456 43 20 300
+roundedrect 40 455 45 22 400
+brush 8080ff
+pen 8080ff 1 0
+rect 101 450 33 31
+font 9 0
+text 106 453 3 sum
+brush 80ff80
+pen 80ff80 1 0
+rect 134 450 21 31
+font 8 0
+text 47 491 1 4
+text 59 491 1 1
+text 72 491 1 7
+text 86 491 1 2
+pen f2dcd8 1 0
+line 54 486 54 508
+line 67 486 67 508
+line 81 486 81 508
+nobrush
+pen a0a0a0 1 0
+roundedrect 41 487 55 20 300
+roundedrect 40 486 57 22 400
+brush 8080ff
+pen 8080ff 1 0
+rect 101 481 33 31
+font 9 0
+text 106 484 3 min
+brush 80ff80
+pen 80ff80 1 0
+rect 134 481 21 31
+font 8 0
+text 47 522 1 4
+text 59 522 1 1
+text 72 522 1 7
+text 86 522 1 2
+pen f2dcd8 1 0
+line 54 517 54 539
+line 67 517 67 539
+line 81 517 81 539
+nobrush
+pen a0a0a0 1 0
+roundedrect 41 518 55 20 300
+roundedrect 40 517 57 22 400
+brush 8080ff
+pen 8080ff 1 0
+rect 101 512 33 31
+font 9 0
+text 106 515 3 max
+brush 80ff80
+pen 80ff80 1 0
+rect 134 512 21 31
+font 8 0
+text 47 553 1 4
+text 59 553 1 1
+text 72 553 1 7
+text 86 553 1 2
+pen f2dcd8 1 0
+line 54 548 54 570
+line 67 548 67 570
+line 81 548 81 570
+nobrush
+pen a0a0a0 1 0
+roundedrect 41 549 55 20 300
+roundedrect 40 548 57 22 400
+brush 8080ff
+pen 8080ff 1 0
+rect 101 543 33 31
+font 9 0
+text 106 546 3 avg
+brush 80ff80
+pen 80ff80 1 0
+rect 134 543 21 31
+font 8 0
+text 47 584 1 4
+text 59 584 1 1
+text 72 584 1 7
+text 86 584 1 2
+pen f2dcd8 1 0
+line 54 579 54 601
+line 67 579 67 601
+line 81 579 81 601
+nobrush
+pen a0a0a0 1 0
+roundedrect 41 580 55 20 300
+roundedrect 40 579 57 22 400
+brush 8080ff
+pen 8080ff 1 0
+rect 101 574 33 32
+font 9 0
+text 106 577 6 median
+brush 80ff80
+pen 80ff80 1 0
+rect 134 574 21 32
+pen f2dcd8 1 0
+line 101 448 101 608
+line 134 448 134 608
+line 34 481 156 481
+line 34 512 156 512
+line 34 543 156 543
+line 34 574 156 574
+nobrush
+pen a0a0a0 1 0
+roundedrect 34 449 122 158 300
+roundedrect 33 448 124 160 400
+brush ffffff
+pen ffffff 1 0
+rect 12 612 252 109
+font 11 1
+text 17 615 16 matrix transpose
+font 8 0
+text 47 645 1 A
+text 60 645 1 B
+pen f2dcd8 1 0
+line 55 640 55 662
+nobrush
+pen a0a0a0 1 0
+roundedrect 41 641 29 20 300
+roundedrect 40 640 31 22 400
+brush 8080ff
+pen 8080ff 1 0
+rect 76 635 51 31
+font 9 0
+text 81 638 9 transpose
+brush 80ff80
+pen 80ff80 1 0
+rect 127 635 19 31
+font 8 0
+text 47 676 1 1
+text 61 676 1 2
+text 47 693 1 3
+text 61 693 1 4
+pen f2dcd8 1 0
+line 56 671 56 710
+line 41 690 71 690
+nobrush
+pen a0a0a0 1 0
+roundedrect 41 672 30 37 300
+roundedrect 40 671 32 39 400
+brush 8080ff
+pen 8080ff 1 0
+rect 76 666 51 49
+font 9 0
+text 81 669 9 transpose
+brush 80ff80
+pen 80ff80 1 0
+rect 127 666 19 49
+pen f2dcd8 1 0
+line 76 633 76 717
+line 127 633 127 717
+line 34 666 147 666
+nobrush
+pen a0a0a0 1 0
+roundedrect 34 634 113 82 300
+roundedrect 33 633 115 84 400
+brush ffffff
+pen ffffff 1 0
+rect 12 721 252 109
+font 11 1
+text 17 724 10 conditions
+brush 8080ff
+pen 8080ff 1 0
+rect 42 751 17 17
+font 8 0
+text 47 754 2 if
+text 64 754 1 5
+brush 8080ff
+pen 8080ff 1 0
+rect 72 751 13 17
+text 77 754 1 >
+text 90 754 1 5
+brush 80ff80
+pen 80ff80 1 0
+rect 99 751 18 17
+brush 8080ff
+pen 8080ff 1 0
+rect 42 768 17 18
+text 47 771 2 if
+text 64 771 1 5
+brush 8080ff
+pen 8080ff 1 0
+rect 72 768 13 18
+text 77 771 1 >
+text 90 771 1 3
+brush 80ff80
+pen 80ff80 1 0
+rect 99 768 18 18
+pen f2dcd8 1 0
+line 59 749 59 788
+line 72 749 72 788
+line 85 749 85 788
+line 99 749 99 788
+line 41 768 118 768
+nobrush
+pen a0a0a0 1 0
+roundedrect 41 750 77 37 300
+roundedrect 40 749 79 39 400
+text 47 802 1 <
+text 59 802 1 >
+text 72 802 2 <=
+text 88 802 2 >=
+text 105 802 7 = or ==
+text 141 802 8 != or <>
+pen f2dcd8 1 0
+line 54 797 54 819
+line 67 797 67 819
+line 83 797 83 819
+line 100 797 100 819
+line 136 797 136 819
+nobrush
+pen a0a0a0 1 0
+roundedrect 41 798 136 20 300
+roundedrect 40 797 138 22 400
+pen f2dcd8 1 0
+line 34 792 184 792
+nobrush
+pen a0a0a0 1 0
+roundedrect 34 743 150 82 300
+roundedrect 33 742 152 84 400
+brush ffffff
+pen ffffff 1 0
+rect 12 830 252 67
+font 11 1
+text 17 833 9 variables
+font 9 0
+text 40 856 7 assign:
+text 85 856 1 2
+brush 8080ff
+pen 8080ff 1 0
+rect 108 853 24 18
+text 113 856 3 inc
+brush 80ff80
+pen 80ff80 1 0
+rect 132 853 18 18
+brush ff8080
+pen ff8080 1 0
+rect 150 853 29 18
+text 155 856 5 three
+text 40 874 5 read:
+brush ffa0a0
+pen ffa0a0 1 0
+rect 80 871 28 19
+text 85 874 5 three
+brush 80ff80
+pen 80ff80 1 0
+rect 108 871 24 19
+pen f2dcd8 1 0
+line 80 851 80 892
+line 108 851 108 892
+line 132 851 132 892
+line 150 851 150 892
+line 34 871 180 871
+nobrush
+pen a0a0a0 1 0
+roundedrect 34 852 146 39 300
+roundedrect 33 851 148 41 400
+pen f2dcd8 1 0
+line 11 33 265 33
+line 11 113 265 113
+line 11 157 265 157
+line 11 259 265 259
+line 11 343 265 343
+line 11 427 265 427
+line 11 612 265 612
+line 11 721 265 721
+line 11 830 265 830
+nobrush
+pen a0a0a0 1 0
+roundedrect 11 11 254 887 300
+roundedrect 10 10 256 889 400
+brush 000000
+pen 000000 1 0
+rect 11 11 254 3
+rect 11 32 249 3
+rect 11 14 3 18
+rect 262 14 3 16
+rect 263 31 3 5
+rect 261 31 2 5

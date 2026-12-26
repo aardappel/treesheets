@@ -1,0 +1,696 @@
+size 1220 451
+brush ffffff
+pen ffffff 1 0
+rect 0 0 1220 451
+font 12 0
+textcolor c0c0c0
+textcolor 000000
+font 10 0
+text 82 22 5 weeks
+text 355 22 5 price
+text 517 22 13 Destructuring
+font 9 0
+text 31 49 8 widget A
+text 31 67 8 widget B
+text 31 85 8 widget C
+pen f2dcd8 1 0
+line 25 64 72 64
+line 25 82 72 82
+nobrush
+pen a0a0a0 1 0
+roundedrect 25 45 47 57 300
+roundedrect 24 44 49 59 400
+text 89 49 1 2
+text 103 49 1 4
+text 116 49 1 5
+text 133 49 1 5
+text 89 67 1 1
+text 103 67 1 5
+text 116 67 1 2
+text 133 67 1 4
+text 89 85 1 5
+text 103 85 1 8
+text 116 85 2 11
+text 133 85 2 15
+pen f2dcd8 1 0
+line 98 44 98 103
+line 111 44 111 103
+line 128 44 128 103
+line 83 64 147 64
+line 83 82 147 82
+nobrush
+pen a0a0a0 1 0
+roundedrect 83 45 64 57 300
+roundedrect 82 44 66 59 400
+brush 8080ff
+pen 8080ff 1 0
+rect 155 39 142 83
+font 10 0
+text 160 42 3 sum
+brush 80ff80
+pen 80ff80 1 0
+rect 297 39 33 83
+brush ffffff
+pen ffffff 1 0
+rect 304 46 20 18
+font 9 0
+text 309 49 2 16
+brush ffffff
+pen ffffff 1 0
+rect 304 64 20 18
+text 309 67 2 12
+brush ffffff
+pen ffffff 1 0
+rect 304 82 20 19
+text 309 85 2 39
+pen f2dcd8 1 0
+line 303 64 325 64
+line 303 82 325 82
+nobrush
+pen a0a0a0 1 0
+roundedrect 303 45 22 57 300
+roundedrect 302 44 24 59 400
+brush 8080ff
+pen 8080ff 1 0
+rect 330 39 20 83
+font 10 0
+text 335 42 1 *
+font 9 0
+text 362 49 4 2.99
+text 362 67 5 12.99
+text 362 85 4 1.99
+pen f2dcd8 1 0
+line 356 64 390 64
+line 356 82 390 82
+nobrush
+pen a0a0a0 1 0
+roundedrect 356 45 34 57 300
+roundedrect 355 44 36 59 400
+brush 80ff80
+pen 80ff80 1 0
+rect 395 39 59 83
+brush ffffff
+pen ffffff 1 0
+rect 402 46 36 18
+text 407 49 5 47.84
+brush ffffff
+pen ffffff 1 0
+rect 402 64 36 18
+text 407 67 6 155.88
+brush ffffff
+pen ffffff 1 0
+rect 402 82 36 19
+text 407 85 5 77.61
+pen f2dcd8 1 0
+line 401 64 439 64
+line 401 82 439 82
+nobrush
+pen a0a0a0 1 0
+roundedrect 401 45 38 57 300
+roundedrect 400 44 40 59 400
+brush ff8080
+pen ff8080 1 0
+rect 454 39 58 83
+font 10 0
+text 459 42 9 AllPrices
+brush ff8080
+pen ff8080 1 0
+rect 512 39 99 83
+text 517 42 10 AllPrices2
+brush ffffff
+pen ffffff 1 0
+rect 534 61 70 18
+font 9 0
+text 539 64 14 widget price A
+brush ffffff
+pen ffffff 1 0
+rect 534 79 70 18
+text 539 82 14 widget price B
+brush ffffff
+pen ffffff 1 0
+rect 534 97 70 19
+text 539 100 14 widget price C
+pen f2dcd8 1 0
+line 533 79 605 79
+line 533 97 605 97
+nobrush
+pen a0a0a0 1 0
+roundedrect 533 60 72 57 300
+roundedrect 532 59 74 59 400
+brush 8080ff
+pen 8080ff 1 0
+rect 77 122 78 20
+font 10 0
+text 82 125 3 sum
+brush 8080ff
+pen 8080ff 1 0
+rect 395 122 59 20
+text 400 125 3 sum
+brush 80ff80
+pen 80ff80 1 0
+rect 77 142 78 32
+brush ffffff
+pen ffffff 1 0
+rect 84 149 12 19
+font 9 0
+text 89 152 1 8
+brush ffffff
+pen ffffff 1 0
+rect 96 149 19 19
+text 101 152 2 17
+brush ffffff
+pen ffffff 1 0
+rect 115 149 16 19
+text 120 152 2 18
+brush ffffff
+pen ffffff 1 0
+rect 131 149 18 19
+text 136 152 2 24
+pen f2dcd8 1 0
+line 96 147 96 170
+line 115 147 115 170
+line 131 147 131 170
+nobrush
+pen a0a0a0 1 0
+roundedrect 83 148 67 21 300
+roundedrect 82 147 69 23 400
+brush ff8080
+pen ff8080 1 0
+rect 155 142 142 32
+font 10 0
+text 160 145 5 Weeks
+brush 80ff80
+pen 80ff80 1 0
+rect 395 142 59 32
+text 400 145 6 281.33
+brush ff8080
+pen ff8080 1 0
+rect 454 142 58 32
+text 459 145 9 PriceSumA
+brush ff8080
+pen ff8080 1 0
+rect 395 174 59 20
+text 400 177 9 PriceSumB
+font 9 0
+text 89 204 1 1
+text 104 204 1 5
+text 89 222 1 2
+text 104 222 1 6
+text 89 240 1 3
+text 104 240 1 7
+text 89 258 1 4
+text 104 258 1 8
+pen f2dcd8 1 0
+line 99 199 99 276
+line 83 219 116 219
+line 83 237 116 237
+line 83 255 116 255
+nobrush
+pen a0a0a0 1 0
+roundedrect 83 200 33 75 300
+roundedrect 82 199 35 77 400
+brush ff8080
+pen ff8080 1 0
+rect 155 194 142 86
+font 10 0
+text 160 197 8 GridTest
+text 160 303 25 Sub Variable Computation:
+brush ff8080
+pen ff8080 1 0
+rect 155 320 142 47
+text 160 323 3 Foo
+brush ffffff
+pen ffffff 1 0
+rect 177 342 14 19
+font 9 0
+text 182 345 1 2
+brush 8080ff
+pen 8080ff 1 0
+rect 191 342 15 19
+text 196 345 1 +
+brush ffffff
+pen ffffff 1 0
+rect 206 342 16 19
+text 211 345 1 3
+pen f2dcd8 1 0
+line 191 340 191 363
+line 206 340 206 363
+nobrush
+pen a0a0a0 1 0
+roundedrect 176 341 47 21 300
+roundedrect 175 340 49 23 400
+brush 80ff80
+pen 80ff80 1 0
+rect 297 320 33 47
+font 10 0
+text 302 323 1 5
+brush ffa0a0
+pen ffa0a0 1 0
+rect 350 320 45 47
+text 355 323 3 Foo
+brush 80ff80
+pen 80ff80 1 0
+rect 395 320 59 47
+text 400 323 1 5
+text 160 370 3 Foo
+font 9 0
+text 182 392 1 2
+brush 8080ff
+pen 8080ff 1 0
+rect 191 389 15 19
+text 196 392 1 +
+text 211 392 1 3
+pen f2dcd8 1 0
+line 191 387 191 410
+line 206 387 206 410
+nobrush
+pen a0a0a0 1 0
+roundedrect 176 388 47 21 300
+roundedrect 175 387 49 23 400
+brush 80ff80
+pen 80ff80 1 0
+rect 297 367 33 48
+font 10 0
+text 302 370 1 5
+pen f2dcd8 1 0
+line 77 17 77 417
+line 155 17 155 417
+line 297 17 297 417
+line 330 17 330 417
+line 350 17 350 417
+line 395 17 395 417
+line 454 17 454 417
+line 512 17 512 417
+line 18 39 612 39
+line 18 122 612 122
+line 18 142 612 142
+line 18 174 612 174
+line 18 194 612 194
+line 18 280 612 280
+line 18 300 612 300
+line 18 320 612 320
+line 18 367 612 367
+nobrush
+pen a0a0a0 1 0
+roundedrect 18 18 594 398 300
+roundedrect 17 17 596 400 400
+brush ffa0a0
+pen ffa0a0 1 0
+rect 631 26 53 65
+font 9 0
+text 636 29 9 AllPrices
+brush 80ff80
+pen 80ff80 1 0
+rect 684 26 110 65
+brush ffffff
+pen ffffff 1 0
+rect 691 33 32 17
+font 8 0
+text 696 36 5 47.84
+brush ffffff
+pen ffffff 1 0
+rect 691 50 32 17
+text 696 53 6 155.88
+brush ffffff
+pen ffffff 1 0
+rect 691 67 32 18
+text 696 70 5 77.61
+pen f2dcd8 1 0
+line 690 50 724 50
+line 690 67 724 67
+nobrush
+pen a0a0a0 1 0
+roundedrect 690 32 34 54 300
+roundedrect 689 31 36 56 400
+font 9 0
+text 799 29 1 H
+brush ffa0a0
+pen ffa0a0 1 0
+rect 631 109 53 18
+text 636 112 9 AllPrices
+brush 80ff80
+pen 80ff80 1 0
+rect 684 109 110 18
+text 799 112 1 V
+brush ffa0a0
+pen ffa0a0 1 0
+rect 631 145 53 65
+text 636 148 10 AllPrices2
+brush 80ff80
+pen 80ff80 1 0
+rect 684 145 110 65
+brush ffffff
+pen ffffff 1 0
+rect 691 152 32 17
+font 8 0
+text 696 155 5 47.84
+brush ffffff
+pen ffffff 1 0
+rect 691 169 32 17
+text 696 172 6 155.88
+brush ffffff
+pen ffffff 1 0
+rect 691 186 32 18
+text 696 189 5 77.61
+pen f2dcd8 1 0
+line 690 169 724 169
+line 690 186 724 186
+nobrush
+pen a0a0a0 1 0
+roundedrect 690 151 34 54 300
+roundedrect 689 150 36 56 400
+font 9 0
+text 799 148 1 H
+brush ffa0a0
+pen ffa0a0 1 0
+rect 631 228 53 19
+text 636 231 10 AllPrices3
+brush 80ff80
+pen 80ff80 1 0
+rect 684 228 110 19
+text 689 231 23 **Variable Load Error**
+text 799 231 1 H
+pen f2dcd8 1 0
+line 684 24 684 249
+line 794 24 794 249
+line 630 91 814 91
+line 630 109 814 109
+line 630 127 814 127
+line 630 145 814 145
+line 630 210 814 210
+line 630 228 814 228
+nobrush
+pen a0a0a0 1 0
+roundedrect 630 25 184 223 300
+roundedrect 629 24 186 225 400
+brush ffa0a0
+pen ffa0a0 1 0
+rect 826 26 69 18
+text 831 29 14 widget price A
+brush 80ff80
+pen 80ff80 1 0
+rect 895 26 35 18
+text 900 29 5 47.84
+text 935 29 1 H
+brush ffa0a0
+pen ffa0a0 1 0
+rect 826 62 69 18
+text 831 65 14 widget price B
+brush 80ff80
+pen 80ff80 1 0
+rect 895 62 35 18
+text 935 65 1 V
+brush ffa0a0
+pen ffa0a0 1 0
+rect 826 98 69 19
+text 831 101 14 widget price C
+brush 80ff80
+pen 80ff80 1 0
+rect 895 98 35 19
+text 900 101 5 77.61
+text 935 101 1 H
+pen f2dcd8 1 0
+line 895 24 895 119
+line 930 24 930 119
+line 825 44 950 44
+line 825 62 950 62
+line 825 80 950 80
+line 825 98 950 98
+nobrush
+pen a0a0a0 1 0
+roundedrect 825 25 125 93 300
+roundedrect 824 24 127 95 400
+brush ffa0a0
+pen ffa0a0 1 0
+rect 969 26 43 82
+text 974 29 8 GridTest
+brush 80ff80
+pen 80ff80 1 0
+rect 1012 26 42 82
+brush ffffff
+pen ffffff 1 0
+rect 1019 33 14 17
+font 8 0
+text 1024 36 1 1
+brush ffffff
+pen ffffff 1 0
+rect 1033 33 15 17
+text 1038 36 1 5
+brush ffffff
+pen ffffff 1 0
+rect 1019 50 14 17
+text 1024 53 1 2
+brush ffffff
+pen ffffff 1 0
+rect 1033 50 15 17
+text 1038 53 1 6
+brush ffffff
+pen ffffff 1 0
+rect 1019 67 14 17
+text 1024 70 1 3
+brush ffffff
+pen ffffff 1 0
+rect 1033 67 15 17
+text 1038 70 1 7
+brush ffffff
+pen ffffff 1 0
+rect 1019 84 14 18
+text 1024 87 1 4
+brush ffffff
+pen ffffff 1 0
+rect 1033 84 15 18
+text 1038 87 1 8
+pen f2dcd8 1 0
+line 1033 31 1033 104
+line 1018 50 1049 50
+line 1018 67 1049 67
+line 1018 84 1049 84
+nobrush
+pen a0a0a0 1 0
+roundedrect 1018 32 31 71 300
+roundedrect 1017 31 33 73 400
+font 9 0
+text 1059 29 1 H
+brush ffa0a0
+pen ffa0a0 1 0
+rect 969 126 43 19
+text 974 129 8 GridTest
+brush 80ff80
+pen 80ff80 1 0
+rect 1012 126 42 19
+text 1059 129 1 V
+pen f2dcd8 1 0
+line 1012 24 1012 147
+line 1054 24 1054 147
+line 968 108 1074 108
+line 968 126 1074 126
+nobrush
+pen a0a0a0 1 0
+roundedrect 968 25 106 121 300
+roundedrect 967 24 108 123 400
+brush ffa0a0
+pen ffa0a0 1 0
+rect 631 260 50 18
+text 636 263 9 PriceSumA
+brush 80ff80
+pen 80ff80 1 0
+rect 681 260 110 18
+text 686 263 6 281.33
+text 796 263 1 H
+brush ffa0a0
+pen ffa0a0 1 0
+rect 631 296 50 18
+text 636 299 9 PriceSumA
+brush 80ff80
+pen 80ff80 1 0
+rect 681 296 110 18
+text 796 299 1 V
+brush ffa0a0
+pen ffa0a0 1 0
+rect 631 332 50 18
+text 636 335 9 PriceSumB
+brush 80ff80
+pen 80ff80 1 0
+rect 681 332 110 18
+text 686 335 23 **Variable Load Error**
+text 796 335 1 H
+brush ffa0a0
+pen ffa0a0 1 0
+rect 631 368 50 19
+text 636 371 9 PriceSumB
+brush 80ff80
+pen 80ff80 1 0
+rect 681 368 110 19
+text 796 371 1 V
+pen f2dcd8 1 0
+line 681 258 681 389
+line 791 258 791 389
+line 630 278 811 278
+line 630 296 811 296
+line 630 314 811 314
+line 630 332 811 332
+line 630 350 811 350
+line 630 368 811 368
+nobrush
+pen a0a0a0 1 0
+roundedrect 630 259 181 129 300
+roundedrect 629 258 183 131 400
+brush ffa0a0
+pen ffa0a0 1 0
+rect 826 260 35 31
+text 831 263 5 Weeks
+brush 80ff80
+pen 80ff80 1 0
+rect 861 260 76 31
+brush ffffff
+pen ffffff 1 0
+rect 868 267 12 18
+font 8 0
+text 873 270 1 8
+brush ffffff
+pen ffffff 1 0
+rect 880 267 18 18
+text 885 270 2 17
+brush ffffff
+pen ffffff 1 0
+rect 898 267 16 18
+text 903 270 2 18
+brush ffffff
+pen ffffff 1 0
+rect 914 267 17 18
+text 919 270 2 24
+pen f2dcd8 1 0
+line 880 265 880 287
+line 898 265 898 287
+line 914 265 914 287
+nobrush
+pen a0a0a0 1 0
+roundedrect 867 266 65 20 300
+roundedrect 866 265 67 22 400
+font 9 0
+text 942 263 1 H
+brush ffa0a0
+pen ffa0a0 1 0
+rect 826 309 35 19
+text 831 312 5 Weeks
+brush 80ff80
+pen 80ff80 1 0
+rect 861 309 76 19
+text 942 312 1 V
+pen f2dcd8 1 0
+line 861 258 861 330
+line 937 258 937 330
+line 825 291 957 291
+line 825 309 957 309
+nobrush
+pen a0a0a0 1 0
+roundedrect 825 259 132 70 300
+roundedrect 824 258 134 72 400
+brush ffa0a0
+pen ffa0a0 1 0
+rect 976 267 65 17
+font 8 0
+text 981 270 14 widget price A
+brush ffa0a0
+pen ffa0a0 1 0
+rect 976 284 65 17
+text 981 287 14 widget price B
+brush ffa0a0
+pen ffa0a0 1 0
+rect 976 301 65 17
+text 981 304 14 widget price C
+brush ffa0a0
+pen ffa0a0 1 0
+rect 976 318 65 18
+text 981 321 14 widget price D
+pen f2dcd8 1 0
+line 975 284 1042 284
+line 975 301 1042 301
+line 975 318 1042 318
+nobrush
+pen a0a0a0 1 0
+roundedrect 975 266 67 71 300
+roundedrect 974 265 69 73 400
+brush 80ff80
+pen 80ff80 1 0
+rect 1081 260 113 82
+brush ffffff
+pen ffffff 1 0
+rect 1088 267 99 17
+text 1093 270 5 47.84
+brush ffffff
+pen ffffff 1 0
+rect 1088 284 99 17
+text 1093 287 6 155.88
+brush ffffff
+pen ffffff 1 0
+rect 1088 301 99 17
+text 1093 304 5 77.61
+brush ffffff
+pen ffffff 1 0
+rect 1088 318 99 18
+text 1093 321 23 **Variable Load Error**
+pen f2dcd8 1 0
+line 1087 284 1188 284
+line 1087 301 1188 301
+line 1087 318 1188 318
+nobrush
+pen a0a0a0 1 0
+roundedrect 1087 266 101 71 300
+roundedrect 1086 265 103 73 400
+brush 80ff80
+pen 80ff80 1 0
+rect 969 342 112 83
+brush ffffff
+pen ffffff 1 0
+rect 976 349 99 17
+text 981 352 5 47.84
+brush ffffff
+pen ffffff 1 0
+rect 976 366 99 17
+text 981 369 6 155.88
+brush ffffff
+pen ffffff 1 0
+rect 976 383 99 17
+text 981 386 5 77.61
+brush ffffff
+pen ffffff 1 0
+rect 976 400 99 18
+text 981 403 23 **Variable Load Error**
+pen f2dcd8 1 0
+line 975 366 1076 366
+line 975 383 1076 383
+line 975 400 1076 400
+nobrush
+pen a0a0a0 1 0
+roundedrect 975 348 101 71 300
+roundedrect 974 347 103 73 400
+pen f2dcd8 1 0
+line 1081 258 1081 427
+line 968 342 1195 342
+nobrush
+pen a0a0a0 1 0
+roundedrect 968 259 227 167 300
+roundedrect 967 258 229 169 400
+pen f2dcd8 1 0
+line 819 17 819 434
+line 962 17 962 434
+line 623 253 1202 253
+nobrush
+pen a0a0a0 1 0
+roundedrect 623 18 579 415 300
+roundedrect 622 17 581 417 400
+pen f2dcd8 1 0
+line 617 10 617 441
+nobrush
+pen a0a0a0 1 0
+roundedrect 11 11 1198 429 300
+roundedrect 10 10 1200 431 400
+brush 000000
+pen 000000 1 0
+rect 11 11 608 3
+rect 11 437 603 3
+rect 11 14 3 423
+rect 616 14 3 421
+rect 617 436 3 5
+rect 615 436 2 5
