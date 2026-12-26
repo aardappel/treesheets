@@ -2363,9 +2363,10 @@ struct Document : Sheet {
             }
 
             case A_PRINTSCALE: {
-                printscale = static_cast<uint>(::wxGetNumberFromUser(
+                auto width = ::wxGetNumberFromUser(
                     _("How many pixels wide should a page be? (0 for auto fit)"), _("scale:"),
-                    _("Set Print Scale"), 0, 0, 5000, sys->frame));
+                    _("Set Print Scale"), printscale, 0, 5000, sys->frame);
+                if (width >= 0) { printscale = static_cast<uint>(width); }
                 return wxEmptyString;
             }
 
