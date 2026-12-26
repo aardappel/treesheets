@@ -141,744 +141,6 @@ struct TSFrame : wxFrame {
 
         UpdateTaskBarIconEvents();
 
-        #ifdef __WXMAC__
-            #define CTRLORALT "CTRL"
-        #else
-            #define CTRLORALT "ALT"
-        #endif
-
-        #ifdef __WXMAC__
-            #define ALTORCTRL "ALT"
-        #else
-            #define ALTORCTRL "CTRL"
-        #endif
-
-        auto *expmenu = new wxMenu();
-        MyAppend(expmenu, A_EXPXML, _("&XML..."),
-                 _("Export the current view as XML (which can also be reimported without losing structure)"));
-        expmenu->AppendSeparator();
-        MyAppend(expmenu, A_EXPHTMLT, _("&HTML (Tables+Styling)..."),
-                 _("Export the current view as HTML using nested tables, that will look somewhat like the TreeSheet"));
-        MyAppend(expmenu, A_EXPHTMLTE, _("&HTML (Tables+Styling+Images)..."),
-                 _("Export the curent view as HTML using nested tables and exported images"));
-        MyAppend(expmenu, A_EXPHTMLB, _("HTML (&Bullet points)..."),
-                 _("Export the current view as HTML as nested bullet points."));
-        MyAppend(expmenu, A_EXPHTMLO, _("HTML (&Outline)..."),
-                 _("Export the current view as HTML as nested headers, suitable for importing into Word's outline mode"));
-        expmenu->AppendSeparator();
-        MyAppend(
-            expmenu, A_EXPTEXT, _("Indented &Text..."),
-            _("Export the current view as tree structured text, using spaces for each indentation level. Suitable for importing into mindmanagers and general text programs"));
-        MyAppend(
-            expmenu, A_EXPCSV, _("&Comma delimited text (CSV, flat)..."),
-            _("Export the grid of the current view as CSV, skipping sub-grids. Good for spreadsheets and databases (use the Flatten operation first to include sub-grids)"));
-        MyAppend(
-            expmenu, A_EXPTSV, _("Tab &delimited text (TSV, flat)..."),
-            _("Export the grid of the current view as tab separated text, skipping sub-grids. Good for spreadsheets (use the Flatten operation first to include sub-grids)"));
-        expmenu->AppendSeparator();
-        MyAppend(expmenu, A_EXPIMAGE, _("&Image..."),
-                 _("Export the current view as an image. Useful for faithful renderings of the TreeSheet, and programs that don't accept any of the above options"));
-        MyAppend(expmenu, A_EXPSVG, _("&Vector graphics..."),
-                _("Export the current view to a SVG vector file."));
-        #ifdef ENABLE_WXPDFDOC
-            MyAppend(expmenu, A_EXPPDF, _("&PDF..."), _("Export the current view to a PDF file."));
-        #endif
-
-        auto *impmenu = new wxMenu();
-        MyAppend(impmenu, A_IMPXML, _("XML..."));
-        MyAppend(impmenu, A_IMPXMLA, _("XML (attributes too, for OPML etc)..."));
-        MyAppend(impmenu, A_IMPTXTI, _("Indented text..."));
-        MyAppend(impmenu, A_IMPTXTC, _("Comma delimited text (CSV)..."));
-        MyAppend(impmenu, A_IMPTXTS, _("Semi-Colon delimited text (CSV)..."));
-        MyAppend(impmenu, A_IMPTXTT, _("Tab delimited text..."));
-
-        auto *recentmenu = new wxMenu();
-        filehistory.UseMenu(recentmenu);
-        filehistory.AddFilesToMenu();
-
-        auto *autoexportmenu = new wxMenu();
-        autoexportmenu->AppendRadioItem(A_AUTOEXPORT_HTML_NONE, _("No autoexport"));
-        autoexportmenu->AppendRadioItem(A_AUTOEXPORT_HTML_WITH_IMAGES, _("Export with images"),
-                                        _("Export to a HTML file with exported images alongside "
-                                          "the original TreeSheets file when document is saved"));
-        autoexportmenu->AppendRadioItem(A_AUTOEXPORT_HTML_WITHOUT_IMAGES,
-                                        _("Export without images"),
-                                        _("Export to a HTML file alongside the original "
-                                          "TreeSheets file when document is saved"));
-
-        auto *filemenu = new wxMenu();
-        MyAppend(filemenu, wxID_NEW, _("&New") + "\tCTRL+N", _("Create a new document"));
-        templatemenu = new wxMenu();
-        UpdateTemplateMenu();
-        filemenu->AppendSubMenu(templatemenu, _("New from &Template"));
-        MyAppend(filemenu, wxID_OPEN, _("&Open...") + "\tCTRL+O", _("Open an existing document"));
-        MyAppend(filemenu, wxID_CLOSE, _("&Close") + "\tCTRL+W", _("Close current document"));
-        filemenu->AppendSubMenu(recentmenu, _("&Recent files"));
-        MyAppend(filemenu, wxID_SAVE, _("&Save") + "\tCTRL+S", _("Save current document"));
-        MyAppend(filemenu, wxID_SAVEAS, _("Save &As..."),
-                 _("Save current document with a different filename"));
-        MyAppend(filemenu, A_SAVEALL, _("Save All"));
-        MyAppend(filemenu, A_SETPASSWORD, _("Set Pass&word..."),
-                 _("Encrypt the current document with a password when saving it"));
-        filemenu->AppendSubMenu(autoexportmenu, _("Autoexport to HTML"));
-        #ifdef ENABLE_WXPDFDOC
-            filemenu->AppendCheckItem(A_AUTOEXPORT_PDF, _("Autoexport to PDF"));
-        #endif
-        filemenu->AppendSeparator();
-        MyAppend(filemenu, A_PAGESETUP, _("Page Setup..."));
-        MyAppend(filemenu, A_PRINTSCALE, _("Set Print Scale..."));
-        MyAppend(filemenu, wxID_PREVIEW, _("Print preview..."));
-        MyAppend(filemenu, wxID_PRINT, _("&Print...") + "\tCTRL+P");
-        filemenu->AppendSeparator();
-        filemenu->AppendSubMenu(expmenu, _("Export &view as"));
-        filemenu->AppendSubMenu(impmenu, _("Import from"));
-        filemenu->AppendSeparator();
-        MyAppend(filemenu, wxID_EXIT, _("&Exit") + "\tCTRL+Q", _("Quit this program"));
-
-        wxMenu *editmenu = nullptr;
-        loop(twoeditmenus, 2) {
-            auto *sizemenu = new wxMenu();
-            MyAppend(sizemenu, A_INCSIZE,
-                     _("&Increase text size (SHIFT+mousewheel)") + "\tSHIFT+PGUP");
-            MyAppend(sizemenu, A_DECSIZE,
-                     _("&Decrease text size (SHIFT+mousewheel)") + "\tSHIFT+PGDN");
-            MyAppend(sizemenu, A_INCSIZENH,
-                     _("Increase text size (no sub grids, CTRL+SHIFT+mousewheel)") +
-                         "\tCTRL+SHIFT+PGUP");
-            MyAppend(sizemenu, A_DECSIZENH,
-                     _("Decrease text size (no sub grids, CTRL+SHIFT+mousewheel)") +
-                         "\tCTRL+SHIFT+PGDN");
-            MyAppend(sizemenu, A_RESETSIZE, _("&Reset text sizes") + "\tCTRL+SHIFT+S");
-            MyAppend(sizemenu, A_MINISIZE, _("&Shrink text of all sub-grids") + "\tCTRL+SHIFT+M");
-            sizemenu->AppendSeparator();
-            MyAppend(sizemenu, A_INCWIDTH,
-                     _("Increase column width (ALT+mousewheel)") + "\tALT+PGUP");
-            MyAppend(sizemenu, A_DECWIDTH,
-                     _("Decrease column width (ALT+mousewheel)") + "\tALT+PGDN");
-            MyAppend(
-                sizemenu, A_INCWIDTHNH,
-                _("Increase column width (no sub grids, CTRL+ALT+mousewheel)") + "\tCTRL+ALT+PGUP");
-            MyAppend(
-                sizemenu, A_DECWIDTHNH,
-                _("Decrease column width (no sub grids, CTRL+ALT+mousewheel)") + "\tCTRL+ALT+PGDN");
-            // ALT+UP/DOWN scroll.
-            sizemenu->FindItem(A_INCWIDTH)->AddExtraAccel({wxACCEL_ALT | wxACCEL_SHIFT, WXK_UP});
-            sizemenu->FindItem(A_DECWIDTH)->AddExtraAccel({wxACCEL_ALT | wxACCEL_SHIFT, WXK_DOWN});
-            // Mac keyboards mostly lack Page Up/Down. Elsewhere, CTRL+ALT+UP/DOWN often switch
-            // workspaces.
-            #ifdef __WXMAC__
-                int nhaccel = wxACCEL_CTRL | wxACCEL_ALT;
-            #else
-                int nhaccel = wxACCEL_CTRL | wxACCEL_ALT | wxACCEL_SHIFT;
-            #endif
-            sizemenu->FindItem(A_INCWIDTHNH)->AddExtraAccel({nhaccel, WXK_UP});
-            sizemenu->FindItem(A_DECWIDTHNH)->AddExtraAccel({nhaccel, WXK_DOWN});
-            MyAppend(sizemenu, A_RESETWIDTH, _("Reset column widths") + "\tCTRL+R",
-                     _("Reset the column widths in the selection to the default column width"));
-
-            auto *bordmenu = new wxMenu();
-            MyAppend(bordmenu, A_BORD0, _("Border &0") + "\tCTRL+SHIFT+9", "",
-                     wxITEM_CHECK);
-            MyAppend(bordmenu, A_BORD1, _("Border &1") + "\tCTRL+SHIFT+1", "",
-                     wxITEM_CHECK);
-            MyAppend(bordmenu, A_BORD2, _("Border &2") + "\tCTRL+SHIFT+2", "",
-                     wxITEM_CHECK);
-            MyAppend(bordmenu, A_BORD3, _("Border &3") + "\tCTRL+SHIFT+3", "",
-                     wxITEM_CHECK);
-            MyAppend(bordmenu, A_BORD4, _("Border &4") + "\tCTRL+SHIFT+4", "",
-                     wxITEM_CHECK);
-            MyAppend(bordmenu, A_BORD5, _("Border &5") + "\tCTRL+SHIFT+5", "",
-                     wxITEM_CHECK);
-
-            auto *selmenu = new wxMenu();
-            MyAppend(selmenu, A_NEXT,
-                #ifdef __WXGTK__
-                    _("Move to next cell (TAB)")
-                #else
-                     _("Move to next cell") + "\tTAB"
-                #endif
-            );
-            MyAppend(selmenu, A_PREV,
-                #ifdef __WXGTK__
-                    _("Move to previous cell (SHIFT+TAB)")
-                #else
-                     _("Move to previous cell") + "\tSHIFT+TAB"
-                #endif
-            );
-            selmenu->AppendSeparator();
-            MyAppend(selmenu, wxID_SELECTALL, _("Select &all in current grid/cell") + "\tCTRL+A");
-            selmenu->AppendSeparator();
-            MyAppend(selmenu, A_LEFT,
-                #ifdef __WXGTK__
-                    _("Move Selection Left (LEFT)")
-                #else
-                     _("Move Selection Left") + "\tLEFT"
-                #endif
-            );
-            MyAppend(selmenu, A_RIGHT,
-                #ifdef __WXGTK__
-                    _("Move Selection Right (RIGHT)")
-                #else
-                     _("Move Selection Right") + "\tRIGHT"
-                #endif
-            );
-            MyAppend(selmenu, A_UP,
-                #ifdef __WXGTK__
-                    _("Move Selection Up (UP)")
-                #else
-                     _("Move Selection Up") + "\tUP"
-                #endif
-            );
-            MyAppend(selmenu, A_DOWN,
-                #ifdef __WXGTK__
-                    _("Move Selection Down (DOWN)")
-                #else
-                     _("Move Selection Down") + "\tDOWN"
-                #endif
-            );
-            selmenu->AppendSeparator();
-            MyAppend(selmenu, A_MLEFT, _("Move Cells Left") + "\tCTRL+LEFT");
-            MyAppend(selmenu, A_MRIGHT, _("Move Cells Right") + "\tCTRL+RIGHT");
-            MyAppend(selmenu, A_MUP, _("Move Cells Up") + "\tCTRL+UP");
-            MyAppend(selmenu, A_MDOWN, _("Move Cells Down") + "\tCTRL+DOWN");
-            selmenu->AppendSeparator();
-            MyAppend(selmenu, A_SLEFT, _("Extend Selection Left") + "\tSHIFT+LEFT");
-            MyAppend(selmenu, A_SRIGHT, _("Extend Selection Right") + "\tSHIFT+RIGHT");
-            MyAppend(selmenu, A_SUP, _("Extend Selection Up") + "\tSHIFT+UP");
-            MyAppend(selmenu, A_SDOWN, _("Extend Selection Down") + "\tSHIFT+DOWN");
-            selmenu->AppendSeparator();
-            MyAppend(selmenu, A_SROWS, _("Extend Selection Full Rows") + "\tCTRL+SHIFT+B");
-            MyAppend(selmenu, A_SCLEFT, _("Extend Selection Rows Left") + "\tCTRL+SHIFT+LEFT");
-            MyAppend(selmenu, A_SCRIGHT, _("Extend Selection Rows Right") + "\tCTRL+SHIFT+RIGHT");
-            selmenu->AppendSeparator();
-            MyAppend(selmenu, A_SCOLS, _("Extend Selection Full Columns") + "\tCTRL+SHIFT+A");
-            MyAppend(selmenu, A_SCUP, _("Extend Selection Columns Up") + "\tCTRL+SHIFT+UP");
-            MyAppend(selmenu, A_SCDOWN, _("Extend Selection Columns Down") + "\tCTRL+SHIFT+DOWN");
-            selmenu->AppendSeparator();
-            MyAppend(selmenu, A_CANCELEDIT, _("Select &Parent") + "\tESC");
-            MyAppend(selmenu, A_ENTERGRID, _("Select First &Child") + "\tSHIFT+ENTER");
-            selmenu->AppendSeparator();
-            MyAppend(selmenu, A_LINK, _("Go To &Matching Cell (Text)") + "\tF6");
-            MyAppend(selmenu, A_LINKREV, _("Go To Matching Cell (Text, Reverse)") + "\tSHIFT+F6");
-            MyAppend(selmenu, A_LINKIMG, _("Go To Matching Cell (Image)") + "\tF7");
-            MyAppend(selmenu, A_LINKIMGREV,
-                     _("Go To Matching Cell (Image, Reverse)") + "\tSHIFT+F7");
-
-            auto *temenu = new wxMenu();
-            MyAppend(temenu, A_LEFT, _("Cursor Left") + "\tLEFT");
-            MyAppend(temenu, A_RIGHT, _("Cursor Right") + "\tRIGHT");
-            MyAppend(temenu, A_MLEFT, _("Word Left") + "\tCTRL+LEFT");
-            MyAppend(temenu, A_MRIGHT, _("Word Right") + "\tCTRL+RIGHT");
-            temenu->AppendSeparator();
-            MyAppend(temenu, A_SLEFT, _("Extend Selection Left") + "\tSHIFT+LEFT");
-            MyAppend(temenu, A_SRIGHT, _("Extend Selection Right") + "\tSHIFT+RIGHT");
-            MyAppend(temenu, A_SCLEFT, _("Extend Selection Word Left") + "\tCTRL+SHIFT+LEFT");
-            MyAppend(temenu, A_SCRIGHT, _("Extend Selection Word Right") + "\tCTRL+SHIFT+RIGHT");
-            MyAppend(temenu, A_SHOME, _("Extend Selection to Start") + "\tSHIFT+HOME");
-            MyAppend(temenu, A_SEND, _("Extend Selection to End") + "\tSHIFT+END");
-            temenu->AppendSeparator();
-            MyAppend(temenu, A_HOME, _("Start of line of text") + "\tHOME");
-            MyAppend(temenu, A_END, _("End of line of text") + "\tEND");
-            MyAppend(temenu, A_CHOME, _("Start of text") + "\tCTRL+HOME");
-            MyAppend(temenu, A_CEND, _("End of text") + "\tCTRL+END");
-            temenu->AppendSeparator();
-            MyAppend(temenu, A_ENTERCELL, _("Enter/exit text edit mode") + "\tENTER");
-            MyAppend(temenu, A_ENTERCELL_JUMPTOEND,
-                     _("...and jump to the end of the text") + "\tF2");
-            MyAppend(
-                temenu, A_ENTERCELL_JUMPTOSTART,
-                _("...and progress to the first cell in the new row") + "\t" ALTORCTRL "+ENTER");
-            MyAppend(temenu, A_PROGRESSCELL,
-                     _("...and progress to the next cell on the right") + "\t" CTRLORALT "+ENTER");
-            MyAppend(temenu, A_SPLITCELL, _("Split cell at the cursor") + "\tALT+SHIFT+ENTER",
-                     _("Splits the text into two cells side by side in a subgrid"));
-            MyAppend(temenu, A_CANCELEDIT, _("Cancel text edits") + "\tESC");
-
-            auto *stmenu = new wxMenu();
-            MyAppend(stmenu, wxID_BOLD, _("Toggle cell &BOLD") + "\tCTRL+B", "", wxITEM_CHECK);
-            MyAppend(stmenu, wxID_ITALIC, _("Toggle cell &ITALIC") + "\tCTRL+I", "", wxITEM_CHECK);
-            MyAppend(stmenu, A_TT, _("Toggle cell &typewriter") + "\tCTRL+ALT+T", "",
-                     wxITEM_CHECK);
-            MyAppend(stmenu, wxID_UNDERLINE, _("Toggle cell &underlined") + "\tCTRL+U", "",
-                     wxITEM_CHECK);
-            MyAppend(stmenu, wxID_STRIKETHROUGH, _("Toggle cell &strikethrough") + "\tCTRL+T",
-                     "", wxITEM_CHECK);
-            MyAppend(stmenu, A_TOGGLECHECK, _("Toggle todo chec&kbox") + "\tCTRL+SHIFT+X",
-                     _("Starts the cell text with a checkbox, ticks it, or removes it (a click "
-                       "on it ticks or unticks it)"));
-            stmenu->AppendSeparator();
-            auto *alignmenu = new wxMenu();
-            MyAppend(alignmenu, A_ALIGNAUTO, _("Align &automatically") + "\tCTRL+SHIFT+D",
-                     _("Align right-to-left text (such as Arabic or Hebrew) right, and all other "
-                       "text left"),
-                     wxITEM_CHECK);
-            MyAppend(alignmenu, A_ALIGNLEFT, _("Align &left") + "\tCTRL+SHIFT+L",
-                     _("Align the text of the cell left"), wxITEM_CHECK);
-            MyAppend(alignmenu, A_ALIGNCENTER, _("Align &center") + "\tCTRL+SHIFT+E",
-                     _("Center the text of the cell"), wxITEM_CHECK);
-            MyAppend(alignmenu, A_ALIGNRIGHT, _("Align &right") + "\tCTRL+SHIFT+R",
-                     _("Align the text of the cell right"), wxITEM_CHECK);
-            alignmenu->AppendSeparator();
-            // Y, H and N are above each other on the keyboard. (Not U: CTRL+SHIFT+U starts
-            // entering a character by its code in GTK.)
-            MyAppend(alignmenu, A_VALIGNAUTO, _("Align vertically aut&omatically"),
-                     _("Align the content of the cell at the top, or in the middle in line style "
-                       "if it has no grid"),
-                     wxITEM_CHECK);
-            MyAppend(alignmenu, A_ALIGNTOP, _("Align &top") + "\tCTRL+SHIFT+Y",
-                     _("Align the content of the cell at the top"), wxITEM_CHECK);
-            MyAppend(alignmenu, A_ALIGNMIDDLE, _("Align &middle") + "\tCTRL+SHIFT+H",
-                     _("Align the content of the cell in the middle"), wxITEM_CHECK);
-            MyAppend(alignmenu, A_ALIGNBOTTOM, _("Align &bottom") + "\tCTRL+SHIFT+N",
-                     _("Align the content of the cell at the bottom"), wxITEM_CHECK);
-            stmenu->AppendSubMenu(alignmenu, _("Text &alignment"));
-            stmenu->AppendSeparator();
-            MyAppend(stmenu, A_RESETSTYLE, _("&Reset text styles") + "\tCTRL+SHIFT+K");
-            MyAppend(stmenu, A_RESETCOLOR, _("Reset &colors") + "\tCTRL+SHIFT+C");
-            stmenu->AppendSeparator();
-            MyAppend(stmenu, A_LASTCELLCOLOR, _("Apply last cell color") + "\tSHIFT+ALT+C");
-            MyAppend(stmenu, A_LASTTEXTCOLOR, _("Apply last text color") + "\tSHIFT+ALT+T");
-            MyAppend(stmenu, A_LASTBORDCOLOR, _("Apply last border color") + "\tSHIFT+ALT+B");
-            MyAppend(stmenu, A_OPENCELLCOLOR, _("Open cell colors") + "\tSHIFT+ALT+F9");
-            MyAppend(stmenu, A_OPENTEXTCOLOR, _("Open text colors") + "\tSHIFT+ALT+F10");
-            MyAppend(stmenu, A_OPENBORDCOLOR, _("Open border colors") + "\tSHIFT+ALT+F11");
-            MyAppend(stmenu, A_OPENIMGDROPDOWN, _("Open image dropdown") + "\tSHIFT+ALT+F12");
-
-            auto *tagmenu = new wxMenu();
-            MyAppend(tagmenu, A_TAGADD, _("&Add Cell Text as Tag"));
-            MyAppend(tagmenu, A_TAGREMOVE, _("&Remove Cell Text from Tags"));
-            MyAppend(tagmenu, A_NOP, _("&Set Cell Text to tag (use CTRL+RMB)"),
-                     _("Hold CTRL while pressing right mouse button to quickly set a tag for the current cell using a popup menu"));
-
-            auto *orgmenu = new wxMenu();
-            MyAppend(orgmenu, A_TRANSPOSE, _("&Transpose") + "\tCTRL+SHIFT+T",
-                     _("changes the orientation of a grid"));
-            MyAppend(orgmenu, A_SORT, _("Sort &Ascending"),
-                     _("Make a 1xN selection to indicate which column to sort on, and which rows to affect"));
-            MyAppend(orgmenu, A_SORTD, _("Sort &Descending"),
-                     _("Make a 1xN selection to indicate which column to sort on, and which rows to affect"));
-            MyAppend(orgmenu, A_HSWAP, _("Hierarchy &Swap") + "\tF8",
-                     _("Swap all cells with this text at this level (or above) with the parent"));
-            MyAppend(orgmenu, A_HIFY, _("&Hierarchify"),
-                     _("Convert an NxN grid with repeating elements per column into an 1xN grid with hierarchy, useful to convert data from spreadsheets"));
-            MyAppend(orgmenu, A_FLATTEN, _("&Flatten"),
-                     _("Takes a hierarchy (nested 1xN or Nx1 grids) and converts it into a flat NxN grid, useful for export to spreadsheets"));
-
-            auto *imgmenu = new wxMenu();
-            MyAppend(imgmenu, A_IMAGE, _("&Add..."), _("Add an image to the selected cell"));
-            MyAppend(imgmenu, A_IMAGESVA, _("&Save as..."),
-                     _("Save image(s) from selected cell(s) to disk. Multiple images will be saved with a counter appended to each file name."));
-            MyAppend(imgmenu, A_IMAGECOPY, _("&Copy to clipboard"),
-                     _("Copy the image of the selected cell to the clipboard, at its original size"));
-            imgmenu->AppendSeparator();
-            MyAppend(
-                imgmenu, A_IMAGESCP, _("Scale (re-sa&mple pixels, by %)"),
-                _("Change the image(s) size if it is too big, by reducing the amount of pixels"));
-            MyAppend(
-                imgmenu, A_IMAGESCW, _("Scale (re-sample pixels, by &width)"),
-                _("Change the image(s) size if it is too big, by reducing the amount of pixels"));
-            MyAppend(imgmenu, A_IMAGESCF, _("Scale (&display only)"),
-                     _("Change the image(s) size if it is too big or too small, by changing the size shown on screen. Applies to all uses of this image."));
-            MyAppend(imgmenu, A_IMAGESCN, _("&Reset Scale (display only)"),
-                     _("Change the image(s) scale to match DPI of the current display. Applies to all uses of this image."));
-            imgmenu->AppendSeparator();
-            MyAppend(
-                imgmenu, A_SAVE_AS_JPEG, _("Embed as &JPEG"),
-                _("Embed the image(s) in the selected cells in JPEG format (reduces data size)"));
-            MyAppend(imgmenu, A_SAVE_AS_PNG, _("Embed as &PNG"),
-                     _("Embed the image(s) in the selected cells in PNG format (default)"));
-            imgmenu->AppendSeparator();
-            MyAppend(imgmenu, A_LASTIMAGE, _("Insert last image") + "\tSHIFT+ALT+I",
-                     _("Insert the last image that has been inserted before in TreeSheets."));
-            MyAppend(imgmenu, A_IMAGER, _("Remo&ve"),
-                     _("Remove image(s) from the selected cells"));
-
-            auto *navmenu = new wxMenu();
-            MyAppend(navmenu, A_BROWSE, _("Open link in &browser") + "\tF5",
-                     _("Follows the link at the cursor or in the selected cell, or else opens its text in the browser"));
-            MyAppend(navmenu, A_BROWSEF, _("Open &file") + "\tF4",
-                     _("Opens up the text from the selected cell in default application for the file type"));
-            MyAppend(navmenu, A_HYPERLINK, _("&Link...") + "\tCTRL+K",
-                     _("Links the selected text to a web page, a file or the nearest cell with that text (CTRL+click follows it)"));
-
-            auto *laymenu = new wxMenu();
-            auto layhelp =
-                _("Hold Shift when choosing it to change the selected cells, not the ones inside");
-            MyAppend(laymenu, A_V_GS,
-                     _("Vertical Layout with Grid Style Rendering") + "\t" CTRLORALT "+1", layhelp);
-            MyAppend(laymenu, A_V_BS,
-                     _("Vertical Layout with Bubble Style Rendering") + "\t" CTRLORALT "+2",
-                     layhelp);
-            MyAppend(laymenu, A_V_LS,
-                     _("Vertical Layout with Line Style Rendering") + "\t" CTRLORALT "+3", layhelp);
-            laymenu->AppendSeparator();
-            MyAppend(laymenu, A_H_GS,
-                     _("Horizontal Layout with Grid Style Rendering") + "\t" CTRLORALT "+4",
-                     layhelp);
-            MyAppend(laymenu, A_H_BS,
-                     _("Horizontal Layout with Bubble Style Rendering") + "\t" CTRLORALT "+5",
-                     layhelp);
-            MyAppend(laymenu, A_H_LS,
-                     _("Horizontal Layout with Line Style Rendering") + "\t" CTRLORALT "+6",
-                     layhelp);
-            laymenu->AppendSeparator();
-            MyAppend(laymenu, A_GS, _("Grid Style Rendering") + "\t" CTRLORALT "+7", layhelp);
-            MyAppend(laymenu, A_BS, _("Bubble Style Rendering") + "\t" CTRLORALT "+8", layhelp);
-            MyAppend(laymenu, A_LS, _("Line Style Rendering") + "\t" CTRLORALT "+9", layhelp);
-            laymenu->AppendSeparator();
-            MyAppend(laymenu, A_TEXTGRID, _("Toggle Vertical Layout") + "\t" CTRLORALT "+0",
-                     _("Make a hierarchy layout more vertical (default) or more horizontal"));
-
-            auto *copymenu = new wxMenu();
-            MyAppend(copymenu, A_COPYWI, _("Copy with &Images") + "\tCTRL+ALT+C");
-            MyAppend(copymenu, A_COPYBM, _("&Copy as Bitmap"));
-            MyAppend(copymenu, A_COPYSVG, _("Copy as &SVG"),
-                     _("Copy the selection as SVG vector graphics"));
-            MyAppend(copymenu, A_COPYCT, _("Copy As Continuous Text"));
-
-            auto *pastemenu = new wxMenu();
-            MyAppend(pastemenu, A_PASTESTYLE, _("Paste Style Only") + "\tCTRL+SHIFT+V",
-                     _("only sets the colors and style of the copied cell, and keeps the text"));
-            MyAppend(pastemenu, A_PASTENOSTYLE, _("Paste &without Styles"),
-                     _("Paste the copied cells with the styles of the cells around them, as new "
-                       "cells get"));
-            MyAppend(pastemenu, A_PASTETEXT, _("Paste as &Text"),
-                     _("Paste the text of the clipboard without the styles of the copied cells"));
-            MyAppend(pastemenu, A_PASTETSV, _("Paste as Tab-Separated &Grid") + "\tCTRL+ALT+V",
-                     _("Paste the text of the clipboard as a grid, with tabs separating the columns "
-                       "and lines separating the rows"));
-
-            editmenu = new wxMenu();
-            MyAppend(editmenu, wxID_CUT, _("Cu&t") + "\tCTRL+X", _("Cut selection"));
-            MyAppend(editmenu, wxID_COPY, _("&Copy") + "\tCTRL+C", _("Copy selection"));
-            MyAppend(editmenu, wxID_PASTE, _("&Paste") + "\tCTRL+V", _("Paste clipboard contents"));
-            editmenu->AppendSubMenu(copymenu, _("Cop&y Special"));
-            editmenu->AppendSubMenu(pastemenu, _("Paste Speci&al"));
-            editmenu->AppendSeparator();
-            MyAppend(editmenu, A_COLLAPSE, _("Collapse Ce&lls") + "\tCTRL+L");
-            editmenu->AppendSeparator();
-
-            MyAppend(editmenu, A_EDITNOTE, _("Edit &Note") + "\tCTRL+E",
-                     _("Edit the note of the selected cell"));
-            MyAppend(editmenu, wxID_UNDO, _("&Undo") + "\tCTRL+Z",
-                     _("revert the changes, one step at a time"));
-            MyAppend(editmenu, wxID_REDO, _("&Redo") + "\tCTRL+Y",
-                     _("redo any undo steps, if you haven't made changes since"));
-            editmenu->AppendSeparator();
-            MyAppend(
-                editmenu, A_DELETE, _("&Delete After") + "\tDEL",
-                _("Deletes the column of cells after the selected grid line, or the row below"));
-            MyAppend(
-                editmenu, A_BACKSPACE, _("Delete Before") + "\tBACK",
-                _("Deletes the column of cells before the selected grid line, or the row above"));
-            MyAppend(editmenu, A_DELETE_WORD, _("Delete Word After") + "\tCTRL+DEL",
-                     _("Deletes the entire word after the cursor"));
-            MyAppend(editmenu, A_BACKSPACE_WORD, _("Delete Word Before") + "\tCTRL+BACK",
-                     _("Deletes the entire word before the cursor"));
-            editmenu->AppendSeparator();
-            MyAppend(editmenu, A_ENTERGRID,
-                     #ifdef __WXMAC__
-                     _("&Insert New Grid") + "\tCTRL+G",
-                     #else
-                     _("&Insert New Grid") + "\tINSERT",
-                     #endif
-                     _("Adds a grid to the selected cell"));
-            MyAppend(editmenu, A_ENTERGRIDN, _("Insert New &NxN Grid") + "\tCTRL+SHIFT+ENTER",
-                     _("Adds a NxN grid to the selected cell"));
-            MyAppend(editmenu, A_DELGRID, _("Delete Grid") + "\tSHIFT+DEL",
-                     _("Deletes the grids of the selected cells, keeping their text"));
-            MyAppend(editmenu, A_WRAP, _("&Wrap in new parent") + "\tF9",
-                     _("Creates a new level of hierarchy around the current selection"));
-            MyAppend(editmenu, A_INDENT, _("Indent") + "\tSHIFT+ALT+RIGHT",
-                     _("Moves the selected cells into the cell before them"));
-            MyAppend(editmenu, A_OUTDENT, _("Outdent") + "\tSHIFT+ALT+LEFT",
-                     _("Moves the selected cells after their parent, taking along those that follow"));
-            editmenu->AppendSeparator();
-            // F10 is tied to the OS on both Ubuntu and OS X, and SHIFT+F10 is now right
-            // click on all platforms?
-            MyAppend(editmenu, A_FOLD,
-                     #ifndef WIN32
-                     _("Toggle Fold (CTRL+double-click)") + "\tCTRL+F10",
-                     #else
-                     _("Toggle Fold (CTRL+double-click)") + "\tF10",
-                     #endif
-                     _("Toggles showing the grid of the selected cell(s)"));
-            MyAppend(editmenu, A_FOLDALL,
-                     _("Fold All (CTRL+SHIFT+double-click)") + "\tCTRL+SHIFT+F10",
-                     _("Folds the grid of the selected cell(s) recursively"));
-            MyAppend(editmenu, A_UNFOLDALL,
-                     _("Unfold All (CTRL+SHIFT+double-click)") + "\tCTRL+ALT+F10",
-                     _("Unfolds the grid of the selected cell(s) recursively"));
-            editmenu->AppendSeparator();
-            editmenu->AppendSubMenu(selmenu, _("&Selection"));
-            editmenu->AppendSubMenu(orgmenu, _("&Grid Reorganization"));
-            editmenu->AppendSubMenu(laymenu, _("&Layout && Render Style"));
-            editmenu->AppendSubMenu(imgmenu, _("&Images"));
-            editmenu->AppendSubMenu(navmenu, _("&Browsing"));
-            editmenu->AppendSubMenu(temenu, _("Text &Editing"));
-            editmenu->AppendSubMenu(sizemenu, _("Text Sizing"));
-            editmenu->AppendSubMenu(stmenu, _("Text Style"));
-            editmenu->AppendSubMenu(bordmenu, _("Set Grid Border Width"));
-            editmenu->AppendSubMenu(tagmenu, _("Tag"));
-
-            if (twoeditmenus == 0) { editmenupopup = editmenu; }
-        }
-
-        auto *semenu = new wxMenu();
-        MyAppend(semenu, wxID_FIND, _("&Search") + "\tCTRL+F", _("Find in document"));
-        semenu->AppendCheckItem(A_CASESENSITIVESEARCH, _("Case-sensitive search"));
-        semenu->Check(A_CASESENSITIVESEARCH, sys->casesensitivesearch);
-        semenu->AppendCheckItem(
-            A_RESTRICTVIEW, _("Restrict search and replace to view"),
-            _("Search and replace in the visible content of the current view (no folded "
-              "grids, no tiny cells)"));
-        semenu->Check(A_RESTRICTVIEW, sys->restrictview);
-        semenu->AppendSeparator();
-        MyAppend(semenu, A_SEARCHNEXT, _("&Next Match") + "\tF3", _("Go to next search match"));
-        MyAppend(semenu, A_SEARCHPREV, _("&Previous Match") + "\tSHIFT+F3",
-                 _("Go to previous search match"));
-        semenu->AppendSeparator();
-        MyAppend(semenu, wxID_REPLACE, _("&Replace") + "\tCTRL+H",
-                 _("Find and replace in document"));
-        MyAppend(semenu, A_REPLACEONCE, _("Replace in Current &Selection") + "\tCTRL+SHIFT+J");
-        MyAppend(semenu, A_REPLACEONCEJ,
-                 _("Replace in Current Selection && &Jump Next") + "\tCTRL+J");
-        MyAppend(semenu, A_REPLACEALL, _("Replace &All"));
-
-        auto *scrollmenu = new wxMenu();
-        MyAppend(scrollmenu, A_AUP, _("Scroll Up (mousewheel)") + "\tPGUP");
-        MyAppend(scrollmenu, A_AUP, _("Scroll Up (mousewheel)") + "\tALT+UP");
-        MyAppend(scrollmenu, A_ADOWN, _("Scroll Down (mousewheel)") + "\tPGDN");
-        MyAppend(scrollmenu, A_ADOWN, _("Scroll Down (mousewheel)") + "\tALT+DOWN");
-        MyAppend(scrollmenu, A_ALEFT, _("Scroll Left") + "\tALT+LEFT");
-        MyAppend(scrollmenu, A_ARIGHT, _("Scroll Right") + "\tALT+RIGHT");
-
-        auto *filtermenu = new wxMenu();
-        MyAppend(filtermenu, A_FILTEROFF, _("Turn filter &off") + "\tCTRL+SHIFT+F");
-        MyAppend(filtermenu, A_FILTERS, _("Show only cells in current search"));
-        filtermenu->AppendSeparator();
-        MyAppend(filtermenu, A_FILTERRANGE, _("Show last edits in specific date range"));
-        // xgettext:no-c-format
-        MyAppend(filtermenu, A_FILTER5, _("Show 5% of last edits"));
-        // xgettext:no-c-format
-        MyAppend(filtermenu, A_FILTER10, _("Show 10% of last edits"));
-        // xgettext:no-c-format
-        MyAppend(filtermenu, A_FILTER20, _("Show 20% of last edits"));
-        // xgettext:no-c-format
-        MyAppend(filtermenu, A_FILTER50, _("Show 50% of last edits"));
-        // xgettext:no-c-format
-        MyAppend(filtermenu, A_FILTERM, _("Show 1% more than the last filter"));
-        // xgettext:no-c-format
-        MyAppend(filtermenu, A_FILTERL, _("Show 1% less than the last filter"));
-        filtermenu->AppendSeparator();
-        MyAppend(filtermenu, A_FILTERBYCELLBG, _("Show cells with the same cell color"));
-        MyAppend(filtermenu, A_FILTERBYSTYLE, _("Show cells with the same style"));
-        MyAppend(filtermenu, A_FILTERBYTEXT, _("Show cells with the same text"));
-        MyAppend(filtermenu, A_FILTERNOTE, _("Show cells with notes"));
-        MyAppend(filtermenu, A_FILTERBYTAGS, _("Show cells with tags..."),
-                 _("Show the cells whose text is one of the checked tags"));
-        filtermenu->AppendSeparator();
-        MyAppend(filtermenu, A_FILTERMATCHNEXT, _("Go to next filter match") + "\tCTRL+F3");
-        filtermenu->AppendSeparator();
-        filtermenu->AppendCheckItem(
-            A_FILTERSHOWROWS, _("Show entire row on match"),
-            _("When a cell in a row matches the current filter, show the whole row "
-              "normally instead of only the matching cell"));
-        filtermenu->Check(A_FILTERSHOWROWS, sys->filtershowrows);
-        filtermenu->AppendCheckItem(
-            A_FILTERSHOWSUBGRIDS, _("Show sub-grids on match"),
-            _("When a cell matches the current filter, show everything in the grid inside it "
-              "normally instead of filtering it too"));
-        filtermenu->Check(A_FILTERSHOWSUBGRIDS, sys->filtershowsubgrids);
-        filtermenu->AppendCheckItem(
-            A_FILTERUNION, _("Keep previous filter matches"),
-            _("Show the matches of a new filter in addition to those of the active filter"));
-        filtermenu->Check(A_FILTERUNION, sys->filterunion);
-
-        auto *viewmenu = new wxMenu();
-        MyAppend(viewmenu, A_ZOOMIN, _("Zoom &In (CTRL+mousewheel)") + "\tCTRL+PGUP");
-        MyAppend(viewmenu, A_ZOOMOUT, _("Zoom &Out (CTRL+mousewheel)") + "\tCTRL+PGDN");
-        viewmenu->AppendSeparator();
-        MyAppend(viewmenu, A_INCFONTSIZE,
-                 _("&Increase font size (CTRL+ALT+SHIFT+mousewheel)") + "\tCTRL+.");
-        MyAppend(viewmenu, A_DECFONTSIZE,
-                 _("&Decrease font size (CTRL+ALT+SHIFT+mousewheel)") + "\tCTRL+,");
-        MyAppend(viewmenu, A_RESETFONTSIZE, _("&Reset font size") + "\tCTRL+-");
-        viewmenu->AppendSeparator();
-        MyAppend(viewmenu, A_NEXTFILE, _("&Next tab") + "\tCTRL+TAB",
-                 _("Go to the document in the next tab"));
-        MyAppend(viewmenu, A_PREVFILE, _("Previous tab") + "\tCTRL+SHIFT+TAB",
-                 _("Go to the document in the previous tab"));
-        viewmenu->AppendSeparator();
-        MyAppend(viewmenu, A_FULLSCREEN,
-                 #ifdef __WXMAC__
-                 _("Toggle &Fullscreen View") + "\tCTRL+F11");
-                 #else
-                 _("Toggle &Fullscreen View") + "\tF11");
-                 #endif
-        MyAppend(viewmenu, A_SCALED,
-                 #ifdef __WXMAC__
-                 _("&Scaled Presentation View") + "\tCTRL+F12", "", wxITEM_CHECK);
-                 #else
-                 _("&Scaled Presentation View") + "\tF12", "", wxITEM_CHECK);
-                 #endif
-        viewmenu->AppendSeparator();
-        viewmenu->AppendSubMenu(scrollmenu, _("Scroll Sheet"));
-        viewmenu->AppendSubMenu(filtermenu, _("Filter"));
-
-        auto *roundmenu = new wxMenu();
-        roundmenu->AppendRadioItem(A_ROUND0, _("Radius &0"));
-        roundmenu->AppendRadioItem(A_ROUND1, _("Radius &1"));
-        roundmenu->AppendRadioItem(A_ROUND2, _("Radius &2"));
-        roundmenu->AppendRadioItem(A_ROUND3, _("Radius &3"));
-        roundmenu->AppendRadioItem(A_ROUND4, _("Radius &4"));
-        roundmenu->AppendRadioItem(A_ROUND5, _("Radius &5"));
-        roundmenu->AppendRadioItem(A_ROUND6, _("Radius &6"));
-        roundmenu->Check(sys->roundness + A_ROUND0, true);
-
-        auto *defaultimagemenu = new wxMenu();
-        defaultimagemenu->AppendRadioItem(A_DEFAULTIMAGE_PNG, _("PNG"));
-        defaultimagemenu->AppendRadioItem(A_DEFAULTIMAGE_JPEG, _("JPEG"));
-        defaultimagemenu->Check(sys->defaultimageformat + A_DEFAULTIMAGE_PNG, true);
-
-        auto *optmenu = new wxMenu();
-        MyAppend(optmenu, wxID_SELECT_FONT, _("Font..."),
-                 _("Set the font the document text is displayed with"));
-        MyAppend(optmenu, A_SET_FIXED_FONT, _("Typewriter font..."),
-                 _("Set the font the typewriter text is displayed with."));
-        MyAppend(optmenu, A_CUSTKEY, _("Key bindings..."),
-                 _("Change the key binding of a menu item"));
-        MyAppend(optmenu, A_SETLANG, _("Change language..."), _("Change interface language"));
-        MyAppend(optmenu, A_DEFAULTMAXCOLWIDTH, _("Default column width..."),
-                 _("Set the default column width for a new grid"));
-        optmenu->AppendSeparator();
-        MyAppend(optmenu, A_COLORS, _("&Colors..."),
-                 _("Set the colors of the cursor, hover shadow, search results, operations and "
-                   "the custom color of the color dropdowns"));
-        MyAppend(
-            optmenu, A_COLCELL, _("&Set custom color from cell background"),
-            _("Set a custom color for the color dropdowns from the selected cell background"));
-        MyAppend(optmenu, A_DEFBGCOL, _("Background color..."),
-                 _("Set the color for the document background"));
-        optmenu->AppendSeparator();
-        MyAppend(optmenu, A_RESETPERSPECTIVE, _("Reset toolbar"),
-                 _("Reset the toolbar appearance"));
-        optmenu->AppendCheckItem(
-            A_SHOWTBAR, _("Toolbar"),
-            _("Toggle whether toolbar is shown between menu bar and documents"));
-        optmenu->Check(A_SHOWTBAR, sys->showtoolbar);
-        optmenu->AppendCheckItem(A_SHOWSBAR, _("Statusbar"),
-                                 _("Toggle whether statusbar is shown below the documents"));
-        optmenu->Check(A_SHOWSBAR, sys->showstatusbar);
-        optmenu->AppendCheckItem(
-            A_BOTTOMTABS, _("File Tabs on the bottom"),
-            _("Toggle whether file tabs are shown on top or on bottom of the documents"));
-        optmenu->Check(A_BOTTOMTABS, sys->bottomtabs);
-        optmenu->AppendCheckItem(A_TOTRAY, _("Minimize to tray"),
-                                 _("Toogle whether window is minimized to system tray"));
-        optmenu->Check(A_TOTRAY, sys->totray);
-        optmenu->AppendCheckItem(A_MINCLOSE, _("Minimize on close"),
-                                 _("Toggle whether the window is minimized instead of closed"));
-        optmenu->Check(A_MINCLOSE, sys->minclose);
-        optmenu->AppendCheckItem(
-            A_SINGLETRAY, _("Single click maximize from tray"),
-            _("Toggle whether only one click is required to maximize from system tray"));
-        optmenu->Check(A_SINGLETRAY, sys->singletray);
-        optmenu->AppendCheckItem(A_STARTMINIMIZED, _("Start minimized"),
-                                 _("Start the application minimized"));
-        optmenu->Check(A_STARTMINIMIZED, sys->startminimized);
-        #if wxUSE_HOTKEY
-            optmenu->AppendCheckItem(
-                A_GLOBALKEY, _("Show and hide from any application"),
-                wxString::Format(_("%s shows TreeSheets or minimizes it, wherever the focus is"),
-                                 sys->globalkeyname));
-            optmenu->Check(A_GLOBALKEY, sys->globalkey);
-        #endif
-        optmenu->AppendSeparator();
-        optmenu->AppendCheckItem(A_ZOOMSCR, _("Swap mousewheel scrolling and zooming"));
-        optmenu->Check(A_ZOOMSCR, sys->zoomscroll);
-        optmenu->AppendCheckItem(A_THINSELC, _("Navigate in between cells with cursor keys"),
-                                 _("Toggle whether the cursor keys are used for navigation in addition to text editing"));
-        optmenu->Check(A_THINSELC, sys->thinselc);
-        optmenu->AppendCheckItem(A_HOVERZOOM, _("Hover zoom"), _("Zoom on cells cursor hovers on"));
-        optmenu->Check(A_HOVERZOOM, sys->hoverzoom);
-        optmenu->AppendCheckItem(A_HOVERSHADOW, _("Hover shadow"),
-                                 _("Shade the cell the mouse pointer hovers over"));
-        optmenu->Check(A_HOVERSHADOW, sys->hovershadow);
-        optmenu->AppendSeparator();
-        optmenu->AppendCheckItem(A_MAKEBAKS, _("Backup files"),
-                                 _("Create backup file before document is saved to file"));
-        optmenu->Check(A_MAKEBAKS, sys->makebaks);
-        optmenu->AppendCheckItem(A_AUTOSAVE, _("Autosave"),
-                                 _("Save open documents periodically to temporary files"));
-        optmenu->Check(A_AUTOSAVE, sys->autosave);
-        optmenu->AppendCheckItem(
-            A_SAVEDISMISS, _("Save on minimize and exit"),
-            _("Save changed documents when the window is minimized or TreeSheets is closed"));
-        optmenu->Check(A_SAVEDISMISS, sys->savedismiss);
-        optmenu->AppendCheckItem(
-            A_FSWATCH, _("Autoreload documents"),
-            _("Reload when another computer has changed a file (if you have made changes, asks)"));
-        optmenu->Check(A_FSWATCH, sys->fswatch);
-        optmenu->AppendSubMenu(defaultimagemenu, _("Default image format"),
-                               _("Default format when image is pasted from clipboard or dropped"));
-        optmenu->AppendCheckItem(A_FLATCOPY, _("Copy without tiny cells and sub-grids"),
-                                 _("Leave out tiny and filtered cells and all sub-grids when "
-                                   "copying cells as text or HTML"));
-        optmenu->Check(A_FLATCOPY, sys->flatcopy);
-        optmenu->AppendSeparator();
-        optmenu->AppendCheckItem(
-            A_CENTERED, _("Render document centered"),
-            _("Toggle whether documents are rendered centered or left aligned"));
-        optmenu->Check(A_CENTERED, sys->centered);
-        optmenu->AppendCheckItem(A_SHRINKTEXT, _("Shrink text in nested grids"),
-                                 _("Toggle whether text gets smaller the deeper a grid is nested"));
-        optmenu->Check(A_SHRINKTEXT, sys->shrinktext);
-        optmenu->AppendCheckItem(
-            A_FASTRENDER, _("Faster line rendering"),
-            _("Toggle whether lines are drawn solid (faster rendering) or dashed"));
-        optmenu->Check(A_FASTRENDER, sys->fastrender);
-        optmenu->AppendCheckItem(A_INNERBORDERCOLOR, _("Colorize inner grid border"),
-                                 _("Also colorize the inner grid border"));
-        optmenu->Check(A_INNERBORDERCOLOR, sys->innerbordercolor);
-        optmenu->AppendCheckItem(A_INVERTRENDER, _("Invert in dark mode"),
-                                 _("Invert the document in dark mode"));
-        optmenu->Check(A_INVERTRENDER, sys->followdarkmode);
-        optmenu->AppendSubMenu(roundmenu, _("&Roundness of grid borders"));
-
-        auto *markmenu = new wxMenu();
-        MyAppend(markmenu, A_MARKDATA, _("&Data") + "\tCTRL+ALT+D", "", wxITEM_CHECK);
-        MyAppend(markmenu, A_MARKCODE, _("&Operation") + "\tCTRL+ALT+O", "", wxITEM_CHECK);
-        MyAppend(markmenu, A_MARKVARD, _("Variable &Assign") + "\tCTRL+ALT+A", "", wxITEM_CHECK);
-        MyAppend(markmenu, A_MARKVARU, _("Variable &Read") + "\tCTRL+ALT+R", "", wxITEM_CHECK);
-        MyAppend(markmenu, A_MARKVIEWH, _("&Horizontal View") + "\tCTRL+ALT+.", "", wxITEM_CHECK);
-        MyAppend(markmenu, A_MARKVIEWV, _("&Vertical View") + "\tCTRL+ALT+,", "", wxITEM_CHECK);
-        MyAppend(markmenu, A_MARKFORMULA, _("&Formula"), "", wxITEM_CHECK);
-
-        auto *langmenu = new wxMenu();
-        MyAppend(langmenu, wxID_EXECUTE, _("&Run") + "\tCTRL+ALT+F5");
-        langmenu->AppendSubMenu(markmenu, _("&Mark as"));
-        MyAppend(langmenu, A_CLRVIEW, _("&Clear Views"));
-
-        auto *helpmenu = new wxMenu();
-        MyAppend(helpmenu, wxID_ABOUT, _("&About..."), _("Show About dialog"));
-        MyAppend(helpmenu, A_CHECKUPDATES, _("Check for &Updates..."),
-                 _("Check whether there is a newer release of TreeSheets"));
-        helpmenu->AppendSeparator();
-        MyAppend(helpmenu, wxID_HELP, _("Interactive &tutorial") + "\tF1",
-                 _("Load an interactive tutorial in TreeSheets"));
-        MyAppend(helpmenu, A_HELP_OP_REF, _("Operation reference") + "\tCTRL+ALT+F1",
-                 _("Load an interactive program operation reference in TreeSheets"));
-        MyAppend(helpmenu, A_HELP_EXAMPLES, _("Open e&xample..."),
-                 _("Choose one of the example documents that come with TreeSheets to open"));
-        helpmenu->AppendSeparator();
-        MyAppend(helpmenu, A_TUTORIALWEBPAGE, _("Tutorial &web page"),
-                 _("Open the tutorial web page in browser"));
-        #ifdef ENABLE_LOBSTER
-            MyAppend(helpmenu, A_SCRIPTREFERENCE, _("&Script reference"),
-                 _("Open the Lobster script reference in browser"));
-        #endif
-
         wxAcceleratorEntry entries[2];
         entries[0].Set(wxACCEL_SHIFT, WXK_DELETE, A_DELGRID);
         entries[1].Set(wxACCEL_NORMAL, WXK_INSERT, A_ENTERGRID);
@@ -886,24 +148,11 @@ struct TSFrame : wxFrame {
         SetAcceleratorTable(accel);
 
         auto *menubar = new wxMenuBar();
-        menubar->Append(filemenu, _("&File"));
-        menubar->Append(editmenu, _("&Edit"));
-        menubar->Append(semenu, _("&Search"));
-        menubar->Append(viewmenu, _("&View"));
-        menubar->Append(optmenu, _("&Options"));
-        #ifdef ENABLE_LOBSTER
-            scriptmenu = new wxMenu();
-            UpdateScriptMenu(scriptmenu);
-            menubar->Append(scriptmenu, _("S&cript"));
-        #endif
-        menubar->Append(langmenu, _("&Program"));
-        menubar->Append(helpmenu,
-                        #ifdef __WXMAC__
-                        wxApp::s_macHelpMenuTitleName  // so merges with osx provided help
-                        #else
-                        _("&Help")
-                        #endif
-                        );
+        for (const auto &menu : Command::MenuBar()) {
+            // The menu for the right mouse button needs items of its own.
+            if (menu.id == wxID_EDIT) { editmenupopup = MakeMenu(menu); }
+            menubar->Append(MakeMenu(menu), menu.label);
+        }
         #ifdef __WXMAC__
         // these don't seem to work anymore in the newer wxWidgets, handled in the menu event
         // handler below instead
@@ -2319,19 +1568,69 @@ struct TSFrame : wxFrame {
         return nullptr;
     }
 
-    void MyAppend(wxMenu *menu, int tag, const wxString &contents, const wxString &help = "",
-                  wxItemKind kind = wxITEM_NORMAL) {
-        auto item = contents;
-        wxString key = "";
-        if (int pos = contents.Find("\t"); pos >= 0) {
-            item = contents.Mid(0, pos);
-            key = contents.Mid(pos + 1);
-        }
+    void MyAppend(wxMenu *menu, int tag, const wxString &item, wxString key = "",
+                  const wxString &help = "", wxItemKind kind = wxITEM_NORMAL) {
         key = sys->cfg->Read(item, key);
-        auto newcontents = item;
-        if (!key.IsEmpty()) { newcontents += "\t" + key; }
-        menu->Append(tag, newcontents, help, kind);
+        menu->Append(tag, key.IsEmpty() ? item : item + "\t" + key, help, kind);
         menustrings[item] = key;
+    }
+
+    void AppendCommands(wxMenu *menu, const vector<Command> &commands) {
+        for (const auto &c : commands) {
+            switch (c.kind) {
+                case Command::Kind::Item: MyAppend(menu, c.id, c.label, c.key, c.help); break;
+                case Command::Kind::Check:
+                    MyAppend(menu, c.id, c.label, c.key, c.help, wxITEM_CHECK);
+                    break;
+                case Command::Kind::Toggle:
+                    menu->AppendCheckItem(c.id, c.label, c.help)->Check(c.checked);
+                    break;
+                case Command::Kind::Radio:
+                    menu->AppendRadioItem(c.id, c.label, c.help);
+                    if (c.checked) { menu->Check(c.id, true); }
+                    break;
+                case Command::Kind::Separator: menu->AppendSeparator(); break;
+                case Command::Kind::Menu: menu->AppendSubMenu(MakeMenu(c), c.label, c.help); break;
+            }
+        }
+    }
+
+    wxMenu *MakeMenu(const Command &c) {
+        auto *menu = new wxMenu();
+        AppendCommands(menu, c.sub);
+        switch (c.id) {
+            case A_TEMPLATE:
+                templatemenu = menu;
+                UpdateTemplateMenu();
+                break;
+            case wxID_FILE1:
+                filehistory.UseMenu(menu);
+                filehistory.AddFilesToMenu();
+                break;
+            #ifdef ENABLE_LOBSTER
+                case A_SCRIPT:
+                    scriptmenu = menu;
+                    UpdateScriptMenu(menu);
+                    break;
+            #endif
+            case wxID_EDIT: {
+                // ALT+UP/DOWN scroll.
+                const int width = wxACCEL_ALT | wxACCEL_SHIFT;
+                // Mac keyboards mostly lack Page Up/Down. Elsewhere, CTRL+ALT+UP/DOWN often switch
+                // workspaces.
+                #ifdef __WXMAC__
+                    const int widthnh = wxACCEL_CTRL | wxACCEL_ALT;
+                #else
+                    const int widthnh = wxACCEL_CTRL | wxACCEL_ALT | wxACCEL_SHIFT;
+                #endif
+                menu->FindItem(A_INCWIDTH)->AddExtraAccel({width, WXK_UP});
+                menu->FindItem(A_DECWIDTH)->AddExtraAccel({width, WXK_DOWN});
+                menu->FindItem(A_INCWIDTHNH)->AddExtraAccel({widthnh, WXK_UP});
+                menu->FindItem(A_DECWIDTHNH)->AddExtraAccel({widthnh, WXK_DOWN});
+                break;
+            }
+        }
+        return menu;
     }
 
     TSCanvas *NewTab(unique_ptr<Document> doc, bool append = false, int insert_at = -1) {
@@ -2517,18 +1816,11 @@ struct TSFrame : wxFrame {
     void UpdateTemplateMenu() {
         auto *menu = templatemenu;
         while (menu->GetMenuItemCount() > 0) { menu->Destroy(menu->FindItemByPosition(0)); }
-        MyAppend(menu, A_OPENTEMPLATE, _("&Open File as Template..."),
-                 _("Create a new document from a copy of a TreeSheets file"));
-        MyAppend(menu, A_ADDTEMPLATE, _("&Add Files as Templates..."),
-                 _("Add TreeSheets files to this menu as templates"));
-        MyAppend(menu, A_ADDCURTEMPLATE, _("Add &Current Document as Template"),
-                 _("Add the file of the current document to this menu as a template"));
-        MyAppend(menu, A_DETTEMPLATE, _("&Remove Template..."),
-                 _("Remove a template from this menu"));
+        AppendCommands(menu, Command::Templates());
         if (!sys->templates.IsEmpty()) { menu->AppendSeparator(); }
         loop(i, static_cast<int>(sys->templates.GetCount())) {
             MyAppend(menu, A_TEMPLATE + i,
-                     wxControl::EscapeMnemonics(wxFileName(sys->templates[i]).GetName()),
+                     wxControl::EscapeMnemonics(wxFileName(sys->templates[i]).GetName()), "",
                      sys->templates[i]);
         }
     }
@@ -2555,25 +1847,15 @@ struct TSFrame : wxFrame {
         void UpdateScriptMenu(wxMenu *menu) {
             if (!menu) return;
             while (menu->GetMenuItemCount() > 0) { menu->Destroy(menu->FindItemByPosition(0)); }
-            MyAppend(menu, A_RUNSCRIPT, _("&Run File..."),
-                     _("Run a Lobster script without adding it to the menu"));
-            MyAppend(menu, A_RUNSCRIPTCODE, _("Run &Code..."),
-                     _("Paste or type Lobster code and run it"));
-            MyAppend(menu, A_ADDSCRIPT, _("&Add to Menu...") + "\tCTRL+ALT+L",
-                     _("Add Lobster scripts to the menu"));
-            MyAppend(menu, A_DETSCRIPT, _("Re&move from Menu...") + "\tCTRL+SHIFT+ALT+L",
-                     _("Remove script from list in the menu"));
+            AppendCommands(menu, Command::Scripts());
             #ifdef TS_AGENT_SERVER
-                MyAppend(menu, A_AGENTSERVER, _("A&gent Socket"),
-                         _("Let AI agents run Lobster scripts on the open document through a "
-                           "local socket"),
-                         wxITEM_CHECK);
                 menu->Check(A_AGENTSERVER, app->agent_server != nullptr);
             #endif
             if (!sys->scripts.IsEmpty()) { menu->AppendSeparator(); }
             for (size_t i = 0; i < sys->scripts.GetCount(); ++i) {
                 MyAppend(menu, A_SCRIPT + static_cast<int>(i),
-                         wxString::Format("%s\tCTRL+ALT+%zu", wxFileName(sys->scripts[i]).GetFullName(), i + 1));
+                         wxFileName(sys->scripts[i]).GetFullName(),
+                         wxString::Format("CTRL+ALT+%zu", i + 1));
             }
         }
     #endif

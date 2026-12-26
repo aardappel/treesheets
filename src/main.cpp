@@ -434,6 +434,7 @@ struct treesheets {
 
         #include "wxtools.h"
         #include "tscanvas.h"
+        #include "commands.h"
         #include "tsframe.h"
         #ifdef TS_AGENT_SERVER
             #include "agent_server.h"

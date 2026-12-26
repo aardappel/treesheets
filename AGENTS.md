@@ -27,7 +27,7 @@ inside `namespace treesheets` (the Lobster implementation in `treesheets_impl.h`
 
 ```
 drawing.h image.h text.h cell.h grid.h selection.h encryption.h evaluator.h sheet.h
-document.h system.h wxtools.h tscanvas.h tsframe.h agent_server.h tsapp.h
+document.h system.h wxtools.h tscanvas.h commands.h tsframe.h agent_server.h tsapp.h
 ```
 
 Without the GUI (`wxUSE_GUI=0`), `core.h` takes the place of `document.h` to `tsapp.h`, and the C
@@ -107,6 +107,7 @@ repository has the secrets for them: see "Publishing" in `mobile/README.md`.
 | `document.h` | `Document` | One open file, a `Sheet` as shown and edited: saving, rendering entry points, and `Action(int)`, the dispatcher for every `A_*`/`wxID_*` command, which leaves those on the cells to `Sheet::Action` |
 | `evaluator.h` | `Evaluator` | Cell operations/formulas (see `TS/examples/operation-reference.cts`) |
 | `system.h` | `System` (`sys`) | Global state, beyond `Shared`: settings (`sys->cfg`, wxConfig), file loading, fonts, images |
+| `commands.h` | `Command` | The table of the commands in the menus: names, keys, help texts, settings that are checked |
 | `tsframe.h` | `TSFrame` | Main window: menus, toolbar, tabs, key and menu event routing |
 | `tscanvas.h` | `TSCanvas` | Per-tab drawing surface (paint, mouse, keyboard) |
 | `wxtools.h` | | wx helpers, `DrawText`, `TextLayoutCache` (direct Pango on wxGTK3), embedded file lookup |
@@ -116,20 +117,20 @@ repository has the secrets for them: see "Publishing" in `mobile/README.md`.
 
 ### Common change patterns
 
-- **New command/menu item:** add an `A_*` value to the enum in `main.cpp`, add it with
-  `MyAppend(menu, A_FOO, _("&Label"), _("Help text"))` in `tsframe.h` (toolbar button there too if
-  needed), and handle it in `Sheet::Action` in `sheet.h` if it only changes the cells and the
+- **New command/menu item:** add an `A_*` value to the enum in `main.cpp`, add it to
+  the table in `commands.h` with `Item(A_FOO, _("&Label"), "CTRL+N", _("Help text"))` (a toolbar button
+  in `tsframe.h` if needed), and handle it in `Sheet::Action` in `sheet.h` if it only changes the cells and the
   selection (calling the view through the virtual functions there, such as `UpdateLayout()` and
   `Refresh()`), or else in `Document::Action` in `document.h`. Return a status string, or
   `nullptr`/empty on success, following the surrounding cases. To offer it in the Flutter app as well, list it in `ts_action()`
-  (`capi.h`) and add it to the menu or the buttons of `mobile/lib/main.dart`. Keyboard shortcuts are appended to
-  the menu label (`_("&New") + "\tCTRL+N"`). Linux quirks: `Ctrl+Shift+U` is taken by GTK's Unicode
+  (`capi.h`) and add it to the menu or the buttons of `mobile/lib/main.dart`. Users can change the
+  keys, which are stored by the label. Linux quirks: `Ctrl+Shift+U` is taken by GTK's Unicode
   input, and `CTRLORALT` means Alt on Linux/Windows and Ctrl on macOS.
 - **Modifying the document:** call `AddUndo` on the affected cell/grid **before** changing it,
   as the existing actions do. Then trigger relayout/refresh the same way nearby code does
   (`canvas->Refresh()`, `ResetChildren()`, ...).
 - **New setting:** a field on `System`, read in `System`'s constructor with `cfg->Read("name", ...)`,
-  written with `sys->cfg->Write(...)` where it changes, and usually a check item in the Options menu.
+  written with `sys->cfg->Write(...)` where it changes, and usually a `Toggle` in the Options menu (`commands.h`).
 - **New Lobster builtin:** add a pure virtual to `ScriptInterface` (`script_interface.h`),
   implement it in `treesheets_impl.h`, and register it in `lobster_impl.cpp` with the
   `BUILTIN(name, "args", "types", "returns", "doc")` macro (exposed as `ts.<name>`), with argument validation (`vm.BuiltinError(...)` on invalid input). Then
@@ -234,7 +235,7 @@ From the maintainer (see "Contributing" in `README.md`):
 
 gettext catalogs are in `TS/translations/<lang>/ts.po`, and the template is `TS/translations/ts.pot`.
 After changing UI strings, run the targets `update-pot` → `update-po` → (translate) → `update-mo`
-(see README "Translating"). The `update-pot` target extracts only from `tsframe.h`, `document.h`,
+(see README "Translating"). The `update-pot` target extracts only from `commands.h`, `tsframe.h`, `document.h`,
 `sheet.h`, `system.h`, `wxtools.h`, `image.h` and `treesheets_impl.h`. If you add `_()` strings
 elsewhere, extend `pot_sources` in `cmake/Localization.cmake`. The compiled `.mo` files are embedded
 into the binary, so rebuild after `update-mo`.
