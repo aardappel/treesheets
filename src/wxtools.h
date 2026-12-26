@@ -878,9 +878,12 @@ static void HintIMELocation(Document *doc, int bx, int by, int bh, int stylebits
                           .lfItalic = static_cast<BYTE>(stylebits & STYLE_ITALIC),
                           .lfUnderline = static_cast<BYTE>(stylebits & STYLE_UNDERLINE),
                           .lfStrikeOut = static_cast<BYTE>(stylebits & STYLE_STRIKETHRU),
+                          .lfCharSet = DEFAULT_CHARSET,
                           .lfPitchAndFamily = static_cast<BYTE>(stylebits & STYLE_FIXED
                                                                     ? FIXED_PITCH | FF_MODERN
                                                                     : VARIABLE_PITCH | FF_SWISS)};
+            const auto &face = stylebits & STYLE_FIXED ? sys->defaultfixedfont : sys->defaultfont;
+            wxStrlcpy(lf.lfFaceName, face.wc_str(), LF_FACESIZE);
             ImmSetCompositionFont(himc, &lf);
             ImmReleaseContext(hwnd, himc);
         }
