@@ -24,7 +24,7 @@ struct Command {
                         const wxString &help = "") {
         return {Kind::Item, id, label, key, help};
     }
-    // Checked as the selection is, see TSFrame::OnUpdateStyle() and those after it.
+    // Checked as the selection is, see Sheet::Checked().
     static Command Check(int id, const wxString &label, const wxString &key = "",
                          const wxString &help = "") {
         return {Kind::Check, id, label, key, help};

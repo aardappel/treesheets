@@ -261,16 +261,14 @@ struct TSFrame : wxFrame {
             BypassMacMenuForFunctionKeys(
                 [] { return dynamic_cast<TSCanvas *>(wxWindow::FindFocus()) != nullptr; });
         #endif
-        Bind(wxEVT_UPDATE_UI, &TSFrame::OnUpdateStyle, this, wxID_BOLD);
-        Bind(wxEVT_UPDATE_UI, &TSFrame::OnUpdateStyle, this, wxID_ITALIC);
-        Bind(wxEVT_UPDATE_UI, &TSFrame::OnUpdateStyle, this, A_TT);
-        Bind(wxEVT_UPDATE_UI, &TSFrame::OnUpdateStyle, this, wxID_UNDERLINE);
-        Bind(wxEVT_UPDATE_UI, &TSFrame::OnUpdateStyle, this, wxID_STRIKETHROUGH);
-        Bind(wxEVT_UPDATE_UI, &TSFrame::OnUpdateTextAlign, this, A_ALIGNAUTO, A_ALIGNRIGHT);
-        Bind(wxEVT_UPDATE_UI, &TSFrame::OnUpdateVertAlign, this, A_VALIGNAUTO, A_ALIGNBOTTOM);
-        Bind(wxEVT_UPDATE_UI, &TSFrame::OnUpdateBorder, this, A_BORD0, A_BORD5);
-        Bind(wxEVT_UPDATE_UI, &TSFrame::OnUpdateNoteOrLink, this, A_EDITNOTE);
-        Bind(wxEVT_UPDATE_UI, &TSFrame::OnUpdateNoteOrLink, this, A_HYPERLINK);
+        for (int id : std::initializer_list<int> {
+                 wxID_BOLD, wxID_ITALIC, A_TT, wxID_UNDERLINE, wxID_STRIKETHROUGH, A_ALIGNAUTO,
+                 A_ALIGNLEFT, A_ALIGNCENTER, A_ALIGNRIGHT, A_VALIGNAUTO, A_ALIGNTOP, A_ALIGNMIDDLE,
+                 A_ALIGNBOTTOM, A_BORD0, A_BORD1, A_BORD2, A_BORD3, A_BORD4, A_BORD5, A_EDITNOTE,
+                 A_HYPERLINK, A_MARKDATA, A_MARKCODE, A_MARKVARD, A_MARKVARU, A_MARKVIEWH,
+                 A_MARKVIEWV, A_MARKFORMULA}) {
+            Bind(wxEVT_UPDATE_UI, &TSFrame::OnUpdateChecked, this, id);
+        }
         Bind(wxEVT_UPDATE_UI, [this](wxUpdateUIEvent &ue) {
             auto *canvas = GetCurrentTab();
             ue.Check(canvas != nullptr && canvas->doc->scaledviewingmode);
@@ -278,10 +276,6 @@ struct TSFrame : wxFrame {
         #if wxUSE_WEBREQUEST
             Bind(wxEVT_WEBREQUEST_STATE, &TSFrame::OnUpdateCheck, this, A_CHECKUPDATES);
         #endif
-        for (int id : {A_MARKDATA, A_MARKCODE, A_MARKVARD, A_MARKVARU, A_MARKVIEWH, A_MARKVIEWV,
-                       A_MARKFORMULA}) {
-            Bind(wxEVT_UPDATE_UI, &TSFrame::OnUpdateCellType, this, id);
-        }
         Bind(wxEVT_CHAR_HOOK, &TSFrame::OnCharHook, this, A_SEARCH);
         Bind(wxEVT_CHAR_HOOK, &TSFrame::OnCharHook, this, A_REPLACE);
         Bind(wxEVT_CHAR_HOOK, &TSFrame::OnCharHook, this, A_FORMULABAR);
@@ -541,7 +535,7 @@ struct TSFrame : wxFrame {
         FinishToolbar(imagetb, "imagetb", _("Image operations"));
 
         // Last, so that on narrow windows, where toolbars get cut off, it doesn't push the others
-        // out. The pressed state of these follows the selected text, see OnUpdateStyle.
+        // out. The pressed state of these follows the selected text, see OnUpdateChecked.
         auto *styletb = NewToolbar();
         AddToolbarIcon(styletb, _("Bold (CTRL+b)"), wxID_BOLD, "bold", wxITEM_CHECK);
         AddToolbarIcon(styletb, _("Italic (CTRL+i)"), wxID_ITALIC, "italic", wxITEM_CHECK);
@@ -550,17 +544,16 @@ struct TSFrame : wxFrame {
         AddToolbarIcon(styletb, _("Strikethrough (CTRL+t)"), wxID_STRIKETHROUGH, "strikethrough",
                        wxITEM_CHECK);
         AddToolbarIcon(styletb, _("Typewriter (CTRL+ALT+t)"), A_TT, "typewriter", wxITEM_CHECK);
-        // Pressed when the selected text has a link, see OnUpdateNoteOrLink.
+        // Pressed when the selected text has a link, see OnUpdateChecked.
         AddToolbarIcon(styletb, _("Link (CTRL+K)"), A_HYPERLINK, "link", wxITEM_CHECK);
         FinishToolbar(styletb, "styletb", _("Text style operations"));
 
         auto *notetb = NewToolbar();
-        // Pressed when the selected cell has a note, see OnUpdateNoteOrLink.
+        // Pressed when the selected cell has a note, see OnUpdateChecked.
         AddToolbarIcon(notetb, _("Edit Note (CTRL+e)"), A_EDITNOTE, "note", wxITEM_CHECK);
         FinishToolbar(notetb, "notetb", _("Note operations"));
 
-        // The pressed state of these follows the selected cells, see OnUpdateTextAlign and
-        // OnUpdateVertAlign.
+        // The pressed state of these follows the selected cells, see OnUpdateChecked.
         auto *aligntb = NewToolbar();
         AddToolbarIcon(aligntb, _("Align automatically (CTRL+SHIFT+d)"), A_ALIGNAUTO, "alignauto",
                        wxITEM_CHECK);
@@ -681,35 +674,6 @@ struct TSFrame : wxFrame {
 
     // event handling functions
 
-    // Shows whether the selected text has a style in the check state of its menu item, and of
-    // its toolbar button if it has one.
-    void OnUpdateStyle(wxUpdateUIEvent &ue) {
-        auto *canvas = GetCurrentTab();
-        ue.Check(canvas != nullptr &&
-                 canvas->doc->SelectionHasStyle(Document::ActionStyle(ue.GetId())));
-    }
-
-    // Checks the alignment all selected cells have, if they have the same one.
-    void OnUpdateTextAlign(wxUpdateUIEvent &ue) {
-        auto *canvas = GetCurrentTab();
-        ue.Check(canvas != nullptr &&
-                 canvas->doc->SelectionHasTextAlign(ue.GetId() - A_ALIGNAUTO + TEXTALIGN_AUTO));
-    }
-
-    // Checks the vertical alignment all selected cells have, if they have the same one.
-    void OnUpdateVertAlign(wxUpdateUIEvent &ue) {
-        auto *canvas = GetCurrentTab();
-        ue.Check(canvas != nullptr &&
-                 canvas->doc->SelectionHasVertAlign(ue.GetId() - A_VALIGNAUTO + VERTALIGN_AUTO));
-    }
-
-    // Checks the border width of the grid the selection is in.
-    void OnUpdateBorder(wxUpdateUIEvent &ue) {
-        auto *canvas = GetCurrentTab();
-        ue.Check(canvas != nullptr && canvas->doc->selected.grid &&
-                 canvas->doc->selected.grid->user_grid_outer_spacing == ue.GetId() - A_BORD0 + 1);
-    }
-
     // Asks GitHub for the latest release, see OnUpdateCheck(). Without wxWebRequest, opens the
     // releases page instead.
     wxString CheckForUpdates() {
@@ -774,21 +738,15 @@ struct TSFrame : wxFrame {
         }
     #endif
 
-    // Shows whether the selected cell has a note, or the selected text a link (see
-    // Document::SelectedLink()), by checking its toolbar button. The menu items can't be checked.
-    void OnUpdateNoteOrLink(wxUpdateUIEvent &ue) {
-        if (wxDynamicCast(ue.GetEventObject(), wxAuiToolBar) == nullptr) { return; }
+    // Shows whether the selection is as the command makes it, by checking its menu item, and its
+    // toolbar button if it has one. The menu items for notes and links can't be checked.
+    void OnUpdateChecked(wxUpdateUIEvent &ue) {
+        if ((ue.GetId() == A_EDITNOTE || ue.GetId() == A_HYPERLINK) &&
+            wxDynamicCast(ue.GetEventObject(), wxAuiToolBar) == nullptr) {
+            return;
+        }
         auto *canvas = GetCurrentTab();
-        ue.Check(canvas != nullptr && (ue.GetId() == A_EDITNOTE
-                                           ? canvas->doc->SelectionHasNote()
-                                           : canvas->doc->SelectionHasLink()));
-    }
-
-    // Checks the cell type all selected cells have, if they have the same one.
-    void OnUpdateCellType(wxUpdateUIEvent &ue) {
-        auto *canvas = GetCurrentTab();
-        ue.Check(canvas != nullptr &&
-                 canvas->doc->SelectionHasCellType(Document::MarkCellType(ue.GetId())));
+        ue.Check(canvas != nullptr && canvas->doc->Checked(ue.GetId()));
     }
 
     void OnMenu(wxCommandEvent &ce) {

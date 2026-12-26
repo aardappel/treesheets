@@ -1007,7 +1007,7 @@ struct Grid {
         cell->AddUndo(doc, sel, recursive);
         // Only a selected range of text gets the style; otherwise it applies to the whole cell,
         // or all selected cells (and with recursive all cells inside them): on, unless all of
-        // them already have it (see Document::SelectionHasStyle, which shows this state in the
+        // them already have it (see Sheet::Checked(), which shows this state in the
         // menu).
         auto range = sel.TextEdit() && sel.cursor != sel.cursorend;
         auto set = range || !AllHaveStyle(sel, sb, recursive);

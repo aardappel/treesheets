@@ -3039,44 +3039,6 @@ struct Document : Sheet {
         ForEachSelection([&] { SetColor(which, col, recursive); });
     }
 
-    // Whether all the text a style command would change has the style: the selected range while
-    // editing text, otherwise the text of all selected cells.
-    bool SelectionHasStyle(int bit) {
-        if (selected.grid == nullptr || selected.Thin()) { return false; }
-        if (selected.TextEdit() && selected.cursor != selected.cursorend) {
-            auto *c = selected.GetCell();
-            return c != nullptr && c->text.HasStyle(bit, selected.cursor, selected.cursorend);
-        }
-        return selected.grid->AllHaveStyle(selected, bit);
-    }
-
-    bool SelectionHasTextAlign(int align) {
-        if (selected.grid == nullptr || selected.Thin()) { return false; }
-        return selected.grid->AllHaveTextAlign(selected, align);
-    }
-
-    bool SelectionHasVertAlign(int align) {
-        if (selected.grid == nullptr || selected.Thin()) { return false; }
-        return selected.grid->AllHaveVertAlign(selected, align);
-    }
-
-    bool SelectionHasLink() {
-        auto *c = selected.GetCell();
-        auto from = 0;
-        auto to = 0;
-        return c != nullptr && SelectedLink(c, from, to) != nullptr;
-    }
-
-    bool SelectionHasNote() {
-        auto *c = selected.GetCell();
-        return c != nullptr && !c->note.IsEmpty();
-    }
-
-    bool SelectionHasCellType(int celltype) {
-        if (selected.grid == nullptr || selected.Thin()) { return false; }
-        return selected.grid->AllHaveCellType(selected, celltype);
-    }
-
     static bool LoadImageIntoCell(const wxString &filename, Cell *c, double scale) {
         if (filename.empty()) { return false; }
         auto *pnghandler = wxImage::FindHandler(wxBITMAP_TYPE_PNG);

@@ -2179,6 +2179,61 @@ struct Sheet {
         }
     }
 
+    // Whether all that the command changes already is as it makes it, which its menu item and
+    // button show: the selected range while editing text, otherwise the selected cells.
+    bool Checked(int action) {
+        if (selected.grid == nullptr) { return false; }
+        auto *c = selected.GetCell();
+        auto &grid = *selected.grid;
+        switch (action) {
+            case A_BORD0:
+            case A_BORD1:
+            case A_BORD2:
+            case A_BORD3:
+            case A_BORD4:
+            case A_BORD5: return grid.user_grid_outer_spacing == action - A_BORD0 + 1;
+            case A_EDITNOTE: return c != nullptr && !c->note.IsEmpty();
+            case A_HYPERLINK: {
+                auto from = 0;
+                auto to = 0;
+                return c != nullptr && SelectedLink(c, from, to) != nullptr;
+            }
+        }
+        if (selected.Thin()) { return false; }
+        switch (action) {
+            case wxID_BOLD:
+            case wxID_ITALIC:
+            case A_TT:
+            case wxID_UNDERLINE:
+            case wxID_STRIKETHROUGH: {
+                auto bit = ActionStyle(action);
+                if (selected.TextEdit() && selected.cursor != selected.cursorend) {
+                    return c != nullptr &&
+                           c->text.HasStyle(bit, selected.cursor, selected.cursorend);
+                }
+                return grid.AllHaveStyle(selected, bit);
+            }
+            case A_ALIGNAUTO:
+            case A_ALIGNLEFT:
+            case A_ALIGNCENTER:
+            case A_ALIGNRIGHT:
+                return grid.AllHaveTextAlign(selected, action - A_ALIGNAUTO + TEXTALIGN_AUTO);
+            case A_VALIGNAUTO:
+            case A_ALIGNTOP:
+            case A_ALIGNMIDDLE:
+            case A_ALIGNBOTTOM:
+                return grid.AllHaveVertAlign(selected, action - A_VALIGNAUTO + VERTALIGN_AUTO);
+            case A_MARKDATA:
+            case A_MARKCODE:
+            case A_MARKVARD:
+            case A_MARKVARU:
+            case A_MARKVIEWH:
+            case A_MARKVIEWV:
+            case A_MARKFORMULA: return grid.AllHaveCellType(selected, MarkCellType(action));
+        }
+        return false;
+    }
+
     // The cell type a Program > Mark as menu item marks cells as.
     static int MarkCellType(int action) {
         switch (action) {
