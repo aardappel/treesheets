@@ -1,0 +1,10 @@
+TreeSheets is a "hierarchical spreadsheet": a great replacement for spreadsheets, mind mappers, outliners, PIMs, text editors and small databases.
+
+Every cell can hold a grid of its own, as deep as you like. Use it for to-do lists, calendars, project management, brainstorming, planning or requirements.
+
+* Like a spreadsheet, but hierarchical
+* Like a mind mapper, but more organized and compact
+* Like an outliner, but in more than one dimension
+* Like a text editor, but with structure
+
+The app opens and saves the same files as TreeSheets for Windows, macOS and Linux, does less than it so far, and has a tutorial. It has no accounts, ads or telemetry, and your documents stay where you save them.

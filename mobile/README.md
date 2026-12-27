@@ -98,4 +98,10 @@ App Store:
    `APPSTORE_KEY` (the text of the `.p8` file), `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID` and `APPSTORE_TEAM_ID`.
 3. Answer the questions on encryption for the first build: TreeSheets has its own, for files with a password.
 
+F-Droid builds each release from its tag, by the recipe `metadata/com.strlen.treesheets.yml` in
+[fdroiddata](https://gitlab.com/fdroid/fdroiddata), and needs no secret. It finds the release by the `fdroid.txt` that is
+released next to the APK, and publishes that APK, with our signature, only if its own build is identical. So both have to
+be built the same way: a change in how `build.yml` builds the APK (the path, the arguments, the version of the CMake or
+the NDK) may need one in the recipe as well. The description and the screenshots there are those in `fastlane/`.
+
 The icon of iOS is made from `ios/icon.svg`, that of Android is `ic_launcher_foreground.xml`.

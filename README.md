@@ -41,7 +41,8 @@ If you aren't sure, these are the right ones for nearly all computers. The other
 - Windows without an installation, such as on a USB stick: the `.zip` rather than the `.exe`. Unpack it, and start
   `TreeSheets.exe`.
 - Linux on ARM (such as a Raspberry Pi with a 64-bit system): the files with `aarch64` or `arm64`.
-- You don't need the `.zsync` files (AppImage tools update with them) and the source code.
+- You don't need the `.zsync` files (AppImage tools update with them), `fdroid.txt` (F-Droid finds new versions with it)
+  and the source code.
 
 The Android and browser apps are new and do less than TreeSheets for Windows, macOS and Linux so far.
 

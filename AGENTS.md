@@ -91,7 +91,8 @@ scripts of `mobile/web_package` that serve it on the user's computer (the Window
 `README.md`.
 
 A release also goes to the testers of the app stores (`publish-android`, `publish-ios`), once the
-repository has the secrets for them: see "Publishing" in `mobile/README.md`.
+repository has the secrets for them: see "Publishing" in `mobile/README.md`. F-Droid builds the
+APK itself and compares it with the released one, so keep that build reproducible (see there too).
 
 ### Core types
 

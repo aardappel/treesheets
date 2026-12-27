@@ -334,6 +334,9 @@ jobs:
         flutter build apk --release --build-name=${{ needs.version.outputs.version }} \
           --build-number=${{ github.run_number }}
         mv build/app/outputs/flutter-apk/app-release.apk ../TreeSheets-${{ needs.version.outputs.version }}.apk
+        # F-Droid looks here for new releases, and builds the same APK from the source.
+        printf 'versionName=%s\nversionCode=%s\n' "${{ needs.version.outputs.version }}" \
+          "${{ github.run_number }}" > ../fdroid.txt
         # Google Play takes a bundle rather than an APK.
         if [ "${{ needs.version.outputs.play }}" = true ]; then
           flutter build appbundle --release --build-name=${{ needs.version.outputs.version }} \
@@ -343,7 +346,9 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: android-apk
-        path: TreeSheets-*.apk
+        path: |
+          TreeSheets-*.apk
+          fdroid.txt
     - name: Upload the bundle for Google Play
       if: needs.version.outputs.play == 'true'
       uses: actions/upload-artifact@v7
