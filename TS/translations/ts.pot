@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:20+0100\n"
+"POT-Creation-Date: 2026-12-27 13:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,6 +30,16 @@ msgid ""
 "%s\n"
 "has been modified on disk by another program / computer:\n"
 "Would you like to discard your changes and re-load from disk?"
+msgstr ""
+
+#, c-format
+msgid ""
+"%s can't be used as key binding. Possible are for example F9, CTRL+K or "
+"SHIFT+ALT+HOME."
+msgstr ""
+
+#, c-format
+msgid "%s is already used for \"%s\"."
 msgstr ""
 
 #, c-format
@@ -580,6 +590,9 @@ msgid "Choose TreeSheets file to save:"
 msgstr ""
 
 msgid "Choose XML file to write"
+msgstr ""
+
+msgid "Choose another key binding"
 msgstr ""
 
 msgid "Choose file:"
@@ -1195,9 +1208,6 @@ msgstr ""
 msgid "Key bindings..."
 msgstr ""
 
-msgid "Keybinding cancelled."
-msgstr ""
-
 msgid ""
 "Leave out tiny and filtered cells and all sub-grids when copying cells as "
 "text or HTML"
@@ -1249,6 +1259,9 @@ msgid "Make a hierarchy layout more vertical (default) or more horizontal"
 msgstr ""
 
 msgid "Maximum number of launches reached."
+msgstr ""
+
+msgid "Menu item"
 msgstr ""
 
 msgid "Minimize on close"
@@ -1313,9 +1326,6 @@ msgid ""
 msgstr ""
 
 msgid "Moves the selected cells into the cell before them"
-msgstr ""
-
-msgid "NOTE: key binding will take effect next run of TreeSheets."
 msgstr ""
 
 msgid "Navigate in between cells with cursor keys"
@@ -2180,6 +2190,10 @@ msgid "Unfold All (CTRL+SHIFT+double-click)"
 msgstr ""
 
 msgid "Unfolds the grid of the selected cell(s) recursively"
+msgstr ""
+
+#, c-format
+msgid "Use it for \"%s\""
 msgstr ""
 
 msgid "Uses"

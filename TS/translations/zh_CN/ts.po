@@ -36,6 +36,14 @@ msgstr ""
 "您想放弃您的更改并从磁盘重新加载吗？"
 
 #, c-format
+msgid "%s can't be used as key binding. Possible are for example F9, CTRL+K or SHIFT+ALT+HOME."
+msgstr "%s 不能用作按键绑定。可用的例如 F9、CTRL+K 或 SHIFT+ALT+HOME。"
+
+#, c-format
+msgid "%s is already used for \"%s\"."
+msgstr "%s 已用于“%s”。"
+
+#, c-format
 msgid "%s shows TreeSheets or minimizes it, wherever the focus is"
 msgstr "无论焦点在哪里，%s 都会显示或最小化 TreeSheets"
 
@@ -583,6 +591,9 @@ msgstr "选择要保存的 TreeSheets 文件："
 
 msgid "Choose XML file to write"
 msgstr "选择要写入的 XML 文件"
+
+msgid "Choose another key binding"
+msgstr "选择其他按键绑定"
 
 msgid "Choose file:"
 msgstr "选择文件："
@@ -1208,9 +1219,6 @@ msgstr "按键绑定"
 msgid "Key bindings..."
 msgstr "按键绑定..."
 
-msgid "Keybinding cancelled."
-msgstr "按键绑定已取消。"
-
 msgid ""
 "Leave out tiny and filtered cells and all sub-grids when copying cells as "
 "text or HTML"
@@ -1264,6 +1272,9 @@ msgstr "使层级布局更垂直 (默认) 或更水平"
 
 msgid "Maximum number of launches reached."
 msgstr "已达到最大启动次数。"
+
+msgid "Menu item"
+msgstr "菜单项"
 
 msgid "Minimize on close"
 msgstr "关闭时最小化"
@@ -1327,9 +1338,6 @@ msgstr "将选中的单元格移到其父单元格之后，并带上后面的单
 
 msgid "Moves the selected cells into the cell before them"
 msgstr "将选中的单元格移入其前面的单元格"
-
-msgid "NOTE: key binding will take effect next run of TreeSheets."
-msgstr "注意：按键绑定将在下次运行 TreeSheets 时生效。"
 
 msgid "Navigate in between cells with cursor keys"
 msgstr "使用光标键在单元格之间导航"
@@ -2205,6 +2213,10 @@ msgstr "全部展开 (CTRL+SHIFT+双击)"
 
 msgid "Unfolds the grid of the selected cell(s) recursively"
 msgstr "递归展开所选单元格的网格"
+
+#, c-format
+msgid "Use it for \"%s\""
+msgstr "用于“%s”"
 
 msgid "Uses"
 msgstr "使用"

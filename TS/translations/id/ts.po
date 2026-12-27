@@ -36,6 +36,14 @@ msgstr ""
 "Apakah Anda ingin membuang perubahan Anda dan memuat ulang dari disk?"
 
 #, c-format
+msgid "%s can't be used as key binding. Possible are for example F9, CTRL+K or SHIFT+ALT+HOME."
+msgstr "%s tidak dapat digunakan sebagai pintasan tombol. Contoh yang dapat digunakan: F9, CTRL+K atau SHIFT+ALT+HOME."
+
+#, c-format
+msgid "%s is already used for \"%s\"."
+msgstr "%s sudah digunakan untuk \"%s\"."
+
+#, c-format
 msgid "%s shows TreeSheets or minimizes it, wherever the focus is"
 msgstr "%s menampilkan atau meminimalkan TreeSheets, di mana pun fokus berada"
 
@@ -584,6 +592,9 @@ msgstr "Pilih file TreeSheets untuk disimpan:"
 
 msgid "Choose XML file to write"
 msgstr "Pilih file XML untuk ditulis"
+
+msgid "Choose another key binding"
+msgstr "Pilih pintasan tombol lain"
 
 msgid "Choose file:"
 msgstr "Pilih file:"
@@ -1198,9 +1209,6 @@ msgstr "Pintasan tombol"
 msgid "Key bindings..."
 msgstr "Pintasan tombol..."
 
-msgid "Keybinding cancelled."
-msgstr "Pengaturan pintasan tombol dibatalkan."
-
 msgid ""
 "Leave out tiny and filtered cells and all sub-grids when copying cells as "
 "text or HTML"
@@ -1253,6 +1261,9 @@ msgstr "Buat tata letak hierarki lebih vertikal (bawaan) atau lebih horizontal"
 
 msgid "Maximum number of launches reached."
 msgstr "Jumlah peluncuran maksimum telah tercapai."
+
+msgid "Menu item"
+msgstr "Item menu"
 
 msgid "Minimize on close"
 msgstr "Minimalkan saat ditutup"
@@ -1316,9 +1327,6 @@ msgstr "Memindahkan sel yang dipilih ke setelah induknya, beserta sel-sel yang m
 
 msgid "Moves the selected cells into the cell before them"
 msgstr "Memindahkan sel yang dipilih ke dalam sel sebelumnya"
-
-msgid "NOTE: key binding will take effect next run of TreeSheets."
-msgstr "CATATAN: pintasan tombol akan berlaku saat TreeSheets dijalankan berikutnya."
 
 msgid "Navigate in between cells with cursor keys"
 msgstr "Navigasi antarsel menggunakan tombol kursor"
@@ -2187,6 +2195,10 @@ msgstr "Buka semua lipatan (CTRL+SHIFT+klik ganda)"
 
 msgid "Unfolds the grid of the selected cell(s) recursively"
 msgstr "Membuka lipatan grid dari sel terpilih secara rekursif"
+
+#, c-format
+msgid "Use it for \"%s\""
+msgstr "Gunakan untuk \"%s\""
 
 msgid "Uses"
 msgstr "Menggunakan"

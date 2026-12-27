@@ -2529,30 +2529,8 @@ struct Document : Sheet {
             }
 
             case A_CUSTKEY: {
-                wxArrayString strs;
-                wxArrayString keys;
-                for (auto &[s, k] : sys->frame->menustrings) {
-                    strs.push_back(s);
-                    keys.push_back(k);
-                }
-                wxSingleChoiceDialog choice(
-                    sys->frame, _("Please pick a menu item to change the key binding for"),
-                    _("Key binding"), strs);
-                choice.SetSize(wxSize(500, 700));
-                choice.Centre();
-                if (choice.ShowModal() == wxID_OK) {
-                    int sel = choice.GetSelection();
-                    wxTextEntryDialog textentry(sys->frame,
-                                                _("Please enter the new key binding string"),
-                                                _("Key binding"), keys[sel]);
-                    if (textentry.ShowModal() == wxID_OK) {
-                        auto key = textentry.GetValue();
-                        sys->frame->menustrings[strs[sel]] = key;
-                        sys->cfg->Write(strs[sel], key);
-                        return _("NOTE: key binding will take effect next run of TreeSheets.");
-                    }
-                }
-                return _("Keybinding cancelled.");
+                KeyBindingDialog(sys->frame).ShowModal();
+                return wxEmptyString;
             }
 
             case A_SETLANG: {

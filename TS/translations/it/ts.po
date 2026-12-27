@@ -35,6 +35,14 @@ msgstr ""
 "Volete ignorare le modifiche e ricaricarle dal disco?"
 
 #, c-format
+msgid "%s can't be used as key binding. Possible are for example F9, CTRL+K or SHIFT+ALT+HOME."
+msgstr "%s non può essere usato come scorciatoia. Sono possibili ad esempio F9, CTRL+K o SHIFT+ALT+HOME."
+
+#, c-format
+msgid "%s is already used for \"%s\"."
+msgstr "%s è già usato per \"%s\"."
+
+#, c-format
 msgid "%s shows TreeSheets or minimizes it, wherever the focus is"
 msgstr "%s mostra TreeSheets o lo riduce a icona, ovunque si trovi il focus"
 
@@ -595,6 +603,9 @@ msgstr "Scegli il file Fogli Albero da salvare:"
 
 msgid "Choose XML file to write"
 msgstr "Scegli il file XML da scrivere"
+
+msgid "Choose another key binding"
+msgstr "Scegli un'altra scorciatoia"
 
 msgid "Choose file:"
 msgstr "Scegli il file:"
@@ -1259,9 +1270,6 @@ msgstr "chiave di rilegatura"
 msgid "Key bindings..."
 msgstr "Scorciatoie da tastiera..."
 
-msgid "Keybinding cancelled."
-msgstr "Combinazione di tasti annullato."
-
 msgid ""
 "Leave out tiny and filtered cells and all sub-grids when copying cells as "
 "text or HTML"
@@ -1326,6 +1334,9 @@ msgstr ""
 msgid "Maximum number of launches reached."
 msgstr "Numero massimo di inizi raggiunto."
 
+msgid "Menu item"
+msgstr "Voce di menu"
+
 msgid "Minimize on close"
 msgstr "Riduci a icona in chiusura"
 
@@ -1388,11 +1399,6 @@ msgstr "Sposta le celle selezionate dopo la cella genitore, insieme a quelle che
 
 msgid "Moves the selected cells into the cell before them"
 msgstr "Sposta le celle selezionate nella cella che le precede"
-
-msgid "NOTE: key binding will take effect next run of TreeSheets."
-msgstr ""
-"NOTA: l'associazione dei tasti avrà effetto la prossima esecuzione di "
-"TreeSheets."
 
 msgid "Navigate in between cells with cursor keys"
 msgstr "Naviga tra le celle con i tasti cursore"
@@ -2312,6 +2318,10 @@ msgstr "Dispiega tutto (CTRL+MAIUSC+doppio clic)"
 
 msgid "Unfolds the grid of the selected cell(s) recursively"
 msgstr "Dispiega la griglia delle celle selezionata(e) in modo ricorsivo"
+
+#, c-format
+msgid "Use it for \"%s\""
+msgstr "Usa per \"%s\""
 
 msgid "Uses"
 msgstr "Utilizza"

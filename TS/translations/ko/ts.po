@@ -36,6 +36,14 @@ msgstr ""
 "변경 사항을 버리고 디스크에서 다시 로드하시겠습니까?"
 
 #, c-format
+msgid "%s can't be used as key binding. Possible are for example F9, CTRL+K or SHIFT+ALT+HOME."
+msgstr "%s은(는) 키 바인딩으로 사용할 수 없습니다. 사용 가능한 예: F9, CTRL+K, SHIFT+ALT+HOME"
+
+#, c-format
+msgid "%s is already used for \"%s\"."
+msgstr "%s은(는) 이미 \"%s\"에 사용 중입니다."
+
+#, c-format
 msgid "%s shows TreeSheets or minimizes it, wherever the focus is"
 msgstr "%s 키로 포커스 위치와 관계없이 TreeSheets를 표시하거나 최소화"
 
@@ -590,6 +598,9 @@ msgstr "저장할 TreeSheets 파일 선택:"
 
 msgid "Choose XML file to write"
 msgstr "작성할 XML 파일 선택"
+
+msgid "Choose another key binding"
+msgstr "다른 키 바인딩 선택"
 
 msgid "Choose file:"
 msgstr "파일 선택:"
@@ -1225,9 +1236,6 @@ msgstr "키 바인딩"
 msgid "Key bindings..."
 msgstr "키 바인딩..."
 
-msgid "Keybinding cancelled."
-msgstr "키 바인딩이 취소되었습니다."
-
 msgid ""
 "Leave out tiny and filtered cells and all sub-grids when copying cells as "
 "text or HTML"
@@ -1282,6 +1290,9 @@ msgstr "계층 구조 레이아웃을 더 세로 (기본값) 또는 더 가로�
 
 msgid "Maximum number of launches reached."
 msgstr "최대 실행 횟수에 도달했습니다."
+
+msgid "Menu item"
+msgstr "메뉴 항목"
 
 msgid "Minimize on close"
 msgstr "닫기 시 최소화"
@@ -1345,9 +1356,6 @@ msgstr "선택한 셀을 뒤따르는 셀과 함께 부모 셀 뒤로 이동합�
 
 msgid "Moves the selected cells into the cell before them"
 msgstr "선택한 셀을 바로 앞의 셀 안으로 이동합니다"
-
-msgid "NOTE: key binding will take effect next run of TreeSheets."
-msgstr "참고: 키 바인딩은 다음 TreeSheets 실행 시 적용됩니다."
 
 msgid "Navigate in between cells with cursor keys"
 msgstr "커서 키로 셀 사이 탐색"
@@ -2232,6 +2240,10 @@ msgstr "모두 펴기 (Ctrl+SHIFT+더블 클릭)"
 
 msgid "Unfolds the grid of the selected cell(s) recursively"
 msgstr "선택한 셀의 격자를 재귀적으로 펼칩니다"
+
+#, c-format
+msgid "Use it for \"%s\""
+msgstr "\"%s\"에 사용"
 
 msgid "Uses"
 msgstr "사용"

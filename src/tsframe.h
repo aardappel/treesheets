@@ -100,7 +100,7 @@ struct TSFrame : wxFrame {
         wxString icon;
     };
     std::vector<ToolbarIcon> toolbaricons;
-    std::map<wxString, wxString> menustrings;
+    std::set<wxString> menustrings;  // The names of the items that can have a key.
 
     TSFrame(TSApp *_app)
         : wxFrame((wxFrame *)nullptr, wxID_ANY, "TreeSheets", wxDefaultPosition, wxDefaultSize,
@@ -141,12 +141,6 @@ struct TSFrame : wxFrame {
 
         UpdateTaskBarIconEvents();
 
-        wxAcceleratorEntry entries[2];
-        entries[0].Set(wxACCEL_SHIFT, WXK_DELETE, A_DELGRID);
-        entries[1].Set(wxACCEL_NORMAL, WXK_INSERT, A_ENTERGRID);
-        wxAcceleratorTable accel(2, entries);
-        SetAcceleratorTable(accel);
-
         auto *menubar = new wxMenuBar();
         for (const auto &menu : Command::MenuBar()) {
             // The menu for the right mouse button needs items of its own.
@@ -162,6 +156,7 @@ struct TSFrame : wxFrame {
             wxID_SELECT_FONT;  // we have no prefs, so for now just select the font
         #endif
         SetMenuBar(menubar);
+        UpdateAcceleratorTable();
 
         RefreshToolBar();
 
@@ -1529,8 +1524,82 @@ struct TSFrame : wxFrame {
     void MyAppend(wxMenu *menu, int tag, const wxString &item, wxString key = "",
                   const wxString &help = "", wxItemKind kind = wxITEM_NORMAL) {
         key = sys->cfg->Read(item, key);
-        menu->Append(tag, key.IsEmpty() ? item : item + "\t" + key, help, kind);
-        menustrings[item] = key;
+        SetItemKey(menu->Append(tag, item, help, kind), item, key);
+        menustrings.insert(item);
+    }
+
+    static void SetItemKey(wxMenuItem *mi, const wxString &name, const wxString &key) {
+        auto label = key.IsEmpty() ? name : name + "\t" + key;
+        #ifdef __WXGTK__
+            // Items without a key get that of GTK for their id, such as CTRL+N for wxID_NEW. This
+            // replaces it by another one, which is then removed while the item has no such id.
+            mi->SetItemLabel(name + "\tCTRL+ALT+SHIFT+F12");
+            auto id = mi->GetId();
+            mi->SetId(wxID_NONE);
+            mi->SetItemLabel(label);
+            mi->SetId(id);
+        #else
+            mi->SetItemLabel(label);
+        #endif
+    }
+
+    static void ForMenuItems(const wxMenu *menu, const std::function<void(wxMenuItem *)> &f) {
+        for (auto *mi : menu->GetMenuItems()) {
+            if (mi->IsSubMenu()) {
+                ForMenuItems(mi->GetSubMenu(), f);
+            } else {
+                f(mi);
+            }
+        }
+    }
+
+    void ForMenuItems(const std::function<void(wxMenuItem *)> &f) const {
+        loop(i, static_cast<int>(GetMenuBar()->GetMenuCount())) {
+            ForMenuItems(GetMenuBar()->GetMenu(i), f);
+        }
+    }
+
+    // Changes the key of the menu items of that name, right away and for the next runs.
+    void SetKey(const wxString &name, const wxString &key) {
+        sys->cfg->Write(name, key);
+        auto set = [&](wxMenuItem *mi) {
+            if (mi->GetItemLabel().BeforeFirst('\t') == name) { SetItemKey(mi, name, key); }
+        };
+        ForMenuItems(set);
+        ForMenuItems(editmenupopup, set);
+        UpdateAcceleratorTable();
+    }
+
+    // The menu items with that key which do something else than id, and whether it is the one that
+    // SetKey() changes rather than an additional one.
+    vector<pair<wxMenuItem *, bool>> FindKey(const wxAcceleratorEntry &key, int id) const {
+        vector<pair<wxMenuItem *, bool>> found;
+        auto same = [&](const wxAcceleratorEntry &other) {
+            return key.GetFlags() == other.GetFlags() && key.GetKeyCode() == other.GetKeyCode();
+        };
+        ForMenuItems([&](wxMenuItem *mi) {
+            if (mi->GetId() == id) { return; }
+            unique_ptr<wxAcceleratorEntry> own(mi->GetAccel());
+            const auto &extra = mi->GetExtraAccels();
+            if (own && same(*own)) {
+                found.emplace_back(mi, true);
+            } else if (std::any_of(extra.begin(), extra.end(), same)) {
+                found.emplace_back(mi, false);
+            }
+        });
+        return found;
+    }
+
+    // Keys that work whatever those in the menu are, unless they are used for something else.
+    void UpdateAcceleratorTable() {
+        vector<wxAcceleratorEntry> entries;
+        for (const auto &key : {wxAcceleratorEntry(wxACCEL_SHIFT, WXK_DELETE, A_DELGRID),
+                                wxAcceleratorEntry(wxACCEL_NORMAL, WXK_INSERT, A_ENTERGRID)}) {
+            if (FindKey(key, key.GetCommand()).empty()) { entries.push_back(key); }
+        }
+        SetAcceleratorTable(entries.empty() ? wxNullAcceleratorTable
+                                            : wxAcceleratorTable(static_cast<int>(entries.size()),
+                                                                 entries.data()));
     }
 
     void AppendCommands(wxMenu *menu, const vector<Command> &commands) {
@@ -1548,13 +1617,15 @@ struct TSFrame : wxFrame {
                     if (c.checked) { menu->Check(c.id, true); }
                     break;
                 case Command::Kind::Separator: menu->AppendSeparator(); break;
-                case Command::Kind::Menu: menu->AppendSubMenu(MakeMenu(c), c.label, c.help); break;
+                case Command::Kind::Menu: MakeMenu(c, menu); break;
             }
         }
     }
 
-    wxMenu *MakeMenu(const Command &c) {
+    wxMenu *MakeMenu(const Command &c, wxMenu *parent = nullptr) {
         auto *menu = new wxMenu();
+        // GTK keeps the keys with the topmost menu, so it has to be known before adding items.
+        if (parent != nullptr) { parent->AppendSubMenu(menu, c.label, c.help); }
         AppendCommands(menu, c.sub);
         switch (c.id) {
             case A_TEMPLATE:

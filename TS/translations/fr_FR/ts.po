@@ -36,6 +36,14 @@ msgstr ""
 "Voulez-vous annuler vos modifications et recharger depuis le fichier?"
 
 #, c-format
+msgid "%s can't be used as key binding. Possible are for example F9, CTRL+K or SHIFT+ALT+HOME."
+msgstr "%s ne peut pas être utilisé comme raccourci. Sont possibles par exemple F9, CTRL+K ou SHIFT+ALT+HOME."
+
+#, c-format
+msgid "%s is already used for \"%s\"."
+msgstr "%s est déjà utilisé pour « %s »."
+
+#, c-format
 msgid "%s shows TreeSheets or minimizes it, wherever the focus is"
 msgstr "%s affiche TreeSheets ou le réduit, où que soit le focus"
 
@@ -601,6 +609,9 @@ msgstr "Choisir où sauvegader le fichier TreeSheets:"
 
 msgid "Choose XML file to write"
 msgstr "Choisir le fichier XML à éditer"
+
+msgid "Choose another key binding"
+msgstr "Choisir un autre raccourci"
 
 msgid "Choose file:"
 msgstr "Choisir le fichier:"
@@ -1272,9 +1283,6 @@ msgstr "Association de touche"
 msgid "Key bindings..."
 msgstr "Raccourcis clavier..."
 
-msgid "Keybinding cancelled."
-msgstr "Annulation de l'association de touche."
-
 msgid ""
 "Leave out tiny and filtered cells and all sub-grids when copying cells as "
 "text or HTML"
@@ -1340,6 +1348,9 @@ msgstr ""
 msgid "Maximum number of launches reached."
 msgstr "Nombre maximum de lancements atteint."
 
+msgid "Menu item"
+msgstr "Élément de menu"
+
 msgid "Minimize on close"
 msgstr "Réduire à la fermeture"
 
@@ -1402,11 +1413,6 @@ msgstr "Déplace les cellules sélectionnées après leur cellule parente, avec 
 
 msgid "Moves the selected cells into the cell before them"
 msgstr "Déplace les cellules sélectionnées dans la cellule qui les précède"
-
-msgid "NOTE: key binding will take effect next run of TreeSheets."
-msgstr ""
-"NOTE: Le mappage des touches prendra effet à la prochaine execution de "
-"TreeSheets."
 
 msgid "Navigate in between cells with cursor keys"
 msgstr "Déplacement dans intercellule avec les touches de déplacement"
@@ -2326,6 +2332,10 @@ msgstr "Tout développer (CTRL+SHIFT+double-clic)"
 
 msgid "Unfolds the grid of the selected cell(s) recursively"
 msgstr "Développer la grille des cellules sélectionnées mode récursif"
+
+#, c-format
+msgid "Use it for \"%s\""
+msgstr "L'utiliser pour « %s »"
 
 msgid "Uses"
 msgstr "Utilise"

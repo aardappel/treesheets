@@ -36,6 +36,14 @@ msgstr ""
 "laden?"
 
 #, c-format
+msgid "%s can't be used as key binding. Possible are for example F9, CTRL+K or SHIFT+ALT+HOME."
+msgstr "%s kann nicht als Tastenkombination verwendet werden. Möglich sind zum Beispiel F9, CTRL+K oder SHIFT+ALT+HOME."
+
+#, c-format
+msgid "%s is already used for \"%s\"."
+msgstr "%s ist bereits für „%s“ vergeben."
+
+#, c-format
 msgid "%s shows TreeSheets or minimizes it, wherever the focus is"
 msgstr "%s zeigt TreeSheets an oder minimiert es, egal wo der Fokus ist"
 
@@ -602,6 +610,9 @@ msgstr "Treesheets-Datei zum Schreiben auswählen"
 
 msgid "Choose XML file to write"
 msgstr "XML-Datei zum Schreiben auswählen"
+
+msgid "Choose another key binding"
+msgstr "Andere Tastenkombination wählen"
 
 msgid "Choose file:"
 msgstr "Datei auswählen:"
@@ -1271,9 +1282,6 @@ msgstr "Tastenkombination"
 msgid "Key bindings..."
 msgstr "Tastenkombinationen..."
 
-msgid "Keybinding cancelled."
-msgstr "Zuweisen zu einer Tastenkombination wurde abgebrochen."
-
 msgid ""
 "Leave out tiny and filtered cells and all sub-grids when copying cells as "
 "text or HTML"
@@ -1338,6 +1346,9 @@ msgid "Maximum number of launches reached."
 msgstr ""
 "Maximale Anzahl an Startvorgängen (externer Anwendungen) wurde erreicht."
 
+msgid "Menu item"
+msgstr "Menüeintrag"
+
 msgid "Minimize on close"
 msgstr "Beim Schließen minimieren"
 
@@ -1400,11 +1411,6 @@ msgstr "Verschiebt die ausgewählten Zellen hinter ihre übergeordnete Zelle und
 
 msgid "Moves the selected cells into the cell before them"
 msgstr "Verschiebt die ausgewählten Zellen in die Zelle davor"
-
-msgid "NOTE: key binding will take effect next run of TreeSheets."
-msgstr ""
-"HINWEIS: Neuzuweisung von Tastenkombinationen wird erst bei einem Neustart "
-"von TreeSheets wirksam."
 
 msgid "Navigate in between cells with cursor keys"
 msgstr "Zwischen Zellen mit den Cursortasten navigieren"
@@ -2335,6 +2341,10 @@ msgid "Unfolds the grid of the selected cell(s) recursively"
 msgstr ""
 "Alle Tabellen in der ausgewählten Zelle/in den ausgewählten Zellen rekursiv "
 "ausklappen"
+
+#, c-format
+msgid "Use it for \"%s\""
+msgstr "Für „%s“ übernehmen"
 
 msgid "Uses"
 msgstr "Benutzt"

@@ -36,6 +36,14 @@ msgstr ""
 "変更を破棄してディスクから再読み込みしますか？"
 
 #, c-format
+msgid "%s can't be used as key binding. Possible are for example F9, CTRL+K or SHIFT+ALT+HOME."
+msgstr "%s はキーバインドとして使用できません。使用できる例: F9、CTRL+K、SHIFT+ALT+HOME"
+
+#, c-format
+msgid "%s is already used for \"%s\"."
+msgstr "%s は既に「%s」に割り当てられています。"
+
+#, c-format
 msgid "%s shows TreeSheets or minimizes it, wherever the focus is"
 msgstr "%s で、フォーカスがどこにあっても TreeSheets を表示または最小化"
 
@@ -591,6 +599,9 @@ msgstr "保存する TreeSheets ファイルを選択 :"
 
 msgid "Choose XML file to write"
 msgstr "書き込む XML ファイルを選択"
+
+msgid "Choose another key binding"
+msgstr "別のキーバインドを選択"
 
 msgid "Choose file:"
 msgstr "ファイルを選択 :"
@@ -1239,9 +1250,6 @@ msgstr "キーバインド"
 msgid "Key bindings..."
 msgstr "キーバインド..."
 
-msgid "Keybinding cancelled."
-msgstr "キーバインドがキャンセルされました。"
-
 msgid ""
 "Leave out tiny and filtered cells and all sub-grids when copying cells as "
 "text or HTML"
@@ -1297,6 +1305,9 @@ msgstr "階層レイアウトをより垂直（デフォルト）またはより
 
 msgid "Maximum number of launches reached."
 msgstr "起動可能な最大回数に達しました。"
+
+msgid "Menu item"
+msgstr "メニュー項目"
 
 msgid "Minimize on close"
 msgstr "閉じるときに最小化"
@@ -1360,9 +1371,6 @@ msgstr "選択したセルを、後に続くセルとともに親セルの後ろ
 
 msgid "Moves the selected cells into the cell before them"
 msgstr "選択したセルを直前のセルの中に移動します"
-
-msgid "NOTE: key binding will take effect next run of TreeSheets."
-msgstr "注意：キーバインドは次回の TreeSheets 起動時に有効になります。"
 
 msgid "Navigate in between cells with cursor keys"
 msgstr "カーソルキーでセル間を移動"
@@ -2260,6 +2268,10 @@ msgstr "すべて展開 (Ctrl+SHIFT+ダブルクリック)"
 
 msgid "Unfolds the grid of the selected cell(s) recursively"
 msgstr "選択したセルのグリッドを再帰的に展開します"
+
+#, c-format
+msgid "Use it for \"%s\""
+msgstr "「%s」に割り当てる"
 
 msgid "Uses"
 msgstr "使用"

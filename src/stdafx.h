@@ -76,6 +76,7 @@
     #include <wx/taskbar.h>
     #include <wx/textcompleter.h>
     #include <wx/timectrl.h>
+    #include <wx/treelist.h>
     #include <wx/uilocale.h>
     #include <wx/webrequest.h>
     #include <wx/xml/xml.h>
@@ -96,6 +97,7 @@ extern "C" {
 
 #include <algorithm>
 #include <array>
+#include <bitset>
 #include <clocale>
 #include <condition_variable>
 #include <filesystem>

@@ -492,6 +492,146 @@ struct GridSizeDialog : public wxDialog {
     }
 };
 
+// Shows the menus as a tree with the key of each item, and changes the keys of those that can have
+// one (see TSFrame::SetKey()).
+struct KeyBindingDialog : wxDialog {
+    wxTreeListCtrl *tree {nullptr};
+    vector<pair<wxTreeListItem, const wxMenuItem *>> items;  // Whose keys can be changed.
+
+    KeyBindingDialog(wxWindow *parent)
+        : wxDialog(parent, wxID_ANY, _("Key binding"), wxDefaultPosition, wxDefaultSize,
+                   wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER) {
+        tree = new wxTreeListCtrl(this, wxID_ANY, wxDefaultPosition, FromDIP(wxSize(650, 600)));
+        tree->AppendColumn(_("Menu item"), FromDIP(430));
+        tree->AppendColumn(_("Key binding"), FromDIP(180));
+        const auto *menubar = sys->frame->GetMenuBar();
+        loop(i, static_cast<int>(menubar->GetMenuCount())) {
+            AddMenu(tree->GetRootItem(), menubar->GetMenuLabelText(i), menubar->GetMenu(i));
+        }
+        ShowKeys();
+        auto *sizer = new wxBoxSizer(wxVERTICAL);
+        sizer->Add(new wxStaticText(this, wxID_ANY,
+                                    _("Please pick a menu item to change the key binding for")),
+                   0, wxALL, 10);
+        sizer->Add(tree, 1, wxEXPAND | wxLEFT | wxRIGHT, 10);
+        auto *edit = new wxButton(this, wxID_EDIT);
+        auto *buttons = new wxBoxSizer(wxHORIZONTAL);
+        buttons->Add(edit);
+        buttons->AddStretchSpacer();
+        buttons->Add(new wxButton(this, wxID_CLOSE));
+        sizer->Add(buttons, 0, wxEXPAND | wxALL, 10);
+        SetSizerAndFit(sizer);
+        edit->SetDefault();
+        SetEscapeId(wxID_CLOSE);
+        Centre();
+        tree->Select(tree->GetFirstItem());
+        tree->SetFocus();
+
+        edit->Bind(wxEVT_UPDATE_UI, [this](wxUpdateUIEvent &ue) {
+            ue.Enable(GetMenuItem() != nullptr);
+        });
+        edit->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { ChangeKey(); });
+        tree->Bind(wxEVT_TREELIST_ITEM_ACTIVATED, [this](wxTreeListEvent &) { ChangeKey(); });
+    }
+
+    void AddMenu(wxTreeListItem parent, const wxString &label, const wxMenu *menu) {
+        auto node = tree->AppendItem(parent, label);
+        for (const auto *mi : menu->GetMenuItems()) {
+            if (mi->IsSubMenu()) {
+                AddMenu(node, mi->GetItemLabelText(), mi->GetSubMenu());
+            } else if (mi->IsSeparator()) {
+                tree->AppendItem(node, wxString(wxUniChar(0x2500), 20));
+            } else {
+                auto item = tree->AppendItem(node, mi->GetItemLabelText());
+                if (sys->frame->menustrings.contains(mi->GetItemLabel().BeforeFirst('\t'))) {
+                    items.emplace_back(item, mi);
+                }
+            }
+        }
+        tree->Expand(node);
+    }
+
+    void ShowKeys() {
+        for (auto &[item, mi] : items) {
+            tree->SetItemText(item, 1, mi->GetItemLabel().AfterFirst('\t'));
+        }
+    }
+
+    // The selected item, if its key can be changed.
+    const wxMenuItem *GetMenuItem() const {
+        auto selected = tree->GetSelection();
+        for (auto &[item, mi] : items) {
+            if (item == selected) { return mi; }
+        }
+        return nullptr;
+    }
+
+    // Puts key into its usual form, and returns whether it can be used in a menu.
+    static bool ParseKey(wxString &key, wxAcceleratorEntry &accel) {
+        if (!accel.FromString(key)) { return false; }
+        // wxWidgets skips modifiers it doesn't know. The last character can be the key + or -.
+        auto modifiers = key.Left(key.length() - 1);
+        if (modifiers.Freq('+') + modifiers.Freq('-') !=
+            std::bitset<32>(accel.GetFlags()).count()) {
+            return false;
+        }
+        // Without CTRL or ALT, it is needed for typing.
+        auto code = accel.GetKeyCode();
+        if (!(accel.GetFlags() & ~wxACCEL_SHIFT) && code >= WXK_SPACE && code != WXK_DELETE &&
+            code < WXK_START) {
+            return false;
+        }
+        key = accel.ToRawString().Upper();
+        // GTK removes keys it doesn't support from the label.
+        wxMenu menu;
+        return menu.Append(wxID_ANY, "-\t" + key)->GetItemLabel().Contains("\t");
+    }
+
+    void ChangeKey() {
+        const auto *mi = GetMenuItem();
+        if (mi == nullptr) { return; }
+        wxString key;
+        auto name = mi->GetItemLabel().BeforeFirst('\t', &key);
+        for (;;) {
+            wxTextEntryDialog textentry(this, _("Please enter the new key binding string"),
+                                        _("Key binding"), key);
+            if (textentry.ShowModal() != wxID_OK) { return; }
+            key = textentry.GetValue().Trim().Trim(false);
+            if (key.IsEmpty()) { break; }
+            wxAcceleratorEntry accel;
+            if (!ParseKey(key, accel)) {
+                wxMessageBox(wxString::Format(_("%s can't be used as key binding. Possible are for "
+                                                "example F9, CTRL+K or SHIFT+ALT+HOME."),
+                                              key),
+                             _("Key binding"), wxOK | wxICON_WARNING, this);
+                continue;
+            }
+            auto others = sys->frame->FindKey(accel, mi->GetId());
+            if (others.empty()) { break; }
+            auto message = wxString::Format(_("%s is already used for \"%s\"."), key,
+                                            others[0].first->GetItemLabelText());
+            if (std::any_of(others.begin(), others.end(), [](auto &o) { return !o.second; })) {
+                wxMessageBox(message, _("Key binding"), wxOK | wxICON_WARNING, this);
+                continue;
+            }
+            auto choice = ThreeChoiceDialog(
+                              this, _("Key binding"), message, _("Choose another key binding"),
+                              wxString::Format(_("Use it for \"%s\""),
+                                               wxControl::EscapeMnemonics(mi->GetItemLabelText())),
+                              _("Cancel"))
+                              .Run();
+            if (choice == 0) { continue; }
+            if (choice != 1) { return; }
+            for (auto &[other, changeable] : others) {
+                sys->frame->SetKey(other->GetItemLabel().BeforeFirst('\t'), "");
+            }
+            break;
+        }
+        sys->frame->SetKey(name, key);
+        ShowKeys();
+    }
+};
+
 struct DateTimeRangeDialog : public wxDialog {
     wxStaticText introtext {this, wxID_ANY, _("Please select the datetime range.")};
     wxStaticText starttext {this, wxID_ANY, _("Start date and time")};

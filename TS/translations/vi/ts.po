@@ -31,6 +31,14 @@ msgstr ""
 "Bạn có muốn hủy bỏ các thay đổi và tải lại từ đĩa không?"
 
 #, c-format
+msgid "%s can't be used as key binding. Possible are for example F9, CTRL+K or SHIFT+ALT+HOME."
+msgstr "Không thể dùng %s làm phím tắt. Ví dụ có thể dùng: F9, CTRL+K hoặc SHIFT+ALT+HOME."
+
+#, c-format
+msgid "%s is already used for \"%s\"."
+msgstr "%s đã được dùng cho \"%s\"."
+
+#, c-format
 msgid "%s shows TreeSheets or minimizes it, wherever the focus is"
 msgstr "%s hiện TreeSheets hoặc thu nhỏ nó, bất kể tiêu điểm đang ở đâu"
 
@@ -587,6 +595,9 @@ msgstr "Chọn tệp TreeSheets để lưu:"
 
 msgid "Choose XML file to write"
 msgstr "Chọn tệp XML để ghi"
+
+msgid "Choose another key binding"
+msgstr "Chọn phím tắt khác"
 
 msgid "Choose file:"
 msgstr "Chọn tệp:"
@@ -1233,9 +1244,6 @@ msgstr "Gán phím"
 msgid "Key bindings..."
 msgstr "Gán phím..."
 
-msgid "Keybinding cancelled."
-msgstr "Đã hủy gán phím."
-
 msgid ""
 "Leave out tiny and filtered cells and all sub-grids when copying cells as "
 "text or HTML"
@@ -1297,6 +1305,9 @@ msgstr ""
 
 msgid "Maximum number of launches reached."
 msgstr "Đã đạt số lần khởi chạy tối đa."
+
+msgid "Menu item"
+msgstr "Mục menu"
 
 msgid "Minimize on close"
 msgstr "Thu nhỏ khi đóng"
@@ -1360,10 +1371,6 @@ msgstr "Di chuyển các ô đã chọn ra sau ô cha của chúng, kèm theo c�
 
 msgid "Moves the selected cells into the cell before them"
 msgstr "Di chuyển các ô đã chọn vào ô đứng trước chúng"
-
-msgid "NOTE: key binding will take effect next run of TreeSheets."
-msgstr ""
-"LƯU Ý: phím tắt sẽ có hiệu lực trong lần chạy tiếp theo của TreeSheets."
 
 msgid "Navigate in between cells with cursor keys"
 msgstr "Di chuyển giữa các ô bằng các phím mũi tên"
@@ -2256,6 +2263,10 @@ msgstr "Mở tất cả (CTRL+SHIFT+nhấp đúp)"
 
 msgid "Unfolds the grid of the selected cell(s) recursively"
 msgstr "Mở lưới của (các) ô được chọn một cách đệ quy"
+
+#, c-format
+msgid "Use it for \"%s\""
+msgstr "Dùng cho \"%s\""
 
 msgid "Uses"
 msgstr "Sử dụng"

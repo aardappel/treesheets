@@ -40,6 +40,14 @@ msgstr ""
 "был изменён на диске другой программой или компьютером:\n"
 "Хотите отменить изменения и загрузить файл с диска?"
 
+#, c-format
+msgid "%s can't be used as key binding. Possible are for example F9, CTRL+K or SHIFT+ALT+HOME."
+msgstr "%s нельзя использовать как сочетание клавиш. Возможны, например, F9, CTRL+K или SHIFT+ALT+HOME."
+
+#, c-format
+msgid "%s is already used for \"%s\"."
+msgstr "%s уже используется для «%s»."
+
 # ???
 #, c-format
 msgid "%s shows TreeSheets or minimizes it, wherever the focus is"
@@ -656,6 +664,9 @@ msgstr "Укажите файл TreeSheets для сохранения:"
 # Заголовок Окна (выбор п. Меню)
 msgid "Choose XML file to write"
 msgstr "Укажите XML-файл для сохранения"
+
+msgid "Choose another key binding"
+msgstr "Выбрать другое сочетание клавиш"
 
 # ??? - Заголовок Окна (выбор п. Меню)
 msgid "Choose file:"
@@ -1366,10 +1377,6 @@ msgstr "Привязка клавиш"
 msgid "Key bindings..."
 msgstr "Привязки &клавиш..."
 
-# Сообщение (после действия или события)
-msgid "Keybinding cancelled."
-msgstr "Привязка клавиш отменена."
-
 # комментарий к п. Меню
 msgid "Leave out tiny and filtered cells and all sub-grids when copying cells as text or HTML"
 msgstr "Не включать слишком мелкие и отфильтрованные ячейки и все подсетки при копировании ячеек как текста или HTML"
@@ -1429,6 +1436,9 @@ msgstr "Сделать иерархическую компоновку боле�
 # Сообщение (после действия или события)
 msgid "Maximum number of launches reached."
 msgstr "Достигнуто максимальное количество запусков."
+
+msgid "Menu item"
+msgstr "Пункт меню"
 
 msgid "Minimize on close"
 msgstr "Свернуть при закрытии"
@@ -1493,10 +1503,6 @@ msgstr "Перемещает выделенные ячейки за их род�
 
 msgid "Moves the selected cells into the cell before them"
 msgstr "Перемещает выделенные ячейки в предыдущую ячейку"
-
-# Сообщение (после действия или события)
-msgid "NOTE: key binding will take effect next run of TreeSheets."
-msgstr "ПРИМЕЧАНИЕ: привязка клавиш вступит в силу при следующем запуске TreeSheets."
 
 msgid "Navigate in between cells with cursor keys"
 msgstr "Перемещаться между ячейками с помощью Клавиш Курсора"
@@ -2539,6 +2545,10 @@ msgstr "Развернуть Всё (CTRL+SHIFT+двойной щелчок)"
 # комментарий к п. Меню
 msgid "Unfolds the grid of the selected cell(s) recursively"
 msgstr "Рекурсивно (на всю глубину вложенности) Разворачивает подсетки выбранных ячеек"
+
+#, c-format
+msgid "Use it for \"%s\""
+msgstr "Использовать для «%s»"
 
 # Сообщение (после действия или события)
 msgid "Uses"
