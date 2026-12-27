@@ -1547,7 +1547,8 @@ struct Document : Sheet {
             auto s = wxString::Format(
                 "  <image x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" "
                 "xlink:href=\"data:image/png;base64,%s\"/>\n",
-                x, y, wxRound(bmp.GetLogicalWidth()), wxRound(bmp.GetLogicalHeight()),
+                x, y, wxRound(bmp.GetWidth() / bmp.GetScaleFactor()),
+                wxRound(bmp.GetHeight() / bmp.GetScaleFactor()),
                 wxBase64Encode(mem.GetOutputStreamBuffer()->GetBufferStart(), mem.GetSize()));
             auto buf = s.utf8_str();
             stream.Write(buf.data(), buf.length());

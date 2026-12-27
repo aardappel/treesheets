@@ -811,43 +811,35 @@ struct System : Shared {
         ys = bm->GetLogicalHeight();
     }
 
-    static void ImageDraw(wxBitmap *bm, wxDC &dc, int x, int y, const Image *image = nullptr) {
-        dc.DrawBitmap(*bm, x, y);
+    // The image with all of its pixels, which Display() reduces to those of the display on wxMSW.
+    // Has the size of the shown one if divided by its scale factor, on every system.
+    wxBitmap Original(Image &image) {
+        auto &shown = Display(image);
+#ifdef __WXMSW__
+        auto bm = ConvertBufferToWxBitmap(image.data, imagetypes.at(image.type));
+        if (bm.IsOk()) {
+            bm.SetScaleFactor(static_cast<double>(bm.GetWidth()) / shown.GetWidth());
+            return bm;
+        }
+#endif
+        return shown;
     }
 
-    #ifdef ENABLE_WXPDFDOC
-        // wxPdfDC ignores wxBitmap::GetScaleFactor() and sizes images by their pixel size, but
-        // it honors the DC's user scale, so shrink the user scale instead of the pixels.
-        static void DrawBitmapPdf(wxPdfDC &dc, const wxBitmap &bm, int x, int y, double f) {
-            double sx, sy;
-            dc.GetUserScale(&sx, &sy);
-            dc.SetUserScale(sx / f, sy / f);
-            dc.DrawBitmap(bm, wxRound(x * f), wxRound(y * f));
-            dc.SetUserScale(sx, sy);
-        }
-
-        #ifndef __WXMSW__
-            static void ImageDraw(wxBitmap *bm, wxPdfDC &dc, int x, int y,
-                                  const Image *image = nullptr) {
-                DrawBitmapPdf(dc, *bm, x, y, bm->GetScaleFactor());
-            }
-        #else
-            static void ImageDraw(wxBitmap *bm, wxPdfDC &dc, int x, int y,
-                                  const Image *image = nullptr) {
-                // Image::Display() pre-scales the bitmap on wxMSW, so decode the original
-                // pixels again to avoid blurry images in the PDF.
-                if (image != nullptr) {
-                    auto original =
-                        ConvertBufferToWxBitmap(image->data, imagetypes.at(image->type));
-                    if (original.IsOk()) {
-                        const double f = static_cast<double>(original.GetWidth()) /
-                                         std::max(1, bm->GetWidth());
-                        DrawBitmapPdf(dc, original, x, y, f);
-                        return;
-                    }
-                }
-                dc.DrawBitmap(*bm, x, y);
-            }
-        #endif
-    #endif
+    // For the PDF and the printer, whose DCs differ in whether they apply the scale factor of a
+    // bitmap. They all apply the user scale, so shrink that instead.
+    static void DrawScaled(wxDC &dc, wxBitmap bm, int x, int y) {
+        const auto f = bm.GetScaleFactor();
+        bm.SetScaleFactor(1);
+        double sx, sy;
+        dc.GetUserScale(&sx, &sy);
+        const auto device = dc.GetDeviceOrigin(), logical = dc.GetLogicalOrigin();
+        // As the origin, since x and y in the units of the shrunk scale would be rounded.
+        dc.SetDeviceOrigin(dc.LogicalToDeviceX(x), dc.LogicalToDeviceY(y));
+        dc.SetLogicalOrigin(0, 0);
+        dc.SetUserScale(sx / f, sy / f);
+        dc.DrawBitmap(bm, 0, 0);
+        dc.SetUserScale(sx, sy);
+        dc.SetLogicalOrigin(logical.x, logical.y);
+        dc.SetDeviceOrigin(device.x, device.y);
+    }
 };

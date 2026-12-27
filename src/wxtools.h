@@ -349,8 +349,14 @@ template<typename D> struct Painter {
         treesheets::System::ImageSize(Picture(image, foldsize), xs, ys);
     }
     void DrawPicture(Image *image, int foldsize, int x, int y) {
-        treesheets::System::ImageDraw(Picture(image, foldsize), dc, x, y,
-                                      foldsize != 0 ? nullptr : image);
+        const auto scaled = doc->while_exporting_pdf || doc->while_printing;
+        const auto bm = foldsize == 0 && (scaled || svg) ? sys->Original(*image)
+                                                         : *Picture(image, foldsize);
+        if (scaled) {
+            treesheets::System::DrawScaled(dc, bm, x, y);
+        } else {
+            dc.DrawBitmap(bm, x, y);
+        }
     }
     // Where text is typed, for the input method: the text cursor or the selected range.
     void HintIME(int x, int y, int h, int stylebits) { HintIMELocation(doc, x, y, h, stylebits); }
@@ -801,7 +807,7 @@ struct ImageDropdown : wxOwnerDrawnComboBox {
             ScaleBitmap(*bitmap, scale, scaled_bitmap);
             it = scaled_bitmap_cache.emplace(key, scaled_bitmap).first;
         }
-        treesheets::System::ImageDraw(&it->second, dc, rect.x + FromDIP(3), rect.y + FromDIP(3));
+        dc.DrawBitmap(it->second, rect.x + FromDIP(3), rect.y + FromDIP(3));
     }
 
     void FillBitmapVector(const wxString &directory) {
