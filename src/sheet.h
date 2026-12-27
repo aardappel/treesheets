@@ -2077,6 +2077,7 @@ struct Sheet {
     void InitCellSelect(Cell *initialselected, int xsize, int ysize) {
         if (initialselected == nullptr || initialselected->parent == nullptr) {
             SetSelect(Selection(root->grid, 0, 0, 1, 1));
+            SelectionChanged();
             return;
         }
         SetSelect(initialselected->parent->grid->FindCell(initialselected));

@@ -1683,6 +1683,7 @@ struct TSFrame : wxFrame {
         }
         canvas->SetDropTarget(new DropTarget(canvas->doc->dndobjc));
         canvas->SetFocus();
+        SetStatusText("", 0);  // what it says is about the previous tab
         return canvas;
     }
 
