@@ -1,2 +1,5 @@
+// The manifest of wxWidgets that declares per-monitor DPI awareness
+#define wxUSE_RC_MANIFEST 1
+#define wxUSE_DPI_AWARE_MANIFEST 2
 #include "wx/msw/wx.rc"
 IDI_ICON1 ICON DISCARDABLE "icon1.ico"

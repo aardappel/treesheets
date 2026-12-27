@@ -308,6 +308,9 @@ elseif(WIN32)
     target_sources(TreeSheets PRIVATE platform/win/treesheets.rc)
     set_target_properties(TreeSheets PROPERTIES WIN32_EXECUTABLE TRUE)
     target_link_libraries(TreeSheets PRIVATE imm32)
+    if(MSVC)
+        target_link_options(TreeSheets PRIVATE /MANIFEST:NO)  # treesheets.rc includes one
+    endif()
 endif()
 
 ### Installation paths
