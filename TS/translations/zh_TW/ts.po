@@ -2299,6 +2299,10 @@ msgstr "如果要搜尋儲存格的文字，請先選取該儲存格。"
 msgid "Zlib error while writing file."
 msgstr "寫入檔案時發生 Zlib 錯誤。"
 
+#, c-format
+msgid "Zoom %s"
+msgstr "縮放 %s"
+
 msgid "Zoom &In (CTRL+mousewheel)"
 msgstr "放大(&I)（Ctrl + 滑鼠滾輪）"
 

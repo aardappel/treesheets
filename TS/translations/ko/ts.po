@@ -2331,6 +2331,10 @@ msgstr "텍스트를 검색하려면 하나의 셀을 선택해야 합니다."
 msgid "Zlib error while writing file."
 msgstr "파일을 작성하는 동안 Zlib 오류가 발생했습니다."
 
+#, c-format
+msgid "Zoom %s"
+msgstr "확대 %s"
+
 msgid "Zoom &In (CTRL+mousewheel)"
 msgstr "확대 (Ctrl+마우스 휠)(&I)"
 

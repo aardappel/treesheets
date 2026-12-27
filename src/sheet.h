@@ -2037,14 +2037,19 @@ struct Sheet {
         return wxEmptyString;
     }
 
+    // The deepest cell that zooming in on the selection leads to.
+    Cell *ZoomTarget() const {
+        auto *c = selected.GetCell();
+        return c != nullptr && c->grid ? c : selected.grid->cell;
+    }
+
     bool ZoomSetDrawPath(int dir, bool fromroot = true) {
         int oldlen = drawpath.size();
         int targetlen = max(0, (fromroot ? 0 : oldlen) + dir);
         if (targetlen == 0 && drawpath.empty()) { return false; }
         if (dir > 0) {
             if (selected.grid == nullptr) { return false; }
-            auto *c = selected.GetCell();
-            CreatePath(c != nullptr && c->grid ? c : selected.grid->cell, drawpath);
+            CreatePath(ZoomTarget(), drawpath);
         } else if (dir < 0) {
             auto *drawroot = WalkPath(drawpath);
             if (drawroot->grid && drawroot->grid->folded) {

@@ -160,7 +160,7 @@ struct TSFrame : wxFrame {
 
         RefreshToolBar();
 
-        auto *sb = CreateStatusBar(5);
+        auto *sb = CreateStatusBar(6);
         SetStatusBarPane(0);
         SetDPIAwareStatusWidths();
         sb->Show(sys->showstatusbar);
@@ -1705,8 +1705,9 @@ struct TSFrame : wxFrame {
     }
 
     void SetDPIAwareStatusWidths() {
-        int statusbarfieldwidths[] = {-1, FromDIP(300), FromDIP(120), FromDIP(100), FromDIP(150)};
-        SetStatusWidths(5, statusbarfieldwidths);
+        int statusbarfieldwidths[] = {-1,           FromDIP(300), FromDIP(120),
+                                      FromDIP(100), FromDIP(150), FromDIP(120)};
+        SetStatusWidths(6, statusbarfieldwidths);
     }
 
     void SetFileAssoc(const wxString &exename) {
@@ -1823,12 +1824,25 @@ struct TSFrame : wxFrame {
     // Shows the number of selected characters while text inside a cell is selected, and the
     // number of selected cells otherwise.
     void UpdateAmountStatus(const Selection &s) {
+        UpdateZoomStatus();
         if (GetStatusBar() == nullptr || s.grid == nullptr) { return; }
         auto amount = s.TextEdit() && s.cursor != s.cursorend
                           ? wxString::Format(_("%d character(s)"), abs(s.cursorend - s.cursor))
                           : wxString::Format(_("%d cell(s)"), s.xs * s.ys);
         // Avoid touching the status bar when nothing changed.
         if (GetStatusBar()->GetStatusText(4) != amount) { SetStatusText(amount, 4); }
+    }
+
+    // Shows how many levels below the root the view of the current tab is zoomed in, of those that
+    // lead to the selection.
+    void UpdateZoomStatus() {
+        auto *canvas = GetCurrentTab();
+        if (GetStatusBar() == nullptr || canvas == nullptr) { return; }
+        auto *doc = canvas->doc.get();
+        auto level = wxString::Format("%d", static_cast<int>(doc->drawpath.size()));
+        if (doc->selected.grid != nullptr) { level << "/" << doc->ZoomTarget()->Depth(); }
+        auto zoom = wxString::Format(_("Zoom %s"), level);
+        if (GetStatusBar()->GetStatusText(5) != zoom) { SetStatusText(zoom, 5); }
     }
 
     static void AddToList(wxArrayString &list, const wxString &filename) {

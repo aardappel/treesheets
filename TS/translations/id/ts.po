@@ -2281,6 +2281,10 @@ msgstr "Anda harus memilih satu sel jika ingin mencari teksnya."
 msgid "Zlib error while writing file."
 msgstr "Kesalahan zlib saat menulis file."
 
+#, c-format
+msgid "Zoom %s"
+msgstr "Zoom %s"
+
 msgid "Zoom &In (CTRL+mousewheel)"
 msgstr "Per&besar (CTRL+roda mouse)"
 

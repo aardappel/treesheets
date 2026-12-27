@@ -2643,6 +2643,10 @@ msgstr "Вам необходимо выбрать одну ячейку, есл
 msgid "Zlib error while writing file."
 msgstr "Ошибка Zlib при записи файла."
 
+#, c-format
+msgid "Zoom %s"
+msgstr "Глубина %s"
+
 # У&величить
 msgid "Zoom &In (CTRL+mousewheel)"
 msgstr "&Внутрь/Вглубь (CTRL+КМ)"

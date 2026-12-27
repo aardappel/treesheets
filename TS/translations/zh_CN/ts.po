@@ -2302,6 +2302,10 @@ msgstr "如果您想搜索单元格的文本，需要先选中该单元格。"
 msgid "Zlib error while writing file."
 msgstr "写入文件时发生 Zlib 错误。"
 
+#, c-format
+msgid "Zoom %s"
+msgstr "缩放 %s"
+
 msgid "Zoom &In (CTRL+mousewheel)"
 msgstr "放大(&I) (CTRL+鼠标滚轮)"
 

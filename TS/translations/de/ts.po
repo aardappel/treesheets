@@ -2431,6 +2431,10 @@ msgstr "Sie müssen eine Zelle auswählen, wenn Sie ihren Text suchen möchten."
 msgid "Zlib error while writing file."
 msgstr "Es ist ein Zlib-Fehler beim Schreiben der Datei aufgetreten."
 
+#, c-format
+msgid "Zoom %s"
+msgstr "Zoom %s"
+
 msgid "Zoom &In (CTRL+mousewheel)"
 msgstr "Zoom vergrößern (STRG+Mausrad)"
 

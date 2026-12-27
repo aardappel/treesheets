@@ -968,6 +968,7 @@ struct Document : Sheet {
         if (!ZoomSetDrawPath(dir, fromroot)) { return false; }
         ResetAnchor();
         DrawPathChanged();
+        sys->frame->UpdateZoomStatus();
         if (dir < 0 && hoverpointer) { ScrollToParents(); }
         // The new layout is centered differently, so don't wait for the paint to know where.
         UpdateViewport();
@@ -1070,6 +1071,7 @@ struct Document : Sheet {
                     Zoom(dir);
                 }
             }
+            sys->frame->UpdateStatus(selected, true);
             return dir > 0 ? _("Zoomed in.") : _("Zoomed out.");
         } else {
             ASSERT(0);

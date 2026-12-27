@@ -2423,6 +2423,10 @@ msgstr ""
 msgid "Zlib error while writing file."
 msgstr "Erreur Zlib lors de l'enregistrement du fichier."
 
+#, c-format
+msgid "Zoom %s"
+msgstr "Zoom %s"
+
 msgid "Zoom &In (CTRL+mousewheel)"
 msgstr "Zoom &Avant (CTRL+molette)"
 

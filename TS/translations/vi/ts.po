@@ -2353,6 +2353,10 @@ msgstr "Bạn cần chọn một ô nếu muốn tìm kiếm văn bản của n�
 msgid "Zlib error while writing file."
 msgstr "Lỗi Zlib trong khi ghi tệp."
 
+#, c-format
+msgid "Zoom %s"
+msgstr "Thu phóng %s"
+
 msgid "Zoom &In (CTRL+mousewheel)"
 msgstr "Phóng to (&I) (CTRL+lăn chuột)"
 

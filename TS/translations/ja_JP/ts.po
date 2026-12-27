@@ -2359,6 +2359,10 @@ msgstr "テキストを検索する場合は、1つのセルを選択する必�
 msgid "Zlib error while writing file."
 msgstr "ファイル書き込み中に Zlib エラーが発生しました。"
 
+#, c-format
+msgid "Zoom %s"
+msgstr "ズーム %s"
+
 msgid "Zoom &In (CTRL+mousewheel)"
 msgstr "ズームイン(&I) (Ctrl+マウスホイール)"
 
