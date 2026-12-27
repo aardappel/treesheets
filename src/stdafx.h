@@ -29,6 +29,8 @@
     #include <imm.h>
     #include <wx/msw/dc.h>
     #include <wx/msw/regconf.h>
+    // Of appmodel.h, whose PACKAGE_VERSION clashes with ours
+    extern "C" LONG WINAPI GetCurrentPackageFullName(UINT32 *length, PWSTR name);
 #else
     #include <fcntl.h>
     #include <sys/file.h>

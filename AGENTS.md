@@ -265,6 +265,12 @@ into the binary, so rebuild after `update-mo`.
   catalog (appimage.github.io) rejects AppImages that need a newer glibc. Move it on only when that
   release reaches its end of support. To test it without FUSE, run it with
   `APPIMAGE_EXTRACT_AND_RUN=1` and `-i -p`.
+- A release also goes to the Microsoft Store (`publish-windows`), once the repository has the secrets
+  `MSSTORE_TENANT_ID`, `MSSTORE_SELLER_ID`, `MSSTORE_CLIENT_ID` and `MSSTORE_CLIENT_SECRET` (of an
+  Entra application with the role Manager in Partner Center). When the client secret expires, it has
+  to be renewed there. `package-msix` packs the Windows ZIP files as an `.msixbundle` with
+  `platform/win/msix/pack.ps1` in every build. The first submission is made by hand in Partner
+  Center, with that artifact. The listing is changed there as well.
 - Releases before v2.0.0 are tagged with the CI run number. Refer to those as `refs/tags/<n>`,
   since numeric tags can collide with branch names. The Debian epoch is 3 so that 2.x packages
   upgrade them.

@@ -670,8 +670,15 @@ struct TSFrame : wxFrame {
     // event handling functions
 
     // Asks GitHub for the latest release, see OnUpdateCheck(). Without wxWebRequest, opens the
-    // releases page instead.
+    // releases page instead. The Microsoft Store updates what it installed.
     wxString CheckForUpdates() {
+        #ifdef __WXMSW__
+            UINT32 length {0};
+            if (GetCurrentPackageFullName(&length, nullptr) != APPMODEL_ERROR_NO_PACKAGE) {
+                wxLaunchDefaultBrowser("ms-windows-store://downloadsandupdates");
+                return wxEmptyString;
+            }
+        #endif
         #if wxUSE_WEBREQUEST
             if (updaterequest.IsOk() && updaterequest.GetState() == wxWebRequest::State_Active) {
                 return _("Checking for updates...");

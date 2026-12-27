@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For the Microsoft Store. pack.ps1 fills in @VERSION@ and @ARCH@. Partner Center gives the
+     identity and the publisher, under "Product identity", and the name is one reserved there. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap uap3 rescap">
+  <Identity Name="TobiasPredel.TreeSheets-FreeFormDataOrganizer"
+            Publisher="CN=B3BE9FCD-D171-4D94-B3F2-4A673BF5FEC7" Version="@VERSION@.0"
+            ProcessorArchitecture="@ARCH@" />
+  <Properties>
+    <DisplayName>TreeSheets - Free Form Data Organizer</DisplayName>
+    <PublisherDisplayName>Tobias Predel</PublisherDisplayName>
+    <Logo>StoreLogo.png</Logo>
+  </Properties>
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="de" />
+    <Resource Language="es" />
+    <Resource Language="fr-fr" />
+    <Resource Language="id" />
+    <Resource Language="it" />
+    <Resource Language="ja-jp" />
+    <Resource Language="ko" />
+    <Resource Language="pt-br" />
+    <Resource Language="ru-ru" />
+    <Resource Language="vi" />
+    <Resource Language="zh-cn" />
+    <Resource Language="zh-tw" />
+  </Resources>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0"
+                        MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+  <Applications>
+    <Application Id="TreeSheets" Executable="TreeSheets.exe"
+                 EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="TreeSheets" Description="Free Form Data Organizer"
+                          BackgroundColor="transparent" Square150x150Logo="Square150x150Logo.png"
+                          Square44x44Logo="Square44x44Logo.png" />
+      <Extensions>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap3:FileTypeAssociation Name="treesheets" Parameters="&quot;%1&quot;">
+            <uap:DisplayName>TreeSheets file</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.cts</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap3:FileTypeAssociation>
+        </uap:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>

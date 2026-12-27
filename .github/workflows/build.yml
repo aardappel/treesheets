@@ -26,16 +26,19 @@ jobs:
       notes: ${{ steps.version.outputs.notes }}
       play: ${{ steps.stores.outputs.play }}
       appstore: ${{ steps.stores.outputs.appstore }}
+      msstore: ${{ steps.stores.outputs.msstore }}
     steps:
-    # Releases go to the testers of the app stores that the repository has the secrets for.
+    # Releases go to the app stores that the repository has the secrets for.
     - name: Look for the accounts of the app stores
       id: stores
       run: |
         echo "play=$([ "$GITHUB_REF_TYPE" = tag ] && [ -n "$PLAY" ] && echo true)" >> "$GITHUB_OUTPUT"
         echo "appstore=$([ "$GITHUB_REF_TYPE" = tag ] && [ -n "$APPSTORE" ] && echo true)" >> "$GITHUB_OUTPUT"
+        echo "msstore=$([ "$GITHUB_REF_TYPE" = tag ] && [ -n "$MSSTORE" ] && echo true)" >> "$GITHUB_OUTPUT"
       env:
         PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
         APPSTORE: ${{ secrets.APPSTORE_KEY }}
+        MSSTORE: ${{ secrets.MSSTORE_CLIENT_SECRET }}
     - uses: actions/checkout@v7
       with:
         persist-credentials: false
@@ -236,6 +239,31 @@ jobs:
         Remove-Item -Path _build/TreeSheets-*.zip -Force
       shell: powershell
 
+  # Of the ZIP files, for the Microsoft Store, which signs it. Not released on GitHub, as Windows
+  # doesn't install it without a signature.
+  package-msix:
+    name: Package for the Microsoft Store
+    needs: [version, build-windows]
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v8
+      with:
+        path: dist
+        pattern: windows-builds-*
+        merge-multiple: true
+    - name: Package
+      shell: pwsh
+      run: >
+        platform/win/msix/pack.ps1 "${{ needs.version.outputs.version }}" dist
+        "TreeSheets-${{ needs.version.outputs.version }}.msixbundle"
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: windows-msix
+        path: TreeSheets-*.msixbundle
 
   build-mac:
     name: Build Mac
@@ -559,6 +587,32 @@ jobs:
         packageName: com.strlen.treesheets
         releaseFiles: app-release.aab
         tracks: internal
+
+  # To all users, once Microsoft has certified it.
+  publish-windows:
+    name: Publish to the Microsoft Store
+    if: needs.version.outputs.msstore == 'true'
+    needs: [version, package-msix, release]
+    runs-on: windows-latest
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: windows-msix
+    - uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
+      with:
+        version: v0.4.5
+    - name: Submit
+      shell: pwsh
+      env:
+        TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
+        SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
+        CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
+        CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID `
+          --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
+        msstore publish (Get-Item *.msixbundle).FullName --appId 9PK7QR1MJL79
 
   # To TestFlight. Releasing it to all is done in App Store Connect.
   publish-ios:
