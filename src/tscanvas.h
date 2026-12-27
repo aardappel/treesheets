@@ -10,6 +10,7 @@ struct TSCanvas : public wxScrolledCanvas {
     wxTimer autoscrolltimer;
     // Only a drag started on the canvas autoscrolls, not one that resizes the window.
     bool pressedoncanvas {false};
+    int lastkeydown {WXK_NONE};
     // Whether the mouse moved over the document since the last idle processing, see TSApp.
     inline static bool hovered {false};
 
@@ -259,8 +260,9 @@ struct TSCanvas : public wxScrolledCanvas {
     }
 
     void OnKeyDown(wxKeyEvent &ke) {
+        lastkeydown = ke.GetKeyCode();
         #ifdef __WXGTK__
-            // Char events can't tell CTRL+TAB from CTRL+I (see Document::Key()), and letting GTK
+            // Char events can't tell CTRL+TAB from CTRL+I (see OnChar()), and letting GTK
             // have it moves the focus away from the canvas.
             if (ke.GetKeyCode() == WXK_TAB && ke.GetModifiers() & wxMOD_CONTROL) {
                 sys->frame->SetStatus(doc->Action(ke.ShiftDown() ? A_PREVFILE : A_NEXTFILE));
@@ -295,6 +297,13 @@ struct TSCanvas : public wxScrolledCanvas {
     }
     void OnChar(wxKeyEvent &ce) {
         #ifndef __WXMAC__
+            // Ctrl with a character arrives as an ASCII control code, e.g. CTRL+H as BACK, CTRL+M
+            // as ENTER and CTRL+[ as ESCAPE. Those are only meant if their own keys were pressed.
+            if (ce.GetUnicodeKey() < WXK_SPACE && lastkeydown > WXK_SPACE &&
+                lastkeydown < WXK_DELETE) {
+                ce.Skip();
+                return;
+            }
             // Without this check, Alt+[Alphanumericals], Alt+Shift+[Alphanumericals] and
             // Alt+[Shift]+cursor (scrolling) don't work. The 128 makes sure unicode entry on e.g.
             // Polish keyboards still works. (on Linux in particular).

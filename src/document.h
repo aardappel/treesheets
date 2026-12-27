@@ -1951,7 +1951,7 @@ struct Document : Sheet {
             switch (k) {
                 case WXK_BACK:  // no menu shortcut available in wxwidgets
                     if (!ctrl) { return Action(A_BACKSPACE); }
-                    break;  // Prevent Ctrl+H from being treated as Backspace
+                    break;
                 case WXK_RETURN:
                     return Action(shift  ? alt    ? A_SPLITCELL
                                            : ctrl ? A_ENTERGRIDN
@@ -1991,9 +1991,6 @@ struct Document : Sheet {
                     case WXK_END:
                         return Action(shift ? A_SEND : ctrl ? A_CEND : A_END);
                     case WXK_TAB:
-                        // CTRL+I (italics) arrives as the same keycode as CTRL+TAB, which
-                        // TSCanvas::OnKeyDown() handles instead.
-                        if (ctrl) { break; }
                         return Action(shift ? A_PREV : A_NEXT);
                     case WXK_PAGEUP:
                         if (ctrl) {
