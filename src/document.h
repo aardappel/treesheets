@@ -1629,8 +1629,21 @@ struct Document : Sheet {
         // show as an icon that covers the text around it.
         struct NotesPDF : wxPdfDocument {
             using wxPdfDocument::wxPdfDocument;
+            using wxPdfDocument::Image;
             vector<pair<wxRect, wxString>> notes;
             vector<unique_ptr<wxPdfAnnotationWidget>> annotations;
+
+            // wxPdfDC gives each image it draws a new name. Named by its pixels, one that is drawn
+            // more than once, such as the icon of folded grids, is written just once.
+            bool Image(const wxString &, const wxImage &image, double x, double y, double w,
+                       double h, const wxPdfLink &link, int mask, bool jpeg, int quality) override {
+                auto size = static_cast<size_t>(image.GetWidth()) * image.GetHeight();
+                auto name = wxString::Format(
+                    "%dx%d %llx %llx %d", image.GetWidth(), image.GetHeight(),
+                    FNV1A64(image.GetData(), size * 3),
+                    image.HasAlpha() ? FNV1A64(image.GetAlpha(), size) : 0, image.HasMask());
+                return wxPdfDocument::Image(name, image, x, y, w, h, link, mask, jpeg, quality);
+            }
 
             // The last call before wxPdfDocument writes the file, whose header is just a comment
             // after this one.
