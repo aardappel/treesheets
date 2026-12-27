@@ -350,8 +350,10 @@ template<typename D> struct Painter {
     }
     void DrawPicture(Image *image, int foldsize, int x, int y) {
         const auto scaled = doc->while_exporting_pdf || doc->while_printing;
-        const auto bm = foldsize == 0 && (scaled || svg) ? sys->Original(*image)
-                                                         : *Picture(image, foldsize);
+        // A PDF or SVG may be zoomed in, and a printer has more pixels than the display.
+        const auto bm = !scaled && !svg ? *Picture(image, foldsize)
+                        : foldsize != 0 ? *sys->frame->GetFoldIcon(foldsize, 8)
+                                        : sys->Original(*image);
         if (scaled) {
             treesheets::System::DrawScaled(dc, bm, x, y);
         } else {

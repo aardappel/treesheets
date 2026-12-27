@@ -73,7 +73,7 @@ struct TSFrame : wxFrame {
     wxAuiNotebook *notebook {nullptr};
     wxAuiManager aui {this};
     wxBitmapBundle foldsvg;
-    map<int, wxBitmap> foldicons;  // rendered from foldsvg, keyed by text size
+    map<pair<int, int>, wxBitmap> foldicons;  // rendered from foldsvg, see GetFoldIcon()
     bool fromclosebox {true};
     bool globalkeyregistered {false};
     bool watcherwaitingforuser {false};
@@ -1692,15 +1692,15 @@ struct TSFrame : wxFrame {
     }
 
     // The fold icon sized relative to the default text size, so it matches the displayed text,
-    // and rendered at the pixels of the display.
-    wxBitmap *GetFoldIcon(int textsize) {
-        auto it = foldicons.find(textsize);
+    // and rendered at the pixels of the display, or detail times as many.
+    wxBitmap *GetFoldIcon(int textsize, int detail = 1) {
+        auto it = foldicons.find({textsize, detail});
         if (it == foldicons.end()) {
             const auto f = GetContentScaleFactor();  // 1 on wxMSW, where FromDIP() scales
             const auto s = max(1, wxRound(FromDIP(16) * f * textsize / g_deftextsize));
-            auto bm = foldsvg.GetBitmap(wxSize(s, s));
-            if (bm.IsOk()) { bm.SetScaleFactor(f); }
-            it = foldicons.emplace(textsize, bm).first;
+            auto bm = foldsvg.GetBitmap(wxSize(s, s) * detail);
+            if (bm.IsOk()) { bm.SetScaleFactor(f * detail); }
+            it = foldicons.emplace(pair(textsize, detail), bm).first;
         }
         return &it->second;
     }
