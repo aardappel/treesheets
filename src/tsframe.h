@@ -1705,9 +1705,22 @@ struct TSFrame : wxFrame {
         return &it->second;
     }
 
+    // Makes the fields as wide as what they usually show, with the same space between them, which
+    // also leaves room for longer texts.
     void SetDPIAwareStatusWidths() {
-        int statusbarfieldwidths[] = {-1,           FromDIP(300), FromDIP(120),
-                                      FromDIP(100), FromDIP(150), FromDIP(120)};
+        auto *sb = GetStatusBar();
+        auto width = [&](const wxString &text, int space = 40) {
+            return sb->GetTextExtent(text).x + FromDIP(space);
+        };
+        auto now = wxDateTime::Now();
+        int statusbarfieldwidths[] = {
+            -1,
+            width(wxString::Format(_("Edited %s %s"), now.FormatDate(), now.FormatTime())),
+            width(wxString::Format(_("Width %s"), "100")),
+            width(wxString::Format(_("Size %s"), "10")),
+            max(width(wxString::Format(_("%d cell(s)"), 10)),
+                width(wxString::Format(_("%d character(s)"), 1000), 12)),
+            width(wxString::Format(_("Zoom %s"), "0/0"))};
         SetStatusWidths(6, statusbarfieldwidths);
     }
 
