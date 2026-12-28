@@ -985,7 +985,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   void _typed(String text) {
   final composing = input.value.composing;
   // Keep the text of an input method's composition in the field until the user chooses a
-  // candidate. Sending it now would end the composition and could lose or repeat characters.
+  // candidate. Sending it now would end the composition and could lose or repeat characters.  
   if (composing.isValid && !composing.isCollapsed) return;
   if (text == _sentinel) return;
   // Typing over the selected sentinel (as after focusing the field) is no backspace.
