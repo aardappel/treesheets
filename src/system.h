@@ -162,9 +162,9 @@ struct System : Shared {
         rubberbandcolor = LightColor(0x000000);
     }
 
-    Document *NewTabDoc(bool append = false, int insert_at = -1) const {
+    Document *NewTabDoc() const {
         auto doc = make_unique<Document>();
-        auto *canvas = frame->NewTab(std::move(doc), append, insert_at);
+        auto *canvas = frame->NewTab(std::move(doc));
         return canvas->doc.get();
     }
 
@@ -358,7 +358,7 @@ struct System : Shared {
             }
         }
 
-        auto *d = frame->NewTab(std::move(doc), true, insert_at)->doc.get();
+        auto *d = frame->NewTab(std::move(doc), insert_at)->doc.get();
         if (loadedfromtmp) {
             d->undolistsizeatfullsave =
                 -1;  // if not, user will lose tmp without warning when he closes

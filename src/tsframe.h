@@ -1669,17 +1669,15 @@ struct TSFrame : wxFrame {
         return menu;
     }
 
-    TSCanvas *NewTab(unique_ptr<Document> doc, bool append = false, int insert_at = -1) {
+    TSCanvas *NewTab(unique_ptr<Document> doc, int insert_at = -1) {
         auto *canvas = new TSCanvas(this, notebook);
         doc->canvas = canvas;
         canvas->doc = std::move(doc);
         canvas->SetScrollRate(1, 1);
         if (insert_at >= 0) {
             notebook->InsertPage(insert_at, canvas, _("<unnamed>"), true, wxNullBitmap);
-        } else if (append) {
-            notebook->AddPage(canvas, _("<unnamed>"), true, wxNullBitmap);
         } else {
-            notebook->InsertPage(0, canvas, _("<unnamed>"), true, wxNullBitmap);
+            notebook->AddPage(canvas, _("<unnamed>"), true, wxNullBitmap);
         }
         canvas->SetDropTarget(new DropTarget(canvas->doc->dndobjc));
         canvas->SetFocus();
