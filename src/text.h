@@ -850,7 +850,7 @@ struct Text {
     // white tick, or a black one with light text. An open one is empty. A PDF or SVG shows the exact
     // shape when zoomed in, and a unit is a whole point there, so it is drawn in tenths of those
     // (wxSVGFileDC writes the scale with two decimals). So it is on macOS, whose Retina displays
-    // show parts of a unit.
+    // show parts of a unit. On GTK, just the tick is, as a thin circle would blur without HiDPI.
     template<typename DC>
     void DrawCheckBox(Sheet *doc, DC &dc, int x, int y, int w, int rh, uint fg, uint bg) const {
         // Its luminance, as wxColour::GetLuminance().
@@ -865,19 +865,23 @@ struct Text {
         }
         const auto circle = CheckBoxCircle(x, y, w, rh);
         #ifdef __WXMAC__
-            const auto units = 10;
+            auto units = 10;
         #else
-            const auto units = doc->while_exporting_pdf || DC::svg ? 10 : 1;
+            auto units = doc->while_exporting_pdf || DC::svg ? 10 : 1;
         #endif
         auto scalex = 1.0;
         auto scaley = 1.0;
-        if (units != 1) {
-            dc.GetScale(scalex, scaley);
-            dc.SetScale(scalex / units, scaley / units);
-        }
-        auto s = circle.width * units;
-        auto sx = circle.x * units;
-        auto sy = circle.y * units;
+        dc.GetScale(scalex, scaley);
+        auto s = 0;
+        auto sx = 0;
+        auto sy = 0;
+        auto scale = [&] {
+            if (units != 1) { dc.SetScale(scalex / units, scaley / units); }
+            s = circle.width * units;
+            sx = circle.x * units;
+            sy = circle.y * units;
+        };
+        scale();
         dc.Pen(fg, max(1, s / 9));
         if (CheckBox() == 2) {
             dc.Brush(fg);
@@ -892,6 +896,16 @@ struct Text {
             dc.Ellipse(sx, sy, s, s);
         }
         if (CheckBox() == 2) {
+            #ifdef __WXGTK__
+                if (units == 1) {
+                    // wx moves lines of an odd width, so the circle, by half a unit.
+                    const auto odd = max(1, s / 9) % 2;
+                    units = 10;
+                    scale();
+                    sx += odd * units / 2;
+                    sy += odd * units / 2;
+                }
+            #endif
             Point tick[] = {{sx + s * 3 / 10, sy + s / 2},
                             {sx + s * 9 / 20, sy + s * 13 / 20},
                             {sx + s * 7 / 10, sy + s * 7 / 20}};
