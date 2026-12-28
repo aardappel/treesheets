@@ -983,22 +983,26 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   }
 
   void _typed(String text) {
-    if (text == _sentinel) return;
-    // Typing over the selected sentinel (as after focusing the field) is no backspace.
-    final typed = text.replaceAll('\u200B', '');
-    if (typed.isEmpty) {
-      for (var i = text.length; i < _sentinel.length; i++) {
-        sheet.action('A_BACKSPACE');
-      }
-      _redraw();
-    } else {
-      _redraw(sheet.type(typed));
+  final composing = input.value.composing;
+  // Keep the text of an input method's composition in the field until the user chooses a
+  // candidate. Sending it now would end the composition and could lose or repeat characters.
+  if (composing.isValid && !composing.isCollapsed) return;
+  if (text == _sentinel) return;
+  // Typing over the selected sentinel (as after focusing the field) is no backspace.
+  final typed = text.replaceAll('\u200B', '');
+  if (typed.isEmpty) {
+    for (var i = text.length; i < _sentinel.length; i++) {
+      sheet.action('A_BACKSPACE');
     }
-    input.value = const TextEditingValue(
-      text: _sentinel,
-      selection: TextSelection.collapsed(offset: _sentinel.length),
-    );
+    _redraw();
+  } else {
+    _redraw(sheet.type(typed));
   }
+  input.value = const TextEditingValue(
+    text: _sentinel,
+    selection: TextSelection.collapsed(offset: _sentinel.length),
+  );
+}
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
