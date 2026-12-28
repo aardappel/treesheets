@@ -1863,40 +1863,43 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
               ),
             ),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _button(Icons.arrow_back, 'Left', () => _action('A_LEFT')),
-                _button(Icons.arrow_upward, 'Up', () => _action('A_UP')),
-                _button(Icons.arrow_downward, 'Down', () => _action('A_DOWN')),
-                _button(Icons.arrow_forward, 'Right', () => _action('A_RIGHT')),
-                _button(Icons.edit, 'Edit cell (Enter)', () => _action('A_ENTERCELL')),
-                _button(Icons.grid_on, 'Subgrid (Shift+Enter)', () => _action('A_ENTERGRID')),
-                _button(Icons.close, 'Stop editing (Escape)', () => _action('A_CANCELEDIT')),
-                _button(Icons.backspace_outlined, 'Delete', () => _action('A_DELETE')),
-                _button(Icons.undo, 'Undo', () => _action('wxID_UNDO')),
-                _button(Icons.redo, 'Redo', () => _action('wxID_REDO')),
-                _button(Icons.cut, 'Cut', () => _action('wxID_CUT')),
-                _button(Icons.copy, 'Copy', () => _action('wxID_COPY')),
-                _button(Icons.paste, 'Paste', () => _paste('wxID_PASTE')),
-                _button(Icons.palette_outlined, 'Color', _pickColor),
-                _button(Icons.format_size, 'Size', _pickSize),
-                _button(
-                  (sheet.note ?? '').isEmpty ? Icons.sticky_note_2_outlined : Icons.sticky_note_2,
-                  'Note',
-                  _editNote,
-                ),
-                _button(Icons.image_outlined, 'Image', _addImage),
-                _button(Icons.link, 'Link', _editLink),
-                _button(Icons.open_in_new, 'Open link', () => _action('A_BROWSE')),
-                _button(Icons.center_focus_strong, 'Go to the selection', _fit),
-                _button(Icons.zoom_in, 'Zoom into the grid', () {
-                  final r = sheet.selection;
-                  if (r != null) _enter(r.center, 1, follow: true);
-                }),
-                _button(Icons.zoom_out, 'Zoom out', () => _leave(1, follow: true)),
-              ],
+          SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _button(Icons.arrow_back, 'Left', () => _action('A_LEFT')),
+                  _button(Icons.arrow_upward, 'Up', () => _action('A_UP')),
+                  _button(Icons.arrow_downward, 'Down', () => _action('A_DOWN')),
+                  _button(Icons.arrow_forward, 'Right', () => _action('A_RIGHT')),
+                  _button(Icons.edit, 'Edit cell (Enter)', () => _action('A_ENTERCELL')),
+                  _button(Icons.grid_on, 'Subgrid (Shift+Enter)', () => _action('A_ENTERGRID')),
+                  _button(Icons.close, 'Stop editing (Escape)', () => _action('A_CANCELEDIT')),
+                  _button(Icons.backspace_outlined, 'Delete', () => _action('A_DELETE')),
+                  _button(Icons.undo, 'Undo', () => _action('wxID_UNDO')),
+                  _button(Icons.redo, 'Redo', () => _action('wxID_REDO')),
+                  _button(Icons.cut, 'Cut', () => _action('wxID_CUT')),
+                  _button(Icons.copy, 'Copy', () => _action('wxID_COPY')),
+                  _button(Icons.paste, 'Paste', () => _paste('wxID_PASTE')),
+                  _button(Icons.palette_outlined, 'Color', _pickColor),
+                  _button(Icons.format_size, 'Size', _pickSize),
+                  _button(
+                    (sheet.note ?? '').isEmpty ? Icons.sticky_note_2_outlined : Icons.sticky_note_2,
+                    'Note',
+                    _editNote,
+                  ),
+                  _button(Icons.image_outlined, 'Image', _addImage),
+                  _button(Icons.link, 'Link', _editLink),
+                  _button(Icons.open_in_new, 'Open link', () => _action('A_BROWSE')),
+                  _button(Icons.center_focus_strong, 'Go to the selection', _fit),
+                  _button(Icons.zoom_in, 'Zoom into the grid', () {
+                    final r = sheet.selection;
+                    if (r != null) _enter(r.center, 1, follow: true);
+                  }),
+                  _button(Icons.zoom_out, 'Zoom out', () => _leave(1, follow: true)),
+                ],
+              ),
             ),
           ),
         ],
