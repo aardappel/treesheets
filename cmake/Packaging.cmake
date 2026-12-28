@@ -3,7 +3,7 @@
 set(CPACK_PACKAGE_VENDOR "Wouter van Oortmerssen")
 if(APPLE)
     set(CPACK_GENERATOR "DragNDrop")
-    set(CPACK_PRE_BUILD_SCRIPTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/AdHocSign.cmake")
+    set(CPACK_PRE_BUILD_SCRIPTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/MacSign.cmake")
     set(CPACK_PACKAGE_FILE_NAME "${PROJECT_NAME}-${PROJECT_VERSION}-macOS")
 elseif(WIN32)
     set(CPACK_GENERATOR "INNOSETUP" "ZIP")

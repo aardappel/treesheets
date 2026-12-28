@@ -27,18 +27,22 @@ jobs:
       play: ${{ steps.stores.outputs.play }}
       appstore: ${{ steps.stores.outputs.appstore }}
       msstore: ${{ steps.stores.outputs.msstore }}
+      macsign: ${{ steps.stores.outputs.macsign }}
     steps:
-    # Releases go to the app stores that the repository has the secrets for.
+    # Releases go to the app stores that the repository has the secrets for, and are signed for macOS
+    # if it has the certificate.
     - name: Look for the accounts of the app stores
       id: stores
       run: |
         echo "play=$([ "$GITHUB_REF_TYPE" = tag ] && [ -n "$PLAY" ] && echo true)" >> "$GITHUB_OUTPUT"
         echo "appstore=$([ "$GITHUB_REF_TYPE" = tag ] && [ -n "$APPSTORE" ] && echo true)" >> "$GITHUB_OUTPUT"
         echo "msstore=$([ "$GITHUB_REF_TYPE" = tag ] && [ -n "$MSSTORE" ] && echo true)" >> "$GITHUB_OUTPUT"
+        echo "macsign=$([ "$GITHUB_REF_TYPE" = tag ] && [ -n "$MACSIGN" ] && echo true)" >> "$GITHUB_OUTPUT"
       env:
         PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
-        APPSTORE: ${{ secrets.APPSTORE_KEY }}
+        APPSTORE: ${{ secrets.APPSTORE_TEAM_ID }} # the key alone may be there to notarize
         MSSTORE: ${{ secrets.MSSTORE_CLIENT_SECRET }}
+        MACSIGN: ${{ secrets.MACOS_CERTIFICATE }}
     - uses: actions/checkout@v7
       with:
         persist-credentials: false
@@ -291,8 +295,44 @@ jobs:
       run: /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion $minmac" platform/osx/Info.plist
     - name: cmake
       run: cmake -S . -B _build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET="$minmac" -DTREESHEETS_BUNDLE_WXWIDGETS=ON -DwxUSE_SYS_LIBS=OFF -DTREESHEETS_VERSION=${{ needs.version.outputs.version }}
+    # The package is signed with the Developer ID in MACOS_SIGN_IDENTITY, see cmake/MacSign.cmake.
+    - name: Import the Developer ID
+      if: needs.version.outputs.macsign == 'true'
+      env:
+        CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+        PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      run: |
+        keychain=$RUNNER_TEMP/sign.keychain-db p12=$RUNNER_TEMP/sign.p12 pass=$(uuidgen)
+        echo "$CERTIFICATE" | base64 --decode > "$p12"
+        security create-keychain -p "$pass" "$keychain"
+        security set-keychain-settings "$keychain" # no lock on timeout
+        security unlock-keychain -p "$pass" "$keychain"
+        security import "$p12" -k "$keychain" -P "$PASSWORD" -T /usr/bin/codesign
+        rm "$p12"
+        security set-key-partition-list -S apple-tool:,apple: -s -k "$pass" "$keychain" > /dev/null
+        security list-keychains -d user -s "$keychain" login.keychain-db
+        identity=$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ { print $2; exit }')
+        [ -n "$identity" ] || { echo "::error::No valid Developer ID Application in MACOS_CERTIFICATE"; exit 1; }
+        echo "MACOS_SIGN_IDENTITY=$identity" >> "$GITHUB_ENV"
     - name: Build and package TreeSheets
       run: cmake --build _build --target package -j4
+    # notarytool may succeed even if Apple rejects the disk image, but then stapling fails.
+    - name: Notarize the disk image
+      if: needs.version.outputs.macsign == 'true'
+      env:
+        APPSTORE_KEY: ${{ secrets.APPSTORE_KEY }}
+        KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+        ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+      run: |
+        dmg=$(ls _build/TreeSheets-*.dmg) key=$RUNNER_TEMP/AuthKey.p8
+        echo "$APPSTORE_KEY" > "$key"
+        auth=(--key "$key" --key-id "$KEY_ID" --issuer "$ISSUER_ID")
+        codesign --sign "$MACOS_SIGN_IDENTITY" --timestamp "$dmg"
+        xcrun notarytool submit "$dmg" "${auth[@]}" --wait --timeout 1h | tee "$RUNNER_TEMP/notarize.log"
+        xcrun notarytool log "$(awk '$1 == "id:" { print $2; exit }' "$RUNNER_TEMP/notarize.log")" "${auth[@]}" || true
+        rm "$key"
+        xcrun stapler staple "$dmg"
+        spctl --assess --type open --context context:primary-signature --verbose "$dmg"
     - name: Upload artifacts
       uses: actions/upload-artifact@v7
       with:

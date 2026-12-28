@@ -12,8 +12,8 @@ overview; this file covers what you need to change the code safely.
 | `mobile/` | Flutter app for phones and tablets (Android, iOS, the Linux, Windows and macOS desktop, and the browser) on the cells, through `libTreeSheetsCore` |
 | `TS/` | User-facing data: `docs/`, `examples/*.cts`, `images/`, `scripts/*.lobster`, `translations/`, `readme*.html` |
 | `tests/` | `render.cpp` and what it expects the cells to draw, see [Building](#building) |
-| `cmake/` | CMake modules: `Lobster.cmake`, `WxPdfDoc.cmake`, `Monocypher.cmake`, `Unibreak.cmake`, `EmbedFiles.cmake`, `Localization.cmake`, `Packaging.cmake`, `AdHocSign.cmake` (ad-hoc signs the macOS bundle before the .dmg is made), `UpdateScriptReference.cmake` |
-| `platform/` | Per-OS files: Linux desktop/metainfo/MIME, `lsan.supp`, `toolchain-mingw64.cmake`; macOS `Info.plist`/icon, `toolchain-mingw64.cmake`; Windows `.rc`/icon |
+| `cmake/` | CMake modules: `Lobster.cmake`, `WxPdfDoc.cmake`, `Monocypher.cmake`, `Unibreak.cmake`, `EmbedFiles.cmake`, `Localization.cmake`, `Packaging.cmake`, `MacSign.cmake` (signs the macOS bundle before the .dmg is made, ad hoc or with a Developer ID), `UpdateScriptReference.cmake` |
+| `platform/` | Per-OS files: Linux desktop/metainfo/MIME, `lsan.supp`, `toolchain-mingw64.cmake`; macOS `Info.plist`/icon, `TreeSheets.entitlements`, `toolchain-mingw64.cmake`; Windows `.rc`/icon |
 | `.github/workflows/build.yml` | CI: Linux (x64, arm64; .deb and AppImage), Windows MSVC (x64, arm64), macOS (universal), the Android APK, the Flutter app on Windows, on macOS, on iOS (in the simulator, with `mobile/integration_test`) and for the browser (in Chrome, with the same test, packed as a ZIP file), then a release per release marker tag |
 | `.claude/skills/treesheets-agent/` | Skill and wire protocol for driving a running TreeSheets over its agent socket |
 | `.claude-plugin/` | `marketplace.json` and `plugin.json` that publish that skill as the Claude Code plugin `treesheets` |
@@ -272,6 +272,14 @@ into the binary, so rebuild after `update-mo`.
   to be renewed there. `package-msix` packs the Windows ZIP files as an `.msixbundle` with
   `platform/win/msix/pack.ps1` in every build. The first submission is made by hand in Partner
   Center, with that artifact. The listing is changed there as well.
+- The macOS app of a release is signed with a Developer ID and notarized by Apple, once the
+  repository has the secrets `MACOS_CERTIFICATE` (the "Developer ID Application" certificate with
+  its private key, a `.p12` file in base64), `MACOS_CERTIFICATE_PASSWORD`, `APPSTORE_KEY`,
+  `APPSTORE_KEY_ID` and `APPSTORE_ISSUER_ID` (a team key of App Store Connect, see
+  `mobile/README.md`). Otherwise, and in all other builds, it is signed ad hoc. After the first
+  notarized release, remove "First start on macOS" from `README.md`. The hardened runtime that this
+  needs kills the app when it runs a Lobster script, which is compiled to memory, without the
+  entitlement in `platform/osx/TreeSheets.entitlements` (`allow-jit` is not enough).
 - Releases before v2.0.0 are tagged with the CI run number. Refer to those as `refs/tags/<n>`,
   since numeric tags can collide with branch names. The Debian epoch is 3 so that 2.x packages
   upgrade them.
