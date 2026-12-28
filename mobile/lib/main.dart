@@ -67,6 +67,8 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   final searchfocus = FocusNode(), replacefocus = FocusNode();
   var _searching = false, _replacing = false, _matchcase = false;
   var _keyboard = false;
+  var _syncedInput = '';
+  var _resettingInput = false;
   final view = TransformationController();
   var viewport = Size.zero;
 
@@ -74,6 +76,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     sheets.add(Sheet.create(3, 3));
+    input.addListener(_typed);
     view.addListener(() {
       _settle();
       if (_draw(moved: true)) setState(() {});
@@ -95,6 +98,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    input.removeListener(_typed);
     PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     HardwareKeyboard.instance.removeHandler(_released);
     _pause?.cancel();
@@ -982,27 +986,44 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     );
   }
 
-  void _typed(String text) {
-  final composing = input.value.composing;
-  // Keep the text of an input method's composition in the field until the user chooses a
-  // candidate. Sending it now would end the composition and could lose or repeat characters.  
-  if (composing.isValid && !composing.isCollapsed) return;
-  if (text == _sentinel) return;
-  // Typing over the selected sentinel (as after focusing the field) is no backspace.
-  final typed = text.replaceAll('\u200B', '');
-  if (typed.isEmpty) {
-    for (var i = text.length; i < _sentinel.length; i++) {
+  void _typed() {
+    final value = input.value;
+    // Keep the input method's composition intact until it commits the candidate.
+    if (value.composing.isValid && !value.composing.isCollapsed) return;
+    final text = value.text.replaceAll('\u200B', '');
+    if (text == _syncedInput) return;
+    var common = 0;
+    while (common < _syncedInput.length &&
+        common < text.length &&
+        _syncedInput.codeUnitAt(common) == text.codeUnitAt(common)) {
+      common++;
+    }
+    for (var i = _syncedInput.substring(common).runes.length; i > 0; i--) {
       sheet.action('A_BACKSPACE');
     }
-    _redraw();
-  } else {
-    _redraw(sheet.type(typed));
+    final typed = text.substring(common);
+    _syncedInput = text;
+    _redraw(typed.isEmpty ? '' : sheet.type(typed));
+    if (value.text != _sentinel) _resetInput();
   }
-  input.value = const TextEditingValue(
-    text: _sentinel,
-    selection: TextSelection.collapsed(offset: _sentinel.length),
-  );
-}
+
+  // Let the browser finish its input event before changing the DOM value.
+  void _resetInput() {
+    if (_resettingInput) return;
+    _resettingInput = true;
+    Timer.run(() {
+      _resettingInput = false;
+      if (!mounted) return;
+      if (input.value.composing.isValid && !input.value.composing.isCollapsed) {
+        return _resetInput();
+      }
+      _syncedInput = '';
+      input.value = const TextEditingValue(
+        text: _sentinel,
+        selection: TextSelection.collapsed(offset: _sentinel.length),
+      );
+    });
+  }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
@@ -1830,13 +1851,11 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                 focusNode: inputfocus,
                 autofocus: _desktop,
                 autocorrect: false,
-                enableSuggestions: false,
                 showCursor: false,
                 enableInteractiveSelection: false,
                 onTapOutside: (_) {}, // keeps the focus, see _down()
                 style: const TextStyle(fontSize: 1, color: Color(0x00000000)),
                 decoration: const InputDecoration(border: InputBorder.none),
-                onChanged: _typed,
                 onSubmitted: (_) {
                   _action('A_ENTERCELL');
                   if (_desktop || _keyboard) inputfocus.requestFocus();
