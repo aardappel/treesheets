@@ -331,6 +331,8 @@ struct TSCanvas : public wxScrolledCanvas {
     }
 
     void OnMouseWheel(wxMouseEvent &me) {
+        // Pressing the wheel to pan turns it a little, which would make the view jump.
+        if (me.MiddleIsDown()) { return; }
         AltWithMouse(me);
         bool ctrl = me.CmdDown();
         bool fontsize = ctrl && me.ShiftDown() && me.AltDown();
