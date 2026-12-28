@@ -1127,9 +1127,9 @@ struct TSFrame : wxFrame {
                 }
                 break;
             #ifdef __WXMAC__
-                case wxID_OSX_HIDE: Iconize(true); break;
-                case wxID_OSX_HIDEOTHERS: SetStatus("NOT IMPLEMENTED"); break;
-                case wxID_OSX_SHOWALL: Iconize(false); break;
+                case wxID_OSX_HIDE:
+                case wxID_OSX_HIDEOTHERS:
+                case wxID_OSX_SHOWALL: ce.Skip(); break;  // wxOSX does these itself
                 case wxID_ABOUT: canvas->doc->Action(wxID_ABOUT); break;
                 case wxID_PREFERENCES: canvas->doc->Action(wxID_SELECT_FONT); break;
             #endif
