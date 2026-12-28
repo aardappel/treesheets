@@ -836,16 +836,21 @@ struct Text {
     }
 
     // Where DrawCheckBox() draws its circle. Sized by the line, as a missing glyph can be narrow; the
-    // space after it gives room.
+    // space after it gives room. Larger on macOS, where a point is just one unit and lines are low.
     static Rect CheckBoxCircle(int x, int y, int w, int rh) {
-        auto s = max(5, rh * 3 / 5);
+        #if defined(__WXMAC__) && wxUSE_GUI
+            auto s = max(5, rh * 3 / 4);
+        #else
+            auto s = max(5, rh * 3 / 5);
+        #endif
         return {x + max(0, (w - s) / 2), y + (rh - s) / 2, s, s};
     }
 
     // Covers the checkbox character at x, y with a circle. A ticked one is filled with fg and has a
     // white tick, or a black one with light text. An open one is empty. A PDF or SVG shows the exact
     // shape when zoomed in, and a unit is a whole point there, so it is drawn in tenths of those
-    // (wxSVGFileDC writes the scale with two decimals).
+    // (wxSVGFileDC writes the scale with two decimals). So it is on macOS, whose Retina displays
+    // show parts of a unit.
     template<typename DC>
     void DrawCheckBox(Sheet *doc, DC &dc, int x, int y, int w, int rh, uint fg, uint bg) const {
         // Its luminance, as wxColour::GetLuminance().
@@ -859,7 +864,11 @@ struct Text {
             dc.Rect(x, y, w, rh + 1);
         }
         const auto circle = CheckBoxCircle(x, y, w, rh);
-        const auto units = doc->while_exporting_pdf || DC::svg ? 10 : 1;
+        #ifdef __WXMAC__
+            const auto units = 10;
+        #else
+            const auto units = doc->while_exporting_pdf || DC::svg ? 10 : 1;
+        #endif
         auto scalex = 1.0;
         auto scaley = 1.0;
         if (units != 1) {
