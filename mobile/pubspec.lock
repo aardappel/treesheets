@@ -5,10 +5,10 @@ packages:
     dependency: transitive
     description:
       name: archive
-      sha256: "57670d6054bd89d25a1ad52c56ffb8e126e2bef28302e0d36c9a1368a7e74cce"
+      sha256: "391f231752160a87b9952569cbc03a4001a7bd8782fa9429ea6c4bde077af9b9"
       url: "https://pub.dev"
     source: hosted
-    version: "4.8.0"
+    version: "4.8.3"
   args:
     dependency: transitive
     description:
@@ -275,10 +275,10 @@ packages:
     dependency: "direct main"
     description:
       name: image
-      sha256: c67d4eaad33702d3f0a9fb4becd90bc770ef2b9ffd10410a73335d8ce00b0b05
+      sha256: c2ea4b4c72d9d54359278cc843848c9b622fb82d0e596043b7ab6018490d56e5
       url: "https://pub.dev"
     source: hosted
-    version: "4.14.0"
+    version: "4.15.1"
   image_picker:
     dependency: "direct main"
     description:
