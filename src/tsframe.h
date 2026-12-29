@@ -432,6 +432,13 @@ struct TSFrame : wxFrame {
         AddToolbarIcon(repltb, _("Replace All"), A_REPLACEALL, "replaceall");
         FinishToolbar(repltb, "repltb", _("Replace operations"));
 
+        for (auto *field : {filter, replaces}) {
+            field->Bind(wxEVT_TEXT, [this](wxCommandEvent &ce) {
+                ce.Skip();
+                ReflowToolbars();
+            });
+        }
+
         auto *formulatb = NewToolbar();
         AddToolbarLabel(formulatb, _("Formula "));
         #if defined(__WXGTK3__) && defined(TREESHEETS_USE_PANGO)
@@ -579,7 +586,8 @@ struct TSFrame : wxFrame {
 
     // wxAuiManager never wraps docked toolbars, those that don't fit in a row are cut off. So
     // split rows that are too wide ourselves. Rows the user arranged are remembered and restored
-    // once the window is wide enough again.
+    // once the window is wide enough again. The search and replace fields grow with their text, as
+    // long as they stay in their row and no row is added, which would move the document.
     void ReflowToolbars() {
         std::vector<wxAuiPaneInfo *> toolbars;
         ToolbarLayout current;
@@ -603,27 +611,77 @@ struct TSFrame : wxFrame {
                          [&](const wxAuiPaneInfo *a, const wxAuiPaneInfo *b) {
                              return preferred(a) < preferred(b);
                          });
-        auto maxwidth = GetClientSize().x;
-        auto row = -1;
-        auto pos = 0;
-        auto used = 0;
-        auto prefrow = 0;
+        auto FieldOf = [&](const wxAuiPaneInfo *pane) {
+            for (auto *field : {filter, replaces}) {
+                if (field->GetParent() == pane->window) { return field; }
+            }
+            return static_cast<TSTextCtrl *>(nullptr);
+        };
+        auto ItemOf = [](TSTextCtrl *field) {
+            return static_cast<wxAuiToolBar *>(field->GetParent())->FindTool(field->GetId());
+        };
+        const auto minfield = FromDIP(80);
+        const auto maxfield = FromDIP(320);
+        const auto step = FromDIP(40);  // not with each character, which would be restless
+        std::vector<int> widths;        // with the fields at their minimum
         for (auto *pane : toolbars) {
             // Includes the toolbar's own gripper, wxAuiManager's is turned off for toolbars.
-            auto width = pane->window->GetBestSize().x;
-            auto pr = preferred(pane).first;
-            if (row < 0 || pr != prefrow || used + width > maxwidth) {
-                row++;
-                pos = 0;
-                used = 0;
-                prefrow = pr;
+            widths.push_back(pane->window->GetBestSize().x);
+            if (auto *field = FieldOf(pane)) {
+                widths.back() += minfield - ItemOf(field)->GetMinSize().x;
             }
-            pane->Row(row).Position(pos++);
-            used += width;
+        }
+        auto Rows = [&]() {
+            std::vector<int> rows;
+            auto used = 0;
+            for (size_t i = 0; i < toolbars.size(); i++) {
+                auto wrap =
+                    i > 0 && (preferred(toolbars[i]).first != preferred(toolbars[i - 1]).first ||
+                              used + widths[i] > GetClientSize().x);
+                rows.push_back(i == 0 ? 0 : rows.back() + wrap);
+                used = wrap ? widths[i] : used + widths[i];
+            }
+            return rows;
+        };
+        auto rows = Rows();
+        auto resized = false;
+        for (size_t i = 0; i < toolbars.size(); i++) {
+            auto *field = FieldOf(toolbars[i]);
+            if (field == nullptr) { continue; }
+            auto textwidth =
+                field->GetSizeFromTextSize(field->GetTextExtent(field->GetValue()).x).x;
+            auto width = minfield;
+            while (width < textwidth && width < maxfield) {
+                widths[i] += step;
+                auto grown = Rows();
+                auto fits = grown.back() == rows.back();
+                for (size_t j = 0; j < toolbars.size(); j++) {
+                    if (FieldOf(toolbars[j]) != nullptr && grown[j] != rows[j]) { fits = false; }
+                }
+                // A toolbar that is wider than the window has a row of its own, but is cut off.
+                if (!fits || widths[i] > GetClientSize().x) {
+                    widths[i] -= step;
+                    break;
+                }
+                rows = grown;
+                width += step;
+            }
+            auto *item = ItemOf(field);
+            if (item->GetMinSize().x == width) { continue; }
+            item->SetMinSize(wxSize(width, item->GetMinSize().y));
+            // wxAuiManager sets this to the last size, below which the best size wouldn't get.
+            toolbars[i]->window->SetMinSize(wxDefaultSize);
+            static_cast<wxAuiToolBar *>(toolbars[i]->window)->Realize();
+            toolbars[i]->BestSize(toolbars[i]->window->GetBestSize());
+            resized = true;
+        }
+        for (size_t i = 0, pos = 0; i < toolbars.size(); i++) {
+            pos = i > 0 && rows[i] == rows[i - 1] ? pos + 1 : 0;
+            toolbars[i]->Row(rows[i]).Position(static_cast<int>(pos));
         }
         ToolbarLayout wanted;
         for (auto *pane : toolbars) { wanted[pane->name] = {pane->dock_row, pane->dock_pos}; }
-        if (wanted != current) { aui.Update(); }
+        if (resized || wanted != current) { aui.Update(); }
         appliedlayout.clear();
         for (auto *pane : toolbars) { appliedlayout[pane->name] = {pane->dock_row, pane->dock_pos}; }
     }
