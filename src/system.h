@@ -825,8 +825,8 @@ struct System : Shared {
         return shown;
     }
 
-    // For the PDF and the printer, whose DCs differ in whether they apply the scale factor of a
-    // bitmap. They all apply the user scale, so shrink that instead.
+    // For the PDF and the printer, whose DCs ignore the scale factor of a bitmap on wxMSW. They
+    // all apply the user scale, so shrink that instead.
     static void DrawScaled(wxDC &dc, wxBitmap bm, int x, int y) {
         const auto f = bm.GetScaleFactor();
         bm.SetScaleFactor(1);

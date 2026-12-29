@@ -3,8 +3,8 @@
 
 FetchContent_Declare(
     wxpdfdoc
-    URL https://github.com/utelle/wxpdfdoc/archive/refs/tags/v1.5.0.tar.gz
-    URL_HASH SHA256=ca91f2225d6a444aa37dbf46b40ddb6da58ed9eca5d822fda5f195fdcbde7dca
+    URL https://github.com/utelle/wxpdfdoc/archive/refs/tags/v1.5.1.tar.gz
+    URL_HASH SHA256=8d9e80ce548907c87b671c6de85f19c881efa52aa1d912c2fa6530e13e670c0d
 )
 FetchContent_MakeAvailable(wxpdfdoc)
 
@@ -19,7 +19,9 @@ add_library(wxpdfdoc_woff2 STATIC
     ${WOFF2_DIR}/brotli/dec/bit_reader.c
     ${WOFF2_DIR}/brotli/dec/decode.c
     ${WOFF2_DIR}/brotli/dec/huffman.c
+    ${WOFF2_DIR}/brotli/dec/prefix.c
     ${WOFF2_DIR}/brotli/dec/state.c
+    ${WOFF2_DIR}/brotli/dec/static_init.c
     ${WOFF2_DIR}/src/table_tags.cc
     ${WOFF2_DIR}/src/variable_length.cc
     ${WOFF2_DIR}/src/woff2_common.cc
