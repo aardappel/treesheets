@@ -163,6 +163,76 @@ void main() {
 
     Offset viewAt() => tester.getTopLeft(find.byType(InteractiveViewer));
 
+    // Types with an input method, which composes a text before it commits it.
+    Future<void> compose() async {
+      await tester.tapAt(const Offset(200, 200)); // closes the sizes
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('New'));
+      await tester.pumpAndSettle();
+      Future<void> tap(Offset p) async {
+        await tester.pump(const Duration(milliseconds: 500)); // or else it is a double click
+        await tester.tapAt(MatrixUtils.transformPoint(view().value, p) + viewAt());
+        await tester.pumpAndSettle();
+      }
+
+      await press('Edit cell (Enter)');
+      await tester.showKeyboard(find.byType(TextField));
+      const sentinel = '\u200B\u200B';
+      Future<void> enter(String text, [int composed = 0]) async {
+        tester.testTextInput.updateEditingValue(
+          TextEditingValue(
+            text: text,
+            selection: TextSelection.collapsed(offset: text.length),
+            composing: composed == 0
+                ? TextRange.empty
+                : TextRange(start: text.length - composed, end: text.length),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+
+      String text() {
+        sheet().action('A_END'); // or else all cells are selected if all of the text is
+        sheet().action('wxID_SELECTALL');
+        sheet().action('wxID_COPY');
+        final copied = sheet().copied ?? '';
+        sheet().action('A_END');
+        return copied;
+      }
+
+      // The cell shows what is composed, which the committed text then replaces.
+      await enter('${sentinel}n', 1);
+      await enter('${sentinel}ni', 2);
+      expect(text(), 'ni');
+      await enter('$sentinel\u4F60', 1);
+      await enter('$sentinel\u4F60');
+      expect(text(), '\u4F60');
+      // Emojis that share their first half in UTF-16.
+      await enter('$sentinel\u{1F600}', 2);
+      await enter('$sentinel\u{1F601}');
+      expect(text(), '\u4F60\u{1F601}');
+      // Keyboards on the screen may send no key for a backspace, but just the shorter text.
+      await enter('${sentinel}abc');
+      await enter('\u200B');
+      expect(text(), '\u4F60\u{1F601}ab');
+      await enter('\u200B');
+      await enter('');
+      expect(text(), '\u4F60');
+      // What is composed stays in its cell when another one is selected, and isn't typed there.
+      await enter('${sentinel}ha', 2);
+      final first = sheet().selection!; // which the text made larger
+      await tap(first.bottomCenter + Offset(0, first.height / 2));
+      if (!sheet().editing) await press('Edit cell (Enter)');
+      await tester.showKeyboard(find.byType(TextField));
+      expect(text(), '');
+      await enter('${sentinel}b');
+      expect(text(), 'b');
+      await tap(first.center);
+      if (!sheet().editing) await press('Edit cell (Enter)');
+      expect(text(), '\u4F60ha');
+      await step('composed');
+    }
+
     if (!Platform.isAndroid && !Platform.isIOS) {
       await press('Stop editing (Escape)');
       final ctrl = Platform.isMacOS ? LogicalKeyboardKey.metaLeft : LogicalKeyboardKey.controlLeft;
@@ -282,7 +352,8 @@ void main() {
       while (path.evaluate().isNotEmpty) {
         await press('Zoom out');
       }
-      return copyAndSearch(); // the rest is for touch
+      await copyAndSearch();
+      return compose(); // the rest is for touch
     }
     // The keyboard shows only while editing: not after a tap on another cell, and again after a
     // second tap in that, wherever: also near its border, and on the knob at its bottom right.
@@ -390,5 +461,6 @@ void main() {
     await step('unfolded');
     expect(size(), unfolded);
     await copyAndSearch();
+    await compose();
   });
 }

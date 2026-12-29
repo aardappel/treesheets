@@ -67,6 +67,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   final searchfocus = FocusNode(), replacefocus = FocusNode();
   var _searching = false, _replacing = false, _matchcase = false;
   var _keyboard = false;
+  var _synced = _sentinel; // the text of input that the cell has already
   final view = TransformationController();
   var viewport = Size.zero;
 
@@ -74,6 +75,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     sheets.add(Sheet.create(3, 3));
+    input.addListener(_typed);
     view.addListener(() {
       _settle();
       if (_draw(moved: true)) setState(() {});
@@ -95,6 +97,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    input.removeListener(_typed);
     PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
     HardwareKeyboard.instance.removeHandler(_released);
     _pause?.cancel();
@@ -541,7 +544,9 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     return true;
   }
 
-  void _redraw([String status = '']) {
+  void _redraw([String status = '', bool typed = false]) {
+    // What is still composed stays in the cell it was typed in, whatever is done next.
+    if (!typed && input.text != _sentinel) _resetInput();
     if (_desktop && _pinch != null) {
       _pinch = _aim.value = null; // something else was done before Ctrl was released
       _pause?.cancel();
@@ -982,18 +987,41 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     );
   }
 
-  void _typed(String text) {
-    if (text == _sentinel) return;
-    // Typing over the selected sentinel (as after focusing the field) is no backspace.
-    final typed = text.replaceAll('\u200B', '');
-    if (typed.isEmpty) {
-      for (var i = text.length; i < _sentinel.length; i++) {
+  // Types what changed in the hidden text field, also while an input method still composes it, so
+  // that the cell shows it.
+  void _typed() {
+    final text = input.text;
+    if (text != _synced) {
+      final was = _synced.runes.toList(), now = text.runes.toList();
+      var common = 0;
+      while (common < was.length && common < now.length && was[common] == now[common]) {
+        common++;
+      }
+      final typed = String.fromCharCodes(now.skip(common)).replaceAll('\u200B', '');
+      var removed = String.fromCharCodes(was.skip(common));
+      // Typing over the selected sentinel (as after focusing the field) is no backspace.
+      if (typed.isNotEmpty) removed = removed.replaceAll('\u200B', '');
+      // The cells have UTF-16 on Windows, but not in a browser there.
+      final utf16 = Platform.isWindows && !kIsWeb;
+      for (var i = utf16 ? removed.length : removed.runes.length; i > 0; i--) {
         sheet.action('A_BACKSPACE');
       }
-      _redraw();
-    } else {
-      _redraw(sheet.type(typed));
+      _synced = text;
+      _redraw(typed.isEmpty ? '' : sheet.type(typed), true);
     }
+    // Let the browser finish its input event before changing the text, and the input method its
+    // composition, after which this is called again.
+    if (!_composing && text != _sentinel) {
+      Timer.run(() {
+        if (mounted && !_composing) _resetInput();
+      });
+    }
+  }
+
+  bool get _composing => input.value.composing.isValid && !input.value.composing.isCollapsed;
+
+  void _resetInput() {
+    _synced = _sentinel;
     input.value = const TextEditingValue(
       text: _sentinel,
       selection: TextSelection.collapsed(offset: _sentinel.length),
@@ -1003,6 +1031,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     final ctrl = _ctrl;
+    if (_composing && !ctrl) return KeyEventResult.ignored; // for the input method
     final shift = HardwareKeyboard.instance.isShiftPressed;
     // As in the names of the actions: Ctrl moves cells, or by words, Shift extends the selection.
     final extend = shift ? (ctrl ? 'SC' : 'S') : (ctrl ? 'M' : '');
@@ -1826,13 +1855,11 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                 focusNode: inputfocus,
                 autofocus: _desktop,
                 autocorrect: false,
-                enableSuggestions: false,
                 showCursor: false,
                 enableInteractiveSelection: false,
                 onTapOutside: (_) {}, // keeps the focus, see _down()
                 style: const TextStyle(fontSize: 1, color: Color(0x00000000)),
                 decoration: const InputDecoration(border: InputBorder.none),
-                onChanged: _typed,
                 onSubmitted: (_) {
                   _action('A_ENTERCELL');
                   if (_desktop || _keyboard) inputfocus.requestFocus();
@@ -1840,40 +1867,43 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
               ),
             ),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _button(Icons.arrow_back, 'Left', () => _action('A_LEFT')),
-                _button(Icons.arrow_upward, 'Up', () => _action('A_UP')),
-                _button(Icons.arrow_downward, 'Down', () => _action('A_DOWN')),
-                _button(Icons.arrow_forward, 'Right', () => _action('A_RIGHT')),
-                _button(Icons.edit, 'Edit cell (Enter)', () => _action('A_ENTERCELL')),
-                _button(Icons.grid_on, 'Subgrid (Shift+Enter)', () => _action('A_ENTERGRID')),
-                _button(Icons.close, 'Stop editing (Escape)', () => _action('A_CANCELEDIT')),
-                _button(Icons.backspace_outlined, 'Delete', () => _action('A_DELETE')),
-                _button(Icons.undo, 'Undo', () => _action('wxID_UNDO')),
-                _button(Icons.redo, 'Redo', () => _action('wxID_REDO')),
-                _button(Icons.cut, 'Cut', () => _action('wxID_CUT')),
-                _button(Icons.copy, 'Copy', () => _action('wxID_COPY')),
-                _button(Icons.paste, 'Paste', () => _paste('wxID_PASTE')),
-                _button(Icons.palette_outlined, 'Color', _pickColor),
-                _button(Icons.format_size, 'Size', _pickSize),
-                _button(
-                  (sheet.note ?? '').isEmpty ? Icons.sticky_note_2_outlined : Icons.sticky_note_2,
-                  'Note',
-                  _editNote,
-                ),
-                _button(Icons.image_outlined, 'Image', _addImage),
-                _button(Icons.link, 'Link', _editLink),
-                _button(Icons.open_in_new, 'Open link', () => _action('A_BROWSE')),
-                _button(Icons.center_focus_strong, 'Go to the selection', _fit),
-                _button(Icons.zoom_in, 'Zoom into the grid', () {
-                  final r = sheet.selection;
-                  if (r != null) _enter(r.center, 1, follow: true);
-                }),
-                _button(Icons.zoom_out, 'Zoom out', () => _leave(1, follow: true)),
-              ],
+          SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _button(Icons.arrow_back, 'Left', () => _action('A_LEFT')),
+                  _button(Icons.arrow_upward, 'Up', () => _action('A_UP')),
+                  _button(Icons.arrow_downward, 'Down', () => _action('A_DOWN')),
+                  _button(Icons.arrow_forward, 'Right', () => _action('A_RIGHT')),
+                  _button(Icons.edit, 'Edit cell (Enter)', () => _action('A_ENTERCELL')),
+                  _button(Icons.grid_on, 'Subgrid (Shift+Enter)', () => _action('A_ENTERGRID')),
+                  _button(Icons.close, 'Stop editing (Escape)', () => _action('A_CANCELEDIT')),
+                  _button(Icons.backspace_outlined, 'Delete', () => _action('A_DELETE')),
+                  _button(Icons.undo, 'Undo', () => _action('wxID_UNDO')),
+                  _button(Icons.redo, 'Redo', () => _action('wxID_REDO')),
+                  _button(Icons.cut, 'Cut', () => _action('wxID_CUT')),
+                  _button(Icons.copy, 'Copy', () => _action('wxID_COPY')),
+                  _button(Icons.paste, 'Paste', () => _paste('wxID_PASTE')),
+                  _button(Icons.palette_outlined, 'Color', _pickColor),
+                  _button(Icons.format_size, 'Size', _pickSize),
+                  _button(
+                    (sheet.note ?? '').isEmpty ? Icons.sticky_note_2_outlined : Icons.sticky_note_2,
+                    'Note',
+                    _editNote,
+                  ),
+                  _button(Icons.image_outlined, 'Image', _addImage),
+                  _button(Icons.link, 'Link', _editLink),
+                  _button(Icons.open_in_new, 'Open link', () => _action('A_BROWSE')),
+                  _button(Icons.center_focus_strong, 'Go to the selection', _fit),
+                  _button(Icons.zoom_in, 'Zoom into the grid', () {
+                    final r = sheet.selection;
+                    if (r != null) _enter(r.center, 1, follow: true);
+                  }),
+                  _button(Icons.zoom_out, 'Zoom out', () => _leave(1, follow: true)),
+                ],
+              ),
             ),
           ),
         ],
