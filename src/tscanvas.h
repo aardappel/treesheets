@@ -53,6 +53,10 @@ struct TSCanvas : public wxScrolledCanvas {
         Bind(wxEVT_TIMER, &TSCanvas::OnAutoScroll, this);
         Bind(wxEVT_LEFT_DOWN, &TSCanvas::OnLeftDown, this);
         Bind(wxEVT_LEFT_UP, &TSCanvas::OnLeftUp, this);
+        Bind(wxEVT_MIDDLE_UP, [this](wxMouseEvent &me) {
+            doc->HoverUnderPointer();
+            me.Skip();
+        });
         Bind(wxEVT_RIGHT_DOWN, &TSCanvas::OnRightDown, this);
         Bind(wxEVT_LEFT_DCLICK, &TSCanvas::OnLeftDoubleClick, this);
         Bind(wxEVT_CHAR, &TSCanvas::OnChar, this);
@@ -93,8 +97,11 @@ struct TSCanvas : public wxScrolledCanvas {
 
     void OnMotion(wxMouseEvent &me) {
         auto beyondedge = DragsBeyondEdge(me);
+        auto panning = me.MiddleIsDown() && !me.LeftIsDown() && !me.RightIsDown();
         wxInfoDC dc(this);
-        if (!beyondedge) {
+        // Panning moves the cells along with the pointer. Hovering before they have caught up
+        // with it would make the hover shadow flicker between neighboring cells.
+        if (!beyondedge && !panning) {
             doc->UpdateHover(dc, me.GetX(), me.GetY(), true, me.LeftIsDown() || me.RightIsDown());
         }
         if (me.LeftIsDown() || me.RightIsDown()) {
@@ -107,9 +114,9 @@ struct TSCanvas : public wxScrolledCanvas {
             } else {
                 DragToHover();
             }
-        } else if (me.MiddleIsDown()) {
+        } else if (panning) {
             wxPoint p = me.GetPosition() - lastmousepos;
-            CursorScroll(-p.x, -p.y);
+            doc->ScrollBy(-p.x, -p.y);
         } else {
             hovered = true;
             pressedoncanvas = false;
