@@ -669,10 +669,10 @@ struct TSFrame : wxFrame {
             auto *item = ItemOf(field);
             if (item->GetMinSize().x == width) { continue; }
             item->SetMinSize(wxSize(width, item->GetMinSize().y));
-            // wxAuiManager sets this to the last size, below which the best size wouldn't get.
-            toolbars[i]->window->SetMinSize(wxDefaultSize);
-            static_cast<wxAuiToolBar *>(toolbars[i]->window)->Realize();
-            toolbars[i]->BestSize(toolbars[i]->window->GetBestSize());
+            auto *tb = static_cast<wxAuiToolBar *>(toolbars[i]->window);
+            tb->Realize();
+            // Not GetBestSize(), as wxAuiManager set the last size as the minimum of the window.
+            toolbars[i]->BestSize(tb->GetHintSize(wxAUI_DOCK_TOP));
             resized = true;
         }
         for (size_t i = 0, pos = 0; i < toolbars.size(); i++) {
