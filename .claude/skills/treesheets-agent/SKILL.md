@@ -44,7 +44,8 @@ to lives.
 ## Prerequisites
 
 TreeSheets must already be running, started with `-a` (or with
-**Script → Agent Socket** checked in its menu). Check first rather
+**Script → Agent Socket** checked in its menu, which it remembers for
+the next start). Check first rather
 than assuming: the endpoint and token files from the table above exist only
 while such an instance is up (substitute your actual username).
 

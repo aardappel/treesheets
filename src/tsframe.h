@@ -1032,6 +1032,7 @@ struct TSFrame : wxFrame {
             #ifdef TS_AGENT_SERVER
                 case A_AGENTSERVER:
                     scriptmenu->Check(A_AGENTSERVER, app->ToggleAgentServer());
+                    sys->cfg->Write("agentsocket", app->agent_server != nullptr);
                     SetStatus(app->agent_server ? wxString::Format(_("Agent socket: %s"),
                                                                    app->agent_server->endpoint_path)
                                                 : _("Agent socket closed"));

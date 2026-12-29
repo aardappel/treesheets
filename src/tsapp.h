@@ -117,7 +117,9 @@ struct TSApp : wxApp {
         if (cl.dump_builtins) return false;
 
         #ifdef TS_AGENT_SERVER
-            if (cl.enable_agent) frame->scriptmenu->Check(A_AGENTSERVER, ToggleAgentServer());
+            if (cl.enable_agent || sys->cfg->ReadBool("agentsocket", false)) {
+                frame->scriptmenu->Check(A_AGENTSERVER, ToggleAgentServer());
+            }
             // On macOS, Cmd+Q / "Quit" (incl. via AppleScript) is delivered as an Apple Event
             // that wx turns into wxEVT_END_SESSION on the app and then exits the main loop
             // directly, bypassing TSFrame::OnClosing()/Destroy(). Clean up here too so the
