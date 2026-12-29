@@ -67,8 +67,7 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
   final searchfocus = FocusNode(), replacefocus = FocusNode();
   var _searching = false, _replacing = false, _matchcase = false;
   var _keyboard = false;
-  var _syncedInput = '';
-  var _resettingInput = false;
+  var _synced = _sentinel; // the text of input that the cell has already
   final view = TransformationController();
   var viewport = Size.zero;
 
@@ -545,7 +544,9 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     return true;
   }
 
-  void _redraw([String status = '']) {
+  void _redraw([String status = '', bool typed = false]) {
+    // What is still composed stays in the cell it was typed in, whatever is done next.
+    if (!typed && input.text != _sentinel) _resetInput();
     if (_desktop && _pinch != null) {
       _pinch = _aim.value = null; // something else was done before Ctrl was released
       _pause?.cancel();
@@ -986,48 +987,51 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
     );
   }
 
+  // Types what changed in the hidden text field, also while an input method still composes it, so
+  // that the cell shows it.
   void _typed() {
-    final value = input.value;
-    // Keep the input method's composition intact until it commits the candidate.
-    if (value.composing.isValid && !value.composing.isCollapsed) return;
-    final text = value.text.replaceAll('\u200B', '');
-    if (text == _syncedInput) return;
-    var common = 0;
-    while (common < _syncedInput.length &&
-        common < text.length &&
-        _syncedInput.codeUnitAt(common) == text.codeUnitAt(common)) {
-      common++;
+    final text = input.text;
+    if (text != _synced) {
+      final was = _synced.runes.toList(), now = text.runes.toList();
+      var common = 0;
+      while (common < was.length && common < now.length && was[common] == now[common]) {
+        common++;
+      }
+      final typed = String.fromCharCodes(now.skip(common)).replaceAll('\u200B', '');
+      var removed = String.fromCharCodes(was.skip(common));
+      // Typing over the selected sentinel (as after focusing the field) is no backspace.
+      if (typed.isNotEmpty) removed = removed.replaceAll('\u200B', '');
+      // The cells have UTF-16 on Windows, but not in a browser there.
+      final utf16 = Platform.isWindows && !kIsWeb;
+      for (var i = utf16 ? removed.length : removed.runes.length; i > 0; i--) {
+        sheet.action('A_BACKSPACE');
+      }
+      _synced = text;
+      _redraw(typed.isEmpty ? '' : sheet.type(typed), true);
     }
-    for (var i = _syncedInput.substring(common).runes.length; i > 0; i--) {
-      sheet.action('A_BACKSPACE');
+    // Let the browser finish its input event before changing the text, and the input method its
+    // composition, after which this is called again.
+    if (!_composing && text != _sentinel) {
+      Timer.run(() {
+        if (mounted && !_composing) _resetInput();
+      });
     }
-    final typed = text.substring(common);
-    _syncedInput = text;
-    _redraw(typed.isEmpty ? '' : sheet.type(typed));
-    if (value.text != _sentinel) _resetInput();
   }
 
-  // Let the browser finish its input event before changing the DOM value.
+  bool get _composing => input.value.composing.isValid && !input.value.composing.isCollapsed;
+
   void _resetInput() {
-    if (_resettingInput) return;
-    _resettingInput = true;
-    Timer.run(() {
-      _resettingInput = false;
-      if (!mounted) return;
-      if (input.value.composing.isValid && !input.value.composing.isCollapsed) {
-        return _resetInput();
-      }
-      _syncedInput = '';
-      input.value = const TextEditingValue(
-        text: _sentinel,
-        selection: TextSelection.collapsed(offset: _sentinel.length),
-      );
-    });
+    _synced = _sentinel;
+    input.value = const TextEditingValue(
+      text: _sentinel,
+      selection: TextSelection.collapsed(offset: _sentinel.length),
+    );
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
     final ctrl = _ctrl;
+    if (_composing && !ctrl) return KeyEventResult.ignored; // for the input method
     final shift = HardwareKeyboard.instance.isShiftPressed;
     // As in the names of the actions: Ctrl moves cells, or by words, Shift extends the selection.
     final extend = shift ? (ctrl ? 'SC' : 'S') : (ctrl ? 'M' : '');
