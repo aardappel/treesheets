@@ -175,10 +175,6 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await press('Down');
-      final below = sheet().selection!.center;
-      await press('Up');
-      final first = sheet().selection!.center;
       await press('Edit cell (Enter)');
       await tester.showKeyboard(find.byType(TextField));
       const sentinel = '\u200B\u200B';
@@ -224,13 +220,14 @@ void main() {
       expect(text(), '\u4F60');
       // What is composed stays in its cell when another one is selected, and isn't typed there.
       await enter('${sentinel}ha', 2);
-      await tap(below);
+      final first = sheet().selection!; // which the text made larger
+      await tap(first.bottomCenter + Offset(0, first.height / 2));
       if (!sheet().editing) await press('Edit cell (Enter)');
       await tester.showKeyboard(find.byType(TextField));
       expect(text(), '');
       await enter('${sentinel}b');
       expect(text(), 'b');
-      await tap(first);
+      await tap(first.center);
       if (!sheet().editing) await press('Edit cell (Enter)');
       expect(text(), '\u4F60ha');
       await step('composed');
