@@ -1423,6 +1423,10 @@ struct Document : Sheet {
                     (stylebits & STYLE_UNDERLINE) != 0,
                     (stylebits & STYLE_FIXED) != 0 ? sys->defaultfixedfont : sys->defaultfont);
                 if ((stylebits & STYLE_STRIKETHRU) != 0) { font.SetStrikethrough(true); }
+                // wxSVGFileDC takes 96 DPI for fonts, but the layout is in pixels of the display.
+                if constexpr (is_same_v<DC, wxSVGFileDC>) {
+                    font.SetFractionalPointSize(textsize * sys->dipscale);
+                }
                 dc.SetFont(font);
                 // Retain the resource after wx has adjusted it to the window's DPI.
                 if (usescreenfonts) {
@@ -1564,7 +1568,8 @@ struct Document : Sheet {
         scrolly = r.y;
         maxx = r.GetRight() + 1;
         maxy = r.GetBottom() + 1;
-        wxSVGFileDC sdc(r.GetSize());
+        wxSVGFileDC sdc(r.GetSize(), wxEmptyString, wxEmptyString,
+                        wxSVG_DEFAULT_DPI * sys->dipscale);
         sdc.SetBitmapHandler(new SVGImageHandler());
         sdc.SetDeviceOrigin(-r.x, -r.y);
         vector<DrawnLink> links;
