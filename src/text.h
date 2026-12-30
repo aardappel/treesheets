@@ -84,10 +84,16 @@ struct Text {
     }
 
     // Whether an em space is shown instead of the checkbox character, for the circle drawn over it.
-    // wxPdfDC has no font fallback, so a font lacking the character gives it the narrow width of its
-    // missing glyph, too narrow for the circle. Flutter falls back to color fonts, whose glyph is
-    // higher than the line, and would stick out behind the circle.
-    static bool BlankCheckBox(Sheet *doc) { return doc->while_exporting_pdf || !wxUSE_GUI; }
+    // wxPdfDC and GDI have no font fallback, so a font lacking the character gives it the narrow
+    // width of its missing glyph, too narrow for the circle. Flutter falls back to color fonts,
+    // whose glyph is higher than the line, and would stick out behind the circle.
+    static bool BlankCheckBox(Sheet *doc) {
+        #ifdef __WXMSW__
+            return true;
+        #else
+            return doc->while_exporting_pdf || !wxUSE_GUI;
+        #endif
+    }
 
     // The line or part of a line s starting at start, as measured and drawn.
     wxString Shown(Sheet *doc, int start, wxString s) const {
@@ -859,7 +865,8 @@ struct Text {
             (0.299 * (fg & 0xFF) + 0.587 * ((fg >> 8) & 0xFF) + 0.114 * ((fg >> 16) & 0xFF)) /
                 255.0 >
             0.5;
-        if (!BlankCheckBox(doc)) {
+        // On Windows also over the em space, which a font can lack as well.
+        if (wxUSE_GUI && !doc->while_exporting_pdf) {
             dc.NoPen();
             dc.Brush(bg);
             dc.Rect(x, y, w, rh + 1);
