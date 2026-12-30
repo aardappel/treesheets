@@ -1677,6 +1677,8 @@ struct Document : Sheet {
 
                     {
                         wxPdfDC measureDC(&measurePdf, 0, 0);
+                        measureDC.SetMapModeStyle(wxPDF_MAPMODESTYLE_PDFFONTSCALE);
+                        measureDC.SetMapMode(wxMM_POINTS);
                         if (!measureDC.StartDoc(wxEmptyString)) { return nullptr; }
                         currentdrawroot->ResetChildren();
                         Layout(measureDC);
@@ -1694,6 +1696,8 @@ struct Document : Sheet {
 
                 {
                     wxPdfDC dc(pdf.get(), maxx, maxy);
+                    dc.SetMapModeStyle(wxPDF_MAPMODESTYLE_PDFFONTSCALE);
+                    dc.SetMapMode(wxMM_POINTS);
                     if (!dc.StartDoc(wxEmptyString)) { return nullptr; }
                     vector<DrawnLink> links;
                     drawnlinks = &links;
