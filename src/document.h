@@ -6,6 +6,27 @@ struct CellGeom {
     int sx, sy, ox, oy, minx, miny, ycenteroff;
 };
 
+// The PDF is laid out for 96 DPI (72 on macOS), as the view is on a display that isn't scaled, so
+// that text has the same margins around it.
+#ifdef __WXMAC__
+static const auto g_pdf_dpi = 72;
+#else
+static const auto g_pdf_dpi = 96;
+#endif
+
+// wxPdfDC only has fonts of whole sizes in its units, but 11 points are 14.67 pixels at 96 DPI. So
+// text has units of its own there, this many per pixel, in which its size is a whole number.
+template<typename D> static constexpr int TextUnits() {
+    #ifdef ENABLE_WXPDFDOC
+        if (is_same_v<D, wxPdfDC>) { return 72 / gcd(72, g_pdf_dpi); }
+    #endif
+    return 1;
+}
+// The size of a font of one point in them.
+template<typename D> static constexpr int TextFontScale() {
+    return TextUnits<D>() == 1 ? 1 : TextUnits<D>() * g_pdf_dpi / 72;
+}
+
 struct Document : Sheet {
     TSCanvas *canvas {nullptr};
     // Set while Wheel() changed sizes/widths but left the cached cell geometry untouched (so paints
@@ -1124,10 +1145,10 @@ struct Document : Sheet {
         currentdrawroot->LazyLayout(this, painter, 0, currentdrawroot->ColWidth(), false);
         currentdrawroot->AlignContent(this);
         ResetFont(dc);
-        PickFont(dc, 0, 0, 0);
+        painter.PickFont(0, 0, 0);
         hierarchysize = 0;
         for (Cell *p = currentdrawroot->parent; p != nullptr; p = p->parent) {
-            if (!p->text.t.IsEmpty()) { hierarchysize += dc.GetCharHeight(); }
+            if (!p->text.t.IsEmpty()) { hierarchysize += painter.CharHeight(); }
         }
         hierarchysize += fgutter;
         layoutxs = currentdrawroot->sx + hierarchysize + fgutter;
@@ -1148,17 +1169,17 @@ struct Document : Sheet {
         int i = 0;
         for (auto *p = currentdrawroot->parent; p != nullptr; p = p->parent) {
             if (!p->text.t.IsEmpty()) {
-                int off = hierarchysize - dc.GetCharHeight() * ++i;
+                int off = hierarchysize - painter.CharHeight() * ++i;
                 auto s = p->text.Shown(this, 0, p->text.t);
                 if (static_cast<int>(s.Len()) > sys->defaultmaxcolwidth) {
                     // should take the width of these into account for layoutys, but really, the
                     // worst that can happen on a thin window is that its rendering gets cut off
                     s = s.Left(sys->defaultmaxcolwidth) + "...";
                 }
-                DrawText(dc, s, off, off);
+                painter.Text(s, off, off);
                 if (p->text.CheckBox() != 0 && !p->text.HasRightToLeft()) {
-                    p->text.DrawCheckBox(this, painter, off, off + 1, dc.GetTextExtent(s.Left(1)).x,
-                                         dc.GetCharHeight() - 1, 0xC0C0C0,
+                    p->text.DrawCheckBox(this, painter, off, off + 1, painter.TextWidth(s.Left(1)),
+                                         painter.CharHeight() - 1, 0xC0C0C0,
                                          LightColor(Background()));
                 }
             }
@@ -1449,7 +1470,7 @@ struct Document : Sheet {
                 dc.SetFont(lastcachedfont->font);
             } else {
                 wxFont font(
-                    textsize - static_cast<int>(while_printing),
+                    textsize * TextFontScale<DC>() - static_cast<int>(while_printing),
                     (stylebits & STYLE_FIXED) != 0 ? wxFONTFAMILY_TELETYPE : wxFONTFAMILY_DEFAULT,
                     (stylebits & STYLE_ITALIC) != 0 ? wxFONTSTYLE_ITALIC : wxFONTSTYLE_NORMAL,
                     (stylebits & STYLE_BOLD) != 0 ? wxFONTWEIGHT_BOLD : wxFONTWEIGHT_NORMAL,
@@ -1713,6 +1734,15 @@ struct Document : Sheet {
             }
         };
 
+        static void SetPDFScale(wxPdfDC &dc) {
+            // With a size in points, not in pixels of the display.
+            dc.SetMapModeStyle(wxPDF_MAPMODESTYLE_PDFFONTSCALE);
+            dc.SetMapMode(wxMM_POINTS);
+            // But all in pixels of this resolution.
+            dc.SetResolution(g_pdf_dpi);
+            dc.SetLogicalScale(1, 1);
+        }
+
         // Lays out and draws a copy of the document, so that the layout of the view stays as it is
         // and doesn't have to be redone afterwards. Returns the PDF, to write with WritePDF(), or
         // nothing.
@@ -1731,8 +1761,7 @@ struct Document : Sheet {
 
                     {
                         wxPdfDC measureDC(&measurePdf, 0, 0);
-                        measureDC.SetMapModeStyle(wxPDF_MAPMODESTYLE_PDFFONTSCALE);
-                        measureDC.SetMapMode(wxMM_POINTS);
+                        SetPDFScale(measureDC);
                         if (!measureDC.StartDoc(wxEmptyString)) { return nullptr; }
                         currentdrawroot->ResetChildren();
                         Layout(measureDC);
@@ -1744,21 +1773,22 @@ struct Document : Sheet {
                     scrollx = scrolly = 0;
                 }
 
-                auto pdf = make_unique<NotesPDF>(wxPORTRAIT, maxx, maxy, wxT("pt"));
+                const auto scale = 72.0 / g_pdf_dpi;  // the page is in points
+                auto pdf = make_unique<NotesPDF>(wxPORTRAIT, maxx * scale, maxy * scale, wxT("pt"));
                 pdf->SetTitle(wxEmptyString);
                 pdf->AddPage();
 
                 {
-                    wxPdfDC dc(pdf.get(), maxx, maxy);
-                    dc.SetMapModeStyle(wxPDF_MAPMODESTYLE_PDFFONTSCALE);
-                    dc.SetMapMode(wxMM_POINTS);
+                    wxPdfDC dc(pdf.get(), maxx * scale, maxy * scale);
+                    SetPDFScale(dc);
                     if (!dc.StartDoc(wxEmptyString)) { return nullptr; }
                     vector<DrawnLink> links;
                     drawnlinks = &links;
                     DrawView(dc);
                     drawnlinks = nullptr;
-                    // The page is in the points that the view was drawn in.
-                    for (const auto &[r, c, k] : links) {
+                    for (const auto &[drawn, c, k] : links) {
+                        const wxRect r(wxRound(drawn.x * scale), wxRound(drawn.y * scale),
+                                       wxRound(drawn.width * scale), wxRound(drawn.height * scale));
                         if (k == nullptr) {
                             pdf->notes.emplace_back(r, c->note);
                             continue;
@@ -1770,7 +1800,7 @@ struct Document : Sheet {
                         auto *target = FormulaEvaluator::LinkTarget(c, k->target);
                         if (target == nullptr || !InView(target)) { continue; }
                         auto link = pdf->AddLink();
-                        pdf->SetLink(link, target->GetY(this));
+                        pdf->SetLink(link, target->GetY(this) * scale);
                         pdf->Link(r.x, r.y, r.width, r.height, wxPdfLink(link));
                     }
                     dc.EndDoc();

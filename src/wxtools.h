@@ -271,6 +271,7 @@ template<typename D> struct Painter {
     D &dc;
     // wxSVGFileDC writes coordinates and the scale with two decimals.
     static constexpr bool svg = is_same_v<D, wxSVGFileDC>;
+    static constexpr int textunits = TextUnits<D>();
     // The part of the document that is drawn, in document coordinates, right and bottom
     // exclusive: Grid::Render() skips what is outside of it.
     int left, top, right, bottom;
@@ -287,19 +288,46 @@ template<typename D> struct Painter {
     bool PickFont(int depth, int relsize, int stylebits) {
         return doc->PickFont(dc, depth, relsize, stylebits);
     }
-    int CharHeight() { return doc->CharHeight(dc); }
-    int Ascent() const { return dc.GetFontMetrics().ascent; }
+    // Calls f with the scale that text is measured and drawn in, see TextUnits().
+    template<typename F> auto InTextUnits(F f) const {
+        if constexpr (textunits == 1) {
+            return f();
+        } else {
+            double sx, sy;
+            dc.GetUserScale(&sx, &sy);
+            dc.SetUserScale(sx / textunits, sy / textunits);
+            auto r = f();
+            dc.SetUserScale(sx, sy);
+            return r;
+        }
+    }
+    static int FromTextUnits(int i) {
+        return textunits == 1 ? i : wxRound(static_cast<double>(i) / textunits);
+    }
+    int CharHeight() {
+        return FromTextUnits(InTextUnits([&] { return doc->CharHeight(dc); }));
+    }
+    int Ascent() const {
+        return FromTextUnits(InTextUnits([&] { return dc.GetFontMetrics().ascent; }));
+    }
     int TextWidth(const wxString &s) const {
-        auto w = 0;
-        dc.GetTextExtent(s, &w, nullptr);
-        return w;
+        return FromTextUnits(InTextUnits([&] {
+            auto w = 0;
+            dc.GetTextExtent(s, &w, nullptr);
+            return w;
+        }));
     }
     void TextExtent(const wxString &s, int &w, int &h) const {
-        auto size = doc->TextExtent(dc, s);
-        w = size.x;
-        h = size.y;
+        auto size = InTextUnits([&] { return doc->TextExtent(dc, s); });
+        w = FromTextUnits(size.x);
+        h = FromTextUnits(size.y);
     }
-    void Text(const wxString &s, int x, int y) { DrawText(dc, s, x, y); }
+    void Text(const wxString &s, int x, int y) {
+        InTextUnits([&] {
+            DrawText(dc, s, x * textunits, y * textunits);
+            return 0;
+        });
+    }
     void TextColor(uint c) { dc.SetTextForeground(wxColour(c)); }
     void TextBackground(uint c) { dc.SetTextBackground(wxColour(c)); }
     uint TextBackground() const { return dc.GetTextBackground().GetRGB(); }
@@ -349,14 +377,8 @@ template<typename D> struct Painter {
                : image != nullptr ? &sys->Display(*image)
                                   : nullptr;
     }
-    // A PDF has fonts in points rather than in pixels of the display, so shrinks pictures as much.
-    double PictureScale() const {
-        #ifdef __WXMAC__
-            return 1;
-        #else
-            return doc->while_exporting_pdf ? 72 / (96 * sys->dipscale) : 1;
-        #endif
-    }
+    // A PDF is laid out for a display that isn't scaled.
+    double PictureScale() const { return doc->while_exporting_pdf ? 1 / sys->dipscale : 1; }
     void PictureSize(Image *image, int foldsize, int &xs, int &ys) const {
         treesheets::System::ImageSize(Picture(image, foldsize), xs, ys);
         xs = static_cast<int>(ceil(xs * PictureScale()));
