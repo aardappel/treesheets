@@ -225,6 +225,10 @@ void main() {
       if (!sheet().editing) await press('Edit cell (Enter)');
       await tester.showKeyboard(find.byType(TextField));
       expect(text(), '');
+      // The text field is at the cell, where input methods then show their candidates.
+      final cell = MatrixUtils.transformRect(view().value, sheet().selection!).shift(viewAt());
+      final field = tester.getRect(find.byType(TextField));
+      expect((field.topLeft - cell.bottomLeft).distance, lessThan(2));
       await enter('${sentinel}b');
       expect(text(), 'b');
       await tap(first.center);

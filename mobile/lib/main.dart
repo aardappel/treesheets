@@ -1020,6 +1020,19 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
 
   bool get _composing => input.value.composing.isValid && !input.value.composing.isCollapsed;
 
+  // Where the hidden text field is in the view: at the bottom left of the selection, or as close to
+  // that as the view shows.
+  static const _inputsize = Size(48, 1);
+  Offset get _inputAt {
+    final r = sheet.selection;
+    if (r == null) return Offset.zero;
+    final p = MatrixUtils.transformPoint(view.value, r.bottomLeft);
+    return Offset(
+      p.dx.clamp(0, max(0, viewport.width - _inputsize.width)),
+      p.dy.clamp(0, max(0, viewport.height - _inputsize.height)),
+    );
+  }
+
   void _resetInput() {
     _synced = _sentinel;
     input.value = const TextEditingValue(
@@ -1838,33 +1851,46 @@ class _SheetPageState extends State<SheetPage> with TickerProviderStateMixin {
                         child: CustomPaint(painter: _HoldPainter(_holding, () => _hold?.$2, view)),
                       ),
                     ),
+                    // Takes the typed text, see _sentinel. It is at the selection, as input methods
+                    // show their candidates there.
+                    AnimatedBuilder(
+                      animation: view,
+                      builder: (context, child) {
+                        final p = _inputAt;
+                        return Positioned(
+                          left: p.dx,
+                          top: p.dy,
+                          width: _inputsize.width,
+                          height: _inputsize.height,
+                          child: child!,
+                        );
+                      },
+                      child: IgnorePointer(
+                        child: Focus(
+                          focusNode: keyfocus,
+                          autofocus: !_desktop,
+                          onKeyEvent: _key,
+                          child: TextField(
+                            controller: input,
+                            focusNode: inputfocus,
+                            autofocus: _desktop,
+                            autocorrect: false,
+                            showCursor: false,
+                            enableInteractiveSelection: false,
+                            onTapOutside: (_) {}, // keeps the focus, see _down()
+                            style: const TextStyle(fontSize: 1, color: Color(0x00000000)),
+                            decoration: const InputDecoration(border: InputBorder.none),
+                            onSubmitted: (_) {
+                              _action('A_ENTERCELL');
+                              if (_desktop || _keyboard) inputfocus.requestFocus();
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 );
               },
-            ),
-          ),
-          // Takes the typed text, see _sentinel.
-          SizedBox(
-            height: 1,
-            child: Focus(
-              focusNode: keyfocus,
-              autofocus: !_desktop,
-              onKeyEvent: _key,
-              child: TextField(
-                controller: input,
-                focusNode: inputfocus,
-                autofocus: _desktop,
-                autocorrect: false,
-                showCursor: false,
-                enableInteractiveSelection: false,
-                onTapOutside: (_) {}, // keeps the focus, see _down()
-                style: const TextStyle(fontSize: 1, color: Color(0x00000000)),
-                decoration: const InputDecoration(border: InputBorder.none),
-                onSubmitted: (_) {
-                  _action('A_ENTERCELL');
-                  if (_desktop || _keyboard) inputfocus.requestFocus();
-                },
-              ),
             ),
           ),
           SafeArea(
