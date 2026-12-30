@@ -2,6 +2,8 @@ struct TSCanvas : public wxScrolledCanvas {
     TSFrame *frame;
     unique_ptr<Document> doc {nullptr};
     int mousewheelaccum {0};
+    // When the wheel last zoomed or resized, or turned on after that (see OnMouseWheel()).
+    optional<long> wheelmodified;
     bool lastrmbwaswithctrl {false};
     wxPoint lastmousepos;
     double zoomgesturebase {1.0};
@@ -346,7 +348,12 @@ struct TSCanvas : public wxScrolledCanvas {
         bool ctrl = me.CmdDown();
         bool fontsize = ctrl && me.ShiftDown() && me.AltDown();
         if (sys->zoomscroll) { ctrl = !ctrl; }
-        if (me.AltDown() || ctrl || me.ShiftDown()) {
+        // A wheel that still turns when the key is released would scroll away from what was zoomed
+        // to, so it has to rest first.
+        const auto modified = me.AltDown() || ctrl || me.ShiftDown();
+        if (modified || (wheelmodified && me.GetTimestamp() - *wheelmodified < 250)) {
+            wheelmodified = me.GetTimestamp();
+            if (!modified) { return; }
             mousewheelaccum += me.GetWheelRotation();
             int steps = mousewheelaccum / me.GetWheelDelta();
             if (steps == 0) { return; }
@@ -359,7 +366,10 @@ struct TSCanvas : public wxScrolledCanvas {
             // and CTRL+SHIFT+PGUP/PGDN.
             sys->frame->SetStatus(doc->Wheel(steps, me.AltDown(), ctrl, me.ShiftDown(),
                                              !me.CmdDown()));
-        } else if (me.GetWheelAxis() != 0U) {
+            return;
+        }
+        wheelmodified.reset();
+        if (me.GetWheelAxis() != 0U) {
             CursorScroll(me.GetWheelRotation() * g_scrollratewheel, 0);
         } else {
             CursorScroll(0, -me.GetWheelRotation() * g_scrollratewheel);
