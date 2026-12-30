@@ -356,6 +356,7 @@ template<typename D> struct Painter {
     template<typename F> void Smooth(F f) {
         #ifdef __WXMSW__
             if (auto gc = doc->while_printing ? nullptr : GDIPlusContext(dc); gc != nullptr) {
+                gc->EnableOffset();  // Lines of an odd width on whole pixels, as on GTK.
                 gc->SetPen(dc.GetPen());
                 gc->SetBrush(dc.GetBrush());
                 f(*gc);
