@@ -1535,6 +1535,7 @@ struct Document : Sheet {
         maxy = layoutys;
         scrollx = scrolly = 0;
         wxBitmap bm(maxx, maxy, 24);
+        bm.SetScaleFactor(sys->dipscale);  // wxMemoryDC on wxMSW scales fonts by it
         wxMemoryDC mdc(bm);
         DrawView(mdc);
         return bm;
