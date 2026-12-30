@@ -351,13 +351,38 @@ template<typename D> struct Painter {
         loop(i, n) v.emplace_back(points[i].x, points[i].y);
         return v;
     }
-    void Lines(int n, const Point points[]) { dc.DrawLines(n, WxPoints(n, points).data()); }
+    // Calls f with what draws smooth lines and curves with the pen and brush: GDI doesn't, so with
+    // GDI+ on Windows, except on a printer.
+    template<typename F> void Smooth(F f) {
+        #ifdef __WXMSW__
+            if (auto gc = doc->while_printing ? nullptr : GDIPlusContext(dc); gc != nullptr) {
+                gc->SetPen(dc.GetPen());
+                gc->SetBrush(dc.GetBrush());
+                f(*gc);
+                return;
+            }
+        #endif
+        f(dc);
+    }
+    void Lines(int n, const Point points[]) {
+        Smooth([&](auto &d) {
+            if constexpr (is_base_of_v<wxGraphicsContext, decay_t<decltype(d)>>) {
+                vector<wxPoint2DDouble> v;
+                loop(i, n) v.emplace_back(points[i].x, points[i].y);
+                d.StrokeLines(n, v.data());
+            } else {
+                d.DrawLines(n, WxPoints(n, points).data());
+            }
+        });
+    }
     void Polygon(int n, const Point points[]) { dc.DrawPolygon(n, WxPoints(n, points).data()); }
     void Rect(int x, int y, int w, int h) { dc.DrawRectangle(x, y, w, h); }
     void RoundedRect(int x, int y, int w, int h, double r) {
         dc.DrawRoundedRectangle(x, y, w, h, r);
     }
-    void Ellipse(int x, int y, int w, int h) { dc.DrawEllipse(x, y, w, h); }
+    void Ellipse(int x, int y, int w, int h) {
+        Smooth([&](auto &d) { d.DrawEllipse(x, y, w, h); });
+    }
 
     // These set the pen and brush themselves.
     void FillRect(uint c, int x, int y, int w, int h, bool outline = false) {

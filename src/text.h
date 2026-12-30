@@ -850,7 +850,8 @@ struct Text {
     // white tick, or a black one with light text. An open one is empty. A PDF or SVG shows the exact
     // shape when zoomed in, and a unit is a whole point there, so it is drawn in tenths of those
     // (wxSVGFileDC writes the scale with two decimals). So it is on macOS, whose Retina displays
-    // show parts of a unit. On GTK, just the tick is, as a thin circle would blur without HiDPI.
+    // show parts of a unit. On GTK and Windows, just the tick is, as a thin circle would blur without
+    // HiDPI.
     template<typename DC>
     void DrawCheckBox(Sheet *doc, DC &dc, int x, int y, int w, int rh, uint fg, uint bg) const {
         // Its luminance, as wxColour::GetLuminance().
@@ -896,7 +897,7 @@ struct Text {
             dc.Ellipse(sx, sy, s, s);
         }
         if (CheckBox() == 2) {
-            #ifdef __WXGTK__
+            #if defined(__WXGTK__) || defined(__WXMSW__)
                 if (units == 1) {
                     // wx moves lines of an odd width, so the circle, by half a unit.
                     const auto odd = max(1, s / 9) % 2;
