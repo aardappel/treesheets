@@ -2130,7 +2130,7 @@ struct Document : Sheet {
         return wxEmptyString;
     }
 
-    // With recursive (Shift on a toolbar button), styles and alignments also apply to all cells
+    // With recursive (Shift on a toolbar button or menu item), formatting also applies to all cells
     // nested inside the selected ones.
     wxString Action(int action, bool recursive = false) override {
         if (action != A_ZOOMIN && action != A_ZOOMOUT) { FlushPendingZoom(); }

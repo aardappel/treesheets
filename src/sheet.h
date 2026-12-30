@@ -1082,6 +1082,9 @@ struct Sheet {
                         for (int x = selected.x; x < selected.x + selected.xs; x++) {
                             selected.grid->colwidths[x] = sys->defaultmaxcolwidth;
                         }
+                        if (recursive && c->grid) {
+                            ranges::fill(c->grid->colwidths, sys->defaultmaxcolwidth);
+                        }
                         selected.grid->cell->ResetLayout();
                         break;
                     case A_RESETSTYLE:
@@ -1107,7 +1110,7 @@ struct Sheet {
                 if (action == A_RESETWIDTH) {
                     selected.grid->ResetResized(
                         Selection(selected.grid, selected.x, 0, selected.xs, selected.grid->ys),
-                        false);
+                        recursive);
                 } else {
                     loopallcellssel(c, false) c->ResetChildren();
                 }
@@ -1125,10 +1128,10 @@ struct Sheet {
                 return wxEmptyString;
             }
 
-            // Like picking the color from the dropdown: the selected cells, not the ones inside.
-            case A_LASTCELLCOLOR: return SetColor(A_CELLCOLOR, sys->lastcellcolor);
-            case A_LASTTEXTCOLOR: return SetColor(A_TEXTCOLOR, sys->lasttextcolor);
-            case A_LASTBORDCOLOR: return SetColor(A_BORDCOLOR, sys->lastbordcolor);
+            // Like picking the color from the dropdown.
+            case A_LASTCELLCOLOR: return SetColor(A_CELLCOLOR, sys->lastcellcolor, recursive);
+            case A_LASTTEXTCOLOR: return SetColor(A_TEXTCOLOR, sys->lasttextcolor, recursive);
+            case A_LASTBORDCOLOR: return SetColor(A_BORDCOLOR, sys->lastbordcolor, recursive);
 
             case A_BROWSE: {
                 // The link at the cursor, or the first one of the selected cell, if any.
@@ -1246,8 +1249,9 @@ struct Sheet {
             case A_BORD3:
             case A_BORD4:
             case A_BORD5:
-                selected.grid->cell->AddUndo(this, Selection(), false);
-                selected.grid->SetBorder(action - A_BORD0 + 1);
+                selected.grid->cell->AddUndo(
+                    this, recursive ? selected.grid->SelectAll() : Selection(), recursive);
+                selected.grid->SetBorder(action - A_BORD0 + 1, recursive);
                 UpdateLayout();
                 Refresh();
                 return wxEmptyString;
@@ -1781,7 +1785,10 @@ struct Sheet {
         }
         if (selected.grid == nullptr) { return NoSel(); }
         if (selected.Thin()) { return NoThin(); }
-        selected.grid->ColorChange(this, which, color, selected, recursive);
+        // The border is that of the whole grid, so with recursive, all grids inside it get it.
+        auto all = recursive && which == A_BORDCOLOR;
+        selected.grid->ColorChange(this, which, color,
+                                   all ? selected.grid->SelectAll() : selected, recursive);
         UpdateLayout();
         Refresh();
         return wxEmptyString;

@@ -1217,9 +1217,9 @@ struct TSFrame : wxFrame {
                 } else if (id >= A_TEMPLATE && id < A_MAXACTION) {
                     sys->Open(sys->templates[id - A_TEMPLATE], true);
                 } else {
-                    // Shift only counts on toolbar buttons, as it is part of some shortcuts.
-                    auto recursive = wxDynamicCast(ce.GetEventObject(), wxAuiToolBar) &&
-                                     wxGetKeyState(WXK_SHIFT);
+                    // Shift on a toolbar button or menu item. The shortcuts with Shift for what this
+                    // changes have another modifier as well.
+                    auto recursive = wxGetMouseState().GetModifiers() == wxMOD_SHIFT;
                     SetStatus(canvas->doc->Action(id, recursive));
                 }
                 // Actions such as cursor movement or select all change the text selection.

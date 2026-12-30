@@ -860,8 +860,12 @@ struct Grid {
             }
         }
     }
-    void SetBorder(int width) {
-        user_grid_outer_spacing = width;
+    // Of this grid, and with recursive also of all grids inside it.
+    void SetBorder(int width, bool recursive) {
+        if (recursive) { ResetChildren(); }
+        cell->ForCells(recursive, [&](Cell *c) {
+            if (c->grid) { c->grid->user_grid_outer_spacing = width; }
+        });
     }
 
     void CollectTextSizes(TextSizes &sizes, int depth) {
