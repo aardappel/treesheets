@@ -107,7 +107,7 @@ struct TSFrame : wxFrame {
                   wxDEFAULT_FRAME_STYLE),
           app(_app) {
         sys->frame = this;
-        sys->dipscale = FromDIP(1.0);
+        sys->dipscale = DIPScale();
 
         class MyLog : public wxLog {
             void DoLogText(const wxString &message) override {
@@ -1501,7 +1501,7 @@ struct TSFrame : wxFrame {
         foldicons.clear();
         // Re-layout after child windows have received their new DPI as well.
         CallAfter([this]() {
-            sys->dipscale = FromDIP(1.0);
+            sys->dipscale = DIPScale();
             RefitToolbars();
             TabsReset();
         });
@@ -1515,6 +1515,9 @@ struct TSFrame : wxFrame {
     }
 
     // helper functions
+
+    // FromDIP(1) would round to a whole number, such as 2 on a display scaled by 150%.
+    double DIPScale() const { return FromDIP(96) / 96.0; }
 
     void CycleTabs(int offset = 1) const {
         auto numtabs = static_cast<int>(notebook->GetPageCount());

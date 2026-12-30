@@ -540,7 +540,7 @@ struct TreeSheetsScriptImpl : public ScriptInterface {
     bool SetImage(std::string_view fn) override {
         AddUndoIfNecessary();
         return treesheets::Document::LoadImageIntoCell(wxString::FromUTF8(fn.data(), fn.size()),
-                                                       current, sys->frame->FromDIP(1.0));
+                                                       current, sys->frame->DIPScale());
     }
 
     void SetImageDisplayScale(int scale) override {

@@ -2704,7 +2704,7 @@ struct Document : Sheet {
                 } else {
                     cell->AddUndo(this);
                 }
-                LoadImageIntoCell(filename, cell, sys->frame->FromDIP(1.0));
+                LoadImageIntoCell(filename, cell, sys->frame->DIPScale());
                 UpdateLayout();
                 canvas->Refresh();
                 return wxEmptyString;
@@ -2968,7 +2968,7 @@ struct Document : Sheet {
         Cell *cell = selected.ThinExpand(this);
         if (cell == nullptr) { return; }
         cell->AddUndo(this);
-        if (!LoadImageIntoCell(filename, cell, sys->frame->FromDIP(1.0))) {
+        if (!LoadImageIntoCell(filename, cell, sys->frame->DIPScale())) {
             PasteSingleText(cell, filename);
         }
     }
@@ -2981,7 +2981,7 @@ struct Document : Sheet {
             bool ispng = sys->defaultimageformat == 0;
             vector<uint8_t> buffer =
                 ConvertWxImageToBuffer(image, ispng ? wxBITMAP_TYPE_PNG : wxBITMAP_TYPE_JPEG);
-            SetImageBM(cell, std::move(buffer), ispng ? 'I' : 'J', sys->frame->FromDIP(1.0));
+            SetImageBM(cell, std::move(buffer), ispng ? 'I' : 'J', sys->frame->DIPScale());
             cell->Reset();
         }
     }

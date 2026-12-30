@@ -792,7 +792,7 @@ struct System : Shared {
             ib.bm = bm;
             ib.bm.SetScaleFactor(image.display_scale);
 #else
-            ScaleBitmap(bm, frame->FromDIP(1.0) / image.display_scale, ib.bm);
+            ScaleBitmap(bm, frame->DIPScale() / image.display_scale, ib.bm);
 #endif
         }
         image.pixel_width = ib.pixelwidth;

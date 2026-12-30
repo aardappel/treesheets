@@ -346,20 +346,17 @@ template<typename D> struct Painter {
                                   : nullptr;
     }
     // A PDF has fonts in points rather than in pixels of the display, so shrinks pictures as much.
-    double PictureScale(int foldsize) const {
-        if (!doc->while_exporting_pdf) { return 1; }
+    double PictureScale() const {
         #ifdef __WXMAC__
             return 1;
         #else
-            // FromDIP() rounds, see System::Display() and GetFoldIcon().
-            const auto dip = foldsize != 0 ? sys->frame->FromDIP(16) / 16.0 : sys->dipscale;
-            return 72 / (96 * dip);
+            return doc->while_exporting_pdf ? 72 / (96 * sys->dipscale) : 1;
         #endif
     }
     void PictureSize(Image *image, int foldsize, int &xs, int &ys) const {
         treesheets::System::ImageSize(Picture(image, foldsize), xs, ys);
-        xs = static_cast<int>(ceil(xs * PictureScale(foldsize)));
-        ys = static_cast<int>(ceil(ys * PictureScale(foldsize)));
+        xs = static_cast<int>(ceil(xs * PictureScale()));
+        ys = static_cast<int>(ceil(ys * PictureScale()));
     }
     void DrawPicture(Image *image, int foldsize, int x, int y) {
         const auto scaled = doc->while_exporting_pdf || doc->while_printing;
@@ -368,7 +365,7 @@ template<typename D> struct Painter {
                   : foldsize != 0 ? *sys->frame->GetFoldIcon(foldsize, 8)
                                   : sys->Original(*image);
         if (scaled) {
-            bm.SetScaleFactor(bm.GetScaleFactor() / PictureScale(foldsize));
+            bm.SetScaleFactor(bm.GetScaleFactor() / PictureScale());
             treesheets::System::DrawScaled(dc, bm, x, y);
         } else {
             dc.DrawBitmap(bm, x, y);

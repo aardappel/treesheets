@@ -16,7 +16,7 @@ struct Shared {
     wxString clipboardcopy;
     Evaluator evaluator;
     vector<unique_ptr<Image>> imagelist;
-    double dipscale {1.0};  // FromDIP(1.0) of the frame, see Text::ToText()
+    double dipscale {1.0};  // DIPScale() of the frame, see Text::ToText()
     vector<int> loadimageids;
     uchar versionlastloaded {0};
     wxLongLong fakelasteditonload;
