@@ -14,6 +14,10 @@ struct Document : Sheet {
     // The cells whose size the burst changed, to lay out again, or all cells (no grid).
     Selection pendingsel;
     bool pendinghierarchical {false};
+    // The levels that Wheel() left to FlushPendingZoom(), and where the pointer was.
+    int pendingzoom {0};
+    wxPoint pendingzoomat;
+    int slowzoomlevel {-1};  // The deepest level that took long to zoom to.
     Selection prev;
     Selection hover;
     // The fold icon under the pointer, in document coordinates, or empty.
@@ -66,10 +70,16 @@ struct Document : Sheet {
     // dc.GetCharHeight() of the font PickFont() last selected, or -1 if not measured yet. See
     // CharHeight().
     int lastcharheight {-1};
-    // Only screen DCs share fonts, and their heights once measured (-1 before). Printer/export
-    // DCs select their own resources.
-    map<pair<int, int>, pair<wxFont, int>> fontcache;
-    int *lastfontcacheheight {nullptr};
+    // Only screen DCs share fonts, and their heights once measured (-1 before), and the sizes of
+    // texts, which often repeat in large documents. Printer/export DCs select their own resources.
+    struct CachedFont {
+        wxFont font;
+        int height {-1};
+        unordered_map<wxString, wxSize> extents;
+    };
+    map<pair<int, int>, CachedFont> fontcache;
+    CachedFont *lastcachedfont {nullptr};
+    int cachedextents {0};  // in all fonts
     wxString fontcacheface, fontcachefixedface;
     wxSize fontcachedpi;
     double fontcachescale {0};
@@ -1031,6 +1041,39 @@ struct Document : Sheet {
         sys->frame->UpdateStatus(selected, false);
     }
 
+    // Performs the zooming that Wheel() postponed until all events that wait are processed, as each
+    // level lays out the whole view again, which takes long in a large document.
+    void FlushPendingZoom() {
+        if (pendingzoom == 0) { return; }
+        int dir = pendingzoom;
+        pendingzoom = 0;
+        optional<wxBusyCursor> wait;
+        if (static_cast<int>(drawpath.size()) + dir <= slowzoomlevel) { wait.emplace(); }
+        wxStopWatch time;
+        // With hover zoom, the wheel zooms at the pointer, if it's over the canvas.
+        bool atpointer = sys->hoverzoom && canvas->GetClientRect().Contains(pendingzoomat);
+        // Zooming in may show cells under the pointer that were too tiny before, to go on with.
+        while (dir != 0) {
+            int level = drawpath.size();
+            if (atpointer) {
+                ZoomAtPointer(dir, pendingzoomat);
+            } else {
+                if (sys->hoverzoom && hover.grid != nullptr) { SetSelect(hover); }
+                Zoom(dir);
+            }
+            int done = static_cast<int>(drawpath.size()) - level;
+            if (done == 0) { break; }
+            dir -= done;
+        }
+        int level = drawpath.size();
+        if (time.Time() > 150) {
+            slowzoomlevel = max(slowzoomlevel, level);
+        } else {
+            slowzoomlevel = min(slowzoomlevel, level - 1);
+        }
+        sys->frame->UpdateStatus(selected, true);
+    }
+
     // `at` is where a zoom gesture happened, in window coordinates. Otherwise the zoom follows the
     // mouse pointer.
     wxString Wheel(int dir, bool alt, bool ctrl, bool shift, bool hierarchical = true,
@@ -1058,20 +1101,10 @@ struct Document : Sheet {
             sys->frame->UpdateStatus(selected, false);
             return dir > 0 ? _("Text size increased.") : _("Text size decreased.");
         } else if (ctrl) {
-            int steps = abs(dir);
-            dir = sign(dir);
-            // With hover zoom, the wheel zooms at the pointer, if it's over the canvas.
-            auto pointer = at.value_or(canvas->ScreenToClient(wxGetMousePosition()));
-            bool atpointer = sys->hoverzoom && canvas->GetClientRect().Contains(pointer);
-            loop(i, steps) {
-                if (atpointer) {
-                    ZoomAtPointer(dir, pointer);
-                } else {
-                    if (sys->hoverzoom && hover.grid != nullptr) { SetSelect(hover); }
-                    Zoom(dir);
-                }
-            }
-            sys->frame->UpdateStatus(selected, true);
+            if (pendingzoom * dir < 0) { FlushPendingZoom(); }
+            pendingzoom += dir;
+            canvas->hovered = false;  // Don't delay OnIdle(), see TSApp::ProcessIdle().
+            pendingzoomat = at.value_or(canvas->ScreenToClient(wxGetMousePosition()));
             return dir > 0 ? _("Zoomed in.") : _("Zoomed out.");
         } else {
             ASSERT(0);
@@ -1410,10 +1443,10 @@ struct Document : Sheet {
             auto key = make_pair(textsize, stylebits & (STYLE_BOLD | STYLE_ITALIC | STYLE_FIXED |
                                                        STYLE_UNDERLINE | STYLE_STRIKETHRU));
             auto it = fontcache.find(key);
-            lastfontcacheheight = nullptr;
+            lastcachedfont = nullptr;
             if (usescreenfonts && it != fontcache.end()) {
-                dc.SetFont(it->second.first);
-                lastfontcacheheight = &it->second.second;
+                lastcachedfont = &it->second;
+                dc.SetFont(lastcachedfont->font);
             } else {
                 wxFont font(
                     textsize - static_cast<int>(while_printing),
@@ -1430,13 +1463,13 @@ struct Document : Sheet {
                 dc.SetFont(font);
                 // Retain the resource after wx has adjusted it to the window's DPI.
                 if (usescreenfonts) {
-                    it = fontcache.emplace(key, make_pair(dc.GetFont(), -1)).first;
-                    lastfontcacheheight = &it->second.second;
+                    lastcachedfont = &fontcache[key];
+                    lastcachedfont->font = dc.GetFont();
                 }
             }
             lasttextsize = textsize;
             laststylebits = stylebits;
-            lastcharheight = lastfontcacheheight ? *lastfontcacheheight : -1;
+            lastcharheight = lastcachedfont ? lastcachedfont->height : -1;
         }
         return FontIsMini(textsize);
     }
@@ -1446,16 +1479,30 @@ struct Document : Sheet {
     template<typename DC> int CharHeight(DC &dc) {
         if (lastcharheight < 0) {
             lastcharheight = dc.GetCharHeight();
-            if (lastfontcacheheight) { *lastfontcacheheight = lastcharheight; }
+            if (lastcachedfont) { lastcachedfont->height = lastcharheight; }
         }
         return lastcharheight;
+    }
+
+    // Same as dc.GetTextExtent() for the font PickFont() selected.
+    template<typename DC> wxSize TextExtent(DC &dc, const wxString &s) {
+        if (!lastcachedfont) { return dc.GetTextExtent(s); }
+        if (auto it = lastcachedfont->extents.find(s); it != lastcachedfont->extents.end()) {
+            return it->second;
+        }
+        if (cachedextents >= 1 << 16) {
+            for (auto &[key, cached] : fontcache) { cached.extents.clear(); }
+            cachedextents = 0;
+        }
+        cachedextents++;
+        return lastcachedfont->extents[s] = dc.GetTextExtent(s);
     }
 
     void ResetFont() {
         lasttextsize = INT_MAX;
         laststylebits = -1;
         lastcharheight = -1;
-        lastfontcacheheight = nullptr;
+        lastcachedfont = nullptr;
     }
 
     // Without checkdpi, relies on the last paint having noticed a change of the DPI, as asking for
@@ -1470,6 +1517,7 @@ struct Document : Sheet {
             fontcacheface != sys->defaultfont || fontcachefixedface != sys->defaultfixedfont ||
             fontcachebasesize != g_deftextsize) {
             fontcache.clear();
+            cachedextents = 0;
             fontcachedpi = dpi;
             fontcachescale = scale;
             fontcacheface = sys->defaultfont;
@@ -1959,6 +2007,7 @@ struct Document : Sheet {
     }
 
     wxString Key(int uk, int k, bool alt, bool ctrl, bool shift, bool &unprocessed) {
+        FlushPendingZoom();
         ClearMultiSel();
         if (uk == WXK_NONE || k < ' ' && k != 0 || k == WXK_DELETE) {
             switch (k) {
@@ -2084,6 +2133,7 @@ struct Document : Sheet {
     // With recursive (Shift on a toolbar button), styles and alignments also apply to all cells
     // nested inside the selected ones.
     wxString Action(int action, bool recursive = false) override {
+        if (action != A_ZOOMIN && action != A_ZOOMOUT) { FlushPendingZoom(); }
         EndFoldPeek();
         if (MultiSel()) {
             switch (action) {
@@ -2915,6 +2965,7 @@ struct Document : Sheet {
 
     // Once the events are processed.
     void OnIdle() {
+        FlushPendingZoom();
         if (selected.TextEdit() != editcursor) {
             editcursor = selected.TextEdit();
             SetEditCursor(editcursor);

@@ -2051,9 +2051,9 @@ struct Sheet {
             if (selected.grid == nullptr) { return false; }
             CreatePath(ZoomTarget(), drawpath);
         } else if (dir < 0) {
-            auto *drawroot = WalkPath(drawpath);
-            if (drawroot->grid && drawroot->grid->folded) {
-                SetSelect(drawroot->parent->grid->FindCell(drawroot));
+            auto *c = WalkPath(drawpath);
+            for (int i = targetlen; i < oldlen; i++, c = c->parent) {
+                if (c->grid && c->grid->folded) { SetSelect(c->parent->grid->FindCell(c)); }
             }
         }
         int tail = static_cast<int>(drawpath.size()) - targetlen;

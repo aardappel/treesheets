@@ -294,7 +294,11 @@ template<typename D> struct Painter {
         dc.GetTextExtent(s, &w, nullptr);
         return w;
     }
-    void TextExtent(const wxString &s, int &w, int &h) const { dc.GetTextExtent(s, &w, &h); }
+    void TextExtent(const wxString &s, int &w, int &h) const {
+        auto size = doc->TextExtent(dc, s);
+        w = size.x;
+        h = size.y;
+    }
     void Text(const wxString &s, int x, int y) { DrawText(dc, s, x, y); }
     void TextColor(uint c) { dc.SetTextForeground(wxColour(c)); }
     void TextBackground(uint c) { dc.SetTextBackground(wxColour(c)); }

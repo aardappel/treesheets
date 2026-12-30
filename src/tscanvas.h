@@ -118,7 +118,7 @@ struct TSCanvas : public wxScrolledCanvas {
             wxPoint p = me.GetPosition() - lastmousepos;
             doc->ScrollBy(-p.x, -p.y);
         } else {
-            hovered = true;
+            hovered = doc->pendingzoom == 0;  // Zooming waits for the idle processing.
             pressedoncanvas = false;
             doc->EndFoldPeek();  // Released outside of the canvas.
             if (doc->hover != doc->prev && !doc->hover.Thin()) {
@@ -207,6 +207,7 @@ struct TSCanvas : public wxScrolledCanvas {
     }
 
     void OnLeftDown(wxMouseEvent &me) {
+        doc->FlushPendingZoom();
         AltWithMouse(me);
         #ifndef __WXMSW__
         // seems to not want to give the canvas focus otherwise (thinks its already in focus
@@ -248,6 +249,7 @@ struct TSCanvas : public wxScrolledCanvas {
     }
 
     void OnRightDown(wxMouseEvent &me) {
+        doc->FlushPendingZoom();
         AltWithMouse(me);
         SetFocus();
         pressedoncanvas = true;
@@ -409,6 +411,7 @@ struct TSCanvas : public wxScrolledCanvas {
 
     // The cells move under a pointer that stays put, so hover what's under it now.
     void CursorScroll(int dx, int dy) {
+        doc->FlushPendingZoom();
         doc->ScrollBy(dx, dy);
         doc->HoverUnderPointer();
     }
