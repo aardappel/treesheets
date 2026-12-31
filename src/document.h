@@ -1170,7 +1170,7 @@ struct Document : Sheet {
         for (auto *p = currentdrawroot->parent; p != nullptr; p = p->parent) {
             if (!p->text.t.IsEmpty()) {
                 int off = hierarchysize - painter.CharHeight() * ++i;
-                auto s = p->text.Shown(this, 0, p->text.t);
+                auto s = p->text.Shown(0, p->text.t);
                 if (static_cast<int>(s.Len()) > sys->defaultmaxcolwidth) {
                     // should take the width of these into account for layoutys, but really, the
                     // worst that can happen on a thin window is that its rendering gets cut off

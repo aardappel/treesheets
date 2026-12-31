@@ -222,7 +222,7 @@ struct Core : Sheet {
         for (auto *p = currentdrawroot->parent; p != nullptr; p = p->parent) {
             if (p->text.t.IsEmpty()) { continue; }
             int off = hierarchysize - painter.CharHeight() * ++i;
-            auto s = p->text.Shown(this, 0, p->text.t);
+            auto s = p->text.Shown(0, p->text.t);
             if (static_cast<int>(s.Len()) > sys->defaultmaxcolwidth) {
                 s = s.Left(sys->defaultmaxcolwidth) + "...";
             }

@@ -83,23 +83,12 @@ struct Text {
         return t.empty() ? 0 : t[0] == L'\u2610' ? 1 : t[0] == L'\u2611' ? 2 : 0;
     }
 
-    // Whether an em space is shown instead of the checkbox character, for the circle drawn over it.
-    // wxPdfDC and GDI have no font fallback, so a font lacking the character gives it the narrow
-    // width of its missing glyph, too narrow for the circle. Flutter falls back to color fonts,
-    // whose glyph is higher than the line, and would stick out behind the circle.
-    static bool BlankCheckBox(Sheet *doc) {
-        #ifdef __WXMSW__
-            return true;
-        #else
-            return doc->while_exporting_pdf || !wxUSE_GUI;
-        #endif
-    }
-
-    // The line or part of a line s starting at start, as measured and drawn.
-    wxString Shown(Sheet *doc, int start, wxString s) const {
-        if (BlankCheckBox(doc) && start == 0 && !s.empty() && CheckBox() != 0) {
-            s[0] = L'\u2003';
-        }
+    // The line or part of a line s starting at start, as measured and drawn: with an em space
+    // instead of the checkbox character, for the circle drawn over it. The width and height of the
+    // character depend on the font, or on the one it falls back to. wxPdfDC and GDI have no
+    // fallback, and give it the width of a missing glyph, which can be too narrow for the circle.
+    wxString Shown(int start, wxString s) const {
+        if (start == 0 && !s.empty() && CheckBox() != 0) { s[0] = L'\u2003'; }
         return s;
     }
 
@@ -518,10 +507,10 @@ struct Text {
     // this expects the base font to be selected already; with runs it leaves it selected.
     template<typename DC> int RangeWidth(Sheet *doc, DC &dc, int depth, int start, int len) const {
         auto total = 0;
-        if (!Rich()) { return dc.TextWidth(Shown(doc, start, t.Mid(start, len))); }
+        if (!Rich()) { return dc.TextWidth(Shown(start, t.Mid(start, len))); }
         DrawnSegments(start, len, [&](int s, int l, int sb, bool, uint) {
             dc.PickFont(depth, relsize, sb);
-            total += dc.TextWidth(Shown(doc, s, t.Mid(s, l)));
+            total += dc.TextWidth(Shown(s, t.Mid(s, l)));
         });
         dc.PickFont(depth, relsize, stylebits);
         return total;
@@ -536,7 +525,7 @@ struct Text {
         auto lm = rich ? GetLineMetrics(doc, dc, depth) : LineMetrics();
         for (;;) {
             auto start = i;
-            auto curl = Shown(doc, start, GetLine(i, maxcolwidth));
+            auto curl = Shown(start, GetLine(i, maxcolwidth));
             if (curl.IsEmpty()) { break; }
             int x = 0;
             int y = 0;
@@ -679,7 +668,7 @@ struct Text {
         auto x = 0;
         for (auto &p : pieces) {
             dc.PickFont(depth, relsize, p.stylebits);
-            p.w = dc.TextWidth(Shown(doc, p.start, BidiPieceText(p)));
+            p.w = dc.TextWidth(Shown(p.start, BidiPieceText(p)));
             p.x = x;
             x += p.w;
         }
@@ -709,7 +698,7 @@ struct Text {
                     dc.TextWidth(t.Mid(p.start, pos - p.start) + tatweel) - dc.TextWidth(tatweel),
                     0, p.w);
             } else {
-                w = dc.TextWidth(Shown(doc, p.start, t.Mid(p.start, pos - p.start)));
+                w = dc.TextWidth(Shown(p.start, t.Mid(p.start, pos - p.start)));
             }
         }
         return p.rtl ? p.x + p.w - w : p.x + w;
@@ -865,7 +854,7 @@ struct Text {
             (0.299 * (fg & 0xFF) + 0.587 * ((fg >> 8) & 0xFF) + 0.114 * ((fg >> 16) & 0xFF)) /
                 255.0 >
             0.5;
-        // On Windows also over the em space, which a font can lack as well.
+        // Also over the em space, which a font can lack as well.
         if (wxUSE_GUI && !doc->while_exporting_pdf) {
             dc.NoPen();
             dc.Brush(bg);
@@ -973,7 +962,7 @@ struct Text {
         }
         for (;;) {
             auto start = i;
-            auto curl = Shown(doc, start, GetLine(i, maxcolwidth));
+            auto curl = Shown(start, GetLine(i, maxcolwidth));
             if (curl.IsEmpty()) { break; }
             if (cell->tiny) {
                 if (sys->fastrender) {
@@ -1005,7 +994,7 @@ struct Text {
                     dc.PickFont(depth, relsize, p.stylebits);
                     dc.TextColor(foreground(p.hascolor, p.color));
                     auto dy = rich ? lm.ascent - dc.Ascent() : 0;
-                    dc.Text(Shown(doc, p.start, BidiPieceText(p)), x + p.x, ty + dy);
+                    dc.Text(Shown(p.start, BidiPieceText(p)), x + p.x, ty + dy);
                 }
                 dc.PickFont(depth, relsize, stylebits);
                 dc.TextColor(sys->rubberbandcolor);
@@ -1020,7 +1009,7 @@ struct Text {
                               [&](int s, int l, int sb, bool hascolor, uint color) {
                                   dc.PickFont(depth, relsize, sb);
                                   dc.TextColor(foreground(hascolor, color));
-                                  auto str = Shown(doc, s, t.Mid(s, l));
+                                  auto str = Shown(s, t.Mid(s, l));
                                   dc.Text(str, x, ty + lm.ascent - dc.Ascent());
                                   x += dc.TextWidth(str);
                               });
@@ -1114,7 +1103,7 @@ struct Text {
         }
 
         for (;;) {
-            auto x = !Rich() ? dc.TextWidth(Shown(doc, linestart, ls))
+            auto x = !Rich() ? dc.TextWidth(Shown(linestart, ls))
                              : RangeWidth(doc, dc, depth, linestart, static_cast<int>(ls.Len()));
             // FIXME: can we do this more intelligently?
             if (x <= bx - ixs + 2 || x == 0) { break; }
