@@ -22,7 +22,10 @@
 <tr class="a" valign=top><td class="a"><tt><b>ts.has_selection</b>() -> <font color="#666666">int</font></tt></td><td class="a">whether there is a selection</td>
 
 </tr>
-<tr class="a" valign=top><td class="a"><tt><b>ts.goto_selection</b>()</tt></td><td class="a">makes the current cell the one selected, or the first of a selection</td>
+<tr class="a" valign=top><td class="a"><tt><b>ts.num_selections</b>() -> <font color="#666666">int</font></tt></td><td class="a">returns the number of selections: 0 if there is none, otherwise 1 plus those added with ctrl+click. those are dropped once the selection changes, or cells of one are removed.</td>
+
+</tr>
+<tr class="a" valign=top><td class="a"><tt><b>ts.goto_selection</b>(i<font color="#666666">: int</font> = 0)</tt></td><td class="a">makes the current cell the one selected, or the first of a selection. i is which of the num_selections(): 0 (the default) is the one clicked last, those before it follow in the order they were added. it is a runtime error if there is no selection i &gt; 0.</td>
 
 </tr>
 <tr class="a" valign=top><td class="a"><tt><b>ts.has_parent</b>() -> <font color="#666666">int</font></tt></td><td class="a">whether the current cell has a parent (is the root cell)</td>
@@ -37,7 +40,7 @@
 <tr class="a" valign=top><td class="a"><tt><b>ts.num_columns_rows</b>() -> <font color="#666666">int2</font></tt></td><td class="a">returns the number of columns and rows in the current cell</td>
 
 </tr>
-<tr class="a" valign=top><td class="a"><tt><b>ts.selection</b>() -> <font color="#666666">int2</font>, <font color="#666666">int2</font></tt></td><td class="a">returns the (xs,ys) and (x,y) of the current selection, or zeroes if none</td>
+<tr class="a" valign=top><td class="a"><tt><b>ts.selection</b>(i<font color="#666666">: int</font> = 0) -> <font color="#666666">int2</font>, <font color="#666666">int2</font></tt></td><td class="a">returns the (xs,ys) and (x,y) of the current selection, or zeroes if none. i is which one, as for goto_selection(), and each may be in a different grid.</td>
 
 </tr>
 <tr class="a" valign=top><td class="a"><tt><b>ts.goto_child</b>(n<font color="#666666">: int</font>)</tt></td><td class="a">makes the current cell the nth child of the current cell. it is a runtime error if the current cell has no sub-grid, or n is not in 0..num_children() - 1.</td>

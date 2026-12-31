@@ -253,7 +253,8 @@ Other things worth knowing regardless of how you looked up the API:
   `num_children()`/`num_columns_rows()` first when unsure. Older builds
   silently stayed on the current cell, so the script went on in the wrong place.
 - The script's current cell is not the UI selection: `goto_selection()` reads
-  the selection, and `select()` (the current cell) or
+  the selection (`goto_selection(i)` those added with ctrl+click as well, for
+  i below `num_selections()`), and `select()` (the current cell) or
   `select_range(int2{x, y}, int2{xs, ys})` (cells in the current cell's grid)
   set it. It's brought into view once the eval is done, which is how to put
   the selection on a cell before sending keys to the window.

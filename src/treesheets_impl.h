@@ -174,8 +174,15 @@ struct TreeSheetsScriptImpl : public ScriptInterface {
     void GoToView() override { current = document->currentdrawroot; }
     bool Zoom(int levels, bool fromroot) override { return document->Zoom(levels, fromroot); }
     bool HasSelection() override { return document->selected.grid != nullptr; }
-    void GoToSelection() override {
-        auto *cell = document->selected.GetFirst();
+    int NumSelections() override {
+        if (!HasSelection()) { return 0; }
+        return document->MultiSel() ? 1 + static_cast<int>(document->multisel.size()) : 1;
+    }
+    const Selection &GetSelection(int i) {
+        return i == 0 ? document->selected : document->multisel[i - 1];
+    }
+    void GoToSelection(int i) override {
+        auto *cell = GetSelection(i).GetFirst();
         if (cell != nullptr) { current = cell; }
     }
     bool HasParent() override { return current->parent != nullptr; }
@@ -221,8 +228,8 @@ struct TreeSheetsScriptImpl : public ScriptInterface {
         }
     }
 
-    ibox SelectionBox() override {
-        auto &selection = document->selected;
+    ibox SelectionBox(int i) override {
+        auto &selection = GetSelection(i);
         return selection.grid ? ibox(icoord(selection.x, selection.y), icoord(selection.xs, selection.ys))
                       : ibox(icoord(0, 0), icoord(0, 0));
     }

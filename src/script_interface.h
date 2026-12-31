@@ -20,12 +20,14 @@ struct ScriptInterface {
     // from the current view, or from the root (fromroot).
     virtual bool Zoom(int levels, bool fromroot) = 0;
     virtual bool HasSelection() = 0;
-    virtual void GoToSelection() = 0;
+    // The selection is i = 0, those added to it with ctrl+click follow.
+    virtual int NumSelections() = 0;
+    virtual void GoToSelection(int i) = 0;
     virtual bool HasParent() = 0;
     virtual void GoToParent() = 0;
     virtual int NumChildren() = 0;
     virtual icoord NumColumnsRows() = 0;
-    virtual ibox SelectionBox() = 0;
+    virtual ibox SelectionBox(int i) = 0;
     virtual void GoToChild(int n) = 0;
     virtual void GoToColumnRow(int x, int y) = 0;
     virtual void SelectCurrent() = 0;

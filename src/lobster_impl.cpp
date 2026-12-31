@@ -63,10 +63,28 @@ BUILTIN(has_selection, "", "", "B", "whether there is a selection")
     return (iint)si->HasSelection();
 }
 
-BUILTIN(goto_selection, "", "", "",
-    "makes the current cell the one selected, or the first of a selection")
+BUILTIN(num_selections, "", "", "I",
+    "returns the number of selections: 0 if there is none, otherwise 1 plus those added with "
+    "ctrl+click. those are dropped once the selection changes, or cells of one are removed.")
 (VM &) {
-    si->GoToSelection();
+    return (iint)si->NumSelections();
+}
+
+// Without any selection, 0 (the default) is still valid.
+static void CheckSelectionIndex(VM &vm, const char *name, iint i) {
+    auto num = si->NumSelections();
+    if (i < 0 || i >= std::max(num, 1)) {
+        vm.BuiltinError(cat(name, ": selection ", i, " is invalid, there are ", num));
+    }
+}
+
+BUILTIN(goto_selection, "i", "I?", "",
+    "makes the current cell the one selected, or the first of a selection. i is which of the "
+    "num_selections(): 0 (the default) is the one clicked last, those before it follow in the "
+    "order they were added. it is a runtime error if there is no selection i > 0.")
+(VM &vm, iint i) {
+    CheckSelectionIndex(vm, "ts.goto_selection", i);
+    si->GoToSelection((int)i);
 }
 
 BUILTIN(has_parent, "", "", "B", "whether the current cell has a parent (is the root cell)")
@@ -92,10 +110,12 @@ BUILTIN(num_columns_rows, "", "", "I}:2",
     return ToVec<iint2>(int2(si->NumColumnsRows()));
 }
 
-BUILTIN_OUTS(selection, "", "", "I}:2I}:2",
-    "returns the (xs,ys) and (x,y) of the current selection, or zeroes if none")
-(VM &, iint2 *out0, iint2 *out1) {
-    auto b = si->SelectionBox();
+BUILTIN_OUTS(selection, "i", "I?", "I}:2I}:2",
+    "returns the (xs,ys) and (x,y) of the current selection, or zeroes if none. i is which one, "
+    "as for goto_selection(), and each may be in a different grid.")
+(VM &vm, iint2 *out0, iint2 *out1, iint i) {
+    CheckSelectionIndex(vm, "ts.selection", i);
+    auto b = si->SelectionBox((int)i);
     *out0 = ToVec<iint2>(int2(b.second));
     *out1 = ToVec<iint2>(int2(b.first));
 }
