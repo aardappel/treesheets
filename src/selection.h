@@ -126,15 +126,22 @@ struct Selection {
         if (ctrl && !textedit) {
             grid->cell->AddUndo(doc, Selection(), false);
 
-            grid->Move(dx, dy, *this);
-            // If the moved selection would no longer fit in the grid it stays where it is, which
-            // is also the right answer for a selection spanning a whole row or column: its cells
-            // are rotated within it, so the same cells stay selected.
-            auto nx = (x + dx + grid->xs) % grid->xs;
-            auto ny = (y + dy + grid->ys) % grid->ys;
-            if (nx + xs <= grid->xs && ny + ys <= grid->ys) {
-                x = nx;
-                y = ny;
+            // At the edge of the grid, the selected cells wrap to the other end as a whole, past all
+            // other cells. A selection spanning a whole row or column stays where it is: its cells
+            // are rotated within it.
+            int steps = 1;
+            auto wrap = [&](int &d, int pos, int size, int gridsize) {
+                if (size < gridsize && (pos + d < 0 || pos + d + size > gridsize)) {
+                    d = -d;
+                    steps = gridsize - size;
+                }
+            };
+            wrap(dx, x, xs, grid->xs);
+            wrap(dy, y, ys, grid->ys);
+            loop(i, steps) {
+                grid->Move(dx, dy, *this);
+                if (xs < grid->xs) { x += dx; }
+                if (ys < grid->ys) { y += dy; }
             }
 
             // Only cells moved into another column can get another width to lay out in.

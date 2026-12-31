@@ -877,11 +877,16 @@ struct Grid {
         foreachcell(c) c->ResetChildren();
     }
 
+    // Swaps the cells past those next to them. If they fill the grid in that direction, this rotates
+    // them, as those at the edge have nothing to swap with.
     void Move(int dx, int dy, const Selection &sel) {
+        auto swap = [&](unique_ptr<Cell> &c, int x, int y) {
+            if (x >= 0 && x < xs && y >= 0 && y < ys) { std::swap(c, C(x, y)); }
+        };
         if (dx < 0 || dy < 0) {
-            foreachcellinsel(c, sel) std::swap(c, C((x + dx + xs) % xs, (y + dy + ys) % ys));
+            foreachcellinsel(c, sel) swap(c, x + dx, y + dy);
         } else {
-            foreachcellinselrev(c, sel) std::swap(c, C((x + dx + xs) % xs, (y + dy + ys) % ys));
+            foreachcellinselrev(c, sel) swap(c, x + dx, y + dy);
         }
     }
 
